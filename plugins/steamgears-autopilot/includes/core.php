@@ -415,7 +415,7 @@ class SGAP_Settings {
         'alert_email','channel_caps',
         'blackout_ranges','banned_words','utm_campaign','bluesky_handle','mastodon_instance',
         'pinterest_client_id','instagram_user_id','facebook_page_id',
-        'locale_source','locales','command_center_url','mcp_client_id',
+        'locale_source','locales','command_center_url','mcp_client_id','site_about','site_voice',
         'forum_slug','forum_intro','reddit_client_id','reddit_username',
         'reddit_default_sub','reddit_radar_subs','reddit_keywords','cirla_actions'
     ];
@@ -438,7 +438,7 @@ class SGAP_Settings {
     const SECTIONS = [
         'General' => ['autopilot_enabled','full_auto_enabled','daily_cap','batch_size','quiet_start','quiet_end','blackout_ranges','quality_gate','banned_words','dupe_days','utm_campaign','command_center_url'],
         'Publer' => ['publish_mode','publer_api_key','publer_workspace_id','publer_pinterest_board','pinterest_client_id','instagram_user_id','instagram_graph_host','facebook_page_id','facebook_access_token','facebook_graph_version','facebook_direct','instagram_direct','pinterest_direct','pinterest_board_id','pinterest_token_source','channels','bluesky_handle','bluesky_app_password','mastodon_instance','mastodon_token','mastodon_limit','telegram_bot_token','telegram_chat_id'],
-        'AI' => ['ai_profile','ai_api_key','ai_model','posts_per_day','content_language','locale_source','locales','serpapi_key'],
+        'AI' => ['ai_profile','ai_api_key','ai_model','posts_per_day','site_about','site_voice','content_language','locale_source','locales','serpapi_key'],
         'Economics' => ['labor_rate','monthly_budget','target_roi','winner_min_clicks','loser_min_clicks','repost_cooldown_days','repost_max'],
         'Evergreen' => ['evergreen_enabled','evergreen_after_days','evergreen_max_shares','evergreen_batch'],
         'Alerts and log' => ['alert_mode','alert_email','alert_dry_days','channel_caps','audit_keep_days'],
@@ -481,7 +481,9 @@ class SGAP_Settings {
         'publer_pinterest_board' => 'API mode: Pinterest board ID the pins go to. RSS mode: set a default board in Publer instead.',
         'ai_model' => 'Required: OpenRouter has no default model, so pick one from its live list. A slug the list does not offer cannot be saved, so a retired model cannot be picked by mistake.',
         'posts_per_day' => 'How many site posts/products the AI writes social posts for each day.',
-        'content_language' => 'Language of articles and guides from the Content Studio. Empty = English.',
+        'content_language' => 'Language of AI posts, articles and guides. Empty = the WordPress site language (da_DK = Danish).',
+        'site_about' => 'One line on what this site is, used in every AI prompt, e.g. "a Danish guide to coffee at home: brewing methods, equipment and troubleshooting". Empty: the site tagline (on steamgears.eu the old steampunk text).',
+        'site_voice' => 'The tone of voice for AI text, e.g. "friendly, knowledgeable and practical". Empty: a neutral default (on steamgears.eu the old Victorian voice).',
         'serpapi_key' => 'serpapi.com → Manage API key. Gives the article writer live Google data: People also ask, related searches, top results.',
         'ai_api_key' => 'openrouter.ai/keys — the one AI key the plugin uses. Paste it under Settings → Keys.',
         'channels' => 'Comma-separated. Instagram and Pinterest need a photo on every post; a post without one uses the page\'s featured image. Add bluesky to post there directly, without Publer — it needs the handle and an app password below, and is skipped (through Publer) until both are filled in.',
@@ -1710,6 +1712,7 @@ class SGAP_REST {
                 'last_self_check' => is_array($health) ? $health : null,
                 'cron_lag_minutes' => SGAP_Auto::cron_lag(),
                 'command_center' => SGAP_CC::status(),
+                'site' => SGAP_Site::info(),
                 'cc_priorities' => class_exists('SGAP_Priorities') ? SGAP_Priorities::status() : null,
                 'cc_keywords' => class_exists('SGAP_Keywords') ? SGAP_Keywords::status() : null,
                 'last_generation' => get_option('sgap_last_generate') ?: null,

@@ -32,6 +32,26 @@ and how long each missing piece takes.
 
 ---
 
+## P25 — AI-teksterne følger sitet (28/11/2026, 7.96.0)
+
+**Mål:** pluginnet kører på tre sites (steamgears.eu, brygguiden.dk, warpstorm.online). Alle AI-prompter sagde "steamgears.eu, a steampunk shop" og "Write in English", så Kaffeguiden ville få engelske steampunk-opslag. `SGAP_Site` læser sitet i stedet.
+
+**Plan: 0,3 developer-dage**, fordelt på:
+
+| Trin | Andel | Kumuleret |
+| --- | --- | --- |
+| `SGAP_Site` porteret fra `p18-flere-sites` (domæne, navn, sprog, butik, egne tekster) | 25 % | 25 % |
+| Prompterne i generator, locales, editor, evergreen, studio, site-seo, automation, chat, profiles | 35 % | 60 % |
+| Indstillinger `site_about`/`site_voice`, `status.site` i `/snapshot` | 10 % | 70 % |
+| 14 smoke-checks (`plugins/tests/site.php`) | 20 % | 90 % |
+| Versionsbump, CHANGELOG, README, zip, projektstatus | 10 % | 100 % |
+
+**Filstruktur:** ny `includes/site.php` og `plugins/tests/site.php`; ændret `steamgears-autopilot.php` (7.96.0), `includes/{abilities,automation,chat,core,editor,evergreen,generator,locales,profiles,setup,site-seo,studio}.php`, `plugins/tests/smoke.php` (home_url/get_bloginfo kan skiftes i test), `CHANGELOG.md`, `README.md`, `plugins/steamgears-autopilot-v7.96.0.zip` (erstatter v7.95.0).
+
+**Bevidst ikke med:** login fra Command Center til wp-admin (`sgap_cc_in` på `p18-flere-sites`).
+
+**Status:** 0,25 af 0,3 d (83 %): kode og test færdige; 0,05 d live-verifikation (installeret på brygguiden.dk + en rigtig generering) udestår. Ikke verificeret live.
+
 ## P24 — forbind Command Center med linkkode (28/11/2026, 7.95.0)
 
 **Mål:** trin 1 i Command Centers plan *nye sites udrulles via pluginnet*: ejeren installerer én-klik-WordPress hos et webhotel, uploader pluginnet og kopierer én kode til Command Center. Command Center får sine WordPress-nøgler uden at nogen taster et kodeord.
