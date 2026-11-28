@@ -56,6 +56,25 @@ $p26_report = ['sources' => 0, 'drafts' => 0, 'queued' => 0, 'errors' => []];
 SGAP_Generator::write_pages([$p26_pages[3]], ['facebook'], false, $p26_report);
 check('7.97 credit: the last page failing on credit adds no "pages wait" line',
     !isset($p26_report['credit_stop']) && count($p26_report['errors']) === 1);
+// Codex P2 on #36: the dashboard's "Generate now" calls sgap_gen_one page by page, so it must stop too.
+if (!class_exists('P26_Json')) { class P26_Json extends Exception { public $payload; public $ok; function __construct($ok, $p) { parent::__construct('json'); $this->ok = $ok; $this->payload = $p; } } }
+if (!function_exists('wp_send_json_success')) { function wp_send_json_success($d = null) { throw new P26_Json(true, $d); } }
+if (!function_exists('wp_send_json_error')) { function wp_send_json_error($d = null, $c = 0) { throw new P26_Json(false, $d); } }
+if (!function_exists('check_ajax_referer')) { function check_ajax_referer($a = -1, $q = false) { return true; } }
+$p26_ajax = function (int $id) { $_POST['post_id'] = $id; try { SGAP_Generator::ajax_one(); } catch (P26_Json $j) { return $j; } finally { unset($_POST['post_id']); } return null; };
+$p26_pages[0]->post_status = 'publish';
+$GLOBALS['http_calls'] = [];
+$GLOBALS['http_queue'] = [sgap_http(402, ['error' => ['message' => $p26_msg]])];
+$p26_j = $p26_ajax(9601);
+check('7.97 credit: the dashboard page call answers stop and a text with {n} for the pages left',
+    $p26_j && $p26_j->ok && ($p26_j->payload['stop'] ?? false) === true
+    && str_contains((string) ($p26_j->payload['stop_text'] ?? ''), '{n} more page(s) wait'), $p26_j ? $p26_j->payload : null);
+$GLOBALS['http_queue'] = [sgap_http(500, ['error' => ['message' => 'Upstream error']])];
+$p26_j = $p26_ajax(9601);
+check('7.97 credit: another failure in the dashboard call does not stop the batch', $p26_j && $p26_j->ok && !isset($p26_j->payload['stop']));
+$p26_js = file_get_contents(__DIR__ . '/../steamgears-autopilot/assets/pages/dashboard.js');
+check('7.97 credit: dashboard.js ends the batch on stop and fills in the pages left',
+    str_contains($p26_js, 'if(r.stop){var left=pages.length-i-1;') && str_contains($p26_js, '.replace("{n}",left)') && str_contains($p26_js, 'i=pages.length-1;'));
 check('7.97 credit: run() goes through write_pages',
     str_contains(file_get_contents(__DIR__ . '/../steamgears-autopilot/includes/generator.php'), 'self::write_pages(self::pick('));
 

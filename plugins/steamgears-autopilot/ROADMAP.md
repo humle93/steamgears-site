@@ -36,17 +36,18 @@ and how long each missing piece takes.
 
 **Mål:** fundet live 28/11: én kørsel sendte 4 kald, som alle blev afvist for manglende OpenRouter-kredit (623 tokens). Kørslen stopper nu ved første kreditafvisning og siger, hvor mange sider der venter, og hvor kreditten fyldes op.
 
-**Plan: 0,1 developer-dage**, fordelt på:
+**Plan: 0,15 developer-dage**, fordelt på:
 
 | Trin | Andel | Kumuleret |
 | --- | --- | --- |
-| `out_of_credit()` + `write_pages()` i `includes/generator.php`, `write_for()` svarer stop/fortsæt | 40 % | 40 % |
-| 8 smoke-checks (`plugins/tests/credit-stop.php`) | 35 % | 75 % |
-| Versionsbump, CHANGELOG, README, zip, projektstatus | 25 % | 100 % |
+| `out_of_credit()` + `write_pages()` i `includes/generator.php`, `write_for()` svarer stop/fortsæt; dashboardets *Generate now* (`ajax_one()` + `dashboard.js`) stopper også | 35 % | 35 % |
+| 11 smoke-checks (`plugins/tests/credit-stop.php`) | 20 % | 55 % |
+| Versionsbump, CHANGELOG, README, zip, projektstatus | 12 % | 67 % |
+| Live-verifikation: installeret og en kørsel med for lidt kredit | 33 % | 100 % |
 
 **Bevidst ikke med:** `promote_new()` (nyt indhold) stopper ikke; den har højst 5 sider og ingen nedkøling at bevare.
 
-**Status:** 0,1 af 0,1 d (100 %) i koden. Ikke verificeret live (kræver installation og en kørsel med for lidt kredit).
+**Status:** 0,1 af 0,15 d (67 %): kode og test færdige; 0,05 d live-verifikation (installation og en kørsel med for lidt kredit) udestår.
 
 ## P25 — AI-teksterne følger sitet (28/11/2026, 7.96.0)
 

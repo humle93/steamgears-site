@@ -503,7 +503,11 @@ class SGAP_Generator {
             wp_send_json_error('That page is not published.');
         }
         $report = ['sources' => 0, 'drafts' => 0, 'queued' => 0, 'errors' => []];
-        self::write_for($post, SGAP_Publer::channels(), SGAP_Settings::enabled('full_auto_enabled'), $report);
+        if (self::write_for($post, SGAP_Publer::channels(), SGAP_Settings::enabled('full_auto_enabled'), $report)) {
+            // 7.97.0 (Codex P2 on #36): the dashboard batch stops too; {n} = pages left, filled in by dashboard.js.
+            $report['stop'] = true;
+            $report['stop_text'] = self::credit_stop_message('{n}');
+        }
         wp_send_json_success($report);
     }
 
@@ -608,14 +612,16 @@ class SGAP_Generator {
                 $left = count($posts) - $i - 1;
                 if ($left > 0) {
                     $report['credit_stop'] = $left;
-                    $report['errors'][] = sprintf(
-                        'Stopped: OpenRouter has too little credit, so %d more page(s) wait for the next run. Top up at https://openrouter.ai/settings/credits or raise the key limit.',
-                        $left
-                    );
+                    $report['errors'][] = self::credit_stop_message((string) $left);
                 }
                 return;
             }
         }
+    }
+
+    /** The one line a credit stop adds to the report; $left is the number of pages that wait. */
+    public static function credit_stop_message(string $left): string {
+        return 'Stopped: OpenRouter has too little credit, so ' . $left . ' more page(s) wait for the next run. Top up at https://openrouter.ai/settings/credits or raise the key limit.';
     }
 
     /** True when OpenRouter refused for credit (after the one smaller retry, if any). */

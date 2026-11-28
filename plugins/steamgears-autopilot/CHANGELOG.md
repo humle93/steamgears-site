@@ -17,10 +17,11 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 ### Rettet
 - Målt live 28/11 på steamgears.eu: kørslen kl. 19:44 valgte 4 sider, og hver bad OpenRouter om 3 600 tokens, når nøglen kun havde råd til 623 (under P19's genforsøgsgrænse på 1 000). Alle fire kald blev afvist. Nu stopper `SGAP_Generator::run()` (gennem den nye `write_pages()`) efter første kreditafvisning (`out_of_credit()`: *can only afford N*, *requires more credits*, *insufficient credits*).
 - Rapporten får én linje mere: hvor mange sider der venter, og hvor kreditten fyldes op (`openrouter.ai/settings/credits`), og `credit_stop` = antal ventende sider. Siderne får ikke nedkølingen, så næste kørsel tager dem igen, når der er kredit.
+- Dashboardets **Generate now** (side for side via `sgap_gen_one`) stopper på samme måde: svaret har `stop` og teksten, og `dashboard.js` afslutter rækken (Codex P2 på #36).
 - Andre fejl (5xx, ugyldigt svar) prøver stadig næste side som før.
 
 ### Målt
-- 8 nye smoke-checks i `plugins/tests/credit-stop.php` (fejler på 7.96.0: `out_of_credit()` findes ikke); smoke 1 707 PASS / 0 FAIL. Ikke målt live: pluginnet er ikke installeret på nogen site.
+- 11 nye smoke-checks i `plugins/tests/credit-stop.php` (fejler på 7.96.0: `out_of_credit()` findes ikke); smoke 1 710 PASS / 0 FAIL. Ikke målt live: pluginnet er ikke installeret på nogen site.
 
 ## 7.96.0 — 2026-11-28
 
