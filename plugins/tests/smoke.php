@@ -2088,17 +2088,19 @@ $sd=SGAP_AI_Access::strip_seo(['id'=>5,'meta'=>['rank_math_focus_keyword'=>'secr
 check('7.94 ai seo: the SEO fields are removed from the answer for someone who cannot edit, other meta stays', $sd['meta']===['other'=>1] && $sd['id']===5 && SGAP_AI_Access::strip_seo(['id'=>1])===['id'=>1]);
 check('7.94 ai seo: the fields are registered on init, not only for a known REST user', isset($GLOBALS['actions']['init']) && in_array([SGAP_AI_Access::class,'register_seo_meta'],$GLOBALS['actions']['init'],true) && isset($GLOBALS['actions']['rest_prepare_post'],$GLOBALS['actions']['determine_current_user'],$GLOBALS['actions']['map_meta_cap']));
 unset($GLOBALS['usermeta'][901]);
-// ---- 7.97.0: MuAPI as the second AI provider ----
+// ---- 7.97.0: MWAPI as the second AI provider ----
 $mu_saved=$GLOBALS['opts'];
-check('7.97 muapi: the module is loaded by the plugin', str_contains(file_get_contents(__DIR__.'/../steamgears-autopilot/steamgears-autopilot.php'),"require_once __DIR__ . '/includes/muapi.php';") && class_exists('SGAP_MuAPI'));
-check('7.97 muapi: the key is a secret and the models are text settings', in_array('muapi_api_key',SGAP_Settings::SECRET_KEYS,true) && in_array('muapi_model',SGAP_Settings::TEXT_KEYS,true) && in_array('muapi_image_model',SGAP_Settings::TEXT_KEYS,true));
-unset($GLOBALS['opts']['sgap_ai_provider']); $GLOBALS['opts']['sgap_ai_api_key']='sk-or-x'; $GLOBALS['opts']['sgap_ai_model']='or/model'; $GLOBALS['opts']['sgap_muapi_api_key']='mu-x'; $GLOBALS['opts']['sgap_muapi_model']='mu/model';
-check('7.97 muapi: without a choice everything stays on OpenRouter', SGAP_AI::provider()==='openrouter' && SGAP_AI::base_url()==='https://openrouter.ai/api/v1' && SGAP_AI::model()==='or/model');
-$GLOBALS['opts']['sgap_ai_provider']='muapi';
-check('7.97 muapi: picking MuAPI moves key, model and url to MuAPI', SGAP_AI::provider()==='muapi' && SGAP_AI::provider_name()==='MuAPI' && SGAP_AI::base_url()==='https://api.muapi.ai/v1' && SGAP_AI::model()==='mu/model' && SGAP_AI::api_key()==='mu-x');
-check('7.97 muapi: the image model defaults to flux-schnell', SGAP_MuAPI::image_model()==='flux-schnell');
+check('7.97 mwapi: the module is loaded by the plugin', str_contains(file_get_contents(__DIR__.'/../steamgears-autopilot/steamgears-autopilot.php'),"require_once __DIR__ . '/includes/mwapi.php';") && class_exists('SGAP_MWAPI'));
+check('7.97 mwapi: the key is a secret and the models are text settings', in_array('mwapi_api_key',SGAP_Settings::SECRET_KEYS,true) && in_array('mwapi_model',SGAP_Settings::TEXT_KEYS,true) && in_array('mwapi_image_model',SGAP_Settings::TEXT_KEYS,true));
+unset($GLOBALS['opts']['sgap_ai_provider']); $GLOBALS['opts']['sgap_ai_api_key']='sk-or-x'; $GLOBALS['opts']['sgap_ai_model']='or/model'; $GLOBALS['opts']['sgap_mwapi_api_key']='mu-x'; $GLOBALS['opts']['sgap_mwapi_model']='mu/model';
+check('7.97 mwapi: without a choice everything stays on OpenRouter', SGAP_AI::provider()==='openrouter' && SGAP_AI::base_url()==='https://openrouter.ai/api/v1' && SGAP_AI::model()==='or/model');
+$GLOBALS['opts']['sgap_ai_provider']='mwapi';
+check('7.97 mwapi: picking MWAPI moves key, model and url to MWAPI', SGAP_AI::provider()==='mwapi' && SGAP_AI::provider_name()==='MWAPI' && SGAP_AI::base_url()==='https://api.mwapi.dev/v1' && SGAP_AI::model()==='mu/model' && SGAP_AI::api_key()==='mu-x');
+check('7.98 mwapi: no image model is assumed until one is picked', SGAP_MWAPI::image_model()==='' && is_wp_error(SGAP_MWAPI::image('a gear')));
+check('7.98 mwapi: the gateway is api.mwapi.dev with a Bearer key', SGAP_MWAPI::OPENAI_URL==='https://api.mwapi.dev/v1' && SGAP_MWAPI::headers('k')['Authorization']==='Bearer k');
+check('7.98 mwapi: nothing points at muapi.ai any more', !preg_match('/muapi/i', file_get_contents(__DIR__.'/../steamgears-autopilot/includes/mwapi.php').file_get_contents(__DIR__.'/../steamgears-autopilot/includes/keys.php').file_get_contents(__DIR__.'/../steamgears-autopilot/includes/core.php')));
 $GLOBALS['opts']['sgap_ai_provider']='aimlapi';
-check('7.97 muapi: any other saved value falls back to OpenRouter', SGAP_AI::provider()==='openrouter' && SGAP_AI::api_key()==='sk-or-x');
+check('7.97 mwapi: any other saved value falls back to OpenRouter', SGAP_AI::provider()==='openrouter' && SGAP_AI::api_key()==='sk-or-x');
 $GLOBALS['opts']=$mu_saved;
 // P3.2/P3.5-slut
 exit(empty($GLOBALS['fail'])?0:1);

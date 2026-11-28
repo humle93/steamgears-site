@@ -10,7 +10,7 @@ if (!defined('ABSPATH')) exit;
 
 class SGAP_KeyCheck {
     /** Saving any of these settings triggers a check. */
-    const WATCH = ['publer_api_key', 'publer_workspace_id', 'channels', 'ai_api_key', 'ai_model', 'ai_provider', 'muapi_api_key', 'muapi_model'];
+    const WATCH = ['publer_api_key', 'publer_workspace_id', 'channels', 'ai_api_key', 'ai_model', 'ai_provider', 'mwapi_api_key', 'mwapi_model'];
     const PENDING = 'sgap_keycheck_pending';
     const RESULT = 'sgap_key_status';
 
@@ -36,8 +36,8 @@ class SGAP_KeyCheck {
             return;
         }
         $result = self::run();
-        foreach (['publer' => 'Publer', 'ai' => SGAP_AI::provider_name(), 'muapi' => 'MuAPI'] as $part => $label) {
-            if ($part === 'muapi' && SGAP_AI::provider() === 'muapi') {
+        foreach (['publer' => 'Publer', 'ai' => SGAP_AI::provider_name(), 'mwapi' => 'MWAPI'] as $part => $label) {
+            if ($part === 'mwapi' && SGAP_AI::provider() === 'mwapi') {
                 continue; // already reported as the AI check
             }
             $check = $result[$part] ?? ['ok' => null, 'message' => ''];
@@ -58,7 +58,7 @@ class SGAP_KeyCheck {
         $result = [
             'publer' => self::check_publer(),
             'ai' => self::check_ai(),
-            'muapi' => class_exists('SGAP_MuAPI') ? SGAP_MuAPI::check() : ['ok' => null, 'message' => ''],
+            'mwapi' => class_exists('SGAP_MWAPI') ? SGAP_MWAPI::check() : ['ok' => null, 'message' => ''],
             'checked_at' => current_time('mysql')
         ];
         update_option(self::RESULT, $result, false);
@@ -117,8 +117,8 @@ class SGAP_KeyCheck {
 
     /** @return array{ok: ?bool, message: string} ok is null when no key is saved. */
     public static function check_ai(): array {
-        if (SGAP_AI::provider() === 'muapi' && class_exists('SGAP_MuAPI')) {
-            return SGAP_MuAPI::check();
+        if (SGAP_AI::provider() === 'mwapi' && class_exists('SGAP_MWAPI')) {
+            return SGAP_MWAPI::check();
         }
         $key = SGAP_AI::api_key();
         if ($key === '') {
