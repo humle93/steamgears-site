@@ -479,7 +479,7 @@ class SGAP_Auto {
                 $problems[] = 'Direct publishing needs account details or support for: ' . implode(', ', $waiting) . '. Their posts stay in the queue.';
             }
         }
-        if (SGAP_Settings::get('ai_api_key') === '') {
+        if (SGAP_AI::api_key() === '') {
             $problems[] = 'No AI key: nothing new is written.';
         } elseif ((int) wp_date('N') === 1) {
             $keys = SGAP_KeyCheck::run(); // weekly
@@ -670,7 +670,7 @@ add_action('wp_abilities_api_init', function () {
             ['dry_run' => ['type' => 'boolean', 'default' => false], 'limit' => ['type' => 'integer', 'minimum' => 1, 'maximum' => 30, 'default' => 10]],
             fn($i) => !empty($i['dry_run']) ? SGAP_Rescue::status() : SGAP_Rescue::step((int) ($i['limit'] ?? 10)) + SGAP_Rescue::status()],
         'self-check' => ['Run the self-check',
-            'Runs the daily self-check now: feeds answer as RSS, the OpenRouter key works, autopilot on, drafts piling up, failed posts, images on other servers. Returns the problems found.',
+            'Runs the daily self-check now: feeds answer as RSS, the MWAPI key works, autopilot on, drafts piling up, failed posts, images on other servers. Returns the problems found.',
             [], fn($i) => SGAP_Auto::health()],
         'write-weekly-articles' => ['Write this week\'s articles now',
             'Plans new SEO topics the site does not cover yet and writes them (Settings → Automation → articles per week; drafts unless auto-publish is on). Takes a few minutes per article.',

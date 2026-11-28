@@ -1,7 +1,7 @@
 <?php
 /**
  * Content Studio: SEO-optimised articles, guides and product texts written by
- * OpenRouter and saved as WordPress drafts (with Rank Math / Yoast meta, FAQ and
+ * MWAPI and saved as WordPress drafts (with Rank Math / Yoast meta, FAQ and
  * internal links), keyword research, and SEO meta for existing pages. Admin page +
  * abilities (so the AI Chat and Claude over MCP can use them). Loaded from
  * steamgears-autopilot.php.
@@ -346,7 +346,7 @@ class SGAP_Studio {
 
     public static function page(): void {
         SGAP_Admin::open('Content Studio', 'SEO articles, guides and product texts as drafts, keyword research, and SEO fixes for existing pages.');
-        $ai_ok = SGAP_Settings::get('ai_api_key') !== '' && SGAP_AI::model() !== '';
+        $ai_ok = SGAP_AI::api_key() !== '' && SGAP_AI::model() !== '';
         echo '<div class="sgap-pills">' . SGAP_UI::pill('Writer: ' . SGAP_AI::provider_name() . ' · ' . (SGAP_AI::model() ?: 'no model picked'), $ai_ok ? 'ok' : 'bad')
             . SGAP_UI::pill('Keyword research: ' . (SGAP_Settings::get('serpapi_key') !== '' ? 'SerpApi on' : 'off – add a SerpApi key'), SGAP_Settings::get('serpapi_key') !== '' ? 'ok' : 'warn') . '</div>';
         $recent = get_posts(['post_type' => array_values(array_filter(['post', 'page', 'product'], 'post_type_exists')), 'post_status' => ['publish', 'draft'], 'posts_per_page' => 60, 'orderby' => 'modified', 'no_found_rows' => true]);

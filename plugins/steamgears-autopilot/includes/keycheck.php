@@ -10,7 +10,7 @@ if (!defined('ABSPATH')) exit;
 
 class SGAP_KeyCheck {
     /** Saving any of these settings triggers a check. */
-    const WATCH = ['publer_api_key', 'publer_workspace_id', 'channels', 'ai_api_key', 'ai_model', 'ai_provider', 'mwapi_api_key', 'mwapi_model'];
+    const WATCH = ['publer_api_key', 'publer_workspace_id', 'channels', 'mwapi_api_key', 'mwapi_model'];
     const PENDING = 'sgap_keycheck_pending';
     const RESULT = 'sgap_key_status';
 
@@ -117,79 +117,6 @@ class SGAP_KeyCheck {
 
     /** @return array{ok: ?bool, message: string} ok is null when no key is saved. */
     public static function check_ai(): array {
-        if (SGAP_AI::provider() === 'mwapi' && class_exists('SGAP_MWAPI')) {
-            return SGAP_MWAPI::check();
-        }
-        $key = SGAP_AI::api_key();
-        if ($key === '') {
-            return ['ok' => null, 'message' => 'No OpenRouter key saved.'];
-        }
-        return self::check_openrouter($key);
+        return SGAP_MWAPI::check();
     }
-
-    /**
-     * OpenRouter answers `/models` without a key, so asking it would call every key valid. The
-     * key is therefore proven with a one-token chat request to the chosen model — and when no
-     * model is chosen the answer says that instead of spending a request on a guess.
-     */
-    private static function check_openrouter(string $key): array {
-        $who = 'OpenRouter';
-        // The same cleaning the real call gets: a header value with a line break or a zero-width
-        // character is dropped by the transport, and the gateway then answers "no Authorization".
-        $key = SGAP_AI::bearer($key);
-        $model = SGAP_AI::model();
-        if ($key === '') {
-            return ['ok' => false, 'message' => $who . ': no key saved.'];
-        }
-        // Shape before request. OpenRouter keys start with sk-or-. Anything else — a key for another
-        // service, a pasted curl command, a masked value — comes back as 401 "Missing Authentication header",
-        // which reads as "your key was rejected" when the truth is "that is not the key".
-        if (!str_starts_with($key, 'sk-or-')) {
-            $odd = preg_match('/[\s$"\'`]/', $key) === 1 ? ' and it contains a space, a quote or a command character' : '';
-            return ['ok' => false, 'message' => $who . ': the saved value is not an OpenRouter key. OpenRouter keys start with sk-or-v1-; this value is ' . strlen($key) . ' characters' . $odd . '. Save the key alone from openrouter.ai/keys.'];
-        }
-        if ($model === '') {
-            return ['ok' => false, 'message' => $who . ' key saved, but pick a model under Settings → AI — OpenRouter has no default model.'];
-        }
-        $response = SGAP_AI::openrouter_post($key, [
-            'model' => $model,
-            'max_tokens' => 1,
-            'messages' => [['role' => 'user', 'content' => 'ping']]
-        ], 30);
-        if (is_wp_error($response)) {
-            return ['ok' => false, 'message' => 'Could not reach OpenRouter: ' . $response->get_error_message()];
-        }
-        $code = (int) wp_remote_retrieve_response_code($response);
-        $body = json_decode((string) wp_remote_retrieve_body($response), true);
-        $detail = is_array($body) ? (string) ($body['error']['message'] ?? $body['message'] ?? '') : '';
-        if ($code >= 200 && $code < 300) {
-            return ['ok' => true, 'message' => "{$who} key works, model {$model} answers."];
-        }
-        if ($code === 401 || $code === 403) {
-            if (stripos($detail, 'missing authentication header') !== false) {
-                // The request was built with `Authorization: Bearer …`, so the header either left
-                // without it or never arrived. WordPress runs every outgoing request through
-                // `http_request_args`; if that filter removes the header, name it instead of
-                // sending the owner back to openrouter.ai/keys for a key that is not the problem.
-                $strip = SGAP_AI::stripped_by($key);
-                if ($strip['stripped']) {
-                    $culprit = $strip['filters'] !== [] ? implode(', ', $strip['filters']) : 'a filter on http_request_args';
-                    return ['ok' => false, 'message' => $who . ' saw no Authorization header, and the request did carry one: ' . $culprit . ' removes it from every outgoing request before it leaves the site. Turn that filter (or its plugin) off and test again. The key was not the problem and was never sent.'];
-                }
-                return ['ok' => false, 'message' => $who . ' saw no usable Authorization header, and the saved key has the right shape (' . strlen($key) . ' characters, sk-or-). The header was built and survived this site\'s filters, so it is removed between the server and OpenRouter: ask the host whether an outgoing proxy strips Authorization, or test again from another network.'];
-            }
-            return ['ok' => false, 'message' => $who . ' refused the key' . ($detail !== '' ? ": {$detail}" : '.')];
-        }
-        if ($code === 402) {
-            return ['ok' => false, 'message' => "{$who} key works, but the account has no credit left. Add credits at openrouter.ai/credits."];
-        }
-        if ($code === 404 || ($code === 400 && stripos($detail, 'model') !== false)) {
-            return ['ok' => false, 'message' => "{$who} does not offer the model \"{$model}\". Pick one from the list under Settings → AI."];
-        }
-        if ($code === 429) {
-            return ['ok' => false, 'message' => "{$who} key works, but it is rate limited right now (HTTP 429); try again in a minute."];
-        }
-        return ['ok' => false, 'message' => "{$who} answered HTTP {$code}" . ($detail !== '' ? ": {$detail}" : '; try again later.')];
-    }
-
 }

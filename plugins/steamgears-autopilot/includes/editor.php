@@ -3,7 +3,7 @@
  * AI editor (7.83.0): a second opinion on every generated post before it may reach the queue.
  *
  * The quality gate (quality.php) checks rules: banned words, links, alt text, duplicates. It cannot
- * read. The editor does: one request per page to OpenRouter's free models judges all of the page's
+ * read. The editor does: one request per page to MWAPI's free models judges all of the page's
  * posts against the page they promote and scores each 0-10. Below MIN_SCORE the draft is rejected
  * with the reason. When no editor answers, Full auto does not queue the posts: they wait under
  * AI Drafts for a person, because "nobody checked it" is not the same as "it is fine".
@@ -15,12 +15,6 @@ if (!defined('ABSPATH')) {
 
 class SGAP_Editor {
     const MIN_SCORE = 7;
-    /**
-     * Free text models, in order; OpenRouter walks the list itself when one is busy. OpenRouter
-     * refuses more than 3 (measured live 12/11: "'models' array must have 3 items or fewer").
-     */
-    // 7.87.0: Super first. Ultra did not answer within 52 s on 14/11, while Super answered in about 20 s.
-    const MODELS = ['nvidia/nemotron-3.5-super-vl:free', 'nvidia/nemotron-3-ultra-550b-a55b:free', 'openrouter/free'];
     const MAX_MODELS = 3;
     /** 7.86.0: held drafts are asked again on the hourly job for this many days, then they wait for a person. */
     const RETRY_DAYS = 3;
@@ -40,10 +34,10 @@ class SGAP_Editor {
 
     /** @return string[] */
     public static function models(): array {
-        return array_slice(array_values(array_filter(array_map('strval', (array) apply_filters('sgap_editor_models', self::MODELS)))), 0, self::MAX_MODELS);
+        return array_slice(array_values(array_filter(array_map('strval', (array) apply_filters('sgap_editor_models', [SGAP_AI::model()])))), 0, self::MAX_MODELS);
     }
 
-    /** On when an OpenRouter key exists and the model list is not emptied by the filter. */
+    /** On when an MWAPI key exists and the model list is not emptied by the filter. */
     public static function enabled(): bool {
         return SGAP_AI::api_key() !== '' && self::models() !== [];
     }
@@ -69,12 +63,12 @@ class SGAP_Editor {
      */
     public static function review(array $posts, array $source): array {
         if (!self::enabled()) {
-            return ['ok' => false, 'error' => 'no OpenRouter key for the editor'];
+            return ['ok' => false, 'error' => 'MWAPI-nøgle eller tekstmodel mangler'];
         }
         $models = self::models();
         // The free models reason first: 1 200 tokens were all spent thinking (finish_reason=length,
         // measured live 12/11); 4 000 leaves room for the answer. Free models cost nothing per token.
-        $body = ['model' => $models[0], 'models' => $models, 'max_tokens' => 4000,
+        $body = ['model' => $models[0], 'max_tokens' => 4000,
             'messages' => [['role' => 'user', 'content' => self::prompt($posts, $source)]]];
         // 7.92.1: same path as the writer, so a short balance gets the one lower-max_tokens retry too.
         $decoded = SGAP_AI::chat_completions(SGAP_AI::api_key(), $body, 90, 'Editor');

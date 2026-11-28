@@ -398,7 +398,7 @@ class SGAP_Settings {
     ];
     /** Never echoed back to the browser; can be overridden by SGAP_<KEY> constants in wp-config.php. */
     const SECRET_KEYS = [
-        'publer_api_key','ai_api_key','mwapi_api_key','serpapi_key',
+        'publer_api_key','mwapi_api_key','serpapi_key',
         'telegram_bot_token',
         'merchant_feed_secret','bluesky_app_password','mastodon_token',
         'mcp_refresh_token',
@@ -410,7 +410,7 @@ class SGAP_Settings {
     /** Multi-line text settings, shown as a textarea. */
     const TEXTAREA_KEYS = ['blackout_ranges', 'banned_words', 'forum_intro'];
     const TEXT_KEYS = [
-        'publer_workspace_id','publer_pinterest_board','pinterest_board_id','channels','ai_model','mwapi_model','mwapi_image_model','content_language','rescue_hosts',
+        'publer_workspace_id','publer_pinterest_board','pinterest_board_id','channels','mwapi_model','mwapi_image_model','content_language','rescue_hosts',
         'telegram_chat_id',
         'alert_email','channel_caps',
         'blackout_ranges','banned_words','utm_campaign','bluesky_handle','mastodon_instance',
@@ -431,7 +431,6 @@ class SGAP_Settings {
         'pinterest_direct' => ['no' => 'No — keep publishing through Publer, read pins only', 'yes' => 'Yes — create pins directly with the Pinterest API'],
         'pinterest_token_source' => ['auto' => 'Automatic — use the WooCommerce connection when available', 'own' => 'Steamgears token — use the token saved under Keys'],
         'alert_mode' => ['immediate' => 'Immediate — one mail per failed post, plus one when the queue runs dry', 'daily' => 'Daily digest — one mail a day from the self-check', 'off' => 'Off — the dashboard still shows the problems'],
-        'ai_provider' => ['openrouter' => 'OpenRouter — the key under Keys → OpenRouter', 'mwapi' => 'MWAPI — the key under Keys → MWAPI'],
         'ai_profile' => ['assistant' => 'Autopilot assistant — drafts, queue and results', 'site_admin' => 'Site administration — full access, everything on the site', 'wp_seo_expert' => 'WordPress SEO expert — content and SEO, no ops']
     ];
 
@@ -439,7 +438,7 @@ class SGAP_Settings {
     const SECTIONS = [
         'General' => ['autopilot_enabled','full_auto_enabled','daily_cap','batch_size','quiet_start','quiet_end','blackout_ranges','quality_gate','banned_words','dupe_days','utm_campaign','command_center_url'],
         'Publer' => ['publish_mode','publer_api_key','publer_workspace_id','publer_pinterest_board','pinterest_client_id','instagram_user_id','instagram_graph_host','facebook_page_id','facebook_access_token','facebook_graph_version','facebook_direct','instagram_direct','pinterest_direct','pinterest_board_id','pinterest_token_source','channels','bluesky_handle','bluesky_app_password','mastodon_instance','mastodon_token','mastodon_limit','telegram_bot_token','telegram_chat_id'],
-        'AI' => ['ai_profile','ai_provider','ai_api_key','ai_model','mwapi_api_key','mwapi_model','mwapi_image_model','posts_per_day','site_about','site_voice','content_language','locale_source','locales','serpapi_key'],
+        'AI' => ['ai_profile','mwapi_api_key','mwapi_model','mwapi_image_model','posts_per_day','site_about','site_voice','content_language','locale_source','locales','serpapi_key'],
         'Economics' => ['labor_rate','monthly_budget','target_roi','winner_min_clicks','loser_min_clicks','repost_cooldown_days','repost_max'],
         'Evergreen' => ['evergreen_enabled','evergreen_after_days','evergreen_max_shares','evergreen_batch'],
         'Alerts and log' => ['alert_mode','alert_email','alert_dry_days','channel_caps','audit_keep_days'],
@@ -480,14 +479,11 @@ class SGAP_Settings {
         'publer_api_key' => 'API mode only. Publer → Settings → Access & Login → API Keys (Business plan). Scopes: posts, media, accounts.',
         'publer_workspace_id' => 'Shown by "Test Publer" on the dashboard once the API key is saved.',
         'publer_pinterest_board' => 'API mode: Pinterest board ID the pins go to. RSS mode: set a default board in Publer instead.',
-        'ai_model' => 'Required: OpenRouter has no default model, so pick one from its live list. A slug the list does not offer cannot be saved, so a retired model cannot be picked by mistake.',
         'posts_per_day' => 'How many site posts/products the AI writes social posts for each day.',
         'content_language' => 'Language of AI posts, articles and guides. Empty = the WordPress site language (da_DK = Danish).',
         'site_about' => 'One line on what this site is, used in every AI prompt, e.g. "a Danish guide to coffee at home: brewing methods, equipment and troubleshooting". Empty: the site tagline (on steamgears.eu the old steampunk text).',
         'site_voice' => 'The tone of voice for AI text, e.g. "friendly, knowledgeable and practical". Empty: a neutral default (on steamgears.eu the old Victorian voice).',
         'serpapi_key' => 'serpapi.com → Manage API key. Gives the article writer live Google data: People also ask, related searches, top results.',
-        'ai_api_key' => 'openrouter.ai/keys — the OpenRouter key. Paste it under Settings → Keys.',
-        'ai_provider' => 'Which AI service writes posts, articles and chat answers. OpenRouter uses the OpenRouter key and model; MWAPI uses the MWAPI key and the MWAPI text model below. Images use MWAPI when a MWAPI key and an image model are saved.',
         'mwapi_api_key' => 'api.mwapi.dev/keys — one OpenAI-compatible key for text and image models. Never shown again after saving here.',
         'mwapi_model' => 'The MWAPI text model used when the AI provider is MWAPI, an id from GET https://api.mwapi.dev/v1/models. Empty = not picked yet.',
         'mwapi_image_model' => 'The MWAPI image model for POST /v1/images/generations, an id from the same model list. Empty = no images until one is picked.',
@@ -616,7 +612,8 @@ class SGAP_Settings {
                     $key === 'command_center_url' => 'esc_url_raw',
                     // A model the provider does not offer is what broke the chat once: refuse it
                     // at the door, and let the owner pick one from the dropdown instead.
-                    $key === 'ai_model' => [__CLASS__, 'sanitize_model'],
+                    in_array($key, ['mwapi_model', 'mwapi_image_model'], true) =>
+                        static fn($value) => self::sanitize_model($value, $key),
                     // sanitize_text_field would flatten the newlines that separate the
                     // blackout ranges, leaving only the first range saved.
                     in_array($key, self::TEXTAREA_KEYS, true) => 'sanitize_textarea_field',
@@ -656,27 +653,16 @@ class SGAP_Settings {
         return SGAP_Locales::code((string) $value, SGAP_Locales::DEFAULT_SOURCE);
     }
 
-    /**
-     * Only a model OpenRouter actually lists may be stored; empty stays empty, because there is
-     * no default to fall back on. When the list cannot be read at all, the typed name is kept, so
-     * an endpoint that is briefly unreachable never blocks saving the rest of the form.
-     */
-    public static function sanitize_model($value): string {
+    /** Accept a catalog model, preserving the saved choice when the catalog is unavailable. */
+    public static function sanitize_model($value, string $key = 'mwapi_model'): string {
         $value = trim(sanitize_text_field((string) $value));
-        if ($value === '') {
-            return '';
-        }
-        $models = SGAP_AI::catalog();
-        if ($models === [] || in_array($value, $models, true)) {
+        $option = 'sgap_' . $key;
+        $previous = trim((string) get_option($option, ''));
+        if ($value === '' || $value === $previous || in_array($value, SGAP_AI::catalog(), true)) {
             return $value;
         }
-        $previous = trim((string) get_option('sgap_ai_model', ''));
         if (function_exists('add_settings_error')) {
-            add_settings_error('sgap_ai_model', 'sgap_model_unknown', sprintf(
-                '%s does not offer "%s", so the model was left unchanged. Pick one from the list.',
-                SGAP_AI::provider_name(),
-                $value
-            ));
+            add_settings_error($option, 'sgap_model_unknown', 'Vælg en MWAPI-model fra modelkataloget.');
         }
         return $previous;
     }
@@ -1704,7 +1690,7 @@ class SGAP_REST {
                 'bluesky_direct' => SGAP_Bluesky::enabled(),
                 'feeds' => SGAP_RSS::enabled() ? array_map([SGAP_RSS::class, 'url'], SGAP_Publer::channels()) : null,
                 'publer_configured' => SGAP_RSS::enabled() || SGAP_Publer::configured(),
-                'ai_configured' => SGAP_Settings::get('ai_api_key') !== '' && SGAP_AI::model() !== '',
+                'ai_configured' => SGAP_AI::api_key() !== '' && SGAP_AI::model() !== '',
                 'ai_model' => SGAP_AI::model(),
                 'sending_paused_because' => SGAP_Queue::blocked_reason() !== '' ? SGAP_Queue::blocked_message() : null,
                 'can_send_now' => SGAP_Queue::capacity(),

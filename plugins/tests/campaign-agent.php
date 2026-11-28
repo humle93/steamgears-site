@@ -11,8 +11,8 @@
 // ---- options and a published page to promote ----
 $opts['sgap_channels'] = 'facebook,instagram';
 $opts['sgap_ai_provider'] = 'aimlapi';
-$opts['sgap_ai_api_key'] = 'test-key';
-$opts['sgap_ai_model'] = 'anthropic/claude-opus-5.5';
+$opts['sgap_mwapi_api_key'] = 'test-key';
+$opts['sgap_mwapi_model'] = 'anthropic/claude-opus-5.5';
 $opts['sgap_quality_gate'] = 'off';
 $opts['sgap_utm_campaign'] = 'steamgears_premium_evergreen';
 $GLOBALS['post_by_id'][501] = new WP_Post([

@@ -1,5 +1,12 @@
 # Steamgears Autopilot (WordPress plugin)
 
+## MWAPI som AI-udbyder
+
+Gem MWAPI-nøglen under **Settings → Keys**, og åbn **Settings → AI**. Tryk **Indlæs modeller**, vælg tekstmodel og eventuelt billedmodel, og gem. Tekstmodellen bruges i chat, artikler, SEO, redaktøren og automatisering. Modellen skal understøtte funktionskald for at bruge chatværktøjerne. Vælg AI-profilen **Site administrator** for at få adgang til de registrerede administrationsværktøjer. WordPress-rettigheder og de eksisterende godkendelser gælder stadig.
+
+Tidligere OpenRouter-indstillinger bruges ikke. Brug **Indlæs modeller** igen, hvis dit modeludvalg ændres. Vælg en MWAPI-model med billedgenerering til billedfeltet.
+
+
 Source, roadmap and releases: [github.com/humle93/steamgears-site](https://github.com/humle93/steamgears-site)
 — the repository is private, so the link opens for the GitHub accounts the owner has given access. The plugin
 itself reads its updates from the same repository (`plugins/steamgears-autopilot` on `main`).

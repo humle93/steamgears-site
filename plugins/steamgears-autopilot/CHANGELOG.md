@@ -10,6 +10,15 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.98.1 — 2026-11-28
+
+### Tilføjet
+- **Indlæs modeller** henter MWAPI-kataloget i WordPress. Vælg tekstmodel og eventuelt billedmodel i to dropdowns.
+
+### Ændret
+- Chat, artikler, SEO og redaktør bruger MWAPI. Tidligere OpenRouter-nøgler og udbydervalg ignoreres.
+- Chatten bruger de eksisterende WordPress-værktøjer og kontrollerer fortsat deres rettigheder.
+
 ## 7.98.0 — 2026-11-28
 
 **Rettet: den anden AI-udbyder er MWAPI (api.mwapi.dev), ikke MuAPI (muapi.ai).**
@@ -126,6 +135,11 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 ### Målt
 - 1.627 smoke-checks lokalt på PHP 8.0 og 8.3, samt køtest i lokal WordPress/MariaDB med simulerede platformssvar. Indstillinger og opsætning er prøvet i Chromium på 320 og 1440 pixels.
 - Livepublicering er ikke prøvet: sitets Facebook- og Instagram-konti mangler direkte adgang, og Pinterest mangler board-adgang og board-id.
+
+## 7.92.2 — 2026-11-27
+
+### Rettet
+- Spring søgeord over, når WordPress allerede har indhold, der dækker dem. Ændringen blev udgivet i 7.93.2.
 
 ## 7.92.1 — 2026-11-27
 

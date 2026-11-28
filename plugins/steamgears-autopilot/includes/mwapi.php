@@ -19,7 +19,7 @@ class SGAP_MWAPI {
     const OPENAI_URL = 'https://api.mwapi.dev/v1';
     const CATALOG = 'sgap_ai_catalog_mwapi';
 
-    /** The saved key, cleaned the same way as the OpenRouter key. */
+    /** The saved key, cleaned the same way as the MWAPI key. */
     public static function api_key(): string {
         return SGAP_AI::bearer((string) SGAP_Settings::get('mwapi_api_key'));
     }
@@ -54,7 +54,7 @@ class SGAP_MWAPI {
         if ($key === '') {
             return new WP_Error('sgap_mwapi_key', 'No MWAPI key saved.');
         }
-        $response = wp_remote_get(self::OPENAI_URL . '/models', ['timeout' => 20, 'headers' => self::headers($key)]);
+        $response = wp_remote_get(self::OPENAI_URL . '/models', ['timeout' => 20, 'redirection' => 0, 'headers' => self::headers($key)]);
         if (is_wp_error($response)) {
             return $response;
         }
@@ -139,6 +139,7 @@ class SGAP_MWAPI {
         }
         $response = wp_remote_post(self::OPENAI_URL . '/images/generations', [
             'timeout' => 180,
+            'redirection' => 0,
             'headers' => self::headers($key),
             'body' => wp_json_encode([
                 'model' => $model,

@@ -14,7 +14,7 @@ add_filter('pre_http_request', function ($pre, $args, $url) use ($jpg) {
         if (!empty($args['filename'])) file_put_contents($args['filename'], $jpg);
         return $ok(empty($args['filename']) ? $jpg : '', 'image/jpeg');
     }
-    if ($url === 'https://openrouter.ai/api/v1/chat/completions') {
+    if ($url === 'https://api.mwapi.dev/v1/chat/completions') {
         $b = json_decode((string) $args['body'], true);
         $sys = (string) ($b['messages'][0]['content'] ?? '');
         $user = (string) ($b['messages'][1]['content'] ?? '');
@@ -30,7 +30,7 @@ add_filter('pre_http_request', function ($pre, $args, $url) use ($jpg) {
     return $pre;
 }, 5, 3);
 wp_set_current_user(1);
-foreach (['autopilot_enabled' => 'yes', 'full_auto_enabled' => 'no', 'ai_api_key' => 'sk-or-v1-fixture', 'ai_model' => 'vendor/model', 'publish_mode' => 'rss', 'channels' => 'facebook,instagram', 'quiet_start' => 0, 'quiet_end' => 0, 'auto_images' => 'yes', 'auto_seo' => 'yes', 'rescue_hosts' => 'cdn.example.test', 'serpapi_key' => '', 'daily_cap' => 50, 'batch_size' => 20] as $k => $v) update_option("sgap_$k", $v);
+foreach (['autopilot_enabled' => 'yes', 'full_auto_enabled' => 'no', 'mwapi_api_key' => 'sk-or-v1-fixture', 'mwapi_model' => 'vendor/model', 'publish_mode' => 'rss', 'channels' => 'facebook,instagram', 'quiet_start' => 0, 'quiet_end' => 0, 'auto_images' => 'yes', 'auto_seo' => 'yes', 'rescue_hosts' => 'cdn.example.test', 'serpapi_key' => '', 'daily_cap' => 50, 'batch_size' => 20] as $k => $v) update_option("sgap_$k", $v);
 global $wpdb;
 
 /* --- image rescue --- */
@@ -89,7 +89,7 @@ ta('weekly article: without Command Center keywords the topic comes from the AI'
 // 7.92: Command Center's keyword comes first; the AI planner is not asked when the list covers the week.
 $planner_calls = 0;
 add_filter('pre_http_request', function ($pre, $args, $url) use (&$planner_calls) {
-    if ($url === 'https://openrouter.ai/api/v1/chat/completions' && str_contains((string) $args['body'], 'plan SEO content')) $planner_calls++;
+    if ($url === 'https://api.mwapi.dev/v1/chat/completions' && str_contains((string) $args['body'], 'plan SEO content')) $planner_calls++;
     return $pre;
 }, 1, 3);
 // 7.93.2: the AI draft above already covers "steampunk wedding", so that phrase from Command Center is skipped.
