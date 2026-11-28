@@ -32,6 +32,16 @@ and how long each missing piece takes.
 
 ---
 
+## P27 — Autonomous AI Agent (2026-11-29)
+
+- [ ] Configurable 50-round default, hard ceiling 200; bounded execution and resumable jobs.
+- [ ] Per-user persistent conversation and project memory, context budget, export and deletion.
+- [ ] GitHub scoped credentials, repository allowlist, read tools and branch-only writes, commits and PRs; no secret or permission administration.
+- [ ] Mobile progress, cancellation, resume and explicit write controls.
+- [ ] Regression tests, security review, versioned ZIP and documentation; live verification separately.
+
+Acceptance: no silent loss of job state, no cross-user memory, no token exposure, no direct production deployment. Record verified progress in projektstatus.json; do not mark live checks complete without evidence.
+
 ## P25 — AI-teksterne følger sitet (28/11/2026, 7.96.0)
 
 **Mål:** pluginnet kører på tre sites (steamgears.eu, brygguiden.dk, warpstorm.online). Alle AI-prompter sagde "steamgears.eu, a steampunk shop" og "Write in English", så Kaffeguiden ville få engelske steampunk-opslag. `SGAP_Site` læser sitet i stedet.
