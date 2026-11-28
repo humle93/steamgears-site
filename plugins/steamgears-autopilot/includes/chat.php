@@ -148,6 +148,7 @@ class SGAP_Chat {
             $tools[self::unique_name($entry['short'], $tools)] = [$label, $schema, $entry['ability']];
         }
         $tools += self::meta_tools();
+        $tools['project-memory'] = ['Store or retrieve non-secret project decisions and task notes for the current administrator. Never store credentials.', ['type' => 'object', 'properties' => ['action' => ['type' => 'string', 'enum' => ['list', 'save', 'delete']], 'key' => ['type' => 'string'], 'value' => ['type' => 'string']], 'required' => ['action']], new SGAP_Chat_Runner([__CLASS__, 'memory'])];
         $filtered = apply_filters(self::TOOLS_FILTER, $tools);
         return is_array($filtered) ? self::normalise($filtered) : $tools;
     }
@@ -177,6 +178,29 @@ class SGAP_Chat {
                 new SGAP_Chat_Runner([__CLASS__, 'run_named'])
             ],
         ];
+    }
+
+    const MEMORY_META = 'sgap_chat_memory';
+
+    public static function memory($input = null): array {
+        if (!current_user_can('manage_options')) return ['error' => 'Forbidden'];
+        $input = is_array($input) ? $input : [];
+        $uid = get_current_user_id();
+        $items = get_user_meta($uid, self::MEMORY_META, true);
+        $items = is_array($items) ? $items : [];
+        $action = $input['action'] ?? 'list';
+        $key = sanitize_key((string) ($input['key'] ?? ''));
+        if ($action === 'save' && $key !== '') {
+            $value = sanitize_textarea_field((string) ($input['value'] ?? ''));
+            if (strlen($value) > 4000 || (!isset($items[$key]) && count($items) >= 100)) return ['error' => 'Memory limit'];
+            if (preg_match('/(?:password|secret|token|api[_ -]?key)/i', $key)) return ['error' => 'Do not store credentials'];
+            $items[$key] = $value;
+            update_user_meta($uid, self::MEMORY_META, $items);
+        } elseif ($action === 'delete' && $key !== '') {
+            unset($items[$key]);
+            update_user_meta($uid, self::MEMORY_META, $items);
+        }
+        return ['memory' => $items];
     }
 
     /** find-tools: keyword search across everything registered on the site. */
