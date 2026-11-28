@@ -398,7 +398,7 @@ class SGAP_Settings {
     ];
     /** Never echoed back to the browser; can be overridden by SGAP_<KEY> constants in wp-config.php. */
     const SECRET_KEYS = [
-        'publer_api_key','ai_api_key','serpapi_key',
+        'publer_api_key','ai_api_key','muapi_api_key','serpapi_key',
         'telegram_bot_token',
         'merchant_feed_secret','bluesky_app_password','mastodon_token',
         'mcp_refresh_token',
@@ -410,7 +410,7 @@ class SGAP_Settings {
     /** Multi-line text settings, shown as a textarea. */
     const TEXTAREA_KEYS = ['blackout_ranges', 'banned_words', 'forum_intro'];
     const TEXT_KEYS = [
-        'publer_workspace_id','publer_pinterest_board','pinterest_board_id','channels','ai_model','content_language','rescue_hosts',
+        'publer_workspace_id','publer_pinterest_board','pinterest_board_id','channels','ai_model','muapi_model','muapi_image_model','content_language','rescue_hosts',
         'telegram_chat_id',
         'alert_email','channel_caps',
         'blackout_ranges','banned_words','utm_campaign','bluesky_handle','mastodon_instance',
@@ -431,6 +431,7 @@ class SGAP_Settings {
         'pinterest_direct' => ['no' => 'No — keep publishing through Publer, read pins only', 'yes' => 'Yes — create pins directly with the Pinterest API'],
         'pinterest_token_source' => ['auto' => 'Automatic — use the WooCommerce connection when available', 'own' => 'Steamgears token — use the token saved under Keys'],
         'alert_mode' => ['immediate' => 'Immediate — one mail per failed post, plus one when the queue runs dry', 'daily' => 'Daily digest — one mail a day from the self-check', 'off' => 'Off — the dashboard still shows the problems'],
+        'ai_provider' => ['openrouter' => 'OpenRouter — the key under Keys → OpenRouter', 'muapi' => 'MuAPI — the key under Keys → MuAPI'],
         'ai_profile' => ['assistant' => 'Autopilot assistant — drafts, queue and results', 'site_admin' => 'Site administration — full access, everything on the site', 'wp_seo_expert' => 'WordPress SEO expert — content and SEO, no ops']
     ];
 
@@ -438,7 +439,7 @@ class SGAP_Settings {
     const SECTIONS = [
         'General' => ['autopilot_enabled','full_auto_enabled','daily_cap','batch_size','quiet_start','quiet_end','blackout_ranges','quality_gate','banned_words','dupe_days','utm_campaign','command_center_url'],
         'Publer' => ['publish_mode','publer_api_key','publer_workspace_id','publer_pinterest_board','pinterest_client_id','instagram_user_id','instagram_graph_host','facebook_page_id','facebook_access_token','facebook_graph_version','facebook_direct','instagram_direct','pinterest_direct','pinterest_board_id','pinterest_token_source','channels','bluesky_handle','bluesky_app_password','mastodon_instance','mastodon_token','mastodon_limit','telegram_bot_token','telegram_chat_id'],
-        'AI' => ['ai_profile','ai_api_key','ai_model','posts_per_day','site_about','site_voice','content_language','locale_source','locales','serpapi_key'],
+        'AI' => ['ai_profile','ai_provider','ai_api_key','ai_model','muapi_api_key','muapi_model','muapi_image_model','posts_per_day','site_about','site_voice','content_language','locale_source','locales','serpapi_key'],
         'Economics' => ['labor_rate','monthly_budget','target_roi','winner_min_clicks','loser_min_clicks','repost_cooldown_days','repost_max'],
         'Evergreen' => ['evergreen_enabled','evergreen_after_days','evergreen_max_shares','evergreen_batch'],
         'Alerts and log' => ['alert_mode','alert_email','alert_dry_days','channel_caps','audit_keep_days'],
@@ -485,7 +486,11 @@ class SGAP_Settings {
         'site_about' => 'One line on what this site is, used in every AI prompt, e.g. "a Danish guide to coffee at home: brewing methods, equipment and troubleshooting". Empty: the site tagline (on steamgears.eu the old steampunk text).',
         'site_voice' => 'The tone of voice for AI text, e.g. "friendly, knowledgeable and practical". Empty: a neutral default (on steamgears.eu the old Victorian voice).',
         'serpapi_key' => 'serpapi.com → Manage API key. Gives the article writer live Google data: People also ask, related searches, top results.',
-        'ai_api_key' => 'openrouter.ai/keys — the one AI key the plugin uses. Paste it under Settings → Keys.',
+        'ai_api_key' => 'openrouter.ai/keys — the OpenRouter key. Paste it under Settings → Keys.',
+        'ai_provider' => 'Which AI service writes posts, articles and chat answers. OpenRouter uses the OpenRouter key and model; MuAPI uses the MuAPI key and the MuAPI text model below. Images always use MuAPI when a MuAPI key is saved.',
+        'muapi_api_key' => 'muapi.ai → Dashboard → API Keys. One key for text models (OpenAI-compatible) and image models such as Flux. Shown only once when created; never shown again after saving here.',
+        'muapi_model' => 'The MuAPI text model used when the AI provider is MuAPI, e.g. an id from GET https://api.muapi.ai/v1/models?type=text. Empty = not picked yet.',
+        'muapi_image_model' => 'The MuAPI image model, e.g. flux-schnell (fast, default), flux-dev or midjourney. Empty = flux-schnell.',
         'channels' => 'Comma-separated. Instagram and Pinterest need a photo on every post; a post without one uses the page\'s featured image. Add bluesky to post there directly, without Publer — it needs the handle and an app password below, and is skipped (through Publer) until both are filled in.',
         'bluesky_handle' => 'Your Bluesky handle, e.g. steamgears.bsky.social. The @ is optional. Used together with an app password to post directly; an email address works too but the handle is what readers see.',
         'bluesky_app_password' => 'Bluesky → Settings → Privacy and security → App passwords (not the account password). Stays on this server: it is never shown again after saving, and an empty field keeps the stored value.',

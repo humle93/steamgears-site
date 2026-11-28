@@ -10,6 +10,21 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.97.0 — 2026-11-28
+
+**Tilføjet: MuAPI (muapi.ai) som anden AI-udbyder — én nøgle til tekst og billeder.**
+
+### Tilføjet
+- Nyt kort *MuAPI* under Indstillinger → Keys med `muapi_api_key` (hemmelig, kan også sættes som `SGAP_MUAPI_API_KEY` i wp-config.php). Nøgletesten læser kun saldoen (`GET /api/v1/account/balance`) og bruger ingen kreditter.
+- Ny indstilling *AI provider* (`ai_provider`: `openrouter`|`muapi`, standard `openrouter`). Med MuAPI går alle tekstkald (generator, Content Studio, chat) til MuAPIs OpenAI-kompatible `/v1/chat/completions` med `muapi_model`. OpenRouter-nøglen og -modellen røres ikke.
+- `SGAP_MuAPI::image()` og `image_to_media()` (ny `includes/muapi.php`): billeder via `POST /v1/images/generations` (standard `flux-schnell`, indstilling `muapi_image_model`), gemt direkte i mediebiblioteket.
+
+### Ændret
+- Fejltekster og nøgletjek siger nu den valgte udbyders navn i stedet for altid "OpenRouter".
+
+### Målt
+- Lavet først direkte på steamgears.eu som en server-version "7.95.0" (repoet var ikke tilgængeligt i den session), her flettet oven på repoets 7.95.0 og 7.96.0. `php -l` på alle filer og `php plugins/tests/smoke.php`. **Ikke målt:** et rigtigt kald mod MuAPI — der er endnu ingen nøgle.
+
 ## 7.96.0 — 2026-11-28
 
 **Rettet: AI-teksterne skrives til det site, pluginnet kører på, ikke til steamgears.eu.**

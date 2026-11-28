@@ -22,9 +22,9 @@ $p10_saved = $GLOBALS['opts'];
 p10_opts(['ai_provider' => 'aimlapi', 'ai_base_url' => 'https://wrong.example/v1']);
 check('p10: the provider is OpenRouter whatever an old saved value says', SGAP_AI::provider() === 'openrouter' && SGAP_AI::provider_name() === 'OpenRouter');
 check('p10: a typed base url cannot redirect the key', SGAP_AI::base_url() === 'https://openrouter.ai/api/v1');
-check('p10: no provider choice is registered any more',
-    !isset(SGAP_Settings::CHOICE_KEYS['ai_provider']) && !in_array('ai_provider', SGAP_Settings::TEXT_KEYS, true)
-    && !in_array('ai_provider', SGAP_Settings::SECTIONS['AI'], true) && !isset(SGAP_Settings::HELP['ai_provider']));
+// 7.97.0: the provider choice is back, but only OpenRouter or MuAPI (no AIMLAPI, no free base url).
+check('p10/7.97: the provider choice offers exactly OpenRouter and MuAPI',
+    array_keys(SGAP_Settings::CHOICE_KEYS['ai_provider'] ?? []) === ['openrouter', 'muapi'] && !in_array('ai_provider', SGAP_Settings::TEXT_KEYS, true));
 check('p10: no AI image key, image model or image settings are left',
     !in_array('image_api_key', SGAP_Settings::SECRET_KEYS, true) && !in_array('image_model', SGAP_Settings::TEXT_KEYS, true)
     && !in_array('openrouter_image_model', SGAP_Settings::TEXT_KEYS, true) && !class_exists('SGAP_Images')
@@ -36,8 +36,9 @@ check('p10: the setup wizard offers OpenRouter as the one AI provider',
     str_contains($p10_setup, 'Connect OpenRouter') && !str_contains($p10_setup, 'settings[ai_provider]'));
 check('p10: the old switch-to-OpenRouter module and its notice are gone',
     !class_exists('SGAP_OpenRouter_Move') && !is_file(__DIR__ . '/../steamgears-autopilot/includes/openrouter.php'));
-check('p10: the setup wizard no longer offers AIMLAPI or an image model',
-    !str_contains($p10_setup, 'AIMLAPI') && !str_contains($p10_setup, 'image_model') && !str_contains($p10_setup, 'image_api_key'));
+check('p10/7.97: the setup wizard offers no AIMLAPI, and the only image model is MuAPI\'s',
+    !str_contains($p10_setup, 'AIMLAPI') && !str_contains($p10_setup, 'image_api_key')
+    && !preg_match('/(?<!muapi_)image_model/', $p10_setup));
 
 // ---- one-click login to Command Center ----
 delete_option(SGAP_CC::LINK);

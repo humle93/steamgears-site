@@ -51,9 +51,11 @@ class SGAP_AI {
 
     /** One POST to OpenRouter's /chat/completions with the shared headers, undecoded. */
     public static function openrouter_post(string $key, array $body, int $timeout = 30) {
-        return wp_remote_post(self::OPENROUTER_URL . '/chat/completions', [
+        // 7.97.0: the same OpenAI-compatible call goes to MuAPI when that provider is chosen.
+        $muapi = self::provider() === 'muapi' && class_exists('SGAP_MuAPI');
+        return wp_remote_post(self::base_url() . '/chat/completions', [
             'timeout' => $timeout,
-            'headers' => self::openrouter_headers($key),
+            'headers' => $muapi ? SGAP_MuAPI::headers($key) : self::openrouter_headers($key),
             'body' => wp_json_encode($body)
         ]);
     }
@@ -115,11 +117,15 @@ class SGAP_AI {
      * wording cannot drift. There is only OpenRouter.
      */
     public static function provider(): string {
-        return 'openrouter';
+        // 7.97.0: MuAPI is the second choice, picked under Settings → AI.
+        return SGAP_Settings::get('ai_provider', 'openrouter') === 'muapi' ? 'muapi' : 'openrouter';
     }
 
     /** Model from Settings. Empty means nothing is picked yet — OpenRouter has no default. */
     public static function model(): string {
+        if (self::provider() === 'muapi' && class_exists('SGAP_MuAPI')) {
+            return SGAP_MuAPI::model();
+        }
         return trim((string) SGAP_Settings::get('ai_model'));
     }
 
@@ -181,15 +187,18 @@ class SGAP_AI {
      * gateway: the answer reads like a missing header instead of a rejected key.
      */
     public static function api_key(): string {
+        if (self::provider() === 'muapi' && class_exists('SGAP_MuAPI')) {
+            return SGAP_MuAPI::api_key();
+        }
         return self::bearer((string) SGAP_Settings::get('ai_api_key'));
     }
 
     public static function base_url(): string {
-        return self::OPENROUTER_URL;
+        return self::provider() === 'muapi' && class_exists('SGAP_MuAPI') ? SGAP_MuAPI::OPENAI_URL : self::OPENROUTER_URL;
     }
 
     public static function provider_name(): string {
-        return 'OpenRouter';
+        return self::provider() === 'muapi' ? 'MuAPI' : 'OpenRouter';
     }
 
     /** 7.96.0 (P25): the site comes from SGAP_Site (name, about, voice, language), so other sites get their own wording. */
@@ -310,7 +319,7 @@ class SGAP_AI {
     public static function generate(array $source, array $channels) {
         $key = self::api_key();
         if ($key === '') {
-            return new WP_Error('sgap_ai_key', 'Add your OpenRouter key under Settings → Keys.');
+            return new WP_Error('sgap_ai_key', 'Add your ' . self::provider_name() . ' key under Settings → Keys.');
         }
         $text = self::completion($key, self::prompt($source, $channels), count($channels));
         if (is_wp_error($text)) {
@@ -324,7 +333,7 @@ class SGAP_AI {
     private static function completion(string $key, string $prompt, int $channels = 0) {
         $model = self::model();
         if ($model === '') {
-            return new WP_Error('sgap_ai_model', 'Pick an OpenRouter model under Settings → AI.');
+            return new WP_Error('sgap_ai_model', 'Pick a ' . self::provider_name() . ' model under Settings → AI.');
         }
         $decoded = self::chat_completions($key, self::chat_body($model, $prompt, $channels), 120);
         if (is_wp_error($decoded)) {
@@ -370,6 +379,9 @@ class SGAP_AI {
      * @return array|WP_Error
      */
     public static function chat_completions(string $key, array $body, int $timeout = 120, string $who = 'OpenRouter') {
+        if ($who === 'OpenRouter') {
+            $who = self::provider_name();
+        }
         $decoded = self::decode(self::openrouter_post($key, $body, $timeout), $who);
         // 7.92.1: OpenRouter reserves credit for the whole max_tokens and, when the balance is
         // short, says how many it can afford (measured 26/11: 3600 asked, 3015 affordable, 4 pages
@@ -419,11 +431,11 @@ class SGAP_AI {
     public static function json_call(string $system, string $prompt, array $schema, int $max_tokens = 16000) {
         $key = self::api_key();
         if ($key === '') {
-            return new WP_Error('sgap_ai_key', 'Add your OpenRouter key under Settings → Keys.');
+            return new WP_Error('sgap_ai_key', 'Add your ' . self::provider_name() . ' key under Settings → Keys.');
         }
         $model = self::model();
         if ($model === '') {
-            return new WP_Error('sgap_ai_model', 'Pick an OpenRouter model under Settings → AI.');
+            return new WP_Error('sgap_ai_model', 'Pick a ' . self::provider_name() . ' model under Settings → AI.');
         }
         if (function_exists('set_time_limit')) {
             @set_time_limit(300);
