@@ -514,6 +514,15 @@
           "unit": "d",
           "verified": false,
           "note": "7.96.0: SGAP_Site (includes/site.php), porteret fra p18-flere-sites. Alle AI-prompter (generator, locales, editor, evergreen, studio, site-seo, automation, chat, profiles) bruger sitets domæne, navn, tagline, sprog (WordPress-locale, da_DK = Danish) og butik i stedet for fast steamgears.eu/English; steamgears.eu beholder den gamle tekst. Nye indstillinger site_about og site_voice; content_language tom = sitets sprog; status.site i /snapshot. 17 nye smoke-checks (plugins/tests/site.php), 1 699 PASS; Codex P2: locale_source følger AI-sproget / 0 FAIL. Rest 0,05 d = live-verifikation. IKKE målt: installeret på brygguiden.dk/warpstorm.online og en rigtig generering dér."
+        },
+        {
+          "id": "p26",
+          "name": "P26 — MuAPI som anden AI-udbyder (tekst + billeder)",
+          "done": 0.25,
+          "total": 0.3,
+          "unit": "d",
+          "verified": false,
+          "note": "7.97.0: SGAP_MuAPI (includes/muapi.php). Kort MuAPI under Keys (muapi_api_key, hemmelig; nøgletest læser kun saldoen), ai_provider = openrouter|muapi (standard openrouter), muapi_model til tekst via MuAPIs OpenAI-kompatible /v1/chat/completions, muapi_image_model (standard flux-schnell) til billeder gemt i mediebiblioteket. Først lavet direkte på steamgears.eu som server-»7.95.0« (repoet var ikke tilgængeligt), flettet oven på repoets 7.95.0/7.96.0 som 7.97.0. 6 nye smoke-checks + 2 p10-checks opdateret, 1 705 PASS / 0 FAIL. Rest 0,05 d = live-verifikation. IKKE målt: et rigtigt MuAPI-kald — ejeren har endnu ingen nøgle."
         }
       ],
       "total": 41.5,
@@ -4447,6 +4456,16 @@
       "after": 99.4,
       "delta": -0.2,
       "basis": "44,55 af 44,8 d (P0 4,65/4,65 · P1 14,45/14,45 · P2 4,75/4,75 · P3 2/2 · P0.7 1/1 · P0.7c 0,25/0,25 · P1.19 0,25/0,25 · P1.20 0,25/0,25 · P1.21 0,25/0,25 · P1.22 0,5/0,5 · P2.6 1,5/1,5 · P3.7 0,6/0,6 · P3.8 0,3/0,3 · P3.9 0,25/0,25 · P1.25 0,15/0,15 · P1.24 0,35/0,35 · P1.23 0,25/0,25 · P6 0,9/0,9 · P7 0,3/0,3 · P8 0,8/0,8 · P9 0,35/0,35 · P9.1 0,3/0,3 · P9.2 0,2/0,2 · P9.3 0,25/0,25 · P9.4 0,2/0,2 · P10 0,5/0,5 · P9.5 0,25/0,25 · P9.6 0,25/0,25 · P9.7 0,15/0,15 · P9.8 0,35/0,4 · P9.9 0,3/0,3 · P11 0,5/0,6 · P12 4/4 · P13 0,25/0,25 · P14 0,2/0,2 · P15 0,6/0,6 · P16 0,15/0,15 · P17 0,3/0,3 · P18 0,4/0,4 · P19 0,15/0,15 · P22 0,15/0,15 · P23 0,5/0,5 · P24 0,25/0,3 · P25 0,25/0,3)",
+      "scope_change": true
+    },
+    {
+      "date": "2026-11-28",
+      "project": "Steamgears Autopilot — plugin",
+      "module": "P26 (7.97.0) tilføjet: MuAPI som anden AI-udbyder; 0,05 d live-verifikation udestår (kræver ejerens MuAPI-nøgle).",
+      "before": 99.4,
+      "after": 99.3,
+      "delta": -0.1,
+      "basis": "44,8 af 45,1 d (P0 4,65/4,65 · P1 14,45/14,45 · P2 4,75/4,75 · P3 2/2 · P0.7 1/1 · P0.7c 0,25/0,25 · P1.19 0,25/0,25 · P1.20 0,25/0,25 · P1.21 0,25/0,25 · P1.22 0,5/0,5 · P2.6 1,5/1,5 · P3.7 0,6/0,6 · P3.8 0,3/0,3 · P3.9 0,25/0,25 · P1.25 0,15/0,15 · P1.24 0,35/0,35 · P1.23 0,25/0,25 · P6 0,9/0,9 · P7 0,3/0,3 · P8 0,8/0,8 · P9 0,35/0,35 · P9.1 0,3/0,3 · P9.2 0,2/0,2 · P9.3 0,25/0,25 · P9.4 0,2/0,2 · P10 0,5/0,5 · P9.5 0,25/0,25 · P9.6 0,25/0,25 · P9.7 0,15/0,15 · P9.8 0,35/0,4 · P9.9 0,3/0,3 · P11 0,5/0,6 · P12 4/4 · P13 0,25/0,25 · P14 0,2/0,2 · P15 0,6/0,6 · P16 0,15/0,15 · P17 0,3/0,3 · P18 0,4/0,4 · P19 0,15/0,15 · P22 0,15/0,15 · P23 0,5/0,5 · P24 0,25/0,3 · P25 0,25/0,3 · P26 0,25/0,3)",
       "scope_change": true
     }
   ]

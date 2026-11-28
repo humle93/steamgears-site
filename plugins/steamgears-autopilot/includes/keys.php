@@ -25,6 +25,7 @@ class SGAP_Keys {
      */
     const CACHE_MAP = [
         'ai_api_key' => ['sgap_ai_catalog_openrouter'],
+        'muapi_api_key' => ['sgap_ai_catalog_muapi'],
         'publer_api_key' => ['sgap_publer_accounts'],
         'publer_workspace_id' => ['sgap_publer_accounts'],
         'bluesky_app_password' => ['sgap_bluesky_session']
@@ -49,6 +50,19 @@ class SGAP_Keys {
             'links' => [['OpenRouter keys', 'https://openrouter.ai/keys'], ['OpenRouter models', 'https://openrouter.ai/models']],
             'hint' => 'openrouter.ai/keys → create a key and paste it here, then pick a model from the live list. A free model ends in :free.',
             'test' => 'ai'
+        ],
+        'muapi' => [
+            'title' => 'MuAPI',
+            'icon' => 'format-image',
+            'keys' => ['muapi_api_key'],
+            'extra' => ['ai_provider', 'muapi_model', 'muapi_image_model'],
+            'owner' => 'You — your own MuAPI account at muapi.ai, paid with your credits.',
+            'why' => 'Draws images (Flux, Midjourney and more), and can replace OpenRouter as the text AI when you pick MuAPI under AI provider.',
+            'body' => 'One key for image models and for text models through an OpenAI-compatible endpoint. The key test reads your balance and spends nothing.',
+            'links' => [['MuAPI API keys', 'https://muapi.ai/dashboard'], ['MuAPI docs', 'https://muapi.ai/docs/openai-compatible']],
+            'hint' => 'muapi.ai → Dashboard → API Keys → create a key and paste it here. It is shown only once when it is created.',
+            'optional' => true,
+            'test' => 'muapi'
         ],
         'publer' => [
             'title' => 'Publer',
