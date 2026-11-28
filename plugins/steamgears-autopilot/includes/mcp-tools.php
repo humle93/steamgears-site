@@ -396,7 +396,7 @@ class SGAP_MCP_Tools {
 
     /** True when an option name looks like a credential and must never be exposed. */
     public static function is_secret_option(string $name): bool {
-        return (bool) preg_match(self::SECRET_PATTERN, $name);
+        return strcasecmp($name, 'sgap_github_repositories') === 0 || (bool) preg_match(self::SECRET_PATTERN, $name);
     }
 
     /** True when update-option may write this option. */

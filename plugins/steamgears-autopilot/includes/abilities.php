@@ -235,7 +235,7 @@ class SGAP_Abilities {
         if (!function_exists('wp_register_ability')) {
             return;
         }
-        foreach (self::definitions() as $name => [$label, $description, $properties, $required, $execute, $readonly, $idempotent]) {
+        foreach (self::definitions() + SGAP_GitHub::definitions() as $name => [$label, $description, $properties, $required, $execute, $readonly, $idempotent]) {
             $args = [
                 'label' => $label,
                 'description' => $description,

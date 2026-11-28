@@ -32,7 +32,7 @@ function plugins_url($p='',$f=''){ return 'https://steamgears.eu/wp-content/plug
 function wp_enqueue_script($h,$src='',$d=[],$v=false,$f=false){ $GLOBALS['enqueued_scripts'][$h]=$src; }
 function wp_enqueue_style($h,$src='',$d=[],$v=false,$m='all'){ $GLOBALS['enqueued_styles'][$h]=$src; }
 function wp_localize_script($h,$name,$data){ $GLOBALS['localized'][$h][$name]=$data; }
-function current_user_can($c){ if(isset($GLOBALS['deny_caps']) && in_array($c,(array)$GLOBALS['deny_caps'],true)) return false; return true; } function get_current_user_id(){return 1;} function get_site_transient($k){return false;} function set_site_transient(...$a){} function wp_remote_get(...$a){if (($a[0] ?? '') === 'https://api.mwapi.dev/v1/models' && !empty($GLOBALS['http_queue'])) return wp_remote_post(...$a); return new WP_Error('offline','offline');} function wp_nonce_field_stub(){} function delete_option($k){$had=array_key_exists($k,$GLOBALS["opts"]); unset($GLOBALS["opts"][$k]); return $had;} function wp_json_encode($v){return json_encode($v);} function is_wp_error($v){return $v instanceof WP_Error;}
+function current_user_can($c){ if(isset($GLOBALS['deny_caps']) && in_array($c,(array)$GLOBALS['deny_caps'],true)) return false; return true; } function get_current_user_id(){return 1;} function get_site_transient($k){return false;} function set_site_transient(...$a){} function wp_remote_get(...$a){if ((($a[0] ?? '') === 'https://api.mwapi.dev/v1/models' || str_starts_with($a[0] ?? '', 'https://api.github.com/repos/')) && !empty($GLOBALS['http_queue'])) return wp_remote_post(...$a); return new WP_Error('offline','offline');} function wp_nonce_field_stub(){} function delete_option($k){$had=array_key_exists($k,$GLOBALS["opts"]); unset($GLOBALS["opts"][$k]); return $had;} function wp_json_encode($v){return json_encode($v);} function is_wp_error($v){return $v instanceof WP_Error;}
 function wp_strip_all_tags($s){return strip_tags((string)$s);} function attachment_url_to_postid($u){return (int)($GLOBALS['attachment_for'][$u]??0);} function get_post_meta($id,$k='',$s=false){return $GLOBALS['postmeta'][$id][$k]??'';} function url_to_postid($u){return (int)($GLOBALS['postid_for'][$u]??0);} function get_post_status($id){return (string)($GLOBALS['poststatus'][$id]??'publish');} function wp_get_attachment_metadata($id){return $GLOBALS['attachment_meta'][$id]??[];} function get_post_mime_type($id){return (string)($GLOBALS['attachment_mime'][$id]??'');} function wp_die($m=''){throw new RuntimeException((string)$m);} function check_admin_referer($a=''){return true;}
 $GLOBALS['abilities']=[]; $GLOBALS['ability_categories']=[];
 function wp_register_ability($n,$a=[]){ $GLOBALS['abilities'][$n]=$a; return true; } function wp_register_ability_category($s,$a=[]){ $GLOBALS['ability_categories'][$s]=$a; return true; }
@@ -995,6 +995,36 @@ $GLOBALS['http_calls']=[]; $GLOBALS['http_queue']=[sgap_http(429,['error'=>['mes
 $answer=SGAP_Chat::reply([], 'Hej');
 check('chat: a rate limit is reported, not retried on another model', $answer instanceof WP_Error && count($GLOBALS['http_calls'])===1 && get_option('sgap_mwapi_model')==='vendor/gone');
 check('chat: OpenRouter is the only endpoint ever called', array_values(array_unique(array_column($GLOBALS['http_calls'],0)))===['https://api.mwapi.dev/v1/chat/completions']);
+
+// A user can get past six distinct tools, then continue a paused exchange without a replay.
+$oldTurns = array_fill(0, 21, ['role'=>'assistant','content'=>'nyere besked']);
+array_unshift($oldTurns, ['role'=>'user','content'=>'Tidligere emne: abonnement uden rabat']);
+$context = SGAP_Chat_Memory::context($oldTurns, 'Tidligere beslutning: kun danske kladder');
+check('chat memory: older history and archived decisions go to the model', str_contains($context[0]['content'], 'abonnement uden rabat') && str_contains($context[0]['content'], 'kun danske kladder') && count($context) === 21);
+$make_call = static fn($n) => sgap_http(200, ['choices'=>[['message'=>['tool_calls'=>[
+    ['type'=>'function','id'=>'call-' . $n,'function'=>['name'=>'find-tools','arguments'=>json_encode(['query'=>'test-' . $n])]]
+]]]]]);
+$GLOBALS['http_calls'] = [];
+$GLOBALS['http_queue'] = array_map($make_call, range(1, 8));
+$GLOBALS['http_queue'][] = sgap_http(200, ['choices'=>[['message'=>['content'=>'Alle 8 runder færdige']]]]);
+$answer = SGAP_Chat::reply($oldTurns, 'Fortsæt med min opgave');
+check('chat: no six-round limit', ($answer['text'] ?? '') === 'Alle 8 runder færdige' && count($answer['tools']) === 8);
+$GLOBALS['http_queue'] = [$make_call(1), sgap_http(503, ['error'=>['message'=>'Busy']])];
+$answer = SGAP_Chat::reply([], 'Mit oprindelige spørgsmål');
+check('chat: provider interruption preserves the tool exchange', isset($answer['pending']) && count($answer['pending']['seen']) === 1);
+$GLOBALS['http_queue'] = [$make_call(1), sgap_http(200, ['choices'=>[['message'=>['content'=>'Fortsat fra sidste resultat']]]])];
+$resumed = SGAP_Chat::reply([], 'fortsæt', '', $answer['pending']);
+check('chat: resume reuses a result without running the same tool twice', ($resumed['text'] ?? '') === 'Fortsat fra sidste resultat' && count($resumed['tools']) === 1);
+$GLOBALS['opts']['sgap_github_repositories'] = 'example/site';
+$GLOBALS['opts']['sgap_github_read_token'] = 'fixture-token';
+$GLOBALS['http_calls'] = [];
+check('github: a repository outside the allowlist is rejected before HTTP', is_wp_error(SGAP_GitHub::read('ci','other/site')) && $GLOBALS['http_calls'] === []);
+$GLOBALS['http_queue'] = [sgap_http(200, ['workflow_runs'=>[['id'=>7,'name'=>'CI','conclusion'=>'success','extra'=>'hidden']]])];
+$github = SGAP_GitHub::read('ci','Example/Site');
+check('github: only safe CI metadata is returned over a fixed endpoint', $github['items'] === [['id'=>7,'name'=>'CI','conclusion'=>'success']]
+    && $GLOBALS['http_calls'][0][0] === 'https://api.github.com/repos/example/site/actions/runs?per_page=15'
+    && $GLOBALS['http_calls'][0][1]['redirection'] === 0);
+unset($GLOBALS['opts']['sgap_github_repositories'], $GLOBALS['opts']['sgap_github_read_token']);
 foreach($ai_keep as $k=>$v){ if($v===null){ unset($GLOBALS['opts'][$k]); } else { $GLOBALS['opts'][$k]=$v; } }
 
 // 7.85.0 — model-dropdown: kun det OpenRouter faktisk udbyder kan vælges, og et gemt navn

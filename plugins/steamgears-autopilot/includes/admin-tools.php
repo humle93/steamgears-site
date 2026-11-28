@@ -170,6 +170,10 @@ class SGAP_AdminTools {
     public static function update_settings($input) {
         $kinds = self::setting_kinds();
         $wanted = (array) ($input['settings'] ?? []);
+        // Only a human administrator can change the GitHub connection via Settings.
+        if (array_intersect(array_keys($wanted), ['github_read_token', 'github_repositories'])) {
+            return new WP_Error('sgap_github_settings', 'GitHub-forbindelsen ændres under Settings → Keys.');
+        }
         $unknown = array_values(array_diff(array_keys($wanted), array_keys($kinds)));
         if ($unknown) {
             return new WP_Error('sgap_unknown_setting', 'Unknown setting(s): ' . implode(', ', $unknown) . '. Use read-settings for the list.');

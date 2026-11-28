@@ -398,7 +398,7 @@ class SGAP_Settings {
     ];
     /** Never echoed back to the browser; can be overridden by SGAP_<KEY> constants in wp-config.php. */
     const SECRET_KEYS = [
-        'publer_api_key','mwapi_api_key','serpapi_key',
+        'publer_api_key','mwapi_api_key','serpapi_key','github_read_token',
         'telegram_bot_token',
         'merchant_feed_secret','bluesky_app_password','mastodon_token',
         'mcp_refresh_token',
@@ -411,7 +411,7 @@ class SGAP_Settings {
     const TEXTAREA_KEYS = ['blackout_ranges', 'banned_words', 'forum_intro'];
     const TEXT_KEYS = [
         'publer_workspace_id','publer_pinterest_board','pinterest_board_id','channels','mwapi_model','mwapi_image_model','content_language','rescue_hosts',
-        'telegram_chat_id',
+        'telegram_chat_id','github_repositories',
         'alert_email','channel_caps',
         'blackout_ranges','banned_words','utm_campaign','bluesky_handle','mastodon_instance',
         'pinterest_client_id','instagram_user_id','facebook_page_id',
