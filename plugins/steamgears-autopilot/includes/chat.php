@@ -10,8 +10,13 @@ if (!defined('ABSPATH')) exit;
 
 class SGAP_Chat {
     const META = 'sgap_chat_history';
-    const MAX_HISTORY = 40;
-    const MAX_ROUNDS = 6;
+    const MAX_HISTORY = 500;
+    const MAX_ROUNDS = 50;
+    const HARD_MAX_ROUNDS = 200;
+
+    public static function max_rounds(): int {
+        return max(1, min(self::HARD_MAX_ROUNDS, (int) apply_filters('sgap_chat_max_rounds', self::MAX_ROUNDS)));
+    }
     /** Tools handed to the model directly; the rest stay reachable through run-tool. */
     const MAX_BOUND = 80;
     /** Add or change chat tools from another plugin: add_filter('sgap_chat_tools', fn($tools) => $tools + [...]); */
@@ -422,7 +427,15 @@ class SGAP_Chat {
             return new WP_Error('sgap_ai_key', 'Tilføj din MWAPI-nøgle under Settings → Keys first.');
         }
         $turns = [];
-        foreach (array_slice($history, -20) as $turn) {
+        $context = [];
+        $remaining = 48000;
+        foreach (array_reverse(array_slice($history, -self::MAX_HISTORY)) as $turn) {
+            $bytes = strlen((string) ($turn['content'] ?? ''));
+            if ($bytes > $remaining) break;
+            $remaining -= $bytes;
+            $context[] = $turn;
+        }
+        foreach (array_reverse($context) as $turn) {
             if (in_array($turn['role'] ?? '', ['user', 'assistant'], true) && trim((string) ($turn['content'] ?? '')) !== '') {
                 $turns[] = ['role' => $turn['role'], 'content' => (string) $turn['content']];
             }
@@ -443,7 +456,9 @@ class SGAP_Chat {
             $specs[] = ['type' => 'function', 'function' => ['name' => $name, 'description' => $description, 'parameters' => $schema]];
         }
         $used = [];
-        for ($round = 0; $round < self::MAX_ROUNDS; $round++) {
+        $max_rounds = self::max_rounds();
+        $deadline = microtime(true) + 165;
+        for ($round = 0; $round < $max_rounds && microtime(true) < $deadline; $round++) {
             $model = SGAP_AI::model();
             if ($model === '') {
                 return new WP_Error('sgap_ai_model', 'Set an AI model in Settings for the OpenAI-compatible provider.');
@@ -483,7 +498,7 @@ class SGAP_Chat {
                 $messages[] = ['role' => 'tool', 'tool_call_id' => (string) ($call['id'] ?? ''), 'content' => self::run_tool($name, $args, $tools)];
             }
         }
-        return ['text' => 'I stopped after ' . self::MAX_ROUNDS . ' tool steps; ask me to continue.', 'tools' => $used];
+        return ['text' => 'Execution reached its round or time budget; completed tool calls: ' . count($used) . '. Ask me to continue.', 'tools' => $used];
     }
 
     /* ---- ajax ---- */
