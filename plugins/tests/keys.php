@@ -66,19 +66,19 @@ check('keys: a wp-config constant is reported as the source', SGAP_Keys::status(
     && str_contains(SGAP_Setup::field('serpapi_key'), 'wp-config.php'));
 
 // 5. The wizard only asks for the AI key when it is missing.
-$wiz_saved = $GLOBALS['opts']['sgap_ai_api_key'] ?? '';
-$GLOBALS['opts']['sgap_ai_api_key'] = 'saved-ai-key';
+$wiz_saved = $GLOBALS['opts']['sgap_mwapi_api_key'] ?? '';
+$GLOBALS['opts']['sgap_mwapi_api_key'] = 'saved-ai-key';
 ob_start();
 do_action('page_sgap-setup');
 $wiz = ob_get_clean();
-check('keys: the wizard stops asking once the AI key is saved', !str_contains($wiz, 'name="settings[ai_api_key]"')
+check('keys: the wizard stops asking once the AI key is saved', !str_contains($wiz, 'name="settings[mwapi_api_key]"')
     && str_contains($wiz, 'page=sgap-settings#keys'));
-$GLOBALS['opts']['sgap_ai_api_key'] = '';
+$GLOBALS['opts']['sgap_mwapi_api_key'] = '';
 ob_start();
 do_action('page_sgap-setup');
 $wiz2 = ob_get_clean();
-check('keys: the wizard still asks while the AI key is missing', str_contains($wiz2, 'name="settings[ai_api_key]"'));
-$GLOBALS['opts']['sgap_ai_api_key'] = $wiz_saved;
+check('keys: the wizard still asks while the AI key is missing', str_contains($wiz2, 'name="settings[mwapi_api_key]"'));
+$GLOBALS['opts']['sgap_mwapi_api_key'] = $wiz_saved;
 unset($GLOBALS['opts']['sgap_publer_api_key'], $GLOBALS['opts']['sgap_mastodon_instance']);
 
 // 6. Every card says whose account the key is and why it exists — and documentation() says the same.
@@ -137,8 +137,8 @@ check('keys: a write under a wp-config constant is not logged as a rotation', co
 unset($GLOBALS['opts']['sgap_serpapi_key']);
 
 // 8. A change clears what was cached from the old value, so a rotation cannot look like a dead key.
-SGAP_Settings::set('ai_api_key', 'AI-KEY-ROTATED');
-check('keys: changing the AI key clears the cached model list', SGAP_Keys::flushed() === ['sgap_ai_catalog_openrouter']);
+SGAP_Settings::set('mwapi_api_key', 'AI-KEY-ROTATED');
+check('keys: changing the AI key clears the cached model list', SGAP_Keys::flushed() === ['sgap_ai_catalog_mwapi']);
 SGAP_Settings::set('publer_api_key', 'PUBLER-ROTATED');
 check('keys: changing the Publer key clears the cached account list', SGAP_Keys::flushed() === ['sgap_publer_accounts']);
 ob_start();
@@ -148,7 +148,7 @@ check('keys: the card shows the rotation history without the key', str_contains(
     && str_contains($kh_hist, 'fingerprint') && !str_contains($kh_hist, 'AI-KEY-ROTATED') && !str_contains($kh_hist, 'PUBLER-ROTATED'));
 check('keys: the history is per card, not one global list', substr_count($kh_hist, 'sgap-key-history') >= 2);
 delete_option('sgap_key_changes');
-delete_option('sgap_ai_api_key');
+delete_option('sgap_mwapi_api_key');
 delete_option('sgap_publer_api_key');
 
 // 9. The screen is styled like a card grid, with the modern chrome around it.

@@ -4,7 +4,7 @@
  * once a day from WP-Cron. Posts land under AI Drafts for approval, or go
  * straight to the queue when Full Auto is on. Loaded from steamgears-autopilot.php.
  *
- * Since 7.85.0 there is exactly one AI provider: OpenRouter. One OpenAI-compatible
+ * Since 7.85.0 there is exactly one AI provider: MWAPI. One OpenAI-compatible
  * endpoint in front of hundreds of models from many providers, reached with one key.
  * There is no second provider, no backup and no free-model retry: a failure is reported
  * as it is instead of being hidden behind another service.
@@ -13,12 +13,6 @@
 if (!defined('ABSPATH')) exit;
 
 class SGAP_AI {
-    /**
-     * OpenRouter's fixed address. It is a constant, not a setting: a typo in a base URL
-     * cannot point the key at a different service.
-     */
-    const OPENROUTER_URL = 'https://openrouter.ai/api/v1';
-
     /**
      * A key as it has to look inside an `Authorization` header. A paste from a browser can carry
      * a line break, a non-breaking space or a zero-width character, and a header value holding one
@@ -35,27 +29,11 @@ class SGAP_AI {
         return (string) preg_replace('/[\x00-\x20\x7F]/', '', $clean);
     }
 
-    /**
-     * The headers of every OpenRouter call. One function, because the key test and the real
-     * request must send the same headers: a test that proves a header the real call never
-     * sends proves nothing.
-     */
-    public static function openrouter_headers(string $key): array {
-        return [
-            'Authorization' => 'Bearer ' . self::bearer($key),
-            'Content-Type' => 'application/json',
-            'HTTP-Referer' => home_url('/'),
-            'X-OpenRouter-Title' => 'Steamgears Autopilot'
-        ];
-    }
-
-    /** One POST to OpenRouter's /chat/completions with the shared headers, undecoded. */
-    public static function openrouter_post(string $key, array $body, int $timeout = 30) {
-        // 7.97.0: the same OpenAI-compatible call goes to MWAPI when that provider is chosen.
-        $mwapi = self::provider() === 'mwapi' && class_exists('SGAP_MWAPI');
+    private static function mwapi_post(string $key, array $body, int $timeout) {
         return wp_remote_post(self::base_url() . '/chat/completions', [
             'timeout' => $timeout,
-            'headers' => $mwapi ? SGAP_MWAPI::headers($key) : self::openrouter_headers($key),
+            'redirection' => 0,
+            'headers' => SGAP_MWAPI::headers($key),
             'body' => wp_json_encode($body)
         ]);
     }
@@ -65,13 +43,13 @@ class SGAP_AI {
      * WordPress passes the final arguments through `http_request_args`; applying that filter to a
      * copy of the request we just built shows what would actually be sent, and names the callbacks
      * that removed it — so the owner is told which filter to turn off instead of being sent to
-     * openrouter.ai/keys for a key that was never the problem.
+     * api.mwapi.dev/keys for a key that was never the problem.
      *
      * @return array{stripped: bool, filters: string[]}
      */
     public static function stripped_by(string $key): array {
-        $args = ['timeout' => 30, 'headers' => self::openrouter_headers($key), 'body' => '{}'];
-        $final = apply_filters('http_request_args', $args, self::OPENROUTER_URL . '/chat/completions');
+        $args = ['timeout' => 30, 'headers' => SGAP_MWAPI::headers($key), 'body' => '{}'];
+        $final = apply_filters('http_request_args', $args, self::base_url() . '/chat/completions');
         if (!is_array($final)) {
             // A filter replaced the arguments wholesale: not ours to judge, and not a header strip.
             return ['stripped' => false, 'filters' => []];
@@ -114,23 +92,20 @@ class SGAP_AI {
 
     /**
      * The provider name, kept as one function for the screens and the status tools so the
-     * wording cannot drift. There is only OpenRouter.
+     * wording cannot drift. There is only MWAPI.
      */
     public static function provider(): string {
         // 7.97.0: MWAPI is the second choice, picked under Settings → AI.
-        return SGAP_Settings::get('ai_provider', 'openrouter') === 'mwapi' ? 'mwapi' : 'openrouter';
+        return 'mwapi';
     }
 
-    /** Model from Settings. Empty means nothing is picked yet — OpenRouter has no default. */
+    /** Model from Settings. Empty means nothing is picked yet — MWAPI has no default. */
     public static function model(): string {
-        if (self::provider() === 'mwapi' && class_exists('SGAP_MWAPI')) {
-            return SGAP_MWAPI::model();
-        }
-        return trim((string) SGAP_Settings::get('ai_model'));
+        return SGAP_MWAPI::model();
     }
 
     /**
-     * The model ids OpenRouter lists right now, cached for 12 hours: the Settings dropdown and
+     * The model ids MWAPI lists right now, cached for 12 hours: the Settings dropdown and
      * the save-time check then cost at most one request per half-day. A site behind a proxy can
      * replace the list with the `sgap_ai_model_catalog` filter.
      * @return string[]
@@ -140,18 +115,11 @@ class SGAP_AI {
         if (is_array($supplied)) {
             return self::catalog_ids($supplied);
         }
-        $cached = get_site_transient('sgap_ai_catalog_openrouter');
-        if (!$fresh && is_array($cached)) {
-            return $cached;
-        }
-        $ids = self::fetch_catalog();
-        // A failure is cached briefly too, so an unreachable endpoint never slows the settings page.
-        set_site_transient('sgap_ai_catalog_openrouter', $ids, $ids !== [] ? 12 * HOUR_IN_SECONDS : 30 * MINUTE_IN_SECONDS);
-        return $ids;
+        return SGAP_MWAPI::catalog($fresh);
     }
 
     /**
-     * Model ids from a /models answer — OpenRouter uses data[].id, and a plain list is accepted
+     * Model ids from a /models answer — MWAPI uses data[].id, and a plain list is accepted
      * too. Deduped and sorted so hundreds of ids stay navigable in one dropdown.
      * @return string[]
      */
@@ -170,35 +138,16 @@ class SGAP_AI {
         return $ids;
     }
 
-    /** @return string[] Empty when OpenRouter cannot be asked (offline, or a refused answer). */
-    private static function fetch_catalog(): array {
-        // OpenRouter lists its catalogue without a key: the list is not the credential.
-        $response = wp_remote_get(self::OPENROUTER_URL . '/models', ['timeout' => 20]);
-        if (is_wp_error($response) || (int) wp_remote_retrieve_response_code($response) !== 200) {
-            return [];
-        }
-        $body = json_decode((string) wp_remote_retrieve_body($response), true);
-        return is_array($body) ? self::catalog_ids($body) : [];
-    }
-
-    /**
-     * The key, stripped of invisible characters. A key copied out of a browser can carry a
-     * leading space or a line break, and "Bearer sk-or-…\n" is not a bearer token to any
-     * gateway: the answer reads like a missing header instead of a rejected key.
-     */
     public static function api_key(): string {
-        if (self::provider() === 'mwapi' && class_exists('SGAP_MWAPI')) {
-            return SGAP_MWAPI::api_key();
-        }
-        return self::bearer((string) SGAP_Settings::get('ai_api_key'));
+        return SGAP_MWAPI::api_key();
     }
 
     public static function base_url(): string {
-        return self::provider() === 'mwapi' && class_exists('SGAP_MWAPI') ? SGAP_MWAPI::OPENAI_URL : self::OPENROUTER_URL;
+        return SGAP_MWAPI::OPENAI_URL;
     }
 
     public static function provider_name(): string {
-        return self::provider() === 'mwapi' ? 'MWAPI' : 'OpenRouter';
+        return 'MWAPI';
     }
 
     /** 7.96.0 (P25): the site comes from SGAP_Site (name, about, voice, language), so other sites get their own wording. */
@@ -348,7 +297,7 @@ class SGAP_AI {
 
     /**
      * Output tokens for one page: one short post per channel plus room for the JSON and
-     * a little thinking. OpenRouter reserves credit for the whole max_tokens up front, so
+     * a little thinking. MWAPI reserves credit for the whole max_tokens up front, so
      * a fixed 8000/16000 made a low balance refuse calls that needed a tenth of it.
      * 0 channels = the old ceiling (callers that do not know the count).
      */
@@ -373,23 +322,20 @@ class SGAP_AI {
     }
 
     /**
-     * The one path to OpenRouter. The answer is returned decoded; an error is returned as it
+     * The one path to MWAPI. The answer is returned decoded; an error is returned as it
      * came, with the status it carried — nothing is retried on another service and nothing is
      * hidden, because there is no second provider to hide behind.
      * @return array|WP_Error
      */
-    public static function chat_completions(string $key, array $body, int $timeout = 120, string $who = 'OpenRouter') {
-        if ($who === 'OpenRouter') {
-            $who = self::provider_name();
-        }
-        $decoded = self::decode(self::openrouter_post($key, $body, $timeout), $who);
-        // 7.92.1: OpenRouter reserves credit for the whole max_tokens and, when the balance is
+    public static function chat_completions(string $key, array $body, int $timeout = 120, string $who = 'MWAPI') {
+        $decoded = self::decode(self::mwapi_post($key, $body, $timeout), $who);
+        // 7.92.1: MWAPI reserves credit for the whole max_tokens and, when the balance is
         // short, says how many it can afford (measured 26/11: 3600 asked, 3015 affordable, 4 pages
         // lost although three short posts fit in far less). One retry at that number; never a loop.
         $afford = self::affordable_tokens($decoded, (int) ($body['max_tokens'] ?? 0));
         if ($afford > 0) {
             $body['max_tokens'] = $afford;
-            $decoded = self::decode(self::openrouter_post($key, $body, $timeout), $who);
+            $decoded = self::decode(self::mwapi_post($key, $body, $timeout), $who);
         }
         return $decoded;
     }
@@ -400,7 +346,7 @@ class SGAP_AI {
 
     /**
      * The max_tokens a retry may ask for, or 0 when there should be no retry: the error must be
-     * OpenRouter's "can only afford N", and N must be below what was asked, at least 1 000 and at
+     * MWAPI's "can only afford N", and N must be below what was asked, at least 1 000 and at
      * least 60 % of it. 97 % of N is used, so a balance that moved a little does not refuse again.
      * @param array|WP_Error $decoded
      */
@@ -419,12 +365,12 @@ class SGAP_AI {
     }
 
     /** Kept as the name the chat loop and the tests already use. */
-    public static function chat_call(string $key, array $body, int $timeout = 120, string $who = 'OpenRouter') {
+    public static function chat_call(string $key, array $body, int $timeout = 120, string $who = 'MWAPI') {
         return self::chat_completions($key, $body, $timeout, $who);
     }
 
     /**
-     * One structured request to OpenRouter: JSON mode plus the schema in the instructions.
+     * One structured request to MWAPI: JSON mode plus the schema in the instructions.
      * Used by the Content Studio and the other writers.
      * @return array|WP_Error
      */

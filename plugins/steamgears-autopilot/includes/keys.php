@@ -2,7 +2,7 @@
 /**
  * The one place keys are pasted.
  *
- * Every secret the plugin uses — the OpenRouter key, Publer, SerpApi, Bluesky,
+ * Every secret the plugin uses — the MWAPI key, Publer, SerpApi, Bluesky,
  * Mastodon, Telegram, the merchant feed and the MCP token — lives on this single screen, one
  * card per service. Nothing else in the plugin renders a key field, so the owner never has to
  * guess which tab a credential was on.
@@ -24,7 +24,6 @@ class SGAP_Keys {
      * session fetched with the old key would otherwise answer 401 until it expired on its own.
      */
     const CACHE_MAP = [
-        'ai_api_key' => ['sgap_ai_catalog_openrouter'],
         'mwapi_api_key' => ['sgap_ai_catalog_mwapi'],
         'publer_api_key' => ['sgap_publer_accounts'],
         'publer_workspace_id' => ['sgap_publer_accounts'],
@@ -39,29 +38,15 @@ class SGAP_Keys {
      * must cover SGAP_Settings::SECRET_KEYS exactly once (checked by plugins/tests/keys.php).
      */
     const PROVIDERS = [
-        'ai' => [
-            'title' => 'OpenRouter',
-            'icon' => 'superhero-alt',
-            'keys' => ['ai_api_key'],
-            'extra' => ['ai_model'],
-            'owner' => 'You — your own OpenRouter account, paid by you.',
-            'why' => 'Without it nothing writes: no posts, no articles and no answers in the chat.',
-            'body' => 'One key in front of hundreds of models from many providers, behind one bill. Pick the model in this same card; OpenRouter has no default, so a model is required too.',
-            'links' => [['OpenRouter keys', 'https://openrouter.ai/keys'], ['OpenRouter models', 'https://openrouter.ai/models']],
-            'hint' => 'openrouter.ai/keys → create a key and paste it here, then pick a model from the live list. A free model ends in :free.',
-            'test' => 'ai'
-        ],
         'mwapi' => [
             'title' => 'MWAPI',
             'icon' => 'cloud',
             'keys' => ['mwapi_api_key'],
-            'extra' => ['ai_provider', 'mwapi_model', 'mwapi_image_model'],
             'owner' => 'You — your own MWAPI account at api.mwapi.dev, paid with your balance there.',
-            'why' => 'A second AI gateway: can replace OpenRouter as the text AI when you pick MWAPI under AI provider, and can draw images.',
+            'why' => 'Leverer AI til chat, artikler, SEO og billeder.',
             'body' => 'One OpenAI-compatible key (api.mwapi.dev/v1) for chat, Claude-style messages and images. The key test only lists the models and spends nothing.',
             'links' => [['MWAPI API keys', 'https://api.mwapi.dev/keys'], ['MWAPI docs', 'https://api.mwapi.dev/docs']],
             'hint' => 'api.mwapi.dev/keys → create a key and paste it here, then pick a text model from the list under Settings → AI.',
-            'optional' => true,
             'test' => 'mwapi'
         ],
         'publer' => [

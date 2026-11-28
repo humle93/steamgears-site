@@ -271,7 +271,7 @@ class SGAP_Abilities {
             'publish_mode' => SGAP_RSS::enabled() ? 'rss (Publer RSS feeds)' : 'api (Publer API)',
             'rss_feeds' => SGAP_RSS::enabled() ? array_map([SGAP_RSS::class, 'url'], SGAP_Publer::channels()) : null,
             'publer_configured' => SGAP_RSS::enabled() || SGAP_Publer::configured(),
-            'ai_configured' => SGAP_Settings::get('ai_api_key') !== '',
+            'ai_configured' => SGAP_AI::api_key() !== '',
             'ai_provider' => SGAP_AI::provider(),
             'ai_model' => SGAP_AI::model(),
             'key_test' => get_option(SGAP_KeyCheck::RESULT) ?: null,

@@ -38,7 +38,7 @@ if (!class_exists('SGAP_Fake_Product')) {
 }
 
 function sgap_woo_reset(): void {
-    foreach (['sgap_woo_proposals', 'sgap_printful_api_key', 'sgap_printful_store_id', 'sgap_woo_min_margin', 'sgap_ai_provider', 'sgap_ai_api_key', 'sgap_ai_model'] as $k) {
+    foreach (['sgap_woo_proposals', 'sgap_printful_api_key', 'sgap_printful_store_id', 'sgap_woo_min_margin', 'sgap_ai_provider', 'sgap_mwapi_api_key', 'sgap_mwapi_model'] as $k) {
         unset($GLOBALS['opts'][$k]);
     }
     unset($GLOBALS['postmeta'][7]);

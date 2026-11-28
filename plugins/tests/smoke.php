@@ -32,7 +32,7 @@ function plugins_url($p='',$f=''){ return 'https://steamgears.eu/wp-content/plug
 function wp_enqueue_script($h,$src='',$d=[],$v=false,$f=false){ $GLOBALS['enqueued_scripts'][$h]=$src; }
 function wp_enqueue_style($h,$src='',$d=[],$v=false,$m='all'){ $GLOBALS['enqueued_styles'][$h]=$src; }
 function wp_localize_script($h,$name,$data){ $GLOBALS['localized'][$h][$name]=$data; }
-function current_user_can($c){ if(isset($GLOBALS['deny_caps']) && in_array($c,(array)$GLOBALS['deny_caps'],true)) return false; return true; } function get_current_user_id(){return 1;} function get_site_transient($k){return false;} function set_site_transient(...$a){} function wp_remote_get(...$a){return new WP_Error('offline','offline');} function wp_nonce_field_stub(){} function delete_option($k){$had=array_key_exists($k,$GLOBALS["opts"]); unset($GLOBALS["opts"][$k]); return $had;} function wp_json_encode($v){return json_encode($v);} function is_wp_error($v){return $v instanceof WP_Error;}
+function current_user_can($c){ if(isset($GLOBALS['deny_caps']) && in_array($c,(array)$GLOBALS['deny_caps'],true)) return false; return true; } function get_current_user_id(){return 1;} function get_site_transient($k){return false;} function set_site_transient(...$a){} function wp_remote_get(...$a){if (($a[0] ?? '') === 'https://api.mwapi.dev/v1/models' && !empty($GLOBALS['http_queue'])) return wp_remote_post(...$a); return new WP_Error('offline','offline');} function wp_nonce_field_stub(){} function delete_option($k){$had=array_key_exists($k,$GLOBALS["opts"]); unset($GLOBALS["opts"][$k]); return $had;} function wp_json_encode($v){return json_encode($v);} function is_wp_error($v){return $v instanceof WP_Error;}
 function wp_strip_all_tags($s){return strip_tags((string)$s);} function attachment_url_to_postid($u){return (int)($GLOBALS['attachment_for'][$u]??0);} function get_post_meta($id,$k='',$s=false){return $GLOBALS['postmeta'][$id][$k]??'';} function url_to_postid($u){return (int)($GLOBALS['postid_for'][$u]??0);} function get_post_status($id){return (string)($GLOBALS['poststatus'][$id]??'publish');} function wp_get_attachment_metadata($id){return $GLOBALS['attachment_meta'][$id]??[];} function get_post_mime_type($id){return (string)($GLOBALS['attachment_mime'][$id]??'');} function wp_die($m=''){throw new RuntimeException((string)$m);} function check_admin_referer($a=''){return true;}
 $GLOBALS['abilities']=[]; $GLOBALS['ability_categories']=[];
 function wp_register_ability($n,$a=[]){ $GLOBALS['abilities'][$n]=$a; return true; } function wp_register_ability_category($s,$a=[]){ $GLOBALS['ability_categories'][$s]=$a; return true; }
@@ -92,7 +92,7 @@ class WP_Query {
 require __DIR__.'/../steamgears-autopilot/steamgears-autopilot.php';
 function check($name,$ok){ echo ($ok?'PASS ':'FAIL ')."$name\n"; if(!$ok) $GLOBALS['fail']=1; }
 do_action('init'); do_action('admin_init'); do_action('admin_menu');
-check('install: 10 tables', count($GLOBALS['ddl']??[])===10); check('install: publish log table', str_contains(implode("\n",$GLOBALS['ddl']??[]),'sgap_publish_log')); check('install: table list covers all ten', count(SGAP_Install::TABLES)===10 && in_array('sgap_publish_log',SGAP_Install::TABLES,true) && in_array('sgap_reddit_posts',SGAP_Install::TABLES,true)); check('install: cleanup cron', in_array('sgap_daily_cleanup',$GLOBALS['cron']??[])); check('install: /go/ rule + flush', ($GLOBALS['rules'][0]??'')==='^go/([0-9]+)/?$' && !empty($GLOBALS['flushed'])); check('install: secrets not autoloaded', isset($GLOBALS['noauto']['sgap_ai_api_key'])); check('version stored', $opts['sgap_version']===SGAP_VERSION);
+check('install: 10 tables', count($GLOBALS['ddl']??[])===10); check('install: publish log table', str_contains(implode("\n",$GLOBALS['ddl']??[]),'sgap_publish_log')); check('install: table list covers all ten', count(SGAP_Install::TABLES)===10 && in_array('sgap_publish_log',SGAP_Install::TABLES,true) && in_array('sgap_reddit_posts',SGAP_Install::TABLES,true)); check('install: cleanup cron', in_array('sgap_daily_cleanup',$GLOBALS['cron']??[])); check('install: /go/ rule + flush', ($GLOBALS['rules'][0]??'')==='^go/([0-9]+)/?$' && !empty($GLOBALS['flushed'])); check('install: secrets not autoloaded', isset($GLOBALS['noauto']['sgap_mwapi_api_key'])); check('version stored', $opts['sgap_version']===SGAP_VERSION);
 // P3.3 — AI-profiler: persona, værktøjsadgang og access all
 check('profiles: three profiles', count(SGAP_Profiles::all())===3 && isset(SGAP_Profiles::all()['site_admin'], SGAP_Profiles::all()['wp_seo_expert']));
 check('profiles: default is the limited assistant', SGAP_Profiles::id()==='assistant' && !SGAP_Profiles::is_full());
@@ -121,11 +121,11 @@ ob_start(); do_action('page_sgap-etsy'); $etsy_html=ob_get_clean();
 check('etsy: page says manual import', str_contains($etsy_html,'Manual import') && str_contains($etsy_html,'/etsy/orders'));
 check('etsy: dead credential keys rejected', SGAP_AdminTools::update_settings(['settings'=>['etsy_shop_id'=>'x']]) instanceof WP_Error);
 // secrets never echoed
-$opts['sgap_ai_api_key']='SECRET123'; ob_start(); do_action('page_sgap-settings'); $html=ob_get_clean();
+$opts['sgap_mwapi_api_key']='SECRET123'; ob_start(); do_action('page_sgap-settings'); $html=ob_get_clean();
 check('secret not in settings html', !str_contains($html,'SECRET123') && str_contains($html,'Saved'));
-$san=$settings['sgap_ai_api_key']['sanitize_callback'];
+$san=$settings['sgap_mwapi_api_key']['sanitize_callback'];
 check('empty secret keeps old', $san('')==='SECRET123'); check('new secret saved',$san('NEW')==='NEW');
-$_POST['sgap_clear']['ai_api_key']=1; check('clear secret', $san('')===''); unset($_POST['sgap_clear']);
+$_POST['sgap_clear']['mwapi_api_key']=1; check('clear secret', $san('')===''); unset($_POST['sgap_clear']);
 // Skrivevejene uden om formularen: nøgler må ikke autoloades, og et tomt felt må ikke slette dem.
 $img_before=get_option('sgap_serpapi_key','');
 SGAP_Settings::set('serpapi_key','IMGSECRET');
@@ -232,11 +232,11 @@ check('queue status queued retries and resets the row', is_array($r) && ($r['sta
 $wpdb->next=0; $r=SGAP_REST::queue_status(new WP_REST_Request(['id'=>999,'status'=>'queued'])); check('queue status queued unknown id 404', $r instanceof WP_Error && $r->data['status']===404);
 $wpdb->next=null;
 // Dashboard snapshot: one read-only call for an outside app (Command Center).
-update_option('sgap_ai_api_key','TOPSECRET');
+update_option('sgap_mwapi_api_key','TOPSECRET');
 $snap=SGAP_REST::snapshot(new WP_REST_Request(['days'=>30,'limit'=>5]));
 check('snapshot: every section present', is_array($snap) && isset($snap['generated_at'],$snap['site'],$snap['status'],$snap['counts'],$snap['results'],$snap['queue'],$snap['drafts'],$snap['settings'],$snap['missing_tables']));
 check('snapshot: reports the installed version', ($snap['version']??'')===SGAP_VERSION);
-check('snapshot: secrets only as set/not set', !str_contains(wp_json_encode($snap),'TOPSECRET') && ($snap['settings']['AI']['ai_api_key']['value']??'')==='set');
+check('snapshot: secrets only as set/not set', !str_contains(wp_json_encode($snap),'TOPSECRET') && ($snap['settings']['AI']['mwapi_api_key']['value']??'')==='set');
 check('snapshot: window echoes the requested days', ($snap['window']['days']??0)===30);
 check('snapshot: queue rows expose the duplicate fingerprint', array_key_exists('fingerprint', (array)($snap['queue'][0] ?? ['fingerprint'=>null])) || empty($snap['queue']));
 
@@ -266,36 +266,28 @@ $schema=SGAP_AI::schema(['facebook']);
 check('ai: schema is strict', $schema['additionalProperties']===false && $schema['properties']['posts']['items']['additionalProperties']===false && $schema['properties']['posts']['items']['properties']['channel']['enum']===['facebook']);
 // 7.85.0: OpenRouter er den eneste udbyder. Fast adresse, ingen opdigtet standardmodel og
 // ingen udbyder-specifikke felter i kroppen.
-update_option('sgap_ai_model',''); update_option('sgap_ai_api_key','sk-or-v1-fixture');
-check('openrouter: the provider is fixed and named', SGAP_AI::provider()==='openrouter' && SGAP_AI::provider_name()==='OpenRouter');
-check('openrouter: the address is fixed, so a typed base url cannot redirect the key', SGAP_AI::base_url()==='https://openrouter.ai/api/v1');
+update_option('sgap_mwapi_model',''); update_option('sgap_mwapi_api_key','sk-or-v1-fixture');
+check('openrouter: the provider is fixed and named', SGAP_AI::provider()==='mwapi' && SGAP_AI::provider_name()==='MWAPI');
+check('openrouter: the address is fixed, so a typed base url cannot redirect the key', SGAP_AI::base_url()==='https://api.mwapi.dev/v1');
 check('openrouter: there is no invented default model', SGAP_AI::model()==='');
 $cb=SGAP_AI::chat_body('vendor/model','x');
 check('openrouter: the chat body is JSON mode with no provider-specific effort', $cb['response_format']['type']==='json_object' && !isset($cb['reasoning_effort']));
 $GLOBALS['http_calls']=[];
 $json=SGAP_AI::json_call('sys','prompt',['type'=>'object']);
 check('openrouter: without a model the error says so and nothing is sent', $json instanceof WP_Error
-    && str_contains($json->get_error_message(),'OpenRouter model') && $GLOBALS['http_calls']===[]);
+    && str_contains($json->get_error_message(),'MWAPI model') && $GLOBALS['http_calls']===[]);
+$GLOBALS['http_queue']=[sgap_http(200,['data'=>[['id'=>'claude-sonnet-4-6']]])];
 $no_model=SGAP_KeyCheck::check_ai();
-check('openrouter: the key test asks for a model before spending a request', ($no_model['ok']??null)===false
-    && str_contains($no_model['message'],'pick a model') && $GLOBALS['http_calls']===[]);
-update_option('sgap_ai_model','anthropic/claude-sonnet-4.6');
-$GLOBALS['http_calls']=[]; $GLOBALS['http_queue']=[sgap_http(401,['error'=>['message'=>'User not found.']])];
+check('mwapi: valid key without a model asks for a choice', ($no_model['ok']??null)===false
+    && str_contains(strtolower($no_model['message']),'pick a mwapi'));
+update_option('sgap_mwapi_model','claude-sonnet-4-6');
+$GLOBALS['http_queue']=[sgap_http(401,['error'=>['message'=>'Unauthorized']])];
 $bad=SGAP_KeyCheck::check_ai();
-check('openrouter: a refused key is refused, with the api reason', ($bad['ok']??null)===false
-    && str_contains($bad['message'],'refused') && str_contains($bad['message'],'User not found'));
-$GLOBALS['http_queue']=[sgap_http(402,['error'=>['message'=>'Insufficient credits']])];
-$no_credit=SGAP_KeyCheck::check_ai();
-check('openrouter: an empty account is named as no credit', ($no_credit['ok']??null)===false && str_contains($no_credit['message'],'no credit'));
-$GLOBALS['http_queue']=[sgap_http(404,['error'=>['message'=>'No endpoints found for model']])];
-$gone=SGAP_KeyCheck::check_ai();
-check('openrouter: a model it does not offer says so', str_contains($gone['message'],'does not offer the model'));
-$GLOBALS['http_calls']=[]; $GLOBALS['http_queue']=[sgap_http(200,['choices'=>[['message'=>['content'=>''],'finish_reason'=>'length']]])];
+check('mwapi: a refused key is reported', ($bad['ok']??null)===false && str_contains($bad['message'],'refused'));
+$GLOBALS['http_calls']=[]; $GLOBALS['http_queue']=[sgap_http(200,['data'=>[['id'=>'claude-sonnet-4-6']]])];
 $ok=SGAP_KeyCheck::check_ai();
-check('openrouter: a working key passes with one token spent, on its own endpoint', ($ok['ok']??null)===true
-    && str_contains($ok['message'],'anthropic/claude-sonnet-4.6') && count($GLOBALS['http_calls'])===1
-    && $GLOBALS['http_calls'][0][0]==='https://openrouter.ai/api/v1/chat/completions');
-check('openrouter: there is no backup to test', !method_exists('SGAP_KeyCheck','check_fallback') && !method_exists('SGAP_AI','fallback_key'));
+check('mwapi: key check only lists models', ($ok['ok']??null)===true && count($GLOBALS['http_calls'])===1
+    && $GLOBALS['http_calls'][0][0]==='https://api.mwapi.dev/v1/models');
 $GLOBALS['http_queue']=[];
 check('ai: JSON inside a ```json fence is parsed', count(SGAP_AI::parse_posts("Here you go:\n```json\n{\"posts\":[{\"channel\":\"facebook\",\"text\":\"Hi\"}]}\n```",['facebook']))===1);
 check('rss: Publer gets a query-string feed URL (page caches skip it)', SGAP_RSS::url('facebook')==='https://steamgears.eu/?sgap_feed=facebook');
@@ -714,7 +706,7 @@ check('tools: call-ability still hands real input through', ($r['result'] ?? nul
 unset($GLOBALS['ability_objects']['test/no-schema']);
 check('tools: destructive tool is flagged', ($tools['steamgears-tools/trash-post']['meta']['annotations']['destructive']??false)===true);
 check('tools: read-only tools are flagged read-only', ($tools['steamgears-tools/site-info']['meta']['annotations']['readonly']??false)===true);
-check('tools: key options are never readable', SGAP_MCP_Tools::is_secret_option('rank_math_indexnow_key') && SGAP_MCP_Tools::is_secret_option('sgap_ai_api_key') && SGAP_MCP_Tools::is_secret_option('woocommerce_api_key'));
+check('tools: key options are never readable', SGAP_MCP_Tools::is_secret_option('rank_math_indexnow_key') && SGAP_MCP_Tools::is_secret_option('sgap_mwapi_api_key') && SGAP_MCP_Tools::is_secret_option('woocommerce_api_key'));
 check('tools: ordinary options stay readable', !SGAP_MCP_Tools::is_secret_option('blogdescription') && !SGAP_MCP_Tools::is_secret_option('permalink_structure'));
 check('tools: tagline is writable, siteurl is not', SGAP_MCP_Tools::is_writable_option('blogdescription') && !SGAP_MCP_Tools::is_writable_option('siteurl'));
 check('tools: reading a key option is refused', SGAP_MCP_Tools::get_option_tool(['name'=>'rank_math_indexnow_key']) instanceof WP_Error);
@@ -829,10 +821,10 @@ unset($GLOBALS['ability_objects']);
 
 // Chat-loopet: modellen skal kunne kalde et værktøj, få resultatet tilbage og bruge det
 // i næste runde. Der er ét wire-format: OpenRouters /chat/completions.
-$chat_keep=[]; foreach(['sgap_ai_provider','sgap_ai_model','sgap_ai_api_key'] as $k){ $chat_keep[$k]=$GLOBALS['opts'][$k]??null; }
+$chat_keep=[]; foreach(['sgap_ai_provider','sgap_mwapi_model','sgap_mwapi_api_key'] as $k){ $chat_keep[$k]=$GLOBALS['opts'][$k]??null; }
 $abilities_keep=$GLOBALS['ability_objects']??null;
 $GLOBALS['ability_objects']=['core/analyse'=>new SGAP_Fake_Ability('core/analyse',['category'=>'core','meta'=>['annotations'=>['readonly'=>true]]])];
-$GLOBALS['opts']['sgap_ai_provider']='aimlapi'; $GLOBALS['opts']['sgap_ai_model']='anthropic/claude-opus-5.5'; $GLOBALS['opts']['sgap_ai_api_key']='KEY';
+$GLOBALS['opts']['sgap_ai_provider']='aimlapi'; $GLOBALS['opts']['sgap_mwapi_model']='anthropic/claude-opus-5.5'; $GLOBALS['opts']['sgap_mwapi_api_key']='KEY';
 $GLOBALS['http_calls']=[];
 $GLOBALS['http_queue']=[
  sgap_http(200,['choices'=>[['message'=>['content'=>'','tool_calls'=>[['id'=>'call_1','type'=>'function','function'=>['name'=>'analyse','arguments'=>'{"topic":"corsets"}']]]],'finish_reason'=>'tool_calls']]]),
@@ -987,22 +979,22 @@ function sgap_http($code,$body){ return ['response'=>['code'=>$code],'body'=>is_
 
 // 7.85.0: der er hverken reserve eller model-reparation. En fejl rapporteres som den er,
 // efter præcis ét kald, og det gemte modelnavn røres ikke.
-$ai_keep=[]; foreach(['sgap_ai_model','sgap_ai_api_key'] as $k){ $ai_keep[$k]=$GLOBALS['opts'][$k]??null; }
-$GLOBALS['opts']['sgap_ai_api_key']='sk-or-v1-fixture'; $GLOBALS['opts']['sgap_ai_model']='vendor/gone';
+$ai_keep=[]; foreach(['sgap_mwapi_model','sgap_mwapi_api_key'] as $k){ $ai_keep[$k]=$GLOBALS['opts'][$k]??null; }
+$GLOBALS['opts']['sgap_mwapi_api_key']='sk-or-v1-fixture'; $GLOBALS['opts']['sgap_mwapi_model']='vendor/gone';
 $GLOBALS['http_calls']=[]; $GLOBALS['http_queue']=[sgap_http(404,['error'=>['message'=>'Model vendor/gone not found']])];
 $answer=SGAP_Chat::reply([], 'Hej');
 check('chat: a model error is reported as it is, after one call and with no retry', $answer instanceof WP_Error && str_contains($answer->get_error_message(),'not found') && count($GLOBALS['http_calls'])===1);
-check('chat: the stored model is left alone', get_option('sgap_ai_model')==='vendor/gone' && SGAP_AI::model()==='vendor/gone');
+check('chat: the stored model is left alone', get_option('sgap_mwapi_model')==='vendor/gone' && SGAP_AI::model()==='vendor/gone');
 $GLOBALS['http_calls']=[]; $GLOBALS['http_queue']=[sgap_http(401,['error'=>['message'=>'Incorrect API key provided']])];
 $answer=SGAP_Chat::reply([], 'Hej');
-check('chat: an auth error fails without a second call', $answer instanceof WP_Error && count($GLOBALS['http_calls'])===1 && get_option('sgap_ai_model')==='vendor/gone');
+check('chat: an auth error fails without a second call', $answer instanceof WP_Error && count($GLOBALS['http_calls'])===1 && get_option('sgap_mwapi_model')==='vendor/gone');
 $GLOBALS['http_calls']=[]; $GLOBALS['http_queue']=[];
 $answer=SGAP_Chat::reply([], 'Hej');
 check('chat: a network error fails without a second call', $answer instanceof WP_Error && count($GLOBALS['http_calls'])===1);
 $GLOBALS['http_calls']=[]; $GLOBALS['http_queue']=[sgap_http(429,['error'=>['message'=>'Rate limit exceeded']])];
 $answer=SGAP_Chat::reply([], 'Hej');
-check('chat: a rate limit is reported, not retried on another model', $answer instanceof WP_Error && count($GLOBALS['http_calls'])===1 && get_option('sgap_ai_model')==='vendor/gone');
-check('chat: OpenRouter is the only endpoint ever called', array_values(array_unique(array_column($GLOBALS['http_calls'],0)))===['https://openrouter.ai/api/v1/chat/completions']);
+check('chat: a rate limit is reported, not retried on another model', $answer instanceof WP_Error && count($GLOBALS['http_calls'])===1 && get_option('sgap_mwapi_model')==='vendor/gone');
+check('chat: OpenRouter is the only endpoint ever called', array_values(array_unique(array_column($GLOBALS['http_calls'],0)))===['https://api.mwapi.dev/v1/chat/completions']);
 foreach($ai_keep as $k=>$v){ if($v===null){ unset($GLOBALS['opts'][$k]); } else { $GLOBALS['opts'][$k]=$v; } }
 
 // 7.85.0 — model-dropdown: kun det OpenRouter faktisk udbyder kan vælges, og et gemt navn
@@ -1010,26 +1002,26 @@ foreach($ai_keep as $k=>$v){ if($v===null){ unset($GLOBALS['opts'][$k]); } else 
 if (!function_exists('add_settings_error')) { function add_settings_error($setting,$code,$message,$type='error'){ $GLOBALS['settings_errors'][]=[$setting,$code,$message,$type]; } }
 $GLOBALS['settings_errors']=[];
 $GLOBALS['filters']['sgap_ai_model_catalog']=fn($list)=>['openai/gpt-x','vendor/a','openai/gpt-x','vendor/b'];
-update_option('sgap_ai_model','');
+update_option('sgap_mwapi_model','');
 check('models: the catalogue dedupes, sorts and groups by vendor', SGAP_AI::catalog()===['openai/gpt-x','vendor/a','vendor/b'] && array_keys(SGAP_Setup::group_models(SGAP_AI::catalog()))===['openai','vendor']);
-$mf=SGAP_Setup::field('ai_model');
-check('models: the field is a grouped dropdown with an empty first option', str_contains($mf,'<select id="sgap_ai_model"') && str_contains($mf,'<optgroup label="vendor">') && substr_count($mf,'<option')===4 && str_contains($mf,'>Pick a model</option>'));
-update_option('sgap_ai_model','vendor/gone');
-check('models: a stored model that is gone is shown as retired, not hidden', str_contains(SGAP_Setup::field('ai_model'),'(not offered any more)'));
+$mf=SGAP_Setup::field('mwapi_model');
+check('models: the field is a grouped dropdown with an empty first option', str_contains($mf,'<select id="sgap_mwapi_model"') && str_contains($mf,'<optgroup label="vendor">') && substr_count($mf,'<option')===4 && str_contains($mf,'>Vælg en model</option>'));
+$GLOBALS['opts']['sgap_mwapi_model']='vendor/gone';
+check('models: a stored model that is gone is shown as retired, not hidden', str_contains(SGAP_Setup::field('mwapi_model'),'(ikke i kataloget)'));
 check('models: a listed model may be saved', SGAP_Settings::sanitize_model('vendor/a')==='vendor/a');
 check('models: an unlisted model is refused and the stored one kept', SGAP_Settings::sanitize_model('vendor/gone2')==='vendor/gone' && ($GLOBALS['settings_errors'][0][1]??'')==='sgap_model_unknown');
 // OpenRouter har ingen standardmodel: et tomt valg må ikke blive til et opdigtet navn.
-$model_san=$GLOBALS['settings']['sgap_ai_model']['sanitize_callback'] ?? null;
+$model_san=$GLOBALS['settings']['sgap_mwapi_model']['sanitize_callback'] ?? null;
 check('models: the save path is the registered sanitizer', is_callable($model_san));
 check('models: an empty choice stays empty, because there is no default', $model_san('')==='' && $model_san('vendor/b')==='vendor/b');
-update_option('sgap_ai_model','vendor/b');
-check('models: the stored model is the option the dropdown marks as selected', str_contains(SGAP_Setup::field('ai_model'),'<option value="vendor/b" selected'));
+update_option('sgap_mwapi_model','vendor/b');
+check('models: the stored model is the option the dropdown marks as selected', str_contains(SGAP_Setup::field('mwapi_model'),'<option value="vendor/b" selected'));
 ob_start(); do_action('page_sgap-settings'); $settings_html=ob_get_clean();
-check('models: the settings page renders the dropdown', str_contains($settings_html,'id="sgap_ai_model"') && str_contains($settings_html,'<optgroup label="vendor">'));
+check('models: the settings page renders the dropdown', str_contains($settings_html,'id="sgap_mwapi_model"') && str_contains($settings_html,'<optgroup label="vendor">'));
 unset($GLOBALS['filters']['sgap_ai_model_catalog']);
-update_option('sgap_ai_model','');
-check('models: without a catalogue the field is free text again', str_contains(SGAP_Setup::field('ai_model'),'type="text"') && !str_contains(SGAP_Setup::field('ai_model'),'<select'));
-check('models: without a catalogue the typed name is kept', SGAP_Settings::sanitize_model('some/custom')==='some/custom');
+update_option('sgap_mwapi_model','');
+check('models: without a catalogue refresh stays available', str_contains(SGAP_Setup::field('mwapi_model'),'<select') && str_contains(SGAP_Setup::field('mwapi_model'),'Indlæs modeller'));
+check('models: without a catalogue an unverified model is refused', SGAP_Settings::sanitize_model('some/custom')==='');
 
 // Punkt 4 mod den rigtige verden: kør med SGAP_LIVE_CATALOG=1, så hentes OpenRouters eget
 // katalog (uden nøgle) og hver eneste <option> sammenlignes med de id'er der faktisk udbydes.
@@ -1039,14 +1031,14 @@ if (($live_src = (string) getenv('SGAP_LIVE_CATALOG')) !== '') {
         $raw = (string) file_get_contents($live_src);
     } else {
         $ctx = stream_context_create(['http' => ['timeout' => 25, 'header' => "User-Agent: steamgears-smoke\r\n"]]);
-        $raw = @file_get_contents('https://openrouter.ai/api/v1/models', false, $ctx);
+        $raw = @file_get_contents('https://api.mwapi.dev/v1/models', false, $ctx);
     }
     $live_body = is_string($raw) ? json_decode($raw, true) : null;
     if (is_array($live_body)) {
         $live_ids = SGAP_AI::catalog_ids($live_body);
         $GLOBALS['filters']['sgap_ai_model_catalog'] = fn() => $live_ids;
-        $GLOBALS['opts']['sgap_ai_model'] = 'anthropic/claude-sonnet-4.6';
-        $live_html = SGAP_Setup::field('ai_model');
+        $GLOBALS['opts']['sgap_mwapi_model'] = 'anthropic/claude-sonnet-4.6';
+        $live_html = SGAP_Setup::field('mwapi_model');
         preg_match_all('/<option value="([^"]*)"/', $live_html, $om);
         $picked = array_values(array_diff($om[1], ['']));
         $expect = $live_ids;
@@ -1054,7 +1046,7 @@ if (($live_src = (string) getenv('SGAP_LIVE_CATALOG')) !== '') {
         check('live: OpenRouter lists a usable catalogue', count($live_ids) > 100);
         check('live: every dropdown option is a model OpenRouter offers (and no other)', $picked === $expect && count($om[1]) === count($live_ids) + 1);
         check('live: the dropdown starts with the empty Pick a model option', str_starts_with($live_html, '<select') && str_contains(substr($live_html, 0, strpos($live_html, '</option>') + 9), 'Pick a model'));
-        $GLOBALS['opts']['sgap_ai_model'] = '';
+        $GLOBALS['opts']['sgap_mwapi_model'] = '';
         unset($GLOBALS['filters']['sgap_ai_model_catalog']);
         echo 'LIVE: ' . count($live_ids) . " modeller fra OpenRouter, alle valgbare i dropdownen\n";
     } else {
@@ -1273,11 +1265,11 @@ $exp = SGAP_Locales::expand($row_l, 100, fn()=>'not a caption');
 check('locales: a non-caption answer is an error', $exp['items']===[] && str_contains($exp['errors'][0]['error'],'not a caption'));
 
 // AI-stien: alle kald gennem WordPress-HTTP-API'et, så den kan stubbes.
-$GLOBALS['opts']['sgap_ai_api_key']=''; $GLOBALS['opts']['sgap_ai_model']='vendor/model'; $GLOBALS['http_calls']=[];
+$GLOBALS['opts']['sgap_mwapi_api_key']=''; $GLOBALS['opts']['sgap_mwapi_model']='vendor/model'; $GLOBALS['http_calls']=[];
 $exp = SGAP_Locales::expand($row_l, 100);
-check('locales: a missing AI key is an error, not a PHP warning', $exp['items']===[] && count($exp['errors'])===2 && str_contains($exp['errors'][0]['error'],'OpenRouter key'));
+check('locales: a missing AI key is an error, not a PHP warning', $exp['items']===[] && count($exp['errors'])===2 && str_contains($exp['errors'][0]['error'],'MWAPI key'));
 check('locales: no HTTP call without a key', $GLOBALS['http_calls']===[]);
-$GLOBALS['opts']['sgap_ai_api_key']='k'; $GLOBALS['http_calls']=[];
+$GLOBALS['opts']['sgap_mwapi_api_key']='k'; $GLOBALS['http_calls']=[];
 $GLOBALS['http_queue']=[sgap_http(200,['choices'=>[['message'=>['content'=>'{"title":"Messingbrille","body":"Se skarp ud."}'],'finish_reason'=>'stop']]])];
 $t = SGAP_Locales::ai_translate($row_l,'da');
 check('locales: a translated caption is read from the model answer', is_array($t) && $t['title']==='Messingbrille' && $t['body']==='Se skarp ud.');
@@ -1334,7 +1326,7 @@ check('product link: the product lookup is guarded, so the route cannot fatal wi
 $GLOBALS['opts']['sgap_evergreen_enabled']='yes'; $GLOBALS['opts']['sgap_evergreen_after_days']=60;
 $GLOBALS['opts']['sgap_evergreen_max_shares']=3; $GLOBALS['opts']['sgap_evergreen_batch']=1;
 $GLOBALS['opts']['sgap_channels']='facebook,instagram,pinterest'; $GLOBALS['opts']['sgap_quality_gate']='off';
-$GLOBALS['opts']['sgap_ai_api_key']=''; $GLOBALS['opts']['sgap_ai_provider']='anthropic'; $GLOBALS['opts']['sgap_ai_model']='';
+$GLOBALS['opts']['sgap_mwapi_api_key']=''; $GLOBALS['opts']['sgap_ai_provider']='anthropic'; $GLOBALS['opts']['sgap_mwapi_model']='';
 $GLOBALS['postmeta']=[]; $GLOBALS['post_by_id']=[]; $GLOBALS['posts_result']=[]; $wpdb->row=null; $wpdb->next=null; $wpdb->log=[];
 $ev1=new WP_Post(['ID'=>501,'post_type'=>'post','post_status'=>'publish','post_title'=>'Brass Goggles Guide','post_content'=>'A long guide about brass goggles and how to wear them well.','post_excerpt'=>'']);
 $ev2=new WP_Post(['ID'=>502,'post_type'=>'post','post_status'=>'publish','post_title'=>'Corset Fitting Guide','post_content'=>'How a corset should fit, and what to do when it does not.','post_excerpt'=>'']);
@@ -1379,14 +1371,14 @@ check('evergreen: unmark removes the mark and the budget', !SGAP_Evergreen::stat
 
 // AI-stien: variationsprompten går gennem det konfigurerede AI-kald og kan stubbes.
 unset($GLOBALS['filters']['sgap_evergreen_variation']);
-SGAP_Evergreen::mark(502,['max'=>1]); $GLOBALS['opts']['sgap_ai_api_key']='k'; $wpdb->log=[]; $GLOBALS['http_calls']=[];
-$GLOBALS['opts']['sgap_ai_model']='vendor/model';
+SGAP_Evergreen::mark(502,['max'=>1]); $GLOBALS['opts']['sgap_mwapi_api_key']='k'; $wpdb->log=[]; $GLOBALS['http_calls']=[];
+$GLOBALS['opts']['sgap_mwapi_model']='vendor/model';
 $GLOBALS['http_queue']=[sgap_http(200,['choices'=>[['message'=>['content'=>json_encode(['title'=>'A second look at the corset','text'=>'The fit guide, revisited.','hashtags'=>['#corset'],'alt_text'=>'Corset on a mannequin'])],'finish_reason'=>'stop']]])];
 $ai=SGAP_Evergreen::queue_one(502);
 check('evergreen: the AI variation is one structured call', is_array($ai) && count($GLOBALS['http_calls'])===1);
 check('evergreen: the prompt asks for a new angle and forbids invented offers', str_contains((string)$GLOBALS['http_calls'][0][1]['body'],'genuinely different angle') && str_contains((string)$GLOBALS['http_calls'][0][1]['body'],'do not invent a discount'));
 check('evergreen: the AI answer is what reaches the queue', str_contains(implode("\n",$wpdb->log),'A second look at the corset') && str_contains(implode("\n",$wpdb->log),'#corset'));
-$GLOBALS['opts']['sgap_ai_api_key']='';
+$GLOBALS['opts']['sgap_mwapi_api_key']='';
 
 // P0.4: cron-honesty — Site Health-testen, rådgivningen og den præcise fix-linje.
 $GLOBALS['next_scheduled']=[];
@@ -1617,15 +1609,15 @@ SGAP_Engagement::$transport=null; $GLOBALS['rows']=[];
 /* ---------------- P1.24 → 7.85.0: there is no backup, only OpenRouter ---------------- */
 // 7.85.0 fjernede reserven og gratis-model-forsøget: OpenRouter er den eneste udbyder, så en
 // fejl rapporteres som den er, efter præcis ét kald. Alt går gennem de stubbede HTTP-kald.
-$fb_keep=[]; foreach(['sgap_ai_model','sgap_ai_api_key'] as $k){ $fb_keep[$k]=$GLOBALS['opts'][$k]??null; }
-update_option('sgap_ai_api_key','sk-or-v1-fixture'); update_option('sgap_ai_model','vendor/model');
+$fb_keep=[]; foreach(['sgap_mwapi_model','sgap_mwapi_api_key'] as $k){ $fb_keep[$k]=$GLOBALS['opts'][$k]??null; }
+update_option('sgap_mwapi_api_key','sk-or-v1-fixture'); update_option('sgap_mwapi_model','vendor/model');
 check('no backup: the fallback and free-retry API is gone',
     !method_exists('SGAP_AI','fallback_ready') && !method_exists('SGAP_AI','fallback_key') && !method_exists('SGAP_AI','fallback_model')
     && !method_exists('SGAP_AI','should_fallback') && !method_exists('SGAP_AI','free_retry') && !method_exists('SGAP_KeyCheck','check_fallback'));
 $GLOBALS['http_calls']=[]; $GLOBALS['http_queue']=[sgap_http(200,['choices'=>[['message'=>['content'=>'{"posts":[]}'],'finish_reason'=>'stop']]])];
 $fb_json=SGAP_AI::json_call('sys','prompt',['type'=>'object']);
 check('no backup: a working call is exactly one request to OpenRouter',
-    !is_wp_error($fb_json) && count($GLOBALS['http_calls'])===1 && $GLOBALS['http_calls'][0][0]==='https://openrouter.ai/api/v1/chat/completions');
+    !is_wp_error($fb_json) && count($GLOBALS['http_calls'])===1 && $GLOBALS['http_calls'][0][0]==='https://api.mwapi.dev/v1/chat/completions');
 $GLOBALS['http_calls']=[]; $GLOBALS['http_queue']=[sgap_http(402,['error'=>['message'=>'Insufficient credits']])];
 $fb_out=SGAP_AI::json_call('sys','prompt',['type'=>'object'],1200);
 check('no backup: no credit is one call and the provider error itself',
@@ -1640,101 +1632,31 @@ check('no backup: an empty 200 answer is an error, not a reason for another call
 check('no backup: no backup key, model or card is registered',
     !in_array('openrouter_api_key',SGAP_Settings::SECRET_KEYS,true) && !in_array('openrouter_model',SGAP_Settings::TEXT_KEYS,true)
     && !isset(SGAP_Settings::HELP['openrouter_api_key'],SGAP_Settings::HELP['openrouter_model'])
-    && !isset(SGAP_Keys::PROVIDERS['openrouter_backup']) && (SGAP_Keys::PROVIDERS['ai']['extra']??[])===['ai_model']
+    && !isset(SGAP_Keys::PROVIDERS['openrouter_backup']) && !isset(SGAP_Keys::PROVIDERS['ai'])
     && !isset(SGAP_Keys::CACHE_MAP['openrouter_api_key']));
 foreach ($fb_keep as $k=>$v) { if ($v===null) { unset($GLOBALS['opts'][$k]); } else { $GLOBALS['opts'][$k]=$v; } }
 $GLOBALS['http_queue']=[]; $GLOBALS['http_calls']=[];
 
-/* ---------------- P1.25: the key test names the real problem ---------------- */
-// Measured 10/11: OpenRouter answered 401 "Missing Authentication header" for a value that was not
-// an OpenRouter key at all. Both cases are pinned here, so the message can never again say
-// "refused" when the truth is "that is not the key" or "the header never arrived".
-update_option('sgap_ai_api_key',"  sk-or-v1-abcdef\n");
-check('key diagnosis: a pasted key is trimmed before it becomes a header',
-    SGAP_AI::api_key()==='sk-or-v1-abcdef' && SGAP_AI::api_key()===trim((string) get_option('sgap_ai_api_key')));
-update_option('sgap_ai_api_key','badb337-aimlapi-lookalike');
-$GLOBALS['http_calls']=[];
-$kd=SGAP_KeyCheck::check_ai();
-check('key diagnosis: a value without sk-or- is named before any request is spent',
-    $kd['ok']===false && str_contains($kd['message'],'not an OpenRouter key')
-    && str_contains($kd['message'],'characters') && count($GLOBALS['http_calls'])===0);
-update_option('sgap_ai_api_key','sk-or-v1-abc123');
-update_option('sgap_ai_model','anthropic/claude-sonnet-4.5');
-$GLOBALS['http_queue'][]=sgap_http(401,['error'=>['message'=>'Missing Authentication header']]);
-$kd=SGAP_KeyCheck::check_ai();
-check('key diagnosis: "missing authentication header" is reported as a header problem, not a refusal',
-    $kd['ok']===false && str_contains($kd['message'],'Authorization header')
-    && !str_contains($kd['message'],'refused the key'));
-$GLOBALS['http_queue'][]=sgap_http(200,['choices'=>[['message'=>['content'=>'pong']]]]);
-$kd=SGAP_KeyCheck::check_ai();
-check('key diagnosis: a well-shaped key still proves itself with one token', $kd['ok']===true
-    && str_contains($kd['message'],'OpenRouter key works'));
-update_option('sgap_ai_api_key','sk-or-v1-fixture');
-update_option('sgap_ai_model','vendor/model');
-// 7.70.1 — the outgoing request itself, not a sentence about it. `http_calls` holds the arguments
-// the plugin hands to WordPress' HTTP layer, so this is the request that leaves the site. A key
-// is never printed: each check looks at a header or a length, and the message is searched for the
-// fixture value to prove it does not leak.
-$auth_of = static function (array $args): string {
-    foreach ((array) ($args['headers'] ?? []) as $name => $value) {
-        if (strcasecmp((string) $name, 'Authorization') === 0) {
-            return (string) $value;
-        }
-    }
-    return '';
-};
-check('key request: whitespace, a line break and invisible characters are removed from the token',
-    SGAP_AI::bearer(" sk-or-v1-a\tb\r\nc\u{00A0}d\u{200B}e ") === 'sk-or-v1-abcde');
+/* ---------------- MWAPI authorization ---------------- */
 update_option('sgap_ai_provider', 'openrouter');
-update_option('sgap_ai_model', 'anthropic/claude-sonnet-4.5');
-update_option('sgap_ai_api_key', "sk-or-v1-abc\u{200B}123");
-$GLOBALS['http_calls'] = []; $GLOBALS['http_queue'] = [sgap_http(200, ['choices' => [['message' => ['content' => 'pong']]]])];
-$kd = SGAP_KeyCheck::check_ai();
-$sent = $GLOBALS['http_calls'][0][1] ?? [];
-check('key request: one POST to the fixed OpenRouter endpoint', count($GLOBALS['http_calls']) === 1
-    && ($GLOBALS['http_calls'][0][0] ?? '') === 'https://openrouter.ai/api/v1/chat/completions');
-check('key request: the request carries Authorization: Bearer with the saved key',
-    $auth_of($sent) === 'Bearer sk-or-v1-abc123');
-check('key request: the header value is one line of token characters only',
-    (bool) preg_match('/^Bearer [A-Za-z0-9._\-]+$/', $auth_of($sent)));
-check('key request: the test passes on that request and never echoes the key',
-    ($kd['ok'] ?? null) === true && !str_contains((string) $kd['message'], 'sk-or-v1-abc123'));
-check('key request: nothing filters the header away on a healthy site',
-    SGAP_AI::stripped_by('sk-or-v1-x') === ['stripped' => false, 'filters' => []]);
-// The production writers go through the same builder: a test that proves a header the real call
-// never sends would prove nothing.
-$GLOBALS['http_calls'] = []; $GLOBALS['http_queue'] = [sgap_http(200, ['choices' => [['message' => ['content' => 'ok']]]])];
-SGAP_AI::chat_completions('sk-or-v1 gen', ['model' => 'x'], 5);
-check('key request: the generator sends the same cleaned header',
-    $auth_of($GLOBALS['http_calls'][0][1] ?? []) === 'Bearer sk-or-v1gen');
-$GLOBALS['http_calls'] = []; $GLOBALS['http_queue'] = [sgap_http(200, ['choices' => [['message' => ['content' => 'ok']]]])];
-SGAP_AI::openrouter_post('sk-or-v1-parity', ['model' => 'x'], 5);
-check('key request: the tested request is byte-for-byte the production one',
-    $auth_of($GLOBALS['http_calls'][0][1] ?? []) === SGAP_AI::openrouter_headers('sk-or-v1-parity')['Authorization']
-    && ($GLOBALS['http_calls'][0][1]['headers']['X-OpenRouter-Title'] ?? '') === 'Steamgears Autopilot');
-// A security plugin that strips Authorization from every outgoing call is the other way the header
-// disappears after it was built. The check must name that filter, not blame the key.
-$GLOBALS['filters']['http_request_args'] = static function ($args, $url) {
-    $args['headers'] = array_diff_key((array) ($args['headers'] ?? []), ['Authorization' => 1]);
-    return $args;
-};
-check('key request: the stripping filter is detected', SGAP_AI::stripped_by('sk-or-v1-x')['stripped'] === true);
-$GLOBALS['http_queue'] = [sgap_http(401, ['error' => ['message' => 'Missing Authentication header']])];
-$kd = SGAP_KeyCheck::check_ai();
-check('key diagnosis: a filter that removes Authorization is named as the cause',
-    ($kd['ok'] ?? null) === false && str_contains((string) $kd['message'], 'http_request_args')
-    && str_contains((string) $kd['message'], 'not the problem')
-    && !str_contains((string) $kd['message'], 'sk-or-v1-abc123'));
-unset($GLOBALS['filters']['http_request_args']);
-// With no filter on the site the header is built and survives it, so the loss is outside the site.
-$GLOBALS['http_queue'] = [sgap_http(401, ['error' => ['message' => 'Missing Authentication header']])];
-$kd = SGAP_KeyCheck::check_ai();
-check('key diagnosis: without a stripping filter the message points outside the site',
-    ($kd['ok'] ?? null) === false && str_contains((string) $kd['message'], 'survived this site')
-    && !str_contains((string) $kd['message'], 'sk-or-v1-abc123'));
-update_option('sgap_ai_provider', 'aimlapi');
-update_option('sgap_ai_api_key', 'PRIMARY-KEY');
-update_option('sgap_openrouter_api_key', 'sk-or-backup');
+update_option('sgap_ai_api_key', 'unused-legacy-fixture');
+update_option('sgap_mwapi_model', 'vendor/model');
+update_option('sgap_mwapi_api_key', "key-abc\u{200B}123");
+$GLOBALS['http_calls'] = [];
+$GLOBALS['http_queue'] = [sgap_http(200, ['data' => [['id' => 'vendor/model']]])];
+$check = SGAP_KeyCheck::check_ai();
+check('mwapi: catalog request uses cleaned key, fixed address and no redirect',
+    count($GLOBALS['http_calls']) === 1 && $GLOBALS['http_calls'][0][0] === 'https://api.mwapi.dev/v1/models'
+    && $GLOBALS['http_calls'][0][1]['headers']['Authorization'] === 'Bearer key-abc123'
+    && $GLOBALS['http_calls'][0][1]['redirection'] === 0);
+check('mwapi: key check never returns the key', $check['ok'] === true && !str_contains($check['message'], 'key-abc123'));
+$GLOBALS['http_calls'] = [];
+$GLOBALS['http_queue'] = [sgap_http(200, ['choices' => [['message' => ['content' => 'ok']]]])];
+SGAP_AI::chat_completions(SGAP_AI::api_key(), ['model' => SGAP_AI::model()], 5);
+check('mwapi: legacy provider and key are ignored in real generation',
+    count($GLOBALS['http_calls']) === 1 && $GLOBALS['http_calls'][0][0] === 'https://api.mwapi.dev/v1/chat/completions'
+    && $GLOBALS['http_calls'][0][1]['headers']['Authorization'] === 'Bearer key-abc123');
+update_option('sgap_mwapi_api_key', 'PRIMARY-KEY');
 
 require __DIR__.'/roi.php';
 require __DIR__.'/pinterest.php';
@@ -1787,7 +1709,7 @@ $hp=implode("\n",SGAP_Auto::output_problems());
 check('7.80 health: a run that wrote drafts is not flagged, nothing parked', !str_contains($hp,'latest AI run') && !str_contains($hp,'switched off'));
 delete_option('sgap_last_generate'); $GLOBALS['rows']=[]; $wpdb->log=[];
 // --- 7.85.0: gratis-model-forsøget er væk; en kreditfejl rapporteres som den er ---
-update_option('sgap_ai_model','vendor/model'); update_option('sgap_ai_api_key','sk-or-v1-fixture');
+update_option('sgap_mwapi_model','vendor/model'); update_option('sgap_mwapi_api_key','sk-or-v1-fixture');
 check('7.85 no free retry: the API and the model list are gone',
     !method_exists('SGAP_AI','wants_free_retry') && !method_exists('SGAP_AI','free_retry') && !method_exists('SGAP_AI','free_models')
     && !defined('SGAP_AI::FREE_MODELS'));
@@ -1801,7 +1723,7 @@ $GLOBALS['opts']['sgap_channels']='facebook,bluesky'; $GLOBALS['rows']=[];
 update_option('sgap_last_generate',['at'=>'2026-11-13 06:00:00','sources'=>2,'drafts'=>4,'queued'=>4,'errors'=>[],'free'=>2,'free_model'=>'nvidia/nemotron-3-ultra-550b-a55b:free']);
 check('7.85 health: an old run report can no longer name a free model', !str_contains(implode("\n",SGAP_Auto::output_problems()),'free model'));
 delete_option('sgap_last_generate'); $GLOBALS['http_queue']=[]; $GLOBALS['http_calls']=[];
-update_option('sgap_ai_model',''); update_option('sgap_ai_api_key','');
+update_option('sgap_mwapi_model',''); update_option('sgap_mwapi_api_key','');
 // --- 7.82.0: prioriteter fra Command Center ---
 if (!function_exists('rest_ensure_response')) { function rest_ensure_response($d){ return new WP_REST_Response($d); } }
 $GLOBALS['postid_for']=['https://steamgears.eu/goggles/'=>501,'https://steamgears.eu/draft/'=>502,'https://steamgears.eu/hat/'=>503];
@@ -1843,9 +1765,9 @@ $ok=SGAP_Priorities::rest_save(new WP_REST_Request(['items'=>[['url'=>'https://s
 check('7.82 rest: saving answers with counts and status', $ok instanceof WP_REST_Response && $ok->data['saved']===1 && $ok->data['status']['active']===1);
 delete_option('sgap_cc_priorities'); $GLOBALS['posts_result']=[]; unset($GLOBALS['postid_for'],$GLOBALS['poststatus'][502]);
 // --- 7.83.0: AI-redaktør på sociale opslag ---
-update_option('sgap_ai_provider','openrouter'); update_option('sgap_ai_api_key','sk-or-v1-editor'); update_option('sgap_ai_model','anthropic/claude-haiku-5.5');
+update_option('sgap_ai_provider','openrouter'); update_option('sgap_mwapi_api_key','sk-or-v1-editor'); update_option('sgap_mwapi_model','anthropic/claude-haiku-5.5');
 $GLOBALS['opts']['sgap_channels']='facebook,instagram';
-check('7.83 editor: on with an OpenRouter key, free models only', SGAP_Editor::enabled() && !array_filter(SGAP_Editor::models(), fn($m)=>!str_ends_with($m,':free') && $m!=='openrouter/free'));
+check('7.83 editor: uses the selected MWAPI model', SGAP_Editor::enabled() && SGAP_Editor::models() === [SGAP_AI::model()]);
 $ed_posts=[['channel'=>'facebook','title'=>'Brass','text'=>'Brass goggles for your next costume.','hashtags'=>['#steampunk']],['channel'=>'instagram','title'=>'Brass','text'=>'Get 50% off today only!','hashtags'=>[]]];
 $ed_src=['title'=>'Brass goggles','summary'=>'Handmade brass goggles with leather strap.'];
 $pr=SGAP_Editor::prompt($ed_posts,$ed_src);
@@ -1854,7 +1776,7 @@ $ans=fn($reviews)=>sgap_http(200,['model'=>'nvidia/nemotron-3-ultra-550b-a55b:fr
 $GLOBALS['http_calls']=[]; $GLOBALS['http_queue']=[$ans([['channel'=>'facebook','score'=>8,'problems'=>[]],['channel'=>'instagram','score'=>3,'problems'=>['invented 50% discount']],['channel'=>'x','score'=>99]])];
 $rv=SGAP_Editor::review($ed_posts,$ed_src);
 $sent=json_decode((string)($GLOBALS['http_calls'][0][1]['body']??'{}'),true);
-check('7.83 editor: one request for all posts, to the free model list', count($GLOBALS['http_calls'])===1 && ($sent['models']??[])===SGAP_Editor::models() && ($sent['max_tokens']??0)===4000 && str_contains($GLOBALS['http_calls'][0][0],'openrouter.ai'));
+check('7.83 editor: one request for all posts, to the selected model', count($GLOBALS['http_calls'])===1 && ($sent['model']??'')===SGAP_AI::model() && !isset($sent['models']) && ($sent['max_tokens']??0)===4000 && str_contains($GLOBALS['http_calls'][0][0],'api.mwapi.dev'));
 check('7.83 editor: scores are read (also inside ```), out-of-range ones dropped', $rv['ok'] && $rv['by_channel']['facebook']['score']===8.0 && !isset($rv['by_channel']['x']));
 $v1=SGAP_Editor::verdict($rv,'facebook'); $v2=SGAP_Editor::verdict($rv,'instagram'); $v3=SGAP_Editor::verdict($rv,'pinterest');
 check('7.83 editor: 8/10 approves, 3/10 rejects with the reason, a missing channel waits', $v1['action']==='approve' && $v2['action']==='reject' && str_contains($v2['note'],'invented 50% discount') && $v3['action']==='hold');
@@ -1913,18 +1835,18 @@ $many=[]; for($i=1;$i<=7;$i++){ $GLOBALS['post_by_id'][800+$i]=new WP_Post(['ID'
 $GLOBALS['rows']=$many; $GLOBALS['http_calls']=[]; $GLOBALS['http_queue']=[];
 $rr=SGAP_Editor::rereview();
 check('7.86 rereview: at most 5 pages per hour, so a backlog cannot flood the free models', $rr['pages']===5 && count($GLOBALS['http_calls'])===5);
-update_option('sgap_ai_api_key',''); $GLOBALS['http_calls']=[];
+update_option('sgap_mwapi_api_key',''); $GLOBALS['http_calls']=[];
 check('7.86 rereview: does nothing without an editor', SGAP_Editor::rereview()['pages']===0 && $GLOBALS['http_calls']===[]);
-update_option('sgap_ai_api_key','sk-or-v1-editor');
+update_option('sgap_mwapi_api_key','sk-or-v1-editor');
 $GLOBALS['rows']=[]; unset($GLOBALS['wpdb_query_ret'],$GLOBALS['opts'][SGAP_Editor::LAST_RETRY],$GLOBALS['opts']['sgap_full_auto_enabled']);
 for($i=1;$i<=7;$i++){ unset($GLOBALS['post_by_id'][800+$i]); } unset($GLOBALS['post_by_id'][777]);
 delete_option('sgap_last_generate'); unset($GLOBALS['postmeta'][777]);
-update_option('sgap_ai_api_key',''); update_option('sgap_ai_model',''); $GLOBALS['http_queue']=[]; $GLOBALS['http_calls']=[];
+update_option('sgap_mwapi_api_key',''); update_option('sgap_mwapi_model',''); $GLOBALS['http_queue']=[]; $GLOBALS['http_calls']=[];
 $GLOBALS['filters']['sgap_editor_models']=fn($v)=>['a:free','b:free','c:free','d:free'];
 check('7.83.1: never more than 3 models in a request (OpenRouter refuses more)', count(SGAP_Editor::models())===3);
 unset($GLOBALS['filters']['sgap_editor_models']);
 check('7.83 editor: off without an OpenRouter key', !SGAP_Editor::enabled());
-update_option('sgap_ai_api_key','sk-or-v1-fixture');
+update_option('sgap_mwapi_api_key','sk-or-v1-fixture');
 // --- 7.87.0: fewer hashtags, distinct openings, the faster editor model first ---
 $many_tags=array_map(fn($i)=>"#tag$i",range(1,15));
 $parsed=SGAP_AI::parse_posts(json_encode(['posts'=>[
@@ -1942,7 +1864,7 @@ $pb=SGAP_AI::prompt(['title'=>'Goggles','type'=>'product','summary'=>'Brass gogg
 check('7.87 prompt: the banned words are named to the writer, so the quality gate does not have to stop the post', str_contains($pb,'Never use these words (they are blocked on this site): price, guaranteed, cheap.'));
 update_option('sgap_banned_words','');
 check('7.87 prompt: no banned words, no extra line', !str_contains(SGAP_AI::prompt(['title'=>'G','type'=>'product','summary'=>'B'],['facebook']),'Never use these words'));
-check('7.87 editor: Nemotron Super is asked first, Ultra stays in the list', SGAP_Editor::models()[0]==='nvidia/nemotron-3.5-super-vl:free' && in_array('nvidia/nemotron-3-ultra-550b-a55b:free',SGAP_Editor::models(),true));
+check('7.87 editor: editor follows the selected model', SGAP_Editor::models() === array_values(array_filter([SGAP_AI::model()])));
 // 7.91 — Gelato print orders (moved in from sg-gelato-forward 1.0.0)
 check('7.91 gelato: a poster variant SKU names the poster and size', SGAP_Gelato::parse_sku('SG-CC-01-5070')===['sku'=>'SG-CC-01-5070','base'=>'SG-CC-01','size'=>'5070'] && SGAP_Gelato::parse_sku('SG-AC-12-3040')['size']==='3040');
 check('7.91 gelato: other SKUs, unknown posters and other sizes are left alone', SGAP_Gelato::parse_sku('SG-CC-01')===null && SGAP_Gelato::parse_sku('SG-AIR-010-1')===null && SGAP_Gelato::parse_sku('SG-CC-99-5070')===null && SGAP_Gelato::parse_sku('SG-CC-01-7010')===null && SGAP_Gelato::parse_sku('xSG-CC-01-5070')===null);
@@ -2092,15 +2014,15 @@ unset($GLOBALS['usermeta'][901]);
 $mu_saved=$GLOBALS['opts'];
 check('7.97 mwapi: the module is loaded by the plugin', str_contains(file_get_contents(__DIR__.'/../steamgears-autopilot/steamgears-autopilot.php'),"require_once __DIR__ . '/includes/mwapi.php';") && class_exists('SGAP_MWAPI'));
 check('7.97 mwapi: the key is a secret and the models are text settings', in_array('mwapi_api_key',SGAP_Settings::SECRET_KEYS,true) && in_array('mwapi_model',SGAP_Settings::TEXT_KEYS,true) && in_array('mwapi_image_model',SGAP_Settings::TEXT_KEYS,true));
-unset($GLOBALS['opts']['sgap_ai_provider']); $GLOBALS['opts']['sgap_ai_api_key']='sk-or-x'; $GLOBALS['opts']['sgap_ai_model']='or/model'; $GLOBALS['opts']['sgap_mwapi_api_key']='mu-x'; $GLOBALS['opts']['sgap_mwapi_model']='mu/model';
-check('7.97 mwapi: without a choice everything stays on OpenRouter', SGAP_AI::provider()==='openrouter' && SGAP_AI::base_url()==='https://openrouter.ai/api/v1' && SGAP_AI::model()==='or/model');
+unset($GLOBALS['opts']['sgap_ai_provider']); $GLOBALS['opts']['sgap_mwapi_api_key']='sk-or-x'; $GLOBALS['opts']['sgap_mwapi_model']='or/model'; $GLOBALS['opts']['sgap_mwapi_api_key']='mu-x'; $GLOBALS['opts']['sgap_mwapi_model']='mu/model';
+check('7.97 mwapi: provider is MWAPI without a stored choice', SGAP_AI::provider()==='mwapi' && SGAP_AI::base_url()==='https://api.mwapi.dev/v1');
 $GLOBALS['opts']['sgap_ai_provider']='mwapi';
 check('7.97 mwapi: picking MWAPI moves key, model and url to MWAPI', SGAP_AI::provider()==='mwapi' && SGAP_AI::provider_name()==='MWAPI' && SGAP_AI::base_url()==='https://api.mwapi.dev/v1' && SGAP_AI::model()==='mu/model' && SGAP_AI::api_key()==='mu-x');
 check('7.98 mwapi: no image model is assumed until one is picked', SGAP_MWAPI::image_model()==='' && is_wp_error(SGAP_MWAPI::image('a gear')));
 check('7.98 mwapi: the gateway is api.mwapi.dev with a Bearer key', SGAP_MWAPI::OPENAI_URL==='https://api.mwapi.dev/v1' && SGAP_MWAPI::headers('k')['Authorization']==='Bearer k');
 check('7.98 mwapi: nothing points at muapi.ai any more', !preg_match('/muapi/i', file_get_contents(__DIR__.'/../steamgears-autopilot/includes/mwapi.php').file_get_contents(__DIR__.'/../steamgears-autopilot/includes/keys.php').file_get_contents(__DIR__.'/../steamgears-autopilot/includes/core.php')));
 $GLOBALS['opts']['sgap_ai_provider']='aimlapi';
-check('7.97 mwapi: any other saved value falls back to OpenRouter', SGAP_AI::provider()==='openrouter' && SGAP_AI::api_key()==='sk-or-x');
+check('7.97 mwapi: old provider options do not change the gateway', SGAP_AI::provider()==='mwapi' && SGAP_AI::api_key()==='mu-x');
 $GLOBALS['opts']=$mu_saved;
 // P3.2/P3.5-slut
 exit(empty($GLOBALS['fail'])?0:1);

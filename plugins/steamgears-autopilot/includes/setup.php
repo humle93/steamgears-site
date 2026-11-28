@@ -14,8 +14,8 @@ class SGAP_Setup {
     /** Friendly labels for setting keys. */
     const LABELS = [
         'autopilot_enabled' => 'Autopilot', 'full_auto_enabled' => 'Full auto (skip approval)', 'channels' => 'Channels',
-        'posts_per_day' => 'Pages to promote per day', 'ai_api_key' => 'OpenRouter key', 'ai_model' => 'OpenRouter model',
-        'ai_provider' => 'AI provider', 'mwapi_api_key' => 'MWAPI key', 'mwapi_model' => 'MWAPI text model', 'mwapi_image_model' => 'MWAPI image model',
+        'posts_per_day' => 'Pages to promote per day',
+        'mwapi_api_key' => 'MWAPI key', 'mwapi_model' => 'MWAPI text model', 'mwapi_image_model' => 'MWAPI image model',
         'content_language' => 'Article language (empty: the site language)', 'site_about' => 'What the site is about', 'site_voice' => 'Tone of voice',
         'serpapi_key' => 'SerpApi key (keyword research)', 'publish_mode' => 'Publishing method', 'publer_api_key' => 'Publer API key',
         'publer_workspace_id' => 'Publer workspace', 'publer_pinterest_board' => 'Pinterest board ID', 'daily_cap' => 'Max posts per day',
@@ -50,9 +50,9 @@ class SGAP_Setup {
      * key added to the wrong tab later still shows up in exactly one place.
      */
     const TABS = [
-        'keys' => ['Keys', 'lock', ['publer_api_key', 'ai_api_key', 'mwapi_api_key', 'serpapi_key', 'telegram_bot_token', 'merchant_feed_secret', 'bluesky_app_password', 'mastodon_token', 'mcp_refresh_token', 'pinterest_access_token', 'pinterest_refresh_token', 'pinterest_client_secret', 'instagram_access_token', 'facebook_access_token', 'reddit_client_secret', 'reddit_password', 'reddit_refresh_token']],
+        'keys' => ['Keys', 'lock', ['publer_api_key', 'mwapi_api_key', 'serpapi_key', 'telegram_bot_token', 'merchant_feed_secret', 'bluesky_app_password', 'mastodon_token', 'mcp_refresh_token', 'pinterest_access_token', 'pinterest_refresh_token', 'pinterest_client_secret', 'instagram_access_token', 'facebook_access_token', 'reddit_client_secret', 'reddit_password', 'reddit_refresh_token']],
         'basics' => ['Basics', 'admin-home', ['autopilot_enabled', 'full_auto_enabled', 'channels', 'posts_per_day']],
-        'ai' => ['AI', 'superhero-alt', ['ai_profile', 'ai_provider', 'ai_model', 'mwapi_model', 'mwapi_image_model', 'site_about', 'site_voice', 'content_language']],
+        'ai' => ['AI', 'superhero-alt', ['ai_profile', 'mwapi_model', 'mwapi_image_model', 'site_about', 'site_voice', 'content_language']],
         'publishing' => ['Publishing', 'megaphone', ['publish_mode', 'publer_workspace_id', 'publer_pinterest_board', 'pinterest_client_id', 'instagram_user_id', 'instagram_graph_host', 'facebook_page_id', 'facebook_graph_version', 'facebook_direct', 'instagram_direct', 'pinterest_direct', 'pinterest_board_id', 'pinterest_token_source', 'bluesky_handle', 'mastodon_instance', 'mastodon_limit', 'telegram_chat_id', 'quality_gate', 'banned_words', 'dupe_days']],
         'schedule' => ['Schedule & limits', 'clock', ['quiet_start', 'quiet_end', 'blackout_ranges', 'daily_cap', 'batch_size', 'repost_cooldown_days']],
         'evergreen' => ['Evergreen', 'update', ['evergreen_enabled', 'evergreen_after_days', 'evergreen_max_shares', 'evergreen_batch']],
@@ -71,7 +71,7 @@ class SGAP_Setup {
      */
     const TAB_HINTS = [
         'basics' => 'What the autopilot may do on its own, where it posts, and how many pages it promotes a day.',
-        'ai' => 'Which OpenRouter model writes the posts and the articles, how the assistant behaves, and the language it writes in.',
+        'ai' => 'Which MWAPI model writes the posts and the articles, how the assistant behaves, and the language it writes in.',
         'publishing' => 'How posts leave the site, which accounts they go to, and what the quality gate refuses.',
         'schedule' => 'When posts are released, how many per day, and the days when nothing goes out at all.',
         'evergreen' => 'Pages worth sharing more than once: how long between two shares, and how many each page gets.',
@@ -89,6 +89,7 @@ class SGAP_Setup {
 
     public static function init(): void {
         add_action('admin_menu', [__CLASS__, 'menu'], 19);
+        add_action('admin_post_sgap_mwapi_models', [__CLASS__, 'reload_mwapi_models']);
         add_action('wp_ajax_sgap_setup_save', [__CLASS__, 'ajax_save']);
         add_action('wp_ajax_sgap_setup_test', [__CLASS__, 'ajax_test']);
     }
@@ -117,7 +118,7 @@ class SGAP_Setup {
         $published = (int) $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}sgap_queue WHERE status = 'published'");
         $setup = admin_url('admin.php?page=sgap-setup');
         return [
-            'ai' => [$ai_ok, 'Connect the AI', 'Add your OpenRouter key, pick a model and test it.', $setup . '#step-ai'],
+            'ai' => [$ai_ok, 'Connect the AI', 'Add your MWAPI key, pick a model and test it.', $setup . '#step-ai'],
             'channels' => [(bool) $channels, 'Choose your channels', 'Where should posts go?', $setup . '#step-channels'],
             'publer' => [$feeds_ok, $direct ? 'Add social account details' : (SGAP_RSS::enabled() ? 'Add the feeds in Publer' : 'Connect Publer'), $direct ? 'Add an account and publishing permissions for every selected channel.' : (SGAP_RSS::enabled() ? 'One RSS feed per channel, set to Auto-post.' : 'Publer API key and workspace.'), $setup . '#step-publer'],
             'autopilot' => [SGAP_Settings::enabled('autopilot_enabled'), 'Switch the autopilot on', 'Daily writing and publishing.', $setup . '#step-schedule'],
@@ -223,25 +224,21 @@ class SGAP_Setup {
     }
 
     /**
-     * The model dropdown: only what OpenRouter lists right now can be picked, so a retired or
+     * The model dropdown: only what MWAPI lists right now can be picked, so a retired or
      * guessed model name can no longer be saved. Without a list the field stays free text, so an
      * unreachable endpoint never blocks the rest of the form.
      */
-    public static function model_field(string $name): string {
-        $id = 'sgap_ai_model';
-        $current = trim((string) SGAP_Settings::get('ai_model'));
+    public static function model_field(string $name, string $key = 'mwapi_model'): string {
+        $id = 'sgap_' . $key;
+        $current = trim((string) SGAP_Settings::get($key));
         $models = SGAP_AI::catalog();
-        if ($models === []) {
-            return '<input type="text" id="' . esc_attr($id) . '" name="' . esc_attr($name) . '" value="' . esc_attr($current)
-                . '" class="sgap-text" spellcheck="false" placeholder="model id">'
-                . '<p class="sgap-hint">Could not read the model list from OpenRouter right now, so the name is free text. '
-                . 'OpenRouter has no default model, so one has to be picked.</p>';
-        }
+        $reload = add_query_arg('_wpnonce', wp_create_nonce('sgap_mwapi_models'), admin_url('admin-post.php?action=sgap_mwapi_models'));
+        $refresh = '<p><a class="button" href="' . esc_url($reload) . '">Indlæs modeller</a></p>';
         $html = '<select id="' . esc_attr($id) . '" name="' . esc_attr($name) . '" class="sgap-model">'
-            . '<option value=""' . selected($current, '', false) . '>Pick a model</option>';
+            . '<option value=""' . selected($current, '', false) . '>Vælg en model</option>';
         if ($current !== '' && !in_array($current, $models, true)) {
             // Never hide what is saved: the owner has to see that it is gone.
-            $html .= '<option value="' . esc_attr($current) . '" selected>' . esc_html($current) . ' (not offered any more)</option>';
+            $html .= '<option value="' . esc_attr($current) . '" selected>' . esc_html($current) . ' (ikke i kataloget)</option>';
         }
         foreach (self::group_models($models) as $vendor => $ids) {
             $html .= '<optgroup label="' . esc_attr($vendor) . '">';
@@ -250,8 +247,19 @@ class SGAP_Setup {
             }
             $html .= '</optgroup>';
         }
-        return $html . '</select><p class="sgap-hint">' . count($models) . ' model(s) OpenRouter offers right now. '
-            . 'The list is refreshed every 12 hours, so a retired model cannot be picked, and saving checks it again.</p>';
+        return $html . '</select><p class="sgap-hint">' . count($models)
+            . ' modeller fra MWAPI</p>' . ($key === 'mwapi_model' ? $refresh : '');
+    }
+
+    public static function reload_mwapi_models(): void {
+        if (!current_user_can('manage_options')) {
+            wp_die('Adgang nægtet.', '', ['response' => 403]);
+        }
+        check_admin_referer('sgap_mwapi_models');
+        $models = SGAP_MWAPI::catalog(true);
+        $url = add_query_arg('sgap_models', count($models), admin_url('admin.php?page=sgap-settings'));
+        wp_safe_redirect($url . '#ai');
+        exit;
     }
 
     /** Model ids by their vendor prefix, so hundreds of ids stay navigable in one dropdown. */
@@ -298,8 +306,8 @@ class SGAP_Setup {
             }
             return $html;
         }
-        if ($key === 'ai_model') {
-            return self::model_field($name);
+        if (in_array($key, ['mwapi_model', 'mwapi_image_model'], true)) {
+            return self::model_field($name, $key);
         }
         if (in_array($key, SGAP_Settings::TEXTAREA_KEYS, true)) {
             return '<textarea id="' . esc_attr($id) . '" name="' . esc_attr($name) . '" rows="4" class="sgap-text" spellcheck="false">' . esc_textarea((string) SGAP_Settings::get($key)) . '</textarea>';
@@ -320,6 +328,12 @@ class SGAP_Setup {
 
     public static function settings_page(): void {
         SGAP_Admin::open('Settings', 'Everything in one place. New here? Use the setup guide instead.');
+        if (isset($_GET['sgap_models'])) {
+            $count = absint($_GET['sgap_models']);
+            echo '<div class="notice ' . ($count ? 'notice-success' : 'notice-warning') . '"><p>'
+                . esc_html($count ? sprintf('%d MWAPI-modeller indlæst.', $count) : 'Ingen modeller indlæst. Kontrollér MWAPI-nøglen under Keys.')
+                . '</p></div>';
+        }
         if (isset($_GET['settings-updated'])) {
             echo '<div class="notice notice-success is-dismissible"><p>Settings saved.</p></div>';
         }
@@ -384,16 +398,16 @@ class SGAP_Setup {
         echo '</ol><div class="sgap-wizard-body">';
 
         // 1 AI
-        $ai_saved = trim((string) SGAP_Settings::get('ai_api_key', '')) !== '' || SGAP_Settings::constant_name('ai_api_key');
-        echo '<form class="sgap-card sgap-step" data-step="ai"><h2>Connect OpenRouter</h2>'
-            . '<p class="sgap-sub">OpenRouter is the one AI provider. It writes your social posts, your articles and the answers in the chat.</p>'
-            . '<div class="sgap-choice-row sgap-big"><label class="sgap-choice on"><span><strong>OpenRouter</strong>'
+        $ai_saved = trim((string) SGAP_Settings::get('mwapi_api_key', '')) !== '' || SGAP_Settings::constant_name('mwapi_api_key');
+        echo '<form class="sgap-card sgap-step" data-step="ai"><h2>Connect MWAPI</h2>'
+            . '<p class="sgap-sub">MWAPI is the one AI provider. It writes your social posts, your articles and the answers in the chat.</p>'
+            . '<div class="sgap-choice-row sgap-big"><label class="sgap-choice on"><span><strong>MWAPI</strong>'
             . '<small>One key in front of hundreds of models from many providers, on one bill. Pick the model after saving.</small></span></label></div>'
             . ($ai_saved
                 ? '<div class="sgap-connected">' . SGAP_UI::pill('Key saved', 'ok') . ' <span>Change it under <a href="'
                     . esc_url(admin_url('admin.php?page=sgap-settings#keys')) . '">Settings → Keys</a> — that is the only place keys are pasted.</span></div>'
-                : self::row('ai_api_key', true))
-            . '<details class="sgap-more"><summary>Model (required)</summary>' . self::row('ai_model', true) . '</details>'
+                : self::row('mwapi_api_key', true))
+            . '<details class="sgap-more"><summary>Model (required)</summary>' . self::row('mwapi_model', true) . '</details>'
             . '<div class="sgap-test-result">' . (is_array($keys) && isset($keys['ai']) ? SGAP_UI::pill('AI ' . ($keys['ai']['ok'] ? '✓' : '✗'), $keys['ai']['ok'] ? 'ok' : 'bad') . ' <span>' . esc_html($keys['ai']['message']) . '</span>' : '') . '</div>'
             . '<div class="sgap-step-nav"><span></span><button class="button button-primary" data-next>Save, test &amp; continue</button></div></form>';
 

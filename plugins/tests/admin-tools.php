@@ -5,7 +5,7 @@
  */
 // Test only: fake OpenRouter so the buttons run end to end without cost.
 add_filter('pre_http_request', function ($pre, $args, $url) {
-    if ($pre !== false || strpos($url, 'https://openrouter.ai/api/v1/') !== 0) return $pre;
+    if ($pre !== false || strpos($url, 'https://api.mwapi.dev/v1/') !== 0) return $pre;
     $reply = fn($data) => ['headers' => [], 'body' => wp_json_encode($data), 'response' => ['code' => 200, 'message' => 'OK'], 'cookies' => [], 'filename' => null];
     if (str_ends_with($url, '/models')) {
         return $reply(['data' => [['id' => 'vendor/model'], ['id' => 'vendor/other']]]);
@@ -51,8 +51,8 @@ add_filter('pre_http_request', function ($pre, $args, $url) {
     return $reply(['choices' => [['message' => ['content' => "```json\n" . wp_json_encode(['posts' => $posts]) . "\n```"], 'finish_reason' => 'stop']]]);
 }, 10, 3);
 update_option('sgap_autopilot_enabled', 'yes');
-update_option('sgap_ai_api_key', 'sk-or-v1-test');
-update_option('sgap_ai_model', 'vendor/model');
+update_option('sgap_mwapi_api_key', 'sk-or-v1-test');
+update_option('sgap_mwapi_model', 'vendor/model');
 update_option('sgap_publish_mode', 'rss');
 update_option('sgap_channels', 'facebook,instagram,pinterest');
 if (!get_posts(['post_type' => 'post', 'numberposts' => 1, 'post_status' => 'publish', 'meta_query' => [['key' => '_sgap_promoted_at', 'compare' => 'NOT EXISTS']]])) {
@@ -73,12 +73,12 @@ $r = run('channel-health', ['days' => 90]);
 t('channel-health answers per channel with the analytics half', is_array($r) && isset($r['channels']['pinterest'], $r['analytics']['telegram']) && ($r['analytics']['telegram']['state'] ?? '') === 'no_metric' && ($r['window_days'] ?? 0) === 90, is_wp_error($r) ? $r->get_error_message() : array_keys((array) $r));
 t('the whole-site SEO ability is registered', in_array('steamgears-autopilot/optimize-site-seo', $names, true));
 foreach ($names as $n) { $m = wp_get_ability($n)->get_meta(); if (empty($m['mcp']['public'])) t("$n public for MCP", false); }
-$r = run('get-settings'); t('get-settings groups + hides secrets', isset($r['General']['quiet_start']) && $r['AI']['ai_api_key']['value'] === 'set', $r['AI']['ai_api_key'] ?? $r);
+$r = run('get-settings'); t('get-settings groups + hides secrets', isset($r['General']['quiet_start']) && $r['AI']['mwapi_api_key']['value'] === 'set', $r['AI']['mwapi_api_key'] ?? $r);
 $r = run('update-settings', ['settings' => ['quiet_start' => 0, 'quiet_end' => '0', 'full_auto_enabled' => false, 'daily_cap' => '12']]); t('update-settings changes + validates', get_option('sgap_quiet_start') == 0 && get_option('sgap_daily_cap') == 12 && get_option('sgap_full_auto_enabled') === 'no', $r);
 $r = run('update-settings', ['settings' => ['publish_mode' => 'bogus']]); t('update-settings sanitizes a bad choice', get_option('sgap_publish_mode') !== 'bogus', get_option('sgap_publish_mode'));
 $r = run('update-settings', ['settings' => ['nope' => 1]]); t('update-settings rejects unknown keys', is_wp_error($r), is_wp_error($r) ? $r->get_error_message() : $r);
 // A different model than the one already stored: saving an unchanged value is not a change to re-test.
-$r = run('update-settings', ['settings' => ['ai_model' => 'vendor/other']]); t('saving the model re-tests the key', isset($r['changed']['_key_test']['ai']), $r);
+$r = run('update-settings', ['settings' => ['mwapi_model' => 'vendor/other']]); t('saving the model re-tests the key', isset($r['changed']['_key_test']['ai']), $r);
 $gen = SGAP_Generator::run(1); t('generate a draft for the next tests', $gen['drafts'] >= 1, $gen);
 global $wpdb; $draft = (int) $wpdb->get_var("SELECT id FROM {$wpdb->prefix}sgap_ai_drafts WHERE channel='facebook' ORDER BY id DESC LIMIT 1");
 $r = run('edit-draft', ['draft_id' => $draft, 'text' => 'Edited by Claude.', 'hashtags' => '#brass']); t('edit-draft', $wpdb->get_var("SELECT body FROM {$wpdb->prefix}sgap_ai_drafts WHERE id=$draft") === 'Edited by Claude.', $r);
@@ -123,7 +123,7 @@ $r = run('enable-full-access'); $o = get_option('mwai_options'); t('enable-full-
 $r = run('enable-full-access', ['enabled' => false]); t('enable-full-access can turn it off', get_option('mwai_options')['mcp_dynamic_rest'] === false, $r);
 
 // Content Studio
-update_option('sgap_ai_api_key', 'sk-or-v1-test'); update_option('sgap_ai_model', 'vendor/model');
+update_option('sgap_mwapi_api_key', 'sk-or-v1-test'); update_option('sgap_mwapi_model', 'vendor/model');
 $tools = SGAP_Chat::tools();
 t('studio: write-article and optimize-seo are tools for the chat, image generation is gone', isset($tools['write-article'], $tools['optimize-seo']) && !isset($tools['generate-image']));
 $r = run('write-article', ['topic' => 'Making steampunk goggles', 'keyword' => 'steampunk goggles', 'type' => 'guide']);
@@ -142,7 +142,7 @@ if (!is_wp_error($r)) {
 // AI Chat: the AI calls a tool, gets its result and answers.
 $tools = SGAP_Chat::tools();
 t('chat: autopilot tools offered, site-changing ones left out', isset($tools['status'], $tools['generate']) && !isset($tools['manage-plugin'], $tools['enable-full-access'], $tools['update-settings']), implode(',', array_keys($tools)));
-update_option('sgap_ai_api_key', 'sk-or-v1-test'); update_option('sgap_ai_model', 'vendor/model');
+update_option('sgap_mwapi_api_key', 'sk-or-v1-test'); update_option('sgap_mwapi_model', 'vendor/model');
 $r = SGAP_Chat::reply([], 'Hvordan går det?');
 t('chat: tool loop answers from the status tool', !is_wp_error($r) && $r['tools'] === ['status'] && str_contains($r['text'], 'slået'), is_wp_error($r) ? $r->get_error_message() : $r);
 // WordPress 7.1 calls an ability that has no input schema with NO argument (live 5/11: self-check threw

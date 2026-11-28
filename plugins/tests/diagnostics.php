@@ -9,7 +9,7 @@
  */
 
 foreach ([
-    'sgap_error_log', 'sgap_diagnostics_state', 'sgap_ai_api_key',
+    'sgap_error_log', 'sgap_diagnostics_state', 'sgap_mwapi_api_key',
     'sgap_pinterest_access_token', 'sgap_pinterest_refresh_token', 'sgap_pinterest_state',
     'sgap_instagram_user_id', 'sgap_instagram_access_token', 'sgap_instagram_state'
 ] as $key) {
@@ -167,7 +167,7 @@ SGAP_Diagnostics::clear();
 unset($GLOBALS['opts']['sgap_instagram_user_id'], $GLOBALS['opts']['sgap_instagram_access_token'], $GLOBALS['opts']['sgap_instagram_state']);
 // Five SHOW TABLES lookups (the table check plus the queue's own) and then the failed count.
 $wpdb->next = ['wp_sgap_queue', 'wp_sgap_events', 'wp_sgap_ai_drafts', 'wp_sgap_publish_log', 'wp_sgap_queue', '0'];
-SGAP_Settings::set('ai_api_key', 'sk-test');
+SGAP_Settings::set('mwapi_api_key', 'sk-test');
 $GLOBALS['opts'][SGAP_KeyCheck::RESULT] = ['ai' => ['ok' => true, 'message' => 'ok']];
 $GLOBALS['as']['next'] = time() + 600;
 $green = SGAP_Diagnostics::status();

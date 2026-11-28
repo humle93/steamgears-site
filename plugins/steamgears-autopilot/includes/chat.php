@@ -1,6 +1,6 @@
 <?php
 /**
- * AI Chat in wp-admin: talk to OpenRouter about the autopilot. The AI can use the plugin's own
+ * AI Chat in wp-admin: talk to MWAPI about the autopilot. The AI can use the plugin's own
  * abilities as tools (status, drafts, queue, generate, publish, settings, health …),
  * with the logged-in administrator's permissions. History is kept per user.
  * Loaded from steamgears-autopilot.php.
@@ -236,7 +236,7 @@ class SGAP_Chat {
     }
 
     /**
-     * A tool name OpenRouter accepts. Gemini models behind OpenRouter reject anything that
+     * A tool name MWAPI accepts. Gemini models behind MWAPI reject anything that
      * does not start with a letter or underscore and is not alphanumeric, underscore, dot,
      * colon or dash — so `core/list posts` or a leading digit must never reach the API.
      */
@@ -419,7 +419,7 @@ class SGAP_Chat {
     public static function reply(array $history, string $message) {
         $key = SGAP_AI::api_key();
         if ($key === '') {
-            return new WP_Error('sgap_ai_key', 'Add your OpenRouter key under Settings → Keys first.');
+            return new WP_Error('sgap_ai_key', 'Tilføj din MWAPI-nøgle under Settings → Keys first.');
         }
         $turns = [];
         foreach (array_slice($history, -20) as $turn) {
@@ -435,7 +435,7 @@ class SGAP_Chat {
         return self::loop_chat_completions($key, $turns, $tools);
     }
 
-    /** OpenRouter: /chat/completions with function tools. */
+    /** MWAPI: /chat/completions with function tools. */
     private static function loop_chat_completions(string $key, array $turns, array $tools) {
         $messages = array_merge([['role' => 'system', 'content' => self::system_prompt()]], $turns);
         $specs = [];
@@ -619,9 +619,9 @@ class SGAP_Chat {
 
     public static function page(): void {
         SGAP_Admin::open('AI Chat', 'Ask about the autopilot or tell it what to do – it can look things up and act for you.');
-        $key_set = SGAP_Settings::get('ai_api_key') !== '';
+        $key_set = SGAP_AI::api_key() !== '';
         if (!$key_set) {
-            echo '<div class="notice notice-warning"><p>Add your OpenRouter key under <a href="' . esc_url(admin_url('admin.php?page=sgap-settings')) . '">Settings → Keys</a> to use the chat.</p></div>';
+            echo '<div class="notice notice-warning"><p>Tilføj din MWAPI-nøgle under <a href="' . esc_url(admin_url('admin.php?page=sgap-settings')) . '">Settings → Keys</a> to use the chat.</p></div>';
         }
         $config = [
             'ajax' => admin_url('admin-ajax.php'),

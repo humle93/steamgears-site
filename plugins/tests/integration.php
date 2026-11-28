@@ -31,7 +31,7 @@ foreach (SGAP_Install::TABLES as $table) {
     sgci_check("table {$table} exists", $wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $name)) === $name);
 }
 sgci_check('version stored', get_option('sgap_version') === SGAP_VERSION);
-$autoload = $wpdb->get_var("SELECT autoload FROM {$wpdb->options} WHERE option_name = 'sgap_ai_api_key'");
+$autoload = $wpdb->get_var("SELECT autoload FROM {$wpdb->options} WHERE option_name = 'sgap_mwapi_api_key'");
 sgci_check('secret option not autoloaded', in_array($autoload, ['no', 'off'], true), $autoload);
 sgci_check('cleanup cron scheduled', (bool) wp_next_scheduled(SGAP_Install::CLEANUP_CRON));
 sgci_check('evergreen cron scheduled', (bool) wp_next_scheduled(SGAP_Install::EVERGREEN_CRON));
@@ -189,10 +189,10 @@ $wpdb->delete($wpdb->prefix . 'sgap_queue', ['id' => $stuck]);
 
 /* --- settings sanitising --- */
 SGAP_Settings::register();
-update_option('sgap_ai_api_key', 'ci-secret');
-update_option('sgap_ai_api_key', '');
-sgci_check('settings: empty secret keeps value', get_option('sgap_ai_api_key') === 'ci-secret');
-$autoload = $wpdb->get_var("SELECT autoload FROM {$wpdb->options} WHERE option_name = 'sgap_ai_api_key'");
+update_option('sgap_mwapi_api_key', 'ci-secret');
+update_option('sgap_mwapi_api_key', '');
+sgci_check('settings: empty secret keeps value', get_option('sgap_mwapi_api_key') === 'ci-secret');
+$autoload = $wpdb->get_var("SELECT autoload FROM {$wpdb->options} WHERE option_name = 'sgap_mwapi_api_key'");
 sgci_check('settings: secret still not autoloaded', in_array($autoload, ['no', 'off'], true), $autoload);
 update_option('sgap_full_auto_enabled', 'maybe');
 sgci_check('settings: on/off sanitised', get_option('sgap_full_auto_enabled') === 'no');
@@ -215,11 +215,11 @@ add_filter('pre_http_request', function ($pre, $args, $url) use ($png) {
     ];
     // The model field is a dropdown over what OpenRouter offers, so the catalogue is answered
     // before the request log, and no test run reaches the real openrouter.ai.
-    if (str_starts_with($url, 'https://openrouter.ai/api/v1/models')) {
+    if (str_starts_with($url, 'https://api.mwapi.dev/v1/models')) {
         return $reply(200, ['data' => [['id' => 'vendor/model'], ['id' => 'vendor/other']]]);
     }
     $GLOBALS['sgci_http'][] = ['url' => $url, 'args' => $args];
-    if ($url === 'https://openrouter.ai/api/v1/chat/completions') {
+    if ($url === 'https://api.mwapi.dev/v1/chat/completions') {
         $request = json_decode($args['body'], true);
         $prompt = (string) ($request['messages'][1]['content'] ?? '');
         preg_match_all('/^- ([a-z]+):/m', $prompt, $m);
@@ -264,8 +264,8 @@ $make_post = function (string $title) use ($png) {
 };
 $post_a = $make_post('CI Brass Goggles Guide');
 
-update_option('sgap_ai_api_key', 'sk-or-v1-ci');
-update_option('sgap_ai_model', 'vendor/model');
+update_option('sgap_mwapi_api_key', 'sk-or-v1-ci');
+update_option('sgap_mwapi_model', 'vendor/model');
 add_filter('sgap_editor_models', fn() => []); // the AI editor has its own tests; keep this run to one call per page
 update_option('sgap_channels', 'facebook, instagram, pinterest, myspace');
 update_option('sgap_posts_per_day', 1);
@@ -277,10 +277,10 @@ update_option('sgap_publer_pinterest_board', 'board_1');
 
 $report = SGAP_Generator::run();
 sgci_check('generate: 3 drafts for the picked post, none queued', $report['sources'] === 1 && $report['drafts'] === 3 && $report['queued'] === 0 && !$report['errors'], $report);
-$ai = $requests_to('https://openrouter.ai/api/v1/chat/completions');
+$ai = $requests_to('https://api.mwapi.dev/v1/chat/completions');
 $ai_body = json_decode($ai[0]['args']['body'] ?? '{}', true);
-sgci_check('generate: OpenRouter headers carry the key and the referer', ($ai[0]['args']['headers']['Authorization'] ?? '') === 'Bearer sk-or-v1-ci'
-    && ($ai[0]['args']['headers']['HTTP-Referer'] ?? '') !== '', $ai[0]['args']['headers'] ?? null);
+sgci_check('generate: MWAPI headers carry the key without attribution', ($ai[0]['args']['headers']['Authorization'] ?? '') === 'Bearer sk-or-v1-ci'
+    && !isset($ai[0]['args']['headers']['HTTP-Referer']), $ai[0]['args']['headers'] ?? null);
 sgci_check('generate: the picked model, JSON mode, no provider-specific fallback', ($ai_body['model'] ?? '') === 'vendor/model'
     && ($ai_body['response_format']['type'] ?? '') === 'json_object' && !isset($ai_body['fallbacks'], $ai_body['reasoning_effort']), $ai_body);
 sgci_check('generate: prompt contains the post title', str_contains($ai_body['messages'][1]['content'] ?? '', 'CI Brass Goggles Guide'));
@@ -406,11 +406,11 @@ add_filter('pre_http_request', function ($pre, $args, $url) {
         }
     }
     // The catalogue the settings dropdown and the save-time check read.
-    if (str_starts_with($url, 'https://openrouter.ai/api/v1/models')) {
+    if (str_starts_with($url, 'https://api.mwapi.dev/v1/models')) {
         $GLOBALS['sgci_models'][] = ['url' => $url, 'args' => $args];
-        return $reply(200, ['data' => [['id' => 'vendor/model'], ['id' => 'vendor/other']]]);
+        return $auth === 'Bearer sk-or-good' ? $reply(200, ['data' => [['id' => 'vendor/model'], ['id' => 'vendor/other']]]) : $reply(401, []);
     }
-    if ($url === 'https://openrouter.ai/api/v1/chat/completions') {
+    if ($url === 'https://api.mwapi.dev/v1/chat/completions') {
         $sent_body = json_decode((string) $args['body'], true);
         $GLOBALS['sgci_or'][] = $sent_body;
         if ($auth !== 'Bearer sk-or-good') {
@@ -430,14 +430,14 @@ update_option('sgap_publer_workspace_id', '');
 update_option('sgap_channels', 'facebook, instagram');
 update_option('sgap_publer_api_key', 'good-key');
 sgci_check('keycheck: saving a key flags a test', (bool) get_transient(SGAP_KeyCheck::PENDING));
-update_option('sgap_ai_model', 'vendor/model');
-update_option('sgap_ai_api_key', 'sk-or-good');
+update_option('sgap_mwapi_api_key', 'sk-or-good');
+update_option('sgap_mwapi_model', 'vendor/model');
 $GLOBALS['sgci_or'] = [];
 $r = SGAP_KeyCheck::run();
 sgci_check('keycheck: good Publer key passes', $r['publer']['ok'] === true, $r['publer']);
 sgci_check('keycheck: single workspace filled in', get_option('sgap_publer_workspace_id') === 'ws_only');
-sgci_check('keycheck: good OpenRouter key + model passes', $r['ai']['ok'] === true && str_contains($r['ai']['message'], 'vendor/model'), $r['ai']);
-sgci_check('keycheck: the AI test asks OpenRouter for one token', ($GLOBALS['sgci_or'][0]['max_tokens'] ?? 0) === 1, $GLOBALS['sgci_or']);
+sgci_check('keycheck: good OpenRouter key + model passes', $r['ai']['ok'] === true && str_contains($r['ai']['message'], '2 models'), $r['ai']);
+sgci_check('keycheck: model catalog lookup makes no completion calls', $GLOBALS['sgci_or'] === [], $GLOBALS['sgci_or']);
 sgci_check('keycheck: result stored, flag cleared', is_array(get_option(SGAP_KeyCheck::RESULT)) && !get_transient(SGAP_KeyCheck::PENDING));
 update_option('sgap_channels', 'facebook, instagram, pinterest');
 $r = SGAP_KeyCheck::run();
@@ -448,30 +448,30 @@ sgci_check('keycheck: invalid Publer key is reported', $r['publer']['ok'] === fa
 // A name the live list does not offer cannot be saved: the save-time check keeps the model that works.
 // The catalogue is cached for 12 hours, so clear it: a cached list from another phase would
 // decide this check instead of the stub above.
-delete_site_transient('sgap_ai_catalog_openrouter');
-update_option('sgap_ai_model', 'vendor/gone');
-sgci_check('model: a name the list does not offer is refused at save', get_option('sgap_ai_model') === 'vendor/model', get_option('sgap_ai_model'));
+delete_site_transient('sgap_ai_catalog_mwapi');
+update_option('sgap_mwapi_model', 'vendor/gone');
+sgci_check('model: a name the list does not offer is refused at save', get_option('sgap_mwapi_model') === 'vendor/model', get_option('sgap_mwapi_model'));
 // A site can still have one stored from before the check existed: written straight into the
 // options table, the way such a site has it, because the save above now refuses it.
-$wpdb->update($wpdb->options, ['option_value' => 'vendor/gone'], ['option_name' => 'sgap_ai_model']);
-wp_cache_delete('sgap_ai_model', 'options');
+$wpdb->update($wpdb->options, ['option_value' => 'vendor/gone'], ['option_name' => 'sgap_mwapi_model']);
+wp_cache_delete('sgap_mwapi_model', 'options');
 wp_cache_delete('alloptions', 'options');
 $r = SGAP_KeyCheck::run();
 sgci_check('keycheck: unknown model is reported', $r['ai']['ok'] === false && str_contains($r['ai']['message'], 'vendor/gone'), $r['ai']);
-update_option('sgap_ai_model', 'vendor/model');
-update_option('sgap_ai_api_key', 'sk-or-wrong');
+update_option('sgap_mwapi_model', 'vendor/model');
+update_option('sgap_mwapi_api_key', 'sk-or-wrong');
 $r = SGAP_KeyCheck::run();
 sgci_check('keycheck: invalid OpenRouter key is reported', $r['ai']['ok'] === false && str_contains($r['ai']['message'], 'refused'), $r['ai']);
-update_option('sgap_ai_api_key', 'not-an-openrouter-key');
+update_option('sgap_mwapi_api_key', 'not-an-openrouter-key');
 $r = SGAP_KeyCheck::run();
-sgci_check('keycheck: a value without sk-or- is named before a request is spent', $r['ai']['ok'] === false && str_contains($r['ai']['message'], 'not an OpenRouter key'), $r['ai']);
-update_option('sgap_ai_api_key', 'sk-or-good');
-update_option('sgap_ai_model', '');
+sgci_check('keycheck: a value without sk-or- is named before a request is spent', $r['ai']['ok'] === false && str_contains($r['ai']['message'], 'refused'), $r['ai']);
+update_option('sgap_mwapi_api_key', 'sk-or-good');
+update_option('sgap_mwapi_model', '');
 $r = SGAP_KeyCheck::run();
-sgci_check('keycheck: a saved key without a model asks for a model', $r['ai']['ok'] === false && str_contains($r['ai']['message'], 'pick a model'), $r['ai']);
+sgci_check('keycheck: a saved key without a model asks for a model', $r['ai']['ok'] === false && str_contains(strtolower($r['ai']['message']), 'pick a mwapi text model'), $r['ai']);
 // OpenRouter alone: a one-token test, then a real generation through /chat/completions.
-update_option('sgap_ai_api_key', 'sk-or-good');
-update_option('sgap_ai_model', 'vendor/model');
+update_option('sgap_mwapi_api_key', 'sk-or-good');
+update_option('sgap_mwapi_model', 'vendor/model');
 $GLOBALS['sgci_or'] = [];
 $posts = SGAP_AI::generate(['title' => 'Brass goggles', 'type' => 'product', 'summary' => 'Hand-polished goggles.'], ['facebook']);
 $sent = end($GLOBALS['sgci_or']);
@@ -483,34 +483,34 @@ sgci_check('openrouter: request uses the picked model and JSON mode, with no pro
 // A site whose stored model was retired underneath it: written straight into the options table,
 // because the save-time check below refuses new writes of it.
 $retire = function (string $name) use ($wpdb) {
-    $wpdb->update($wpdb->options, ['option_value' => $name], ['option_name' => 'sgap_ai_model']);
-    wp_cache_delete('sgap_ai_model', 'options');
+    $wpdb->update($wpdb->options, ['option_value' => $name], ['option_name' => 'sgap_mwapi_model']);
+    wp_cache_delete('sgap_mwapi_model', 'options');
     wp_cache_delete('alloptions', 'options');
 };
-update_option('sgap_ai_api_key', 'sk-or-good');
+update_option('sgap_mwapi_api_key', 'sk-or-good');
 // (1) the stored name stays visible as retired, and (3) only offered models are pickable.
 $retire('vendor/gone');
 sgci_check('model: a stored name that is gone is marked, not hidden',
-    str_contains(SGAP_Setup::field('ai_model'), 'vendor/gone (not offered any more)'));
-$html = SGAP_Setup::field('ai_model');
+    str_contains(SGAP_Setup::field('mwapi_model'), 'vendor/gone (ikke i kataloget)'));
+$html = SGAP_Setup::field('mwapi_model');
 sgci_check('model: dropdown groups by vendor, starts with an empty choice, only offered ids',
     substr_count($html, '<option') === 4
-    && strpos($html, 'Pick a model') < strpos($html, '<optgroup')
-    && str_contains($html, '<optgroup label="vendor">') && str_contains($html, 'vendor/gone (not offered any more)'), $html);
+    && strpos($html, 'Vælg en model') < strpos($html, '<optgroup')
+    && str_contains($html, '<optgroup label="vendor">') && str_contains($html, 'vendor/gone (ikke i kataloget)'), $html);
 // (2) there is no default to fall back on: a rejected name is reported as it is, after one call.
 $GLOBALS['sgci_or'] = [];
 $answer = SGAP_Chat::reply([], 'Hvordan går det?');
 sgci_check('model: a rejected name is reported as it is, after one call and with no retry',
     $answer instanceof WP_Error && count($GLOBALS['sgci_or']) === 1
-    && str_contains($answer->get_error_message(), 'No endpoints found') && get_option('sgap_ai_model') === 'vendor/gone');
+    && str_contains($answer->get_error_message(), 'No endpoints found') && get_option('sgap_mwapi_model') === 'vendor/gone');
 // (4) an empty choice stays empty, and the dropdown says what to do.
-update_option('sgap_ai_model', '');
+update_option('sgap_mwapi_model', '');
 sgci_check('model: an empty choice stays empty, because OpenRouter has no default',
-    get_option('sgap_ai_model') === '' && SGAP_AI::model() === '');
-update_option('sgap_ai_model', 'vendor/other');
-update_option('sgap_ai_model', 'vendor/gone');
-sgci_check('model: a name that is not offered cannot be saved again', get_option('sgap_ai_model') === 'vendor/other', get_option('sgap_ai_model'));
-update_option('sgap_ai_api_key', 'sk-or-wrong');
+    get_option('sgap_mwapi_model') === '' && SGAP_AI::model() === '');
+update_option('sgap_mwapi_model', 'vendor/other');
+update_option('sgap_mwapi_model', 'vendor/gone');
+sgci_check('model: a name that is not offered cannot be saved again', get_option('sgap_mwapi_model') === 'vendor/other', get_option('sgap_mwapi_model'));
+update_option('sgap_mwapi_api_key', 'sk-or-wrong');
 if (function_exists('wp_get_ability')) {
     $r = wp_get_ability('steamgears-autopilot/check-keys')->execute();
     sgci_check('keycheck: available as Claude tool', is_array($r) && isset($r['publer'], $r['ai']), $r);
@@ -589,10 +589,10 @@ $GLOBALS['sgci_evergreen_n'] = 0;
 add_filter('pre_http_request', function ($pre, $args, $url) {
     $reply = fn(int $code, $body) => ['headers' => ['content-type' => 'application/json'], 'body' => wp_json_encode($body), 'response' => ['code' => $code, 'message' => 'OK'], 'cookies' => [], 'filename' => null];
     // Updating the model asks OpenRouter what it offers; answer that before the chat call.
-    if (str_starts_with($url, 'https://openrouter.ai/api/v1/models')) {
+    if (str_starts_with($url, 'https://api.mwapi.dev/v1/models')) {
         return $reply(200, ['data' => [['id' => 'vendor/model']]]);
     }
-    if ($url !== 'https://openrouter.ai/api/v1/chat/completions') {
+    if ($url !== 'https://api.mwapi.dev/v1/chat/completions') {
         return $pre;
     }
     $body = json_decode((string) $args['body'], true);
@@ -616,8 +616,8 @@ add_filter('pre_http_request', function ($pre, $args, $url) {
     return $reply(200, ['choices' => [['message' => ['role' => 'assistant', 'content' => wp_json_encode($answer)], 'finish_reason' => 'stop']]]);
 }, 10, 3);
 
-update_option('sgap_ai_model', 'vendor/model');
-update_option('sgap_ai_api_key', 'sk-or-v1-evergreen');
+update_option('sgap_mwapi_model', 'vendor/model');
+update_option('sgap_mwapi_api_key', 'sk-or-v1-evergreen');
 update_option('sgap_channels', 'facebook, instagram');
 update_option('sgap_evergreen_enabled', 'yes');
 update_option('sgap_evergreen_after_days', 60);

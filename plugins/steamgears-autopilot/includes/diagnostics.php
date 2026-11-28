@@ -214,7 +214,7 @@ class SGAP_Diagnostics {
             );
         }
 
-        $ai = (string) SGAP_Settings::get('ai_api_key');
+        $ai = (string) SGAP_AI::api_key();
         $keys = get_option(SGAP_KeyCheck::RESULT);
         $ai_tested = is_array($keys) ? ($keys['ai']['ok'] ?? null) : null;
         $checks[] = self::row(
