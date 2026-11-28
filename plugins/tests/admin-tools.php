@@ -67,7 +67,8 @@ $fail = 0;
 function t($name, $ok, $info = null) { global $fail; echo ($ok ? 'PASS ' : 'FAIL ') . $name . ($info !== null ? ' — ' . substr(is_string($info) ? $info : wp_json_encode($info), 0, 300) : '') . "\n"; if (!$ok) $fail = 1; }
 function run($n, $in = null) { $a = wp_get_ability("steamgears-autopilot/" . $n); if (!$a) return new WP_Error("missing", "ability $n not registered"); return $a->execute($in ?? ($a->get_input_schema() ? [] : null)); }
 $names = array_map(fn($a) => $a->get_name(), array_filter(wp_get_abilities(), fn($a) => str_starts_with($a->get_name(), 'steamgears-autopilot/')));
-t('42 autopilot abilities registered', count($names) === 42, count($names));
+t('46 autopilot abilities registered, including four GitHub readers', count($names) === 46
+    && !array_diff(['steamgears-autopilot/github-repository', 'steamgears-autopilot/github-issues', 'steamgears-autopilot/github-pull-requests', 'steamgears-autopilot/github-ci'], $names), $names);
 t('channel-health is registered read-only', (wp_get_ability('steamgears-autopilot/channel-health')->get_meta()['annotations']['readonly'] ?? false) === true);
 $r = run('channel-health', ['days' => 90]);
 t('channel-health answers per channel with the analytics half', is_array($r) && isset($r['channels']['pinterest'], $r['analytics']['telegram']) && ($r['analytics']['telegram']['state'] ?? '') === 'no_metric' && ($r['window_days'] ?? 0) === 90, is_wp_error($r) ? $r->get_error_message() : array_keys((array) $r));
