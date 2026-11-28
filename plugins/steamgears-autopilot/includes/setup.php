@@ -14,6 +14,7 @@ class SGAP_Setup {
     /** Friendly labels for setting keys. */
     const LABELS = [
         'autopilot_enabled' => 'Autopilot', 'full_auto_enabled' => 'Full auto (skip approval)', 'channels' => 'Channels',
+        'github_read_token' => 'GitHub-læsetoken', 'github_repositories' => 'Tilladte GitHub-repositories',
         'posts_per_day' => 'Pages to promote per day',
         'mwapi_api_key' => 'MWAPI key', 'mwapi_model' => 'MWAPI text model', 'mwapi_image_model' => 'MWAPI image model',
         'content_language' => 'Article language (empty: the site language)', 'site_about' => 'What the site is about', 'site_voice' => 'Tone of voice',
@@ -50,7 +51,7 @@ class SGAP_Setup {
      * key added to the wrong tab later still shows up in exactly one place.
      */
     const TABS = [
-        'keys' => ['Keys', 'lock', ['publer_api_key', 'mwapi_api_key', 'serpapi_key', 'telegram_bot_token', 'merchant_feed_secret', 'bluesky_app_password', 'mastodon_token', 'mcp_refresh_token', 'pinterest_access_token', 'pinterest_refresh_token', 'pinterest_client_secret', 'instagram_access_token', 'facebook_access_token', 'reddit_client_secret', 'reddit_password', 'reddit_refresh_token']],
+        'keys' => ['Keys', 'lock', ['publer_api_key', 'mwapi_api_key', 'serpapi_key', 'github_read_token', 'telegram_bot_token', 'merchant_feed_secret', 'bluesky_app_password', 'mastodon_token', 'mcp_refresh_token', 'pinterest_access_token', 'pinterest_refresh_token', 'pinterest_client_secret', 'instagram_access_token', 'facebook_access_token', 'reddit_client_secret', 'reddit_password', 'reddit_refresh_token']],
         'basics' => ['Basics', 'admin-home', ['autopilot_enabled', 'full_auto_enabled', 'channels', 'posts_per_day']],
         'ai' => ['AI', 'superhero-alt', ['ai_profile', 'mwapi_model', 'mwapi_image_model', 'site_about', 'site_voice', 'content_language']],
         'publishing' => ['Publishing', 'megaphone', ['publish_mode', 'publer_workspace_id', 'publer_pinterest_board', 'pinterest_client_id', 'instagram_user_id', 'instagram_graph_host', 'facebook_page_id', 'facebook_graph_version', 'facebook_direct', 'instagram_direct', 'pinterest_direct', 'pinterest_board_id', 'pinterest_token_source', 'bluesky_handle', 'mastodon_instance', 'mastodon_limit', 'telegram_chat_id', 'quality_gate', 'banned_words', 'dupe_days']],

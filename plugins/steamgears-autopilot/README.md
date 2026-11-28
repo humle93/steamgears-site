@@ -1,5 +1,12 @@
 # Steamgears Autopilot (WordPress plugin)
 
+## Samtaler og GitHub
+
+AI Chat sender de seneste 20 beskeder og uddrag fra ældre beskeder til den valgte MWAPI-model. Historikken og uddragene gemmes pr. WordPress-bruger. **New chat** rydder begge dele sammen med eventuelt arbejde på pause. Hvis en opgave afbrydes, kan **Fortsæt opgaven** genoptage den fra de gemte værktøjsresultater. Chatten bruger en tidsgrænse pr. forespørgsel og afslutter ved gentagne identiske kald.
+
+Under **Settings → Keys → GitHub** kan en administrator gemme et fint afgrænset GitHub-token og angive tilladte repositories som `ejer/navn`, adskilt med komma. Giv tokenet læseadgang til Metadata, Issues, Pull requests og Actions på de valgte repositories. Chatten kan derefter læse repo-metadata, åbne GitHub-sager, pull requests og status på de seneste workflows.
+
+
 ## MWAPI som AI-udbyder
 
 Gem MWAPI-nøglen under **Settings → Keys**, og åbn **Settings → AI**. Tryk **Indlæs modeller**, vælg tekstmodel og eventuelt billedmodel, og gem. Tekstmodellen bruges i chat, artikler, SEO, redaktøren og automatisering. Modellen skal understøtte funktionskald for at bruge chatværktøjerne. Vælg AI-profilen **Site administrator** for at få adgang til de registrerede administrationsværktøjer. WordPress-rettigheder og de eksisterende godkendelser gælder stadig.

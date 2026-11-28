@@ -10,6 +10,15 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.98.2 — 2026-11-28
+
+### Tilføjet
+- Fire GitHub-læseværktøjer til tilladte repositories, issues, pull requests og GitHub Actions.
+
+### Rettet
+- Chatten har ikke længere et fast stop efter seks værktøjsrunder. **Fortsæt opgaven** genbruger allerede udførte værktøjsresultater, når arbejdet sættes på pause.
+- Ældre beskeder bliver sendt som afgrænsede uddrag og gemmes, når de falder ud af den synlige historik. **New chat** rydder samtale, uddrag og pausepunkt.
+
 ## 7.98.1 — 2026-11-28
 
 ### Tilføjet

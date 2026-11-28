@@ -38,6 +38,18 @@ class SGAP_Keys {
      * must cover SGAP_Settings::SECRET_KEYS exactly once (checked by plugins/tests/keys.php).
      */
     const PROVIDERS = [
+        'github' => [
+            'title' => 'GitHub',
+            'icon' => 'admin-links',
+            'keys' => ['github_read_token'],
+            'extra' => ['github_repositories'],
+            'owner' => 'You — din egen GitHub-konto med adgang til de valgte repositories.',
+            'why' => 'Læseadgang til repositories, issues, pull requests og CI i chatten.',
+            'body' => 'Brug et fint afgrænset token med læserettigheder til metadata, issues, pull requests og Actions.',
+            'links' => [['GitHub Tokens', 'https://github.com/settings/personal-access-tokens']],
+            'hint' => 'Angiv tilladte repositories som ejer/navn, adskilt med komma.',
+            'optional' => true,
+        ],
         'mwapi' => [
             'title' => 'MWAPI',
             'icon' => 'cloud',

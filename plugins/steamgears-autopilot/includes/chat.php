@@ -11,7 +11,8 @@ if (!defined('ABSPATH')) exit;
 class SGAP_Chat {
     const META = 'sgap_chat_history';
     const MAX_HISTORY = 40;
-    const MAX_ROUNDS = 6;
+    const PENDING = 'sgap_chat_pending';
+    const TURN_SECONDS = 40;
     /** Tools handed to the model directly; the rest stay reachable through run-tool. */
     const MAX_BOUND = 80;
     /** Add or change chat tools from another plugin: add_filter('sgap_chat_tools', fn($tools) => $tools + [...]); */
@@ -416,46 +417,51 @@ class SGAP_Chat {
      * Sends the owner's message with the earlier conversation and runs the tool loop.
      * @return array{text: string, tools: string[]}|WP_Error
      */
-    public static function reply(array $history, string $message) {
+    public static function reply(array $history, string $message, string $memory = '', array $pending = []) {
         $key = SGAP_AI::api_key();
         if ($key === '') {
-            return new WP_Error('sgap_ai_key', 'Tilføj din MWAPI-nøgle under Settings → Keys first.');
+            return new WP_Error('sgap_ai_key', 'Tilføj din MWAPI-nøgle under Settings → Keys.');
         }
-        $turns = [];
-        foreach (array_slice($history, -20) as $turn) {
-            if (in_array($turn['role'] ?? '', ['user', 'assistant'], true) && trim((string) ($turn['content'] ?? '')) !== '') {
-                $turns[] = ['role' => $turn['role'], 'content' => (string) $turn['content']];
-            }
-        }
+        $turns = SGAP_Chat_Memory::context($history, $memory);
         $turns[] = ['role' => 'user', 'content' => $message];
-        $tools = self::tools();
-        if (function_exists('set_time_limit')) {
-            @set_time_limit(300);
-        }
-        return self::loop_chat_completions($key, $turns, $tools);
+        return self::loop_chat_completions($key, $turns, self::tools(), $pending);
     }
 
     /** MWAPI: /chat/completions with function tools. */
-    private static function loop_chat_completions(string $key, array $turns, array $tools) {
+    private static function loop_chat_completions(string $key, array $turns, array $tools, array $pending = []) {
         $messages = array_merge([['role' => 'system', 'content' => self::system_prompt()]], $turns);
+        $resuming = isset($pending['messages'], $pending['used'], $pending['seen']);
+        if ($resuming) {
+            $messages = $pending['messages'];
+        }
         $specs = [];
         foreach ($tools as $name => [$description, $schema]) {
             $specs[] = ['type' => 'function', 'function' => ['name' => $name, 'description' => $description, 'parameters' => $schema]];
         }
-        $used = [];
-        for ($round = 0; $round < self::MAX_ROUNDS; $round++) {
+        $used = $resuming ? $pending['used'] : [];
+        $seen = $resuming ? $pending['seen'] : [];
+        $deadline = microtime(true) + self::TURN_SECONDS;
+        $finish = false;
+        for ($round = 0; ; $round++) {
+            $seconds = (int) floor($deadline - microtime(true));
+            if ($seconds < 3) {
+                return self::paused($messages, $used, $seen);
+            }
             $model = SGAP_AI::model();
             if ($model === '') {
                 return new WP_Error('sgap_ai_model', 'Set an AI model in Settings for the OpenAI-compatible provider.');
             }
             $body = ['model' => $model, 'max_tokens' => 4000, 'messages' => $messages];
-            if ($specs) {
+            if ($specs && !$finish) {
                 $body['tools'] = $specs;
             }
-            $decoded = SGAP_AI::chat_call($key, $body, 120);
+            $decoded = SGAP_AI::chat_call($key, $body, min($seconds, 25));
             $names = array_keys($tools);
             if (is_wp_error($decoded)) {
                 $entry = self::remember_call(SGAP_AI::provider_name(), $model, $round, $names, $decoded->get_error_message());
+                if ($used) {
+                    return self::paused($messages, $used, $seen);
+                }
                 if ($entry['culprit']) {
                     return new WP_Error($decoded->get_error_code(), $decoded->get_error_message()
                         . ' — tool #' . $entry['culprit']['index'] . ' is `' . $entry['culprit']['name'] . '`.');
@@ -465,7 +471,7 @@ class SGAP_Chat {
             self::remember_call(SGAP_AI::provider_name(), $model, $round, $names);
             $msg = $decoded['choices'][0]['message'] ?? [];
             $calls = is_array($msg['tool_calls'] ?? null) ? $msg['tool_calls'] : [];
-            if (!$calls) {
+            if (!$calls || $finish) {
                 $text = trim((string) ($msg['content'] ?? ''));
                 if ($text === '' && ($decoded['choices'][0]['finish_reason'] ?? '') === 'length') {
                     return new WP_Error('sgap_ai_truncated', 'The answer was cut off; try a shorter question.');
@@ -479,11 +485,26 @@ class SGAP_Chat {
             foreach ($calls as $call) {
                 $name = (string) ($call['function']['name'] ?? '');
                 $args = json_decode((string) ($call['function']['arguments'] ?? '') ?: '{}', true);
-                $used[] = $name;
-                $messages[] = ['role' => 'tool', 'tool_call_id' => (string) ($call['id'] ?? ''), 'content' => self::run_tool($name, $args, $tools)];
+                $signature = hash('sha256', $name . "\n" . wp_json_encode($args));
+                if (isset($seen[$signature])) {
+                    $result = $seen[$signature];
+                    $finish = true;
+                } elseif (microtime(true) >= $deadline) {
+                    $result = 'Værktøjet blev ikke kørt inden tidsgrænsen. Prøv igen ved fortsættelse.';
+                } else {
+                    $used[] = $name;
+                    $result = self::run_tool($name, $args, $tools);
+                    $seen[$signature] = $result;
+                }
+                $messages[] = ['role' => 'tool', 'tool_call_id' => (string) ($call['id'] ?? ''), 'content' => $result];
             }
         }
-        return ['text' => 'I stopped after ' . self::MAX_ROUNDS . ' tool steps; ask me to continue.', 'tools' => $used];
+    }
+
+    private static function paused(array $messages, array $used, array $seen): array {
+        // Keep valid tool exchanges for a new request without replaying completed operations.
+        return ['text' => 'Arbejdet er sat på pause. Skriv “fortsæt” for at fortsætte fra de gemte værktøjsresultater.',
+            'tools' => $used, 'pending' => compact('messages', 'used', 'seen')];
     }
 
     /* ---- ajax ---- */
@@ -498,17 +519,31 @@ class SGAP_Chat {
             wp_send_json_error('Write a message first.');
         }
         $history = self::history();
-        $reply = self::reply($history, $message);
+        $user = get_current_user_id();
+        $memory = (string) get_user_meta($user, SGAP_Chat_Memory::META, true);
+        $pending = get_user_meta($user, self::PENDING, true);
+        $resume = is_array($pending) && preg_match('/^(fortsæt|continue)[.!]?$/iu', $message);
+        $reply = self::reply($history, $message, $memory, $resume ? $pending : []);
         if (is_wp_error($reply)) {
             wp_send_json_error($reply->get_error_message());
         }
         $history[] = ['role' => 'user', 'content' => $message, 'at' => current_time('mysql')];
         $history[] = ['role' => 'assistant', 'content' => $reply['text'], 'tools' => array_values(array_unique($reply['tools'])), 'at' => current_time('mysql')];
-        update_user_meta(get_current_user_id(), self::META, array_slice($history, -self::MAX_HISTORY));
+        $overflow = count($history) - self::MAX_HISTORY;
+        if ($overflow > 0) {
+            update_user_meta($user, SGAP_Chat_Memory::META, wp_slash(SGAP_Chat_Memory::remember($memory, array_slice($history, 0, $overflow))));
+        }
+        update_user_meta($user, self::META, wp_slash(array_slice($history, -self::MAX_HISTORY)));
+        if (isset($reply['pending'])) {
+            update_user_meta($user, self::PENDING, wp_slash($reply['pending']));
+        } else {
+            delete_user_meta($user, self::PENDING);
+        }
         if ($reply['tools']) {
             delete_transient('sgap_dashboard_stats');
         }
-        wp_send_json_success(['text' => $reply['text'], 'tools' => array_values(array_unique($reply['tools']))]);
+        wp_send_json_success(['text' => $reply['text'], 'tools' => array_values(array_unique($reply['tools'])),
+            'paused' => isset($reply['pending'])]);
     }
 
     public static function ajax_clear(): void {
@@ -517,6 +552,8 @@ class SGAP_Chat {
         }
         check_ajax_referer('sgap_chat', 'nonce');
         delete_user_meta(get_current_user_id(), self::META);
+        delete_user_meta(get_current_user_id(), SGAP_Chat_Memory::META);
+        delete_user_meta(get_current_user_id(), self::PENDING);
         wp_send_json_success();
     }
 
@@ -627,6 +664,7 @@ class SGAP_Chat {
             'ajax' => admin_url('admin-ajax.php'),
             'nonce' => wp_create_nonce('sgap_chat'),
             'history' => array_map(fn($t) => ['role' => $t['role'], 'content' => $t['content'], 'tools' => $t['tools'] ?? []], self::history()),
+            'paused' => is_array(get_user_meta(get_current_user_id(), self::PENDING, true)),
             'model' => SGAP_AI::provider_name() . ' · ' . (SGAP_AI::model() ?: 'no model picked'),
             'tools' => count(self::tools()),
             'available' => count(self::available()),
@@ -638,6 +676,7 @@ class SGAP_Chat {
             . '<span class="sgap-chat-top-btns"><button type="button" class="button button-small" id="sgap-chat-refresh-tools" title="Read the tool catalogue again — new abilities show up without a reload"><span class="dashicons dashicons-update"></span>Refresh tools</button>'
             . '<button type="button" class="button button-small" id="sgap-chat-clear"><span class="dashicons dashicons-trash"></span>New chat</button></span></div>'
             . '<div id="sgap-chat-log" class="sgap-chat-log" aria-live="polite"></div>'
+            . '<button type="button" class="button" id="sgap-chat-resume" hidden>Fortsæt opgaven</button>'
             . '<div class="sgap-chat-suggest" id="sgap-chat-suggest">';
         foreach ($suggestions as $s) {
             echo '<button type="button" class="sgap-chip">' . esc_html($s) . '</button>';
