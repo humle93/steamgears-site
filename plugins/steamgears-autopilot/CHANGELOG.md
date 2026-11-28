@@ -10,6 +10,19 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.98.0 — 2026-11-28
+
+**Rettet: den anden AI-udbyder er MWAPI (api.mwapi.dev), ikke MuAPI (muapi.ai).**
+
+### Rettet
+- 7.97.0 byggede integrationen mod den forkerte tjeneste (MuAPI). Den peger nu på **MWAPI – AI API Gateway**: `https://api.mwapi.dev/v1` med `Authorization: Bearer <nøgle>`. Målt fra steamgears.eu 28/11: `/models`, `/chat/completions`, `/messages`, `/responses` og `/images/generations` svarer alle 401 `API_KEY_REQUIRED` uden nøgle.
+- Klassen hedder `SGAP_MWAPI` (`includes/mwapi.php`), indstillingerne `mwapi_api_key`, `mwapi_model`, `mwapi_image_model` og `ai_provider = mwapi`. Kortet under Keys hedder *MWAPI* og linker til api.mwapi.dev/keys.
+- Nøgletesten lister modellerne (`GET /v1/models`) i stedet for at læse en saldo — MWAPI har ingen dokumenteret saldo-adresse. Den bruger ingen kreditter og melder, hvis den valgte tekstmodel ikke findes for nøglen.
+- Intet billedmodel-standardvalg (`flux-schnell` var MuAPIs): billeder kræver, at en model er valgt under Settings → AI.
+
+### Målt
+- `php -l` og `php plugins/tests/smoke.php`. 7.97.0 blev aldrig installeret på et site, og ingen MuAPI-nøgle blev gemt, så der er intet at flytte. **Ikke målt:** et rigtigt kald med en MWAPI-nøgle.
+
 ## 7.97.0 — 2026-11-28
 
 **Tilføjet: MuAPI (muapi.ai) som anden AI-udbyder — én nøgle til tekst og billeder.**

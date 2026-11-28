@@ -51,11 +51,11 @@ class SGAP_AI {
 
     /** One POST to OpenRouter's /chat/completions with the shared headers, undecoded. */
     public static function openrouter_post(string $key, array $body, int $timeout = 30) {
-        // 7.97.0: the same OpenAI-compatible call goes to MuAPI when that provider is chosen.
-        $muapi = self::provider() === 'muapi' && class_exists('SGAP_MuAPI');
+        // 7.97.0: the same OpenAI-compatible call goes to MWAPI when that provider is chosen.
+        $mwapi = self::provider() === 'mwapi' && class_exists('SGAP_MWAPI');
         return wp_remote_post(self::base_url() . '/chat/completions', [
             'timeout' => $timeout,
-            'headers' => $muapi ? SGAP_MuAPI::headers($key) : self::openrouter_headers($key),
+            'headers' => $mwapi ? SGAP_MWAPI::headers($key) : self::openrouter_headers($key),
             'body' => wp_json_encode($body)
         ]);
     }
@@ -117,14 +117,14 @@ class SGAP_AI {
      * wording cannot drift. There is only OpenRouter.
      */
     public static function provider(): string {
-        // 7.97.0: MuAPI is the second choice, picked under Settings → AI.
-        return SGAP_Settings::get('ai_provider', 'openrouter') === 'muapi' ? 'muapi' : 'openrouter';
+        // 7.97.0: MWAPI is the second choice, picked under Settings → AI.
+        return SGAP_Settings::get('ai_provider', 'openrouter') === 'mwapi' ? 'mwapi' : 'openrouter';
     }
 
     /** Model from Settings. Empty means nothing is picked yet — OpenRouter has no default. */
     public static function model(): string {
-        if (self::provider() === 'muapi' && class_exists('SGAP_MuAPI')) {
-            return SGAP_MuAPI::model();
+        if (self::provider() === 'mwapi' && class_exists('SGAP_MWAPI')) {
+            return SGAP_MWAPI::model();
         }
         return trim((string) SGAP_Settings::get('ai_model'));
     }
@@ -187,18 +187,18 @@ class SGAP_AI {
      * gateway: the answer reads like a missing header instead of a rejected key.
      */
     public static function api_key(): string {
-        if (self::provider() === 'muapi' && class_exists('SGAP_MuAPI')) {
-            return SGAP_MuAPI::api_key();
+        if (self::provider() === 'mwapi' && class_exists('SGAP_MWAPI')) {
+            return SGAP_MWAPI::api_key();
         }
         return self::bearer((string) SGAP_Settings::get('ai_api_key'));
     }
 
     public static function base_url(): string {
-        return self::provider() === 'muapi' && class_exists('SGAP_MuAPI') ? SGAP_MuAPI::OPENAI_URL : self::OPENROUTER_URL;
+        return self::provider() === 'mwapi' && class_exists('SGAP_MWAPI') ? SGAP_MWAPI::OPENAI_URL : self::OPENROUTER_URL;
     }
 
     public static function provider_name(): string {
-        return self::provider() === 'muapi' ? 'MuAPI' : 'OpenRouter';
+        return self::provider() === 'mwapi' ? 'MWAPI' : 'OpenRouter';
     }
 
     /** 7.96.0 (P25): the site comes from SGAP_Site (name, about, voice, language), so other sites get their own wording. */

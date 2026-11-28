@@ -517,12 +517,12 @@
         },
         {
           "id": "p26",
-          "name": "P26 — MuAPI som anden AI-udbyder (tekst + billeder)",
+          "name": "P26 — MWAPI (api.mwapi.dev) som anden AI-udbyder (tekst + billeder)",
           "done": 0.25,
           "total": 0.3,
           "unit": "d",
           "verified": false,
-          "note": "7.97.0: SGAP_MuAPI (includes/muapi.php). Kort MuAPI under Keys (muapi_api_key, hemmelig; nøgletest læser kun saldoen), ai_provider = openrouter|muapi (standard openrouter), muapi_model til tekst via MuAPIs OpenAI-kompatible /v1/chat/completions, muapi_image_model (standard flux-schnell) til billeder gemt i mediebiblioteket. Først lavet direkte på steamgears.eu som server-»7.95.0« (repoet var ikke tilgængeligt), flettet oven på repoets 7.95.0/7.96.0 som 7.97.0. 6 nye smoke-checks + 2 p10-checks opdateret, 1 705 PASS / 0 FAIL. Rest 0,05 d = live-verifikation. IKKE målt: et rigtigt MuAPI-kald — ejeren har endnu ingen nøgle."
+          "note": "7.97.0 blev bygget mod den forkerte tjeneste (MuAPI, muapi.ai); 7.98.0 retter til MWAPI – AI API Gateway: SGAP_MWAPI (includes/mwapi.php), https://api.mwapi.dev/v1 med Bearer-nøgle, ai_provider = openrouter|mwapi (standard openrouter), mwapi_model til tekst, mwapi_image_model til billeder (intet standardvalg). Nøgletesten lister /v1/models (gratis). Målt fra steamgears.eu 28/11: /models, /chat/completions, /messages, /responses og /images/generations svarer 401 API_KEY_REQUIRED uden nøgle. Smoke 1 707 PASS / 0 FAIL. Rest 0,05 d = live-verifikation med ejerens nøgle."
         }
       ],
       "total": 41.5,

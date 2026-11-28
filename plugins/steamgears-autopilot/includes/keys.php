@@ -25,7 +25,7 @@ class SGAP_Keys {
      */
     const CACHE_MAP = [
         'ai_api_key' => ['sgap_ai_catalog_openrouter'],
-        'muapi_api_key' => ['sgap_ai_catalog_muapi'],
+        'mwapi_api_key' => ['sgap_ai_catalog_mwapi'],
         'publer_api_key' => ['sgap_publer_accounts'],
         'publer_workspace_id' => ['sgap_publer_accounts'],
         'bluesky_app_password' => ['sgap_bluesky_session']
@@ -51,18 +51,18 @@ class SGAP_Keys {
             'hint' => 'openrouter.ai/keys → create a key and paste it here, then pick a model from the live list. A free model ends in :free.',
             'test' => 'ai'
         ],
-        'muapi' => [
-            'title' => 'MuAPI',
-            'icon' => 'format-image',
-            'keys' => ['muapi_api_key'],
-            'extra' => ['ai_provider', 'muapi_model', 'muapi_image_model'],
-            'owner' => 'You — your own MuAPI account at muapi.ai, paid with your credits.',
-            'why' => 'Draws images (Flux, Midjourney and more), and can replace OpenRouter as the text AI when you pick MuAPI under AI provider.',
-            'body' => 'One key for image models and for text models through an OpenAI-compatible endpoint. The key test reads your balance and spends nothing.',
-            'links' => [['MuAPI API keys', 'https://muapi.ai/dashboard'], ['MuAPI docs', 'https://muapi.ai/docs/openai-compatible']],
-            'hint' => 'muapi.ai → Dashboard → API Keys → create a key and paste it here. It is shown only once when it is created.',
+        'mwapi' => [
+            'title' => 'MWAPI',
+            'icon' => 'cloud',
+            'keys' => ['mwapi_api_key'],
+            'extra' => ['ai_provider', 'mwapi_model', 'mwapi_image_model'],
+            'owner' => 'You — your own MWAPI account at api.mwapi.dev, paid with your balance there.',
+            'why' => 'A second AI gateway: can replace OpenRouter as the text AI when you pick MWAPI under AI provider, and can draw images.',
+            'body' => 'One OpenAI-compatible key (api.mwapi.dev/v1) for chat, Claude-style messages and images. The key test only lists the models and spends nothing.',
+            'links' => [['MWAPI API keys', 'https://api.mwapi.dev/keys'], ['MWAPI docs', 'https://api.mwapi.dev/docs']],
+            'hint' => 'api.mwapi.dev/keys → create a key and paste it here, then pick a text model from the list under Settings → AI.',
             'optional' => true,
-            'test' => 'muapi'
+            'test' => 'mwapi'
         ],
         'publer' => [
             'title' => 'Publer',

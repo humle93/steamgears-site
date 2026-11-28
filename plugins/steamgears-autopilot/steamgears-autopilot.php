@@ -2,7 +2,7 @@
 /**
 * Plugin Name: Steamgears Autopilot
 * Description: Premium multichannel growth autopilot for Steamgears.eu.
-* Version: 7.97.0
+* Version: 7.98.0
 * Requires at least: 6.4
 * Requires PHP: 8.0
 * Author: Steamgears.eu
@@ -26,7 +26,7 @@ if (defined('SGAP_VERSION')) {
     return;
 }
 
-define('SGAP_VERSION', '7.97.0');
+define('SGAP_VERSION', '7.98.0');
 define('SGAP_FILE', __FILE__);
 define('SGAP_PATH', __DIR__ . '/');
 
@@ -46,7 +46,7 @@ require_once __DIR__ . '/includes/quality.php';
 require_once __DIR__ . '/includes/duplicate.php';
 require_once __DIR__ . '/includes/evergreen.php';
 require_once __DIR__ . '/includes/generator.php';
-require_once __DIR__ . '/includes/muapi.php';
+require_once __DIR__ . '/includes/mwapi.php';
 require_once __DIR__ . '/includes/campaign-agent.php';
 require_once __DIR__ . '/includes/coach.php';
 require_once __DIR__ . '/includes/meta-audit.php';
