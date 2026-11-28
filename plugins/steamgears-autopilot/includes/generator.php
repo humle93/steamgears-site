@@ -588,22 +588,53 @@ class SGAP_Generator {
             return $report;
         }
         $full_auto = SGAP_Settings::enabled('full_auto_enabled');
-        foreach (self::pick($count ?? (int) SGAP_Settings::get('posts_per_day', 2)) as $post) {
-            self::write_for($post, $channels, $full_auto, $report);
-        }
+        self::write_pages(self::pick($count ?? (int) SGAP_Settings::get('posts_per_day', 2)), $channels, $full_auto, $report);
         delete_transient('sgap_dashboard_stats');
         update_option('sgap_last_generate', ['at' => current_time('mysql')] + $report, false);
         return $report;
     }
 
-    /** Asks the AI for one page's posts and stores them as drafts (queued in Full auto). Adds to $report. */
-    public static function write_for(WP_Post $post, array $channels, bool $full_auto, array &$report): void {
+    /**
+     * 7.97.0 (P26): writes the pages in order and stops at the first OpenRouter credit refusal.
+     * Measured 28/11: 4 pages in a row each asked for 3 600 tokens with 623 affordable, so every
+     * call after the first was refused the same way. The rest keep their cooldown (it is only set
+     * after a success), so the next run picks them up once there is credit.
+     * @param WP_Post[] $posts
+     */
+    public static function write_pages(array $posts, array $channels, bool $full_auto, array &$report): void {
+        $posts = array_values($posts);
+        foreach ($posts as $i => $post) {
+            if (self::write_for($post, $channels, $full_auto, $report)) {
+                $left = count($posts) - $i - 1;
+                if ($left > 0) {
+                    $report['credit_stop'] = $left;
+                    $report['errors'][] = sprintf(
+                        'Stopped: OpenRouter has too little credit, so %d more page(s) wait for the next run. Top up at https://openrouter.ai/settings/credits or raise the key limit.',
+                        $left
+                    );
+                }
+                return;
+            }
+        }
+    }
+
+    /** True when OpenRouter refused for credit (after the one smaller retry, if any). */
+    public static function out_of_credit($error): bool {
+        return is_wp_error($error)
+            && (bool) preg_match('/can only afford \d+|requires more credits|insufficient credits/i', $error->get_error_message());
+    }
+
+    /**
+     * Asks the AI for one page's posts and stores them as drafts (queued in Full auto). Adds to $report.
+     * Returns true when the run should stop: OpenRouter refused for credit (7.97.0).
+     */
+    public static function write_for(WP_Post $post, array $channels, bool $full_auto, array &$report): bool {
         global $wpdb;
         $report['sources']++;
         $posts = SGAP_AI::generate(self::source($post), $channels);
         if (is_wp_error($posts)) {
             $report['errors'][] = get_the_title($post) . ': ' . $posts->get_error_message();
-            return;
+            return self::out_of_credit($posts);
         }
         update_post_meta($post->ID, self::META, time());
         // 7.83.0: the AI editor reads every post before it may reach the queue. No editor answer =
@@ -644,5 +675,6 @@ class SGAP_Generator {
                 }
             }
         }
+        return false;
     }
 }

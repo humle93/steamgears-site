@@ -514,6 +514,15 @@
           "unit": "d",
           "verified": false,
           "note": "7.96.0: SGAP_Site (includes/site.php), porteret fra p18-flere-sites. Alle AI-prompter (generator, locales, editor, evergreen, studio, site-seo, automation, chat, profiles) bruger sitets domæne, navn, tagline, sprog (WordPress-locale, da_DK = Danish) og butik i stedet for fast steamgears.eu/English; steamgears.eu beholder den gamle tekst. Nye indstillinger site_about og site_voice; content_language tom = sitets sprog; status.site i /snapshot. 17 nye smoke-checks (plugins/tests/site.php), 1 699 PASS; Codex P2: locale_source følger AI-sproget / 0 FAIL. Rest 0,05 d = live-verifikation. IKKE målt: installeret på brygguiden.dk/warpstorm.online og en rigtig generering dér."
+        },
+        {
+          "id": "p26",
+          "name": "P26 — stop ved første kreditafvisning",
+          "done": 0.1,
+          "total": 0.1,
+          "unit": "d",
+          "verified": false,
+          "note": "7.97.0: SGAP_Generator::write_pages() stopper en AI-kørsel ved første OpenRouter-kreditafvisning (out_of_credit(): can only afford N / requires more credits / insufficient credits) i stedet for at sende samme afviste kald for hver valgt side (målt live 28/11: 4 kald, 623 tokens til rådighed). Rapporten får credit_stop og én linje om hvor mange sider der venter og hvor kreditten fyldes op; siderne får ikke nedkøling. 8 smoke-checks (plugins/tests/credit-stop.php), 1 707 PASS / 0 FAIL. IKKE målt live."
         }
       ],
       "total": 41.5,
@@ -4448,6 +4457,15 @@
       "delta": -0.2,
       "basis": "44,55 af 44,8 d (P0 4,65/4,65 · P1 14,45/14,45 · P2 4,75/4,75 · P3 2/2 · P0.7 1/1 · P0.7c 0,25/0,25 · P1.19 0,25/0,25 · P1.20 0,25/0,25 · P1.21 0,25/0,25 · P1.22 0,5/0,5 · P2.6 1,5/1,5 · P3.7 0,6/0,6 · P3.8 0,3/0,3 · P3.9 0,25/0,25 · P1.25 0,15/0,15 · P1.24 0,35/0,35 · P1.23 0,25/0,25 · P6 0,9/0,9 · P7 0,3/0,3 · P8 0,8/0,8 · P9 0,35/0,35 · P9.1 0,3/0,3 · P9.2 0,2/0,2 · P9.3 0,25/0,25 · P9.4 0,2/0,2 · P10 0,5/0,5 · P9.5 0,25/0,25 · P9.6 0,25/0,25 · P9.7 0,15/0,15 · P9.8 0,35/0,4 · P9.9 0,3/0,3 · P11 0,5/0,6 · P12 4/4 · P13 0,25/0,25 · P14 0,2/0,2 · P15 0,6/0,6 · P16 0,15/0,15 · P17 0,3/0,3 · P18 0,4/0,4 · P19 0,15/0,15 · P22 0,15/0,15 · P23 0,5/0,5 · P24 0,25/0,3 · P25 0,25/0,3)",
       "scope_change": true
+    },
+    {
+      "date": "2026-11-28",
+      "project": "Steamgears Autopilot — plugin",
+      "module": "P26 (7.97.0) stop ved første kreditafvisning tilføjet med 0,1 d, færdig i koden",
+      "before": 99.4,
+      "after": 99.4,
+      "delta": 0,
+      "basis": "44,65 af 44,9 d (P0 4,65/4,65 · P1 14,45/14,45 · P2 4,75/4,75 · P3 2/2 · P0.7 1/1 · P0.7c 0,25/0,25 · P1.19 0,25/0,25 · P1.20 0,25/0,25 · P1.21 0,25/0,25 · P1.22 0,5/0,5 · P2.6 1,5/1,5 · P3.7 0,6/0,6 · P3.8 0,3/0,3 · P3.9 0,25/0,25 · P1.25 0,15/0,15 · P1.24 0,35/0,35 · P1.23 0,25/0,25 · P6 0,9/0,9 · P7 0,3/0,3 · P8 0,8/0,8 · P9 0,35/0,35 · P9.1 0,3/0,3 · P9.2 0,2/0,2 · P9.3 0,25/0,25 · P9.4 0,2/0,2 · P10 0,5/0,5 · P9.5 0,25/0,25 · P9.6 0,25/0,25 · P9.7 0,15/0,15 · P9.8 0,35/0,4 · P9.9 0,3/0,3 · P11 0,5/0,6 · P12 4/4 · P13 0,25/0,25 · P14 0,2/0,2 · P15 0,6/0,6 · P16 0,15/0,15 · P17 0,3/0,3 · P18 0,4/0,4 · P19 0,15/0,15 · P22 0,15/0,15 · P23 0,5/0,5 · P24 0,25/0,3 · P25 0,25/0,3 · P26 0,1/0,1)"
     }
   ]
 }
