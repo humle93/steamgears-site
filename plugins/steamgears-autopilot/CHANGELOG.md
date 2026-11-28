@@ -10,6 +10,22 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.98.0 — 2026-11-28
+
+**Tilføjet: MWAPI (api.mwapi.dev) som tredje AI-udbyder — Claude-modeller gennem en OpenAI-kompatibel gateway.**
+
+### Tilføjet
+- Nyt kort *MWAPI* under Indstillinger → Keys med `mwapi_api_key` (hemmelig) og `mwapi_model` (tom = `claude-haiku-5-5`). Nøgletesten læser kun modellisten (`GET /v1/models`) og bruger ingen tokens; den melder fejl, hvis den valgte model ikke tilbydes.
+- `ai_provider` har nu tre faste valg: `openrouter`, `muapi`, `mwapi`. Med MWAPI går alle tekstkald (generator, Content Studio, chat) til `https://api.mwapi.dev/v1/chat/completions` med `mwapi_model`. Adressen er en konstant i `includes/mwapi.php` (ny), ikke en indstilling, så en tastefejl ikke kan sende nøglen et andet sted hen.
+- MWAPI har ingen billedmodeller: billeder bruger fortsat MuAPI, når der er en MuAPI-nøgle.
+
+### Ændret
+- `SGAP_AI::provider()` falder tilbage til OpenRouter, hvis den valgte udbyders modul ikke er indlæst.
+- Testen `p10/7.97` om udbydervalget er udvidet til de tre udbydere (ejerens ønske 28/11).
+
+### Målt
+- `php -l` på alle filer og `php plugins/tests/smoke.php` (1713 PASS, heraf 9 nye `7.98 mwapi`). MWAPI-endpointet er målt med en rigtig nøgle fra en udviklingssession 28/11: `GET /v1/models` gav 10 Claude-modeller, og `POST /v1/chat/completions` med `claude-haiku-5-5` svarede. **Ikke målt:** et kald fra steamgears.eu, fordi nøglen endnu ikke er sat i pluginnet.
+
 ## 7.97.0 — 2026-11-28
 
 **Tilføjet: MuAPI (muapi.ai) som anden AI-udbyder — én nøgle til tekst og billeder.**

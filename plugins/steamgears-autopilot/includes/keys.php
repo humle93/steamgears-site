@@ -64,6 +64,19 @@ class SGAP_Keys {
             'optional' => true,
             'test' => 'muapi'
         ],
+        'mwapi' => [
+            'title' => 'MWAPI',
+            'icon' => 'superhero',
+            'keys' => ['mwapi_api_key'],
+            'extra' => ['mwapi_model'],
+            'owner' => 'You — your own MWAPI account at api.mwapi.dev, paid with your credits.',
+            'why' => 'Writes posts, articles and chat answers with Claude models when you pick MWAPI under AI provider.',
+            'body' => 'An OpenAI-compatible gateway to Claude models (Haiku, Sonnet, Opus). Text only: images still need MuAPI. The key test lists the models and spends nothing.',
+            'links' => [['MWAPI dashboard', 'https://api.mwapi.dev/dashboard']],
+            'hint' => 'MWAPI dashboard → API keys → create a key and paste it here. Then set AI provider to MWAPI under Settings → AI.',
+            'optional' => true,
+            'test' => 'mwapi'
+        ],
         'publer' => [
             'title' => 'Publer',
             'icon' => 'megaphone',

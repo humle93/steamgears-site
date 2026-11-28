@@ -2100,5 +2100,21 @@ check('7.97 muapi: the image model defaults to flux-schnell', SGAP_MuAPI::image_
 $GLOBALS['opts']['sgap_ai_provider']='aimlapi';
 check('7.97 muapi: any other saved value falls back to OpenRouter', SGAP_AI::provider()==='openrouter' && SGAP_AI::api_key()==='sk-or-x');
 $GLOBALS['opts']=$mu_saved;
+// ---- 7.98.0: MWAPI as the third AI provider ----
+$mw_saved=$GLOBALS['opts'];
+check('7.98 mwapi: the module is loaded by the plugin', str_contains(file_get_contents(__DIR__.'/../steamgears-autopilot/steamgears-autopilot.php'),"require_once __DIR__ . '/includes/mwapi.php';") && class_exists('SGAP_MWAPI'));
+check('7.98 mwapi: the key is a secret and the model a text setting', in_array('mwapi_api_key',SGAP_Settings::SECRET_KEYS,true) && in_array('mwapi_model',SGAP_Settings::TEXT_KEYS,true));
+$GLOBALS['opts']['sgap_ai_api_key']='sk-or-x'; $GLOBALS['opts']['sgap_ai_model']='or/model'; $GLOBALS['opts']['sgap_mwapi_api_key']=" mw-x\n"; unset($GLOBALS['opts']['sgap_mwapi_model']);
+$GLOBALS['opts']['sgap_ai_provider']='mwapi';
+check('7.98 mwapi: picking MWAPI moves key, url and name to MWAPI, key cleaned', SGAP_AI::provider()==='mwapi' && SGAP_AI::provider_name()==='MWAPI' && SGAP_AI::base_url()==='https://api.mwapi.dev/v1' && SGAP_AI::api_key()==='mw-x');
+check('7.98 mwapi: an empty model falls back to claude-haiku-5-5', SGAP_AI::model()==='claude-haiku-5-5');
+$GLOBALS['opts']['sgap_mwapi_model']='claude-sonnet-5-5';
+check('7.98 mwapi: a picked model is used', SGAP_AI::model()==='claude-sonnet-5-5');
+check('7.98 mwapi: the headers carry only the bearer key', SGAP_MWAPI::headers('k')===['Authorization'=>'Bearer k','Content-Type'=>'application/json']);
+$GLOBALS['opts']['sgap_ai_provider']='openrouter';
+check('7.98 mwapi: switching back restores OpenRouter', SGAP_AI::provider()==='openrouter' && SGAP_AI::api_key()==='sk-or-x' && SGAP_AI::model()==='or/model');
+unset($GLOBALS['opts']['sgap_mwapi_api_key']);
+check('7.98 mwapi: without a key the test reports nothing saved and spends nothing', SGAP_MWAPI::check()['ok']===null);
+$GLOBALS['opts']=$mw_saved;
 // P3.2/P3.5-slut
 exit(empty($GLOBALS['fail'])?0:1);

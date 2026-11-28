@@ -22,9 +22,10 @@ $p10_saved = $GLOBALS['opts'];
 p10_opts(['ai_provider' => 'aimlapi', 'ai_base_url' => 'https://wrong.example/v1']);
 check('p10: the provider is OpenRouter whatever an old saved value says', SGAP_AI::provider() === 'openrouter' && SGAP_AI::provider_name() === 'OpenRouter');
 check('p10: a typed base url cannot redirect the key', SGAP_AI::base_url() === 'https://openrouter.ai/api/v1');
-// 7.97.0: the provider choice is back, but only OpenRouter or MuAPI (no AIMLAPI, no free base url).
-check('p10/7.97: the provider choice offers exactly OpenRouter and MuAPI',
-    array_keys(SGAP_Settings::CHOICE_KEYS['ai_provider'] ?? []) === ['openrouter', 'muapi'] && !in_array('ai_provider', SGAP_Settings::TEXT_KEYS, true));
+// 7.97.0: the provider choice is back, but only fixed providers (no AIMLAPI, no free base url).
+// 7.98.0: MWAPI added on the owner's request (28/11 2026), with its own fixed URL.
+check('p10/7.98: the provider choice offers exactly OpenRouter, MuAPI and MWAPI',
+    array_keys(SGAP_Settings::CHOICE_KEYS['ai_provider'] ?? []) === ['openrouter', 'muapi', 'mwapi'] && !in_array('ai_provider', SGAP_Settings::TEXT_KEYS, true));
 check('p10: no AI image key, image model or image settings are left',
     !in_array('image_api_key', SGAP_Settings::SECRET_KEYS, true) && !in_array('image_model', SGAP_Settings::TEXT_KEYS, true)
     && !in_array('openrouter_image_model', SGAP_Settings::TEXT_KEYS, true) && !class_exists('SGAP_Images')
