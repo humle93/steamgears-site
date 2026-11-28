@@ -60,3 +60,20 @@ check('7.96 site: the settings know site_about and site_voice, with help text',
     && isset(SGAP_Settings::HELP['site_about'], SGAP_Settings::HELP['site_voice']));
 check('7.96 site: /snapshot carries the site info', str_contains(file_get_contents(__DIR__ . '/../steamgears-autopilot/includes/core.php'), "'site' => SGAP_Site::info(),"));
 $GLOBALS['opts'] = $p25_saved;
+
+// Codex P2 on #34: the translation source follows the language the captions are written in.
+$p25_saved = $GLOBALS['opts'];
+unset($GLOBALS['opts']['sgap_content_language']);
+$GLOBALS['opts']['sgap_locale_source'] = 'en';
+$GLOBALS['test_locale'] = 'da_DK';
+check('7.96 site: on a Danish site the translation source is Danish, not the saved default en',
+    SGAP_Site::language_code() === 'da' && SGAP_Locales::source() === 'da' && SGAP_Locales::codes('en,de') === ['en', 'de']);
+$GLOBALS['test_locale'] = 'en_US';
+check('7.96 site: on an English site English stays the source and is not its own variant',
+    SGAP_Locales::source() === 'en' && SGAP_Locales::codes('en,de') === ['de']);
+$GLOBALS['opts']['sgap_content_language'] = 'Klingon';
+$GLOBALS['opts']['sgap_locale_source'] = 'sv';
+check('7.96 site: an unknown language name falls back to the saved source setting',
+    SGAP_Site::language_code() === '' && SGAP_Locales::source() === 'sv');
+unset($GLOBALS['test_locale']);
+$GLOBALS['opts'] = $p25_saved;

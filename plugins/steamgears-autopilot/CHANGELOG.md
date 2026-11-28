@@ -17,6 +17,7 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 ### Rettet
 - Alle AI-prompter (sociale opslag, oversættelse, kvalitetsredaktør, evergreen, artikler/guider, SEO-meta, ugentlige emner, chat, adminprofil) sagde fast "steamgears.eu, a steampunk shop" og "Write in English". På brygguiden.dk (dansk kaffeguide) og warpstorm.online ville pluginnet derfor skrive engelske steampunk-opslag. Nu læses sitet af `SGAP_Site` (ny `includes/site.php`): domæne, navn, sprog fra WordPress-sproget (`da_DK` = Danish), om WooCommerce findes, og tagline.
 - steamgears.eu beholder præcis den gamle tekst (steampunk-beskrivelsen og den viktorianske tone) som standard, så intet ændres dér.
+- Oversættelsernes kildesprog (`locale_source`) følger nu det sprog, opslagene skrives på, når det er et kendt sprog (Codex P2 på #34): på et dansk site med standardværdien `en` blev engelsk ellers sprunget over som "kildesprog", og danske tekster blev beskrevet som engelske.
 - Ugeplanens emneforslag skrives på sitets sprog, og "kan linke til butikken" nævnes kun, når WooCommerce findes.
 
 ### Tilføjet
@@ -25,7 +26,7 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 - Porteret fra den ikke-flettede branch `p18-flere-sites` (bygget som 7.92.0); login fra Command Center til wp-admin er stadig ikke med.
 
 ### Målt
-- 14 nye smoke-checks i `plugins/tests/site.php` (bl.a. en brygguiden.dk-situation: dansk sprog, Kaffeguidens navn og tagline, intet om steampunk), én eksisterende kildetjek rettet til den nye form. `php plugins/tests/smoke.php` 1 696 PASS / 0 FAIL, `php -l` på alle filer. **Ikke målt:** installeret på brygguiden.dk og warpstorm.online og en rigtig AI-generering dér.
+- 17 nye smoke-checks i `plugins/tests/site.php` (bl.a. en brygguiden.dk-situation: dansk sprog, Kaffeguidens navn og tagline, intet om steampunk), én eksisterende kildetjek rettet til den nye form. `php plugins/tests/smoke.php` 1 699 PASS / 0 FAIL, `php -l` på alle filer. **Ikke målt:** installeret på brygguiden.dk og warpstorm.online og en rigtig AI-generering dér.
 
 ## 7.95.0 — 2026-11-28
 

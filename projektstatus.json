@@ -513,7 +513,7 @@
           "total": 0.3,
           "unit": "d",
           "verified": false,
-          "note": "7.96.0: SGAP_Site (includes/site.php), porteret fra p18-flere-sites. Alle AI-prompter (generator, locales, editor, evergreen, studio, site-seo, automation, chat, profiles) bruger sitets domæne, navn, tagline, sprog (WordPress-locale, da_DK = Danish) og butik i stedet for fast steamgears.eu/English; steamgears.eu beholder den gamle tekst. Nye indstillinger site_about og site_voice; content_language tom = sitets sprog; status.site i /snapshot. 14 nye smoke-checks (plugins/tests/site.php), 1 696 PASS / 0 FAIL. Rest 0,05 d = live-verifikation. IKKE målt: installeret på brygguiden.dk/warpstorm.online og en rigtig generering dér."
+          "note": "7.96.0: SGAP_Site (includes/site.php), porteret fra p18-flere-sites. Alle AI-prompter (generator, locales, editor, evergreen, studio, site-seo, automation, chat, profiles) bruger sitets domæne, navn, tagline, sprog (WordPress-locale, da_DK = Danish) og butik i stedet for fast steamgears.eu/English; steamgears.eu beholder den gamle tekst. Nye indstillinger site_about og site_voice; content_language tom = sitets sprog; status.site i /snapshot. 17 nye smoke-checks (plugins/tests/site.php), 1 699 PASS; Codex P2: locale_source følger AI-sproget / 0 FAIL. Rest 0,05 d = live-verifikation. IKKE målt: installeret på brygguiden.dk/warpstorm.online og en rigtig generering dér."
         }
       ],
       "total": 41.5,

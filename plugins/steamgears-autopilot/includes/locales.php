@@ -26,6 +26,12 @@ class SGAP_Locales {
 
     /** The language the source posts are written in. */
     public static function source(): string {
+        // 7.96.0 (Codex P2 on #34): the captions are written in SGAP_Site::language(), so that is the
+        // source. The saved setting only counts when the language name is not one SGAP_Site knows.
+        $site = SGAP_Site::language_code();
+        if ($site !== '') {
+            return $site;
+        }
         return self::code((string) SGAP_Settings::get('locale_source', self::DEFAULT_SOURCE), self::DEFAULT_SOURCE);
     }
 

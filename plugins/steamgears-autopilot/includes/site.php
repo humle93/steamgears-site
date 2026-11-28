@@ -96,6 +96,12 @@ class SGAP_Site {
         return self::LANGUAGES[$prefix] ?? 'English';
     }
 
+    /** Language tag of language() ("Danish" => "da"), or '' when the name is not a known language. */
+    public static function language_code(): string {
+        $code = array_search(strtolower(self::language()), array_map('strtolower', self::LANGUAGES), true);
+        return is_string($code) ? $code : '';
+    }
+
     /** "Kaffeguiden (brygguiden.dk), a website: Find det rigtige kaffegrej" — the subject of most prompts. */
     public static function intro(): string {
         return self::label() . ', ' . self::about();
