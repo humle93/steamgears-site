@@ -63,12 +63,12 @@ _Opdateret 2026-11-29 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 
 ### Seneste commits
 
+- `51affc6 Modul: Steamgears Autopilot P24 + P25 — live-verifikation på en rigtig WordPress`
+- `b3b75da Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
+- `2144f67 chore(rebrand): kørselsrapport for tildelingen`
 - `2b810b2 Modul: Dark academia-rebrand (måleværnet rebrand_audit) + butikkens tilstand`
 - `da38740 Plugin 7.102.1: Instagram-JPEG uden navnekollision, billedtjek bevaret (#46)`
 - `8153d87 chore(status): daglig projektstatus 2026-11-29`
-- `c482351 Plugin 7.102.0: Instagram får automatisk JPEG-kopi (P30) (#45)`
-- `9a3caba Merge pull request #44: Steamgears Autopilot 7.101.1 — main-CI grøn igen`
-- `9b27a31 Modul: Steamgears Autopilot P29.1 — integrationstesten kender 44 abilities Før: 99,3 % → Efter: 99,3 % (Δ 0) Grundlag: 45,5 af 45,8 d (P29 0,15/0,15)`
 <!-- AUTO:SAMTALEPUNKTER:END -->
 
 ## Beslutninger og fund (nyeste først)

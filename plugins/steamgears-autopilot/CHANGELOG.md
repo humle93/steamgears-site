@@ -10,6 +10,26 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.102.2 — 2026-11-29
+
+**Rettet: en allerede brugt linkkode svarede 404 i stedet for 409 — P24's «husk den brugte kode»-gren var
+uopnåelig ved en gentagen parring.**
+
+### Rettet
+- `SGAP_CC_Pair::pair()` sammenligner nu den indsendte kode med den huskede brugte kode (`sgap_cc_pair_used`)
+  **før** den svarer »No link code is waiting«. En indløst kode giver derfor **409** med beskeden »The link
+  code has already been used. Make a new one.« — også efter at den ventende kode-række er slettet. En kode der
+  aldrig har eksisteret giver fortsat **404**, og optællingen af forkerte forsøg (403, og 429 ved det femte)
+  er uændret. Skrives en indløst kode tilbage af en forældet anmodning, ryddes rækken som før.
+- Fælden blev målt 29/11 på den lokale WordPress (7.1.5, SQLite, PHP 8.3.14, `WP_ENVIRONMENT_TYPE=local`),
+  hvor en gentagen parring svarede 404. Smoke-testen har to nye checks: replay af en brugt kode giver 409 med
+  den tilsigtede besked og ingen ny adgangskode, og en aldrig-udstedt kode giver 404.
+
+### Målt
+- `php -l` rent; smoke-suiten grøn med de to nye checks; ende-til-ende på den lokale WordPress: parring 200
+  med applikationsadgangskode, gentagelse 409, ukendt kode 404, fem forkerte forsøg 429. `patch_notes --check`
+  og `fejlscan` grønne.
+
 ## 7.102.1 — 2026-11-29
 
 **Rettet: to fejl i Instagram-JPEG-kopien fra 7.102.0 (fundet af Codex-review af PR #45).**

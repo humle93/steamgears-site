@@ -157,10 +157,21 @@ class SGAP_CC_Pair {
     public static function pair(string $code, string $cc_url = '', string $cc_version = '', ?int $now = null) {
         $now = $now ?? time();
         $stored = get_option(self::CODE);
+        $used = (string) get_option(self::USED, '');
+        // A code that was already redeemed has to say so even though the pending row is gone. Before 7.102.2
+        // the 404 below answered first, so the 409 branch was only reachable when a stale wrong-code request
+        // wrote the redeemed code back (measured 29/11 on a real WordPress: the replay said "No link code is
+        // waiting"). A code that was never issued still gets 404: nothing matches the remembered hash.
+        if ($used !== '' && hash_equals($used, hash('sha256', self::normalize_code($code)))) {
+            if (is_array($stored) && ($stored['hash'] ?? '') === $used) {
+                delete_option(self::CODE);
+            }
+            return new WP_Error('sgap_pair', 'The link code has already been used. Make a new one.', ['status' => 409]);
+        }
         if (!is_array($stored) || empty($stored['hash'])) {
             return new WP_Error('sgap_pair', 'No link code is waiting. Make a new one on the plugin dashboard.', ['status' => 404]);
         }
-        if (hash_equals((string) get_option(self::USED, ''), (string) $stored['hash'])) {
+        if (hash_equals($used, (string) $stored['hash'])) {
             delete_option(self::CODE);
             return new WP_Error('sgap_pair', 'The link code has already been used. Make a new one.', ['status' => 409]);
         }

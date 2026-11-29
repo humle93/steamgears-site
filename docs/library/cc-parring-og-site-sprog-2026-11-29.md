@@ -2,10 +2,10 @@
 
 **Kort:** De to sidste ikke-ejer-blokerede restposter i plugin'et — P24 (forbind Command Center med
 linkkode) og P25 (AI-teksterne følger sitet) — stod begge på 0,05 d «live-verifikation» og var aldrig
-målt uden for smoke-suiten. Nu er de målt på **WordPress 7.1.5 med SQLite**, PHP 8.3.14, plugin 7.102.1, på
-et site der **hverken er steamgears.eu eller har en butik**: «Brygguiden», domæne `127.0.0.1`, locale
-`da_DK`. Resultat: **P25 18/18 PASS** og **P24 5/6 PASS plus én dokumenteret afvigelse** (en brugt kode
-svarer 404, ikke 409). Målt 29/11 2026 kl. 03:10–03:13 UTC.
+målt uden for smoke-suiten. Nu er de målt på **WordPress 7.1.5 med SQLite**, PHP 8.3.14, plugin 7.102.1 (P25) og 7.102.2
+(P24 målt igen), på et site der **hverken er steamgears.eu eller har en butik**: «Brygguiden», domæne `127.0.0.1`, locale
+`da_DK`. Resultat: **P25 18/18 PASS** og **P24 6/6 PASS**. Målt 29/11 2026 kl. 03:10–03:13 UTC, og P24's
+sæt gentaget kl. 03:20 efter udgivelsen af 7.102.2 (se §3).
 
 ## 1. Miljøet (opskrift, 4 kommandoer)
 
@@ -55,39 +55,44 @@ afsendte krop** der er beviset.
 samme udskiftningsvej som C6-røgtesten 11/11 brugte, og det der blev målt er prompten og den afsendte
 krop — ikke modellens tekst.
 
-## 3. P24 — forbind Command Center med linkkode (5/6 PASS)
+## 3. P24 — forbind Command Center med linkkode (6/6 PASS)
 
-Kaldene gik over HTTP mod `http://127.0.0.1:8088/?rest_route=/sgap/v1/pair`, altså pluginets rigtige
-REST-rute med rigtig cookie-fri klient.
+Første måling 03:12 (plugin 7.102.1) fandt **5/6**: gentaget parring svarede 404 i stedet for 409. Fejlen blev
+rettet og udgivet som **7.102.2**, og hele sættet blev målt igen 03:20 mod samme installation med 7.102.2
+installeret fra den nye zip. Kaldene går over HTTP mod
+`http://127.0.0.1:8088/?rest_route=/sgap/v1/pair` — pluginets rigtige REST-rute, ingen genlæsning af koden.
 
-| Kontrol | Målt |
+| Kontrol | Målt 7.102.2 |
 | --- | --- |
-| `SGAP_CC_Pair::make()` for administrator | kode `A7BV-94GQ-63TG`, link `sgap1.eyJ1IjoiaHR0cDpcL1wvMTI3LjAuMC4xOj…`, 900 s levetid |
-| `POST /pair` med koden | **200** med `site`, `rest`, `user`, `plugin_version` = 7.102.1 og en applikationsadgangskode på **24 tegn** |
-| `info` i svaret | `{"domain":"127.0.0.1","name":"Brygguiden","locale":"da_DK","woocommerce":false}` |
-| Applikationsadgangskoden i brug | `GET /sgap/v1/snapshot` med Basic auth → **200**, `status.site` = `Brygguiden` |
-| Fem forkerte koder | femte svar **429**, og den ventende kode er herefter væk |
-| Rigtig kode bagefter | **404** — koden blev brændt af de fem fejl |
-| **Afvigelse:** samme kode sendt igen efter en vellykket parring | **404** `No link code is waiting`, ikke 409 `already used` |
+| `SGAP_CC_Pair::make()` for administrator | kode `87WN-RXB2-6TKA`, 900 s levetid |
+| **1.** `POST /pair` med koden | **200** — `site`, `rest`, `plugin_version: 7.102.2`, applikationsadgangskode på 24 tegn |
+| **2.** samme kode sendt igen | **409** `{"code":"sgap_pair","message":"The link code has already been used. Make a new one.","data":{"status":409}}` |
+| **3.** kode der aldrig er udstedt (`ZZZZ-ZZZZ-ZZZZ`) | **404** `No link code is waiting. Make a new one on the plugin dashboard.` |
+| **4.** applikationsadgangskoden fra 1. i brug | **200** på `/sgap/v1/snapshot` med Basic auth |
+| **5.** fem forkerte koder | 403, 403, 403, 403 og **429** `Too many wrong codes: the link code is gone.` |
+| **6.** den rigtige kode bagefter | **404** — koden blev brændt af de fem fejl |
 
-### Afvigelsen, forklaret
+### Fejlen og rettelsen (7.102.2)
 
-`pair()` læser den ventende kode først og svarer 404 hvis den ikke findes. Ved en gentagen parring er
-koden allerede slettet, så 404-grenen rammer **før** den gren der sammenligner med den huskede brugte kode
-(`sgap_cc_pair_used`). 409-grenen kan derfor kun nås i det tilfælde smoke-testen dækker: en forkert-kode-
-anmodning der skriver den allerede indløste kode tilbage. Resultatet er i begge tilfælde et afslag uden
-adgangskode — forskellen er kun statuskoden og beskeden. **Ikke rettet her:** det ville kræve en
-versionsbump, en patch note og en ny zip for en kosmetisk forskel i en sti der allerede afviser. Det står
-i stedet som en kendt afvigelse, så næste pas kan tage den sammen med en anden ændring i modulet.
+`pair()` læste den ventende kode først og svarede 404 hvis den ikke fandtes. Ved en gentagen parring er koden
+allerede slettet, så 404-grenen ramte **før** sammenligningen med den huskede brugte kode
+(`sgap_cc_pair_used`) — 409-grenen kunne derfor kun nås i det tilfælde smoke-testen dækkede, hvor en
+forkert-kode-anmodning skriver den allerede indløste kode tilbage.
 
-**Grænse:** det er **sitets** halvdel af parringen der er målt. Et rigtigt kald *fra* Command Center
-kræver CC-siden (trin 2 i CC-roadmappen) og er ikke en del af dette modul.
+7.102.2 sammenligner nu den **indsendte** kodes hash med den huskede brugte kode **før** 404-grenen:
+
+- indløst kode ⇒ **409** med den tilsigtede besked, og en tilbageskrevet række ryddes som før;
+- aldrig udstedt kode ⇒ **404** som hidtil (ingen hash matcher);
+- forkerte forsøg tælles uændret: 403 pr. forsøg, **429** ved det femte, og koden brændes.
+
+To nye smoke-checks dækker netop forskellen (replay ⇒ 409 med beskeden og ingen ny adgangskode; ukendt kode
+⇒ 404), og hele suiten er **1 746 PASS / 0 FAIL**.
 
 ## 4. Hvad det flytter
 
 P24 og P25 stod begge på `0,25 af 0,30 d` med resten «live-verifikation». Den er nu udført på en rigtig
-WordPress med et site der ikke er steamgears.eu, så begge går til **0,30 af 0,30 d** — plugin'et fra
-**45,5 til 45,6 af 45,8 d** (99,6 % → **99,8 %**). Det der stadig ikke er målt i projektet er ejer-blokeret:
+WordPress med et site der ikke er steamgears.eu, og P24 er målt **6/6** efter fejlretningen i 7.102.2, så
+begge går til **0,30 af 0,30 d** — plugin'et fra 45,75 til **45,85 af 46 d** (99,5 % → **99,7 %**). Det der stadig ikke er målt i projektet er ejer-blokeret:
 P9.8 (CC's `.env`), P11 (kanal-tokens) og den ægte CC-forbindelse.
 
 **Bevis:** de 24 kontroller i §2 og §3, kørt 29/11 2026 kl. 03:10–03:13 UTC mod WordPress 7.1.5 + SQLite,

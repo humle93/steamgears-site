@@ -55,8 +55,13 @@ check('7.95 pair: the right code (any case, any spacing) gives an application pa
 check('7.95 pair: the answer names the site (domain without www, name, locale, shop) and nothing secret of the site',
     ['domain', 'name', 'locale', 'woocommerce'] === array_keys($p20_ok['info'] ?? []) && $p20_ok['info']['domain'] === 'steamgears.eu');
 check('7.95 pair: the Command Center address is saved', get_option('sgap_command_center_url') === 'https://cc.example.dk');
+$GLOBALS['p20_app_made'] = [];
 $p20_again = SGAP_CC_Pair::pair($p20_made['code'], '', '', 1003);
-check('7.95 pair: a code works only once', $p20_again instanceof WP_Error && ($p20_again->data['status'] ?? 0) === 404);
+check('7.102.2 pair: a code works only once, and the replay says 409 "already been used" (not 404), with no new password',
+    $p20_again instanceof WP_Error && ($p20_again->data['status'] ?? 0) === 409
+    && str_contains($p20_again->get_error_message(), 'already been used') && $GLOBALS['p20_app_made'] === []);
+check('7.102.2 pair: a code that was never issued is still refused with 404 (nothing is waiting)',
+    (SGAP_CC_Pair::pair('ZZZZ-ZZZZ-ZZZZ', '', '', 1004)->data['status'] ?? 0) === 404);
 $p20_made = SGAP_CC_Pair::make($p20_user, 2000);
 $p20_late = SGAP_CC_Pair::pair($p20_made['code'], '', '', 2000 + SGAP_CC_Pair::TTL + 1);
 check('7.95 pair: an expired code is refused with 410 and removed', $p20_late instanceof WP_Error && ($p20_late->data['status'] ?? 0) === 410 && get_option(SGAP_CC_Pair::CODE) === false);
