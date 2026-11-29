@@ -17,6 +17,8 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 ### Rettet
 - I 7.101.0 stod headeren som ` * Version: 7.101.0` (med et mellemrum foran). WordPress læser den stadig, men CI's zip-tjek (`^\* Version: <version>$`) og integrationstesten af selvopdateringen (som omdøber linjen til 9.9.9) fandt den ikke: *Zip matches source* og *WordPress 6.4/7.1/latest + MySQL* fejlede på main. Linjen står nu som de andre header-linjer.
 
+- Integrationstesten `admin-tools.php` forventede stadig 42 abilities; P27 (`git`) og P28 (`channel-setup`) gør dem til 44. Tallet er rettet, og testen kræver nu de to navne.
+
 ### Tilføjet
 - Smoke-check `header:` kræver at headeren har præcis `* Version: <SGAP_VERSION>`, så en indrykket linje fanges lokalt før CI. Den fejler på 7.101.0's header.
 
