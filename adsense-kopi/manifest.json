@@ -1,6 +1,7 @@
 {
- "bygget": "2026-11-15T21:01:40Z",
+ "bygget": "2026-11-29T21:47:05Z",
  "kilde": "https://steamgears.eu",
+ "basis": null,
  "indekser": false,
  "adsense": {
   "client": "ca-pub-0000000000000000",
@@ -15,22 +16,16 @@
   {
    "titel": "Workshop Journal",
    "original": "https://steamgears.eu/journal/"
-  },
-  {
-   "titel": "My account",
-   "original": "https://steamgears.eu/my-account/"
-  },
-  {
-   "titel": "Checkout",
-   "original": "https://steamgears.eu/checkout/"
-  },
-  {
-   "titel": "Shop Steampunk Posters & Prints",
-   "original": "https://steamgears.eu/shop/"
   }
  ],
- "medier": 203,
+ "medier": 211,
  "sider": [
+  {
+   "fil": "affiliate-disclosure.html",
+   "titel": "Affiliate Disclosure",
+   "original": "https://steamgears.eu/affiliate-disclosure/",
+   "gruppe": "side"
+  },
   {
    "fil": "returns.html",
    "titel": "Returns — Start a Return, Refunds & Faulty Items",
@@ -153,7 +148,7 @@
   },
   {
    "fil": "home.html",
-   "titel": "Steampunk Posters, Prints & Wall Art",
+   "titel": "Steamgears — Steampunk Guides, DIY & Free Resources",
    "original": "https://steamgears.eu/",
    "gruppe": "side"
   },
@@ -188,10 +183,100 @@
    "gruppe": "side"
   },
   {
-   "fil": "cart.html",
-   "titel": "Cart",
-   "original": "https://steamgears.eu/cart/",
-   "gruppe": "side"
+   "fil": "clock-worksheet-for-beginners.html",
+   "titel": "Clock Worksheet for Beginners: Plan Your Steampunk Dial",
+   "original": "https://steamgears.eu/clock-worksheet-for-beginners/",
+   "gruppe": "guide"
+  },
+  {
+   "fil": "clock-plans-woodworking-beginners.html",
+   "titel": "Clock Plans for Woodworking Beginners: A Steampunk Build",
+   "original": "https://steamgears.eu/clock-plans-woodworking-beginners/",
+   "gruppe": "guide"
+  },
+  {
+   "fil": "steampunk-weapon-ideas-for-beginners.html",
+   "titel": "Steampunk Weapon Ideas for Beginners: 5 Easy Builds",
+   "original": "https://steamgears.eu/steampunk-weapon-ideas-for-beginners/",
+   "gruppe": "guide"
+  },
+  {
+   "fil": "steampunk-diy-projects-for-beginners.html",
+   "titel": "Steampunk DIY Projects for Beginners: 5 Easy Builds",
+   "original": "https://steamgears.eu/steampunk-diy-projects-for-beginners/",
+   "gruppe": "guide"
+  },
+  {
+   "fil": "how-to-draw-steampunk.html",
+   "titel": "How to Draw Steampunk: A Step-by-Step Guide for Beginners",
+   "original": "https://steamgears.eu/how-to-draw-steampunk/",
+   "gruppe": "guide"
+  },
+  {
+   "fil": "how-to-draw-steampunk-art.html",
+   "titel": "How to Draw Steampunk Art: A Step-by-Step Beginner Guide",
+   "original": "https://steamgears.eu/how-to-draw-steampunk-art/",
+   "gruppe": "guide"
+  },
+  {
+   "fil": "how-to-make-steampunk.html",
+   "titel": "How to Make Steampunk: A Step-by-Step Guide to Your First Look",
+   "original": "https://steamgears.eu/how-to-make-steampunk/",
+   "gruppe": "guide"
+  },
+  {
+   "fil": "what-is-steampunk-art-style.html",
+   "titel": "What Is Steampunk Art Style? A DIY Guide to the Look",
+   "original": "https://steamgears.eu/what-is-steampunk-art-style/",
+   "gruppe": "guide"
+  },
+  {
+   "fil": "dieselpunk-art-deco-posters.html",
+   "titel": "Art Deco & Dieselpunk Posters: The Machine-Age Art Behind the Look (and How to Hang It)",
+   "original": "https://steamgears.eu/dieselpunk-art-deco-posters/",
+   "gruppe": "guide"
+  },
+  {
+   "fil": "steampunk-short-story-brass-cartographer.html",
+   "titel": "Steampunk Short Story: The Brass Cartographer",
+   "original": "https://steamgears.eu/steampunk-short-story-brass-cartographer/",
+   "gruppe": "guide"
+  },
+  {
+   "fil": "steampunk-short-story-lamplighters-automaton.html",
+   "titel": "Steampunk Short Story: The Lamplighter’s Automaton",
+   "original": "https://steamgears.eu/steampunk-short-story-lamplighters-automaton/",
+   "gruppe": "guide"
+  },
+  {
+   "fil": "steampunk-costume-for-kids.html",
+   "titel": "Steampunk Costume for Kids: 3 Easy DIY Looks for Halloween",
+   "original": "https://steamgears.eu/steampunk-costume-for-kids/",
+   "gruppe": "guide"
+  },
+  {
+   "fil": "how-to-weather-props.html",
+   "titel": "How to Weather Props: Make Steampunk Gear Look 150 Years Old",
+   "original": "https://steamgears.eu/how-to-weather-props/",
+   "gruppe": "guide"
+  },
+  {
+   "fil": "steampunk-vs-dieselpunk-vs-victorian.html",
+   "titel": "Steampunk vs Victorian vs Dieselpunk: Which Costume Fits You?",
+   "original": "https://steamgears.eu/steampunk-vs-dieselpunk-vs-victorian/",
+   "gruppe": "guide"
+  },
+  {
+   "fil": "steampunk-airship-captain-costume.html",
+   "titel": "Steampunk Airship Captain Costume: Build the Look Layer by Layer",
+   "original": "https://steamgears.eu/steampunk-airship-captain-costume/",
+   "gruppe": "guide"
+  },
+  {
+   "fil": "clockwork-automata-history.html",
+   "titel": "Clockwork Automata: The History of the Machines Behind Steampunk Art",
+   "original": "https://steamgears.eu/clockwork-automata-history/",
+   "gruppe": "guide"
   },
   {
    "fil": "steampunk-home-decor.html",
@@ -236,6 +321,18 @@
    "gruppe": "guide"
   },
   {
+   "fil": "steampunk-hats.html",
+   "titel": "Steampunk Hats Explained: Top Hats, Bowlers & Mini Hats",
+   "original": "https://steamgears.eu/steampunk-hats/",
+   "gruppe": "guide"
+  },
+  {
+   "fil": "steampunk-jewelry-guide.html",
+   "titel": "Steampunk Jewelry Guide: Pocket Watches, Gear Pendants & Cameos",
+   "original": "https://steamgears.eu/steampunk-jewelry-guide/",
+   "gruppe": "guide"
+  },
+  {
    "fil": "steampunk-couple-costumes.html",
    "titel": "Steampunk Couple Costumes: 10 Pairs Ready to Buy (2026)",
    "original": "https://steamgears.eu/steampunk-couple-costumes/",
@@ -245,6 +342,12 @@
    "fil": "steampunk-outfit-ideas-men.html",
    "titel": "Steampunk Outfit Ideas for Men: 12 Complete Looks (2026)",
    "original": "https://steamgears.eu/steampunk-outfit-ideas-men/",
+   "gruppe": "guide"
+  },
+  {
+   "fil": "steampunk-accessories-for-men-the-complete-2026-checklist-budget-to-premium.html",
+   "titel": "Steampunk Accessories for Men: The Complete 2026 Checklist (Budget to Premium)",
+   "original": "https://steamgears.eu/steampunk-accessories-for-men-the-complete-2026-checklist-budget-to-premium/",
    "gruppe": "guide"
   },
   {
@@ -311,12 +414,6 @@
    "fil": "3d-print-steampunk-parts.html",
    "titel": "3D-Print Steampunk Parts: Gears, Goggle Frames and Props for Beginners",
    "original": "https://steamgears.eu/3d-print-steampunk-parts/",
-   "gruppe": "guide"
-  },
-  {
-   "fil": "steampunk-gift-guide-2026.html",
-   "titel": "Steampunk Gift Guide 2026: Gifts for Every Kind of Steampunk Fan",
-   "original": "https://steamgears.eu/steampunk-gift-guide-2026/",
    "gruppe": "guide"
   },
   {
