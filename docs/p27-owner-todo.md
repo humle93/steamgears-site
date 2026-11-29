@@ -31,3 +31,12 @@ Denne liste er vedvarende og må kun lukkes med konkret bevis. Ingen handling he
 - [x] Slet al projekt-/samtalehukommelse for den aktuelle bruger via `project-memory(action=delete_all)`; andre brugeres metadata berøres ikke.
 - [x] Regressionstests for eksport, sletning og brugeradskillelse i `plugins/tests/smoke.php`.
 - [ ] Kør PHP-lint og fuld smoke-suite i repoets CI; lokal test er ikke kørt i denne GitHub-only arbejdsgang.
+
+
+## CI-opfølgning — 29/11/2026 kl. 16:42
+
+- GitHub Actions run [46274531207](https://github.com/humle93/steamgears-site/actions/runs/46274531207) er afsluttet med **failure**.
+- PHP-lint + smoke-test bestod på PHP 8.0–8.5; WordPress-integrationen bestod på 6.4, 7.1 og latest.
+- ZIP-paritetsjobbet fejlede: den versionspakkede `plugins/steamgears-autopilot-v7.98.1.zip` svarer ikke længere til kildemappen. Afvigelserne omfatter `ROADMAP.md` og `includes/chat.php` (P27-ændringer). ZIP skal bygges på ny fra hele plugin-mappen og kontrolleres med samme `diff -r`-værn før den må markeres færdig.
+- Pakkebygning er ikke gennemført i denne kørsel. Ingen ny release eller liveinstallation er godkendt.
+- Ingen procent er ændret: der foreligger ikke et reproducerbart lokalt estimat-/statuskørselsgrundlag i denne GitHub-only kontrol.
