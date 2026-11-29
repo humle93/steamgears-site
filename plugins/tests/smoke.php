@@ -886,6 +886,23 @@ SGAP_Settings::set('publer_api_key',str_repeat('k',30));
 SGAP_Channel_Setup::test('publer');
 $key_status=get_option('sgap_key_status',[]);
 check('channels: saving a Publer key runs the keycheck at once', is_array($key_status) && isset($key_status['publer'],$key_status['checked_at']));
+// P29-opfølgning: »Fix keys« skal lande på den nyeste GODKENDTE anmodning for kanalen, fordi kun
+// den har nøgleformularen; en nyere afvist eller allerede oprettet anmodning må ikke stjæle linket.
+SGAP_Settings::set('bluesky_app_password','nope');
+SGAP_Channel_Setup::test('bluesky');
+$bluesky_reqs=[
+ ['id'=>'ch_done','channel'=>'bluesky','goal'=>'','fields'=>['bluesky_app_password'],'status'=>'done','at'=>'2026-11-29 12:00:00','by'=>1,'decided_at'=>'2026-11-29 11:00:00','decided_by'=>1,'done_at'=>'2026-11-29 12:00:00'],
+ ['id'=>'ch_rejected','channel'=>'bluesky','goal'=>'','fields'=>['bluesky_app_password'],'status'=>'rejected','at'=>'2026-11-29 11:00:00','by'=>1,'decided_at'=>'2026-11-29 11:30:00','decided_by'=>1,'done_at'=>''],
+ ['id'=>'ch_approved','channel'=>'bluesky','goal'=>'','fields'=>['bluesky_app_password'],'status'=>'approved','at'=>'2026-11-29 10:00:00','by'=>1,'decided_at'=>'2026-11-29 10:30:00','decided_by'=>1,'done_at'=>''],
+];
+$GLOBALS['opts']['sgap_channel_requests']=$bluesky_reqs;
+check('dashboard: Fix keys skips a newer rejected or created request', SGAP_Channel_Setup::anchor_for('bluesky')==='ch_approved');
+$fix_rows=array_values(array_filter(SGAP_Channel_Setup::attention(),fn($r)=>($r[2]??'')==='Fix keys'));
+check('dashboard: Fix keys links to the approved request\'s key form', count($fix_rows)===1 && str_ends_with((string) $fix_rows[0][3],'page=sgap-channels#ch_approved'));
+ob_start(); SGAP_Channel_Setup::page(); $fix_html=ob_get_clean();
+check('channels page: the Fix keys anchor is the card with the key form', str_contains($fix_html,'id="ch_approved"') && str_contains($fix_html,'name="key[bluesky_app_password]"'));
+$GLOBALS['opts']['sgap_channel_requests']=array_slice($bluesky_reqs,0,2);
+check('dashboard: without an approved request Fix keys falls back to Channels', SGAP_Channel_Setup::anchor_for('bluesky')==='' && (function(){ foreach(SGAP_Channel_Setup::attention() as $r){ if(($r[2]??'')==='Fix keys') return $r[3]===SGAP_Channel_Setup::url(); } return false; })());
 // Ryd tilstanden, så de senere dashboard-checks ser en tom kø, ingen dumpede tests og ingen nøglestatus.
 $GLOBALS['opts']['sgap_channel_requests']=[]; $GLOBALS['opts']['sgap_channel_tests']=[]; unset($GLOBALS['opts']['sgap_key_status']);
 // Diagnostik: providerens indeks skal kunne oversættes til det konkrete værktøj.

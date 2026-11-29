@@ -358,10 +358,14 @@ class SGAP_Channel_Setup {
         return admin_url('admin.php?page=' . self::PAGE . ($request_id !== '' ? '#' . $request_id : ''));
     }
 
-    /** Anchor of the newest request for a channel, so a key problem lands on the form that fixes it. */
+    /**
+     * Anchor of the newest approved request for a channel: that is the only card with the key
+     * form, so "Fix keys" lands where the keys can actually be fixed. A newer rejected or already
+     * created request has no form and is skipped; without an approved request there is no anchor.
+     */
     public static function anchor_for(string $channel): string {
         foreach (self::requests() as $row) {
-            if ((string) ($row['channel'] ?? '') === $channel) {
+            if ((string) ($row['channel'] ?? '') === $channel && ($row['status'] ?? '') === 'approved') {
                 return (string) $row['id'];
             }
         }
