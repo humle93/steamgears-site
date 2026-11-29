@@ -264,6 +264,23 @@ check('ai: keeps one valid post per requested channel', count($posts)===1 && $po
 check('ai: bad json gives no posts', SGAP_AI::parse_posts('nope',['facebook'])===[]);
 $schema=SGAP_AI::schema(['facebook']);
 check('ai: schema is strict', $schema['additionalProperties']===false && $schema['properties']['posts']['items']['additionalProperties']===false && $schema['properties']['posts']['items']['properties']['channel']['enum']===['facebook']);
+
+// P27 regression: GitHub's issues endpoint mixes pull requests and issues.
+// A page containing only PRs must not hide real issues on the following page.
+if (!defined('SGAP_GITHUB_REPOS')) define('SGAP_GITHUB_REPOS', ['example/site']);
+if (!defined('SGAP_GITHUB_TOKEN')) define('SGAP_GITHUB_TOKEN', 'fixture-token');
+$GLOBALS['http_calls'] = [];
+$first_page = array_fill(0, 100, ['number'=>1,'title'=>'PR','pull_request'=>['url'=>'https://api.github.com/pulls/1']]);
+$GLOBALS['http_queue'] = [
+    sgap_http(200, $first_page, ['link'=>'<https://api.github.com/repos/example/site/issues?state=open&per_page=100&page=2>; rel="next"']),
+    sgap_http(200, [['number'=>42,'title'=>'Issue after PR-only page','state'=>'open','html_url'=>'https://github.com/example/site/issues/42']])
+];
+$github_issues = SGAP_Chat::github(['repo'=>'example/site','action'=>'issues']);
+check('P27 GitHub: pagination skips PR-only page and finds later issues', ($github_issues['data'][0]['number'] ?? 0) === 42
+    && count($GLOBALS['http_calls']) === 2
+    && str_contains($GLOBALS['http_calls'][0][0], 'page=1')
+    && str_contains($GLOBALS['http_calls'][1][0], 'page=2'));
+$GLOBALS['http_calls'] = [];
 // 7.85.0: OpenRouter er den eneste udbyder. Fast adresse, ingen opdigtet standardmodel og
 // ingen udbyder-specifikke felter i kroppen.
 update_option('sgap_mwapi_model',''); update_option('sgap_mwapi_api_key','sk-or-v1-fixture');
@@ -975,7 +992,7 @@ function wp_remote_request($url,$args=[]){ return wp_remote_post($url,$args); }
 function wp_remote_retrieve_response_code($r){ return is_array($r)?(int)($r['response']['code']??0):0; }
 function wp_remote_retrieve_body($r){ return is_array($r)?(string)($r['body']??''):''; }
 function wp_remote_retrieve_header($r,$h){ $h=strtolower((string)$h); return is_array($r)&&isset($r['headers'])?(string)($r['headers'][$h]??''):''; }
-function sgap_http($code,$body){ return ['response'=>['code'=>$code],'body'=>is_array($body)?json_encode($body):(string)$body]; }
+function sgap_http($code,$body,$headers=[]){ return ['response'=>['code'=>$code],'headers'=>$headers,'body'=>is_array($body)?json_encode($body):(string)$body]; }
 
 // 7.85.0: der er hverken reserve eller model-reparation. En fejl rapporteres som den er,
 // efter præcis ét kald, og det gemte modelnavn røres ikke.
