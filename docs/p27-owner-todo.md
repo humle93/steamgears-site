@@ -1,0 +1,25 @@
+# P27 — ejerafhængige handlinger
+
+Denne liste er vedvarende og må kun lukkes med konkret bevis. Ingen handling her giver tilladelse til livepublicering, udgifter eller produktionsudrulning.
+
+## På mobil
+
+- [ ] **GitHub-adgang:** Opret eller vælg en GitHub App til humle93/steamgears-site. Indtil branch-write-værnet er færdigt, giv kun read-adgang. Når branch-write er gennemgået, begræns Contents: Read and write og Pull requests: Read and write til dette repository; giv ikke Administration, Secrets eller Actions: write.
+- [ ] **AI-provider:** Vælg MWAPI-model og indsæt en gyldig API-nøgle i WordPress → Steamgears Autopilot → Settings → Keys. Bekræft saldo/forbrug før en betalt model bruges.
+- [ ] **Live-verifikation:** Når release-zip og CI er grønne, installer kun efter særskilt godkendelse via WordPress → Plugins. Kontrollér versionsnummer og status-endpoints bagefter.
+- [ ] **Skrivehandlinger:** Godkend særskilt hvilke branches agenten må oprette/ændre, og hvilke filstier der må ændres. Produktion, secrets, workflow-filer og branch protection skal forblive uden for agentens skriveadgang.
+
+## Teknisk rest — agenten fortsætter uden ejerens credentials
+
+- [ ] Branch-only GitHub writes med allowlist, branch-prefix, filsti-værn og server-side afvisning af main/protected refs.
+- [ ] Mobil fremdrift, annullering og genoptagelse med holdbar jobtilstand.
+- [ ] Memory export/deletion med isolering pr. bruger og tests for cross-user access.
+- [ ] Regressionstest for provider timeouts, GitHub pagination, pagination error paths og token-redaction.
+- [ ] CI, security review, versionskorrekt ZIP og live-verifikation separat.
+
+## Denne kørsel
+
+- Rettet GitHub-issues-læsning, så den paginerer forbi pull requests og finder op til 15 faktiske issues.
+- Tilføjet regressionstest med en PR-only første side og et issue på næste side.
+- Kontrolleret at AI-kaldet på den aktuelle P27-branch allerede bruger op til 120 sekunders provider-timeout og et 165 sekunders turn-budget.
+- CI-resultat og lokal PHP-test er endnu ikke verificeret; ingen ZIP eller liveudrulning udført.
