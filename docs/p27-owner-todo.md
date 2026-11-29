@@ -30,7 +30,7 @@ Denne liste er vedvarende og må kun lukkes med konkret bevis. Ingen handling he
 - [x] Hukommelseseksport for den aktuelle WordPress-bruger via `project-memory(action=export)`.
 - [x] Slet al projekt-/samtalehukommelse for den aktuelle bruger via `project-memory(action=delete_all)`; andre brugeres metadata berøres ikke.
 - [x] Regressionstests for eksport, sletning og brugeradskillelse i `plugins/tests/smoke.php`.
-- [ ] Kør PHP-lint og fuld smoke-suite i repoets CI; lokal test er ikke kørt i denne GitHub-only arbejdsgang.
+- [x] PHP-lint og fuld smoke-suite verificeret i GitHub Actions på PHP 8.0–8.5; WordPress-integration bestod på 6.4, 7.1 og latest. ZIP-paritet er fortsat åben (se CI-opfølgning nedenfor).
 
 
 ## CI-opfølgning — 29/11/2026 kl. 16:42
