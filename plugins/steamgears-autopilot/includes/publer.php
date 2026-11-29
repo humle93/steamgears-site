@@ -214,6 +214,7 @@ class SGAP_Publer {
         // API call, instead of coming back as a vague Publer failure that also burns
         // one of the three attempts. What can be repaired mechanically (caption and
         // hashtag limits) is repaired instead of refused.
+        $row = SGAP_IGImage::row($row);
         $preflight = SGAP_Preflight::check($channel, $row);
         if (!$preflight['ok']) {
             return new WP_Error('sgap_preflight', SGAP_Preflight::message($preflight['problems']), ['status' => 422, 'problems' => $preflight['problems']]);

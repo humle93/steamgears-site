@@ -10,6 +10,19 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.102.0 — 2026-11-29
+
+**Rettet: Instagram-opslag fejler ikke længere på et WebP- eller PNG-billede.**
+
+### Rettet
+- Instagram tager kun JPEG. Hidtil gav et WebP/PNG-billede bare advarslen »Instagram only accepts JPEG« og et opslag, der fejlede senere (set 28/11: to opslag i køen). Nu laver pluginnet selv en JPEG-kopi ved siden af originalen (`navn-ig.jpg`, kvalitet 90) og lægger den i opslaget. Originalen røres ikke, en kopi der allerede findes genbruges, og kun billeder i sitets egen uploads-mappe konverteres (der hentes intet udefra).
+- Konverteringen sker, når et Instagram-opslag kommer i køen, når RSS-feedet frigiver det, og lige før en direkte afsendelse (Instagram API og Publer). Går konverteringen galt, står billedet, som det var, så preflight-advarslen stadig siger hvorfor.
+- Andre kanaler får deres billede uændret: Facebook og Pinterest har tidligere klaret WebP.
+
+### Målt
+- `php -l` rent og `php plugins/tests/smoke.php` (6 nye checks, rene funktioner: hvad der skal konverteres, hvad der aldrig hentes, filnavnet). I rigtig WordPress tester `tests/integration.php` nu hele kæden: en PNG bliver til en 1200×800 JPEG, originalen er urørt, en Instagram-kø-række gemmes med JPEG'en uden advarsel, og en Facebook-række beholder PNG'en.
+- **Ikke målt:** et rigtigt Instagram-opslag via Publer med en konverteret JPEG.
+
 ## 7.101.1 — 2026-11-29
 
 **Rettet: plugin-headerens `Version:`-linje var indrykket, så main's CI var rød.**

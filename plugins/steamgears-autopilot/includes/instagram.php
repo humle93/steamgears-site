@@ -774,6 +774,7 @@ class SGAP_Instagram {
         if (!self::configured()) {
             return new WP_Error('sgap_instagram_no_token', self::token_problem());
         }
+        $row = SGAP_IGImage::row(['channel' => 'instagram'] + $row);
         $preflight = SGAP_Preflight::check('instagram', $row);
         if (!$preflight['ok']) {
             return new WP_Error('sgap_preflight', SGAP_Preflight::message($preflight['problems']), ['status' => 422, 'problems' => $preflight['problems']]);

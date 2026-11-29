@@ -1001,6 +1001,8 @@ class SGAP_Queue {
         // The quality gate sits here and not in the callers, so a new way into the
         // queue cannot forget it. `force` queues the post anyway and reports the
         // problems as warnings: a deliberate repost is the owner's call, not ours.
+        // 7.102.0: Instagram only takes JPEG, so a WebP/PNG image gets a JPEG copy before it is saved.
+        $row = SGAP_IGImage::row($row);
         $gate = SGAP_Quality::check($row, !empty($item['force']));
         if (!$gate['ok']) {
             return new WP_Error('sgap_quality', SGAP_Quality::message(SGAP_Quality::blocking($gate['problems'])), [

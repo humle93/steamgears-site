@@ -2121,5 +2121,14 @@ check('7.98 mwapi: nothing points at muapi.ai any more', !preg_match('/muapi/i',
 $GLOBALS['opts']['sgap_ai_provider']='aimlapi';
 check('7.97 mwapi: old provider options do not change the gateway', SGAP_AI::provider()==='mwapi' && SGAP_AI::api_key()==='mu-x');
 $GLOBALS['opts']=$mu_saved;
+// ---- 7.102.0: Instagram gets a JPEG copy of a WebP/PNG image ----
+$ig='https://steamgears.eu/wp-content/uploads/2026/11/poster.webp';
+check('7.102 ig-image: a local WebP/PNG/GIF needs a JPEG, a JPEG does not', SGAP_IGImage::needs_jpeg($ig) && SGAP_IGImage::needs_jpeg('https://steamgears.eu/wp-content/uploads/a.PNG?v=2') && SGAP_IGImage::needs_jpeg('https://steamgears.eu/wp-content/uploads/a.gif') && !SGAP_IGImage::needs_jpeg('https://steamgears.eu/wp-content/uploads/a.jpg'));
+check('7.102 ig-image: an image on another server is left alone (nothing is downloaded)', !SGAP_IGImage::needs_jpeg('https://cdn.example.com/a.webp') && SGAP_IGImage::jpeg('https://cdn.example.com/a.webp')==='https://cdn.example.com/a.webp');
+check('7.102 ig-image: a path with .. is refused', SGAP_IGImage::local_path('https://steamgears.eu/wp-content/uploads/../wp-config.php')==='');
+check('7.102 ig-image: the copy is named name-ig.jpg in the same folder', SGAP_IGImage::sibling($ig)==='https://steamgears.eu/wp-content/uploads/2026/11/poster-ig.jpg' && SGAP_IGImage::sibling('/x/y/A.PNG?z=1')==='/x/y/A-ig.jpg');
+check('7.102 ig-image: a file that cannot be read leaves the URL as it was, so the warning still says why', SGAP_IGImage::jpeg($ig)===$ig);
+$r1=['channel'=>'facebook','image_url'=>$ig]; $r2=['channel'=>'instagram','image_url'=>'']; 
+check('7.102 ig-image: only Instagram rows with an image are touched', SGAP_IGImage::row($r1)===$r1 && SGAP_IGImage::row($r2)===$r2);
 // P3.2/P3.5-slut
 exit(empty($GLOBALS['fail'])?0:1);
