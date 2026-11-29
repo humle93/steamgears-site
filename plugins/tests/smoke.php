@@ -236,6 +236,7 @@ update_option('sgap_mwapi_api_key','TOPSECRET');
 $snap=SGAP_REST::snapshot(new WP_REST_Request(['days'=>30,'limit'=>5]));
 check('snapshot: every section present', is_array($snap) && isset($snap['generated_at'],$snap['site'],$snap['status'],$snap['counts'],$snap['results'],$snap['queue'],$snap['drafts'],$snap['settings'],$snap['missing_tables']));
 check('snapshot: reports the installed version', ($snap['version']??'')===SGAP_VERSION);
+check('header: Version-linjen står præcis som "* Version: <SGAP_VERSION>" (CI og selvopdateringens test læser den uden indrykning)', (bool)preg_match('/^\* Version: '.preg_quote(SGAP_VERSION,'/').'$/m', (string)file_get_contents(__DIR__.'/../steamgears-autopilot/steamgears-autopilot.php')));
 check('snapshot: secrets only as set/not set', !str_contains(wp_json_encode($snap),'TOPSECRET') && ($snap['settings']['AI']['mwapi_api_key']['value']??'')==='set');
 check('snapshot: window echoes the requested days', ($snap['window']['days']??0)===30);
 check('snapshot: queue rows expose the duplicate fingerprint', array_key_exists('fingerprint', (array)($snap['queue'][0] ?? ['fingerprint'=>null])) || empty($snap['queue']));
