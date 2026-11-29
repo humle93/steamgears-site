@@ -762,7 +762,7 @@ foreach ($files as $file) {
     $local = 'steamgears-autopilot/' . ltrim(str_replace('\\', '/', substr($file->getPathname(), strlen($plugin_dir))), '/');
     $body = file_get_contents($file->getPathname());
     if ($local === 'steamgears-autopilot/steamgears-autopilot.php') {
-        $body = preg_replace('/^\* Version: .*$/m', '* Version: 9.9.9', $body);
+        $body = preg_replace('/^\s*\* Version: .*$/m', ' * Version: 9.9.9', $body);
     }
     $zip->addFromString($local, $body);
 }
