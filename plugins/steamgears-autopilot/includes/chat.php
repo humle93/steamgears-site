@@ -11,7 +11,17 @@ if (!defined('ABSPATH')) exit;
 class SGAP_Chat {
     const META = 'sgap_chat_history';
     const MAX_HISTORY = 40;
-    const MAX_ROUNDS = 6;
+    /** One conversation per meta key, plus a list of them, so old chats can be reopened. */
+    const THREADS = 'sgap_chat_threads';
+    const THREAD_OPEN = 'sgap_chat_thread';
+    const THREAD_KEY = 'sgap_chat_turns_';
+    const MAX_THREADS = 30;
+    /** Turns of context sent with a question; twelve keeps a long chat fast and cheap. */
+    const MAX_CONTEXT = 12;
+    /** Characters of a tool description per request; describe-tool still returns the full text. */
+    const SPEC_DESCRIPTION = 240;
+    /** Tool steps in one answer. The owner raised this from 6 to 500: a long job must finish in one go. */
+    const MAX_ROUNDS = 500;
     /** Tools handed to the model directly; the rest stay reachable through run-tool. */
     const MAX_BOUND = 80;
     /** Add or change chat tools from another plugin: add_filter('sgap_chat_tools', fn($tools) => $tools + [...]); */
@@ -407,9 +417,118 @@ class SGAP_Chat {
         return $parts ? implode(' ', $parts) . ' ' : '';
     }
 
+    /** @var string|null The conversation this request points at, set from POST before the loop runs. */
+    private static $thread = null;
+
+    /** Point this request at a conversation; an empty id falls back to GET and the last opened one. */
+    public static function use_thread(string $id): void {
+        $id = sanitize_key($id);
+        self::$thread = $id !== '' ? substr($id, 0, 20) : null;
+    }
+
+    /** The saved conversations, newest first. */
+    public static function threads(): array {
+        $list = get_user_meta(get_current_user_id(), self::THREADS, true);
+        if (!is_array($list)) {
+            return [];
+        }
+        $out = [];
+        foreach ($list as $row) {
+            if (!is_array($row) || empty($row['id'])) {
+                continue;
+            }
+            $out[] = [
+                'id' => (string) $row['id'],
+                'title' => (string) ($row['title'] ?? 'Samtale'),
+                'at' => (string) ($row['at'] ?? ''),
+                'turns' => (int) ($row['turns'] ?? 0),
+            ];
+        }
+        return $out;
+    }
+
+    /** 'new' or the id of the conversation the page or the request points at. */
+    public static function current_thread(): string {
+        $asked = self::asked_thread();
+        $ids = array_column(self::threads(), 'id');
+        if ($asked === 'new') {
+            return 'new';
+        }
+        if ($asked !== '' && in_array($asked, $ids, true)) {
+            return $asked;
+        }
+        $open = (string) get_user_meta(get_current_user_id(), self::THREAD_OPEN, true);
+        if ($open !== '' && in_array($open, $ids, true)) {
+            return $open;
+        }
+        return $ids ? (string) $ids[0] : 'new';
+    }
+
+    /** The requested id: POST first, then the page's own query string. */
+    private static function asked_thread(): string {
+        if (self::$thread !== null) {
+            return self::$thread;
+        }
+        $raw = isset($_GET['thread']) ? wp_unslash((string) $_GET['thread']) : '';
+        $clean = sanitize_key($raw);
+        return $clean === 'new' ? 'new' : substr($clean, 0, 20);
+    }
+
+    /** A title for the list: the first line of the first question, shortened. */
+    public static function thread_title(string $message): string {
+        $lines = preg_split('/\R/u', $message);
+        $line = trim((string) preg_replace('/\s+/u', ' ', (string) ($lines[0] ?? '')));
+        if ($line === '') {
+            $line = 'Samtale';
+        }
+        $max = 60;
+        $long = function_exists('mb_strlen') ? mb_strlen($line) > $max : strlen($line) > $max;
+        if (!$long) {
+            return $line;
+        }
+        return (function_exists('mb_substr') ? mb_substr($line, 0, $max - 1) : substr($line, 0, $max - 1)) . '…';
+    }
+
+    /** Keep the newest MAX_THREADS conversations. */
+    public static function prune_threads(array $threads): array {
+        return array_slice(array_values($threads), 0, self::MAX_THREADS);
+    }
+
+    /** A fresh id: hex only, so it is safe in a URL and in a meta key. */
+    public static function new_thread_id(): string {
+        return substr(md5(uniqid((string) mt_rand(), true)), 0, 10);
+    }
+
+    /** Puts a conversation at the top of the list and drops the oldest beyond the cap. */
+    private static function remember_thread(string $id, string $message, int $turns): void {
+        $uid = get_current_user_id();
+        $list = array_values(array_filter(self::threads(), static fn($t) => $t['id'] !== $id));
+        array_unshift($list, [
+            'id' => $id,
+            'title' => self::thread_title($message),
+            'at' => current_time('mysql'),
+            'turns' => $turns,
+        ]);
+        $keep = self::prune_threads($list);
+        foreach (array_slice($list, count($keep)) as $dropped) {
+            delete_user_meta($uid, self::THREAD_KEY . $dropped['id']);
+        }
+        update_user_meta($uid, self::THREADS, $keep);
+        update_user_meta($uid, self::THREAD_OPEN, $id);
+    }
+
     public static function history(): array {
-        $history = get_user_meta(get_current_user_id(), self::META, true);
-        return is_array($history) ? $history : [];
+        $uid = get_current_user_id();
+        $id = self::current_thread();
+        if ($id !== 'new') {
+            $turns = get_user_meta($uid, self::THREAD_KEY . $id, true);
+            if (is_array($turns)) {
+                return $turns;
+            }
+        }
+        // A conversation from before the list existed is adopted as the first thread on the next send.
+        $legacy = get_user_meta($uid, self::META, true);
+        return is_array($legacy) ? $legacy : [];
     }
 
     /**
@@ -422,7 +541,7 @@ class SGAP_Chat {
             return new WP_Error('sgap_ai_key', 'Tilføj din MWAPI-nøgle under Settings → Keys first.');
         }
         $turns = [];
-        foreach (array_slice($history, -20) as $turn) {
+        foreach (array_slice($history, -self::MAX_CONTEXT) as $turn) {
             if (in_array($turn['role'] ?? '', ['user', 'assistant'], true) && trim((string) ($turn['content'] ?? '')) !== '') {
                 $turns[] = ['role' => $turn['role'], 'content' => (string) $turn['content']];
             }
@@ -440,7 +559,12 @@ class SGAP_Chat {
         $messages = array_merge([['role' => 'system', 'content' => self::system_prompt()]], $turns);
         $specs = [];
         foreach ($tools as $name => [$description, $schema]) {
-            $specs[] = ['type' => 'function', 'function' => ['name' => $name, 'description' => $description, 'parameters' => $schema]];
+            // A short description per request keeps the payload small; describe-tool has the full text.
+            $short = (string) $description;
+            if (strlen($short) > self::SPEC_DESCRIPTION) {
+                $short = substr($short, 0, self::SPEC_DESCRIPTION - 1) . '…';
+            }
+            $specs[] = ['type' => 'function', 'function' => ['name' => $name, 'description' => $short, 'parameters' => $schema]];
         }
         $used = [];
         for ($round = 0; $round < self::MAX_ROUNDS; $round++) {
@@ -497,6 +621,7 @@ class SGAP_Chat {
         if ($message === '') {
             wp_send_json_error('Write a message first.');
         }
+        self::use_thread((string) ($_POST['thread'] ?? ''));
         $history = self::history();
         $reply = self::reply($history, $message);
         if (is_wp_error($reply)) {
@@ -504,11 +629,18 @@ class SGAP_Chat {
         }
         $history[] = ['role' => 'user', 'content' => $message, 'at' => current_time('mysql')];
         $history[] = ['role' => 'assistant', 'content' => $reply['text'], 'tools' => array_values(array_unique($reply['tools'])), 'at' => current_time('mysql')];
-        update_user_meta(get_current_user_id(), self::META, array_slice($history, -self::MAX_HISTORY));
+        $uid = get_current_user_id();
+        $id = self::current_thread();
+        if ($id === 'new') {
+            $id = self::new_thread_id();
+        }
+        update_user_meta($uid, self::THREAD_KEY . $id, array_slice($history, -self::MAX_HISTORY));
+        self::remember_thread($id, $message, count($history));
+        delete_user_meta($uid, self::META);
         if ($reply['tools']) {
             delete_transient('sgap_dashboard_stats');
         }
-        wp_send_json_success(['text' => $reply['text'], 'tools' => array_values(array_unique($reply['tools']))]);
+        wp_send_json_success(['text' => $reply['text'], 'tools' => array_values(array_unique($reply['tools'])), 'thread' => $id]);
     }
 
     public static function ajax_clear(): void {
@@ -516,7 +648,14 @@ class SGAP_Chat {
             wp_send_json_error('Forbidden', 403);
         }
         check_ajax_referer('sgap_chat', 'nonce');
-        delete_user_meta(get_current_user_id(), self::META);
+        self::use_thread((string) ($_POST['thread'] ?? ''));
+        $uid = get_current_user_id();
+        $id = self::current_thread();
+        if ($id !== 'new') {
+            delete_user_meta($uid, self::THREAD_KEY . $id);
+            update_user_meta($uid, self::THREADS, array_values(array_filter(self::threads(), static fn($t) => $t['id'] !== $id)));
+        }
+        delete_user_meta($uid, self::META);
         wp_send_json_success();
     }
 
@@ -623,27 +762,49 @@ class SGAP_Chat {
         if (!$key_set) {
             echo '<div class="notice notice-warning"><p>Tilføj din MWAPI-nøgle under <a href="' . esc_url(admin_url('admin.php?page=sgap-settings')) . '">Settings → Keys</a> to use the chat.</p></div>';
         }
+        $threads = self::threads();
+        $current = self::current_thread();
+        $new_url = admin_url('admin.php?page=sgap-chat&thread=new');
         $config = [
             'ajax' => admin_url('admin-ajax.php'),
             'nonce' => wp_create_nonce('sgap_chat'),
+            'thread' => $current === 'new' ? '' : $current,
             'history' => array_map(fn($t) => ['role' => $t['role'], 'content' => $t['content'], 'tools' => $t['tools'] ?? []], self::history()),
             'model' => SGAP_AI::provider_name() . ' · ' . (SGAP_AI::model() ?: 'no model picked'),
             'tools' => count(self::tools()),
             'available' => count(self::available()),
             'signature' => self::tools_signature()
         ];
+        echo '<div class="sgap-chat-layout"><aside class="sgap-threads" aria-label="Tidligere samtaler">'
+            . '<div class="sgap-threads-head"><strong>Tidligere samtaler</strong>'
+            . '<a class="sgap-thread-new" href="' . esc_url($new_url) . '">+ Ny</a></div>';
+        if (!$threads) {
+            echo '<p class="sgap-threads-empty">Ingen gemte samtaler endnu.</p>';
+        } else {
+            echo '<ul class="sgap-thread-list">';
+            foreach ($threads as $t) {
+                $on = $t['id'] === $current;
+                $href = admin_url('admin.php?page=sgap-chat&thread=' . rawurlencode($t['id']));
+                $meta = trim(($t['at'] !== '' ? substr($t['at'], 0, 16) : '') . ' · ' . $t['turns'] . ' trin', ' ·');
+                echo '<li><a class="sgap-thread' . ($on ? ' is-on' : '') . '" href="' . esc_url($href) . '"' . ($on ? ' aria-current="true"' : '') . '>'
+                    . '<span class="sgap-thread-title">' . esc_html($t['title']) . '</span>'
+                    . '<span class="sgap-thread-meta">' . esc_html($meta) . '</span></a></li>';
+            }
+            echo '</ul>';
+        }
+        echo '</aside><div class="sgap-chat-main">';
         $suggestions = ['Hvordan går det med autopiloten?', 'Vis kladderne der venter', 'Skriv nye opslag nu', 'Hvorfor er der ikke sendt noget?', 'Hvilken kanal giver flest klik?'];
         echo '<div class="sgap-card sgap-chat"><div class="sgap-chat-top"><span>' . SGAP_UI::pill($config['model'], 'brass') . ' '
             . '<span id="sgap-chat-tools-pill">' . SGAP_UI::pill($config['tools'] . ' of ' . $config['available'] . ' bound', $config['tools'] ? 'ok' : 'warn') . '</span></span>'
             . '<span class="sgap-chat-top-btns"><button type="button" class="button button-small" id="sgap-chat-refresh-tools" title="Read the tool catalogue again — new abilities show up without a reload"><span class="dashicons dashicons-update"></span>Refresh tools</button>'
-            . '<button type="button" class="button button-small" id="sgap-chat-clear"><span class="dashicons dashicons-trash"></span>New chat</button></span></div>'
+            . '<a class="button button-small" id="sgap-chat-new" href="' . esc_url($new_url) . '"><span class="dashicons dashicons-plus-alt2"></span>Ny samtale</a></span></div>'
             . '<div id="sgap-chat-log" class="sgap-chat-log" aria-live="polite"></div>'
             . '<div class="sgap-chat-suggest" id="sgap-chat-suggest">';
         foreach ($suggestions as $s) {
             echo '<button type="button" class="sgap-chip">' . esc_html($s) . '</button>';
         }
         echo '</div><form id="sgap-chat-form" class="sgap-chat-form"><textarea id="sgap-chat-input" rows="2" placeholder="Skriv til AI\'en … (Enter sender, Shift+Enter ny linje)"' . ($key_set ? '' : ' disabled') . '></textarea>'
-            . '<button class="button button-primary" id="sgap-chat-send"' . ($key_set ? '' : ' disabled') . '><span class="dashicons dashicons-arrow-right-alt"></span>Send</button></form></div>';
+            . '<button class="button button-primary" id="sgap-chat-send"' . ($key_set ? '' : ' disabled') . '><span class="dashicons dashicons-arrow-right-alt"></span>Send</button></form></div></div></div>';
         SGAP_Assets::page_script('chat', 'SGAP_CHAT', $config);
         SGAP_Admin::close();
     }

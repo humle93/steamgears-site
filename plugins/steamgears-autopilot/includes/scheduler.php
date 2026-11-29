@@ -119,6 +119,68 @@ class SGAP_Scheduler {
         return $interval >= DAY_IN_SECONDS ? 'daily' : 'hourly';
     }
 
+    /** The recurring jobs worth showing progress for: hook => [label, expected interval in seconds]. */
+    const JOBS = [
+        'sgap_publish_tick' => ['Publish tick', 900],
+        'sgap_generate' => ['AI drafts', 86400],
+        'sgap_evergreen' => ['Evergreen recycle', 86400],
+        'sgap_daily_cleanup' => ['Daily cleanup', 86400],
+        'sgap_mcp_refresh' => ['MCP token renewal', 1800],
+        'sgap_coach_learn' => ['Agent lessons', 86400],
+    ];
+
+    /** "2 t 15 min", "3 d 4 t" — short enough for a table cell. */
+    public static function duration(int $seconds): string {
+        $seconds = max(0, $seconds);
+        if ($seconds < 60) {
+            return $seconds . ' s';
+        }
+        if ($seconds < HOUR_IN_SECONDS) {
+            return (int) round($seconds / MINUTE_IN_SECONDS) . ' min';
+        }
+        $hours = intdiv($seconds, HOUR_IN_SECONDS);
+        $minutes = (int) round(($seconds % HOUR_IN_SECONDS) / MINUTE_IN_SECONDS);
+        if ($hours < 24) {
+            return $minutes > 0 ? $hours . ' t ' . $minutes . ' min' : $hours . ' t';
+        }
+        $days = intdiv($hours, 24);
+        $rest = $hours % 24;
+        return $rest > 0 ? $days . ' d ' . $rest . ' t' : $days . ' d';
+    }
+
+    /**
+     * How far a job is through the wait before its next run: percent, hours and time left.
+     * Pure, so the arithmetic is tested without a clock or a scheduler.
+     * @return array{percent: int, left: int, hours: float, eta: string, state: string}
+     */
+    public static function progress(int $next, int $interval, ?int $now = null): array {
+        $interval = max(1, $interval);
+        $now = $now ?? time();
+        $left = max(0, $next - $now);
+        $ratio = 1 - min(1, $left / $interval);
+        return [
+            'percent' => (int) round($ratio * 100),
+            'left' => $left,
+            'hours' => round($left / HOUR_IN_SECONDS, 1),
+            'eta' => self::duration($left),
+            'state' => $left === 0 ? 'due' : ($left > $interval ? 'unscheduled' : 'waiting'),
+        ];
+    }
+
+    /** One row per scheduled job of ours: when it runs next and how far the wait has come. */
+    public static function overview(): array {
+        $rows = [];
+        foreach (self::JOBS as $hook => [$label, $interval]) {
+            $next = self::next($hook);
+            if ($next === false) {
+                continue;
+            }
+            $rows[] = ['hook' => $hook, 'label' => $label, 'next' => (int) $next, 'interval' => $interval]
+                + self::progress((int) $next, $interval);
+        }
+        return $rows;
+    }
+
     /** What the admin page and Site Health show; no credentials, no side effects. */
     public static function health(): array {
         return [

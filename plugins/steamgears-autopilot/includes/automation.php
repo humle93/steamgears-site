@@ -624,6 +624,22 @@ class SGAP_Auto {
             }
         }
 
+        $rows = SGAP_Scheduler::overview();
+        if ($rows) {
+            echo '<table class="sgap-table sgap-jobs"><thead><tr><th>Opgave</th><th>Næste kørsel</th><th>Tid tilbage</th><th>Forløbet</th></tr></thead><tbody>';
+            foreach ($rows as $row) {
+                $tone = $row['state'] === 'due' ? 'bad' : ($row['percent'] >= 100 ? 'warn' : 'ok');
+                $when = $row['state'] === 'due' ? 'nu' : wp_date('Y-m-d H:i', $row['next']);
+                echo '<tr><td>' . esc_html($row['label']) . '</td>'
+                    . '<td>' . esc_html($when) . '</td>'
+                    . '<td>' . esc_html($row['state'] === 'due' ? '0 s' : $row['eta']) . '</td>'
+                    . '<td><span class="sgap-jobbar"><span class="sgap-jobfill ' . esc_attr($tone) . '" style="width:' . (int) $row['percent'] . '%"></span></span>'
+                    . ' <span class="sgap-jobpct">' . (int) $row['percent'] . ' %</span>'
+                    . ' <span class="sgap-jobhours">' . esc_html(number_format_i18n($row['hours'], 1) . ' t') . '</span></td></tr>';
+            }
+            echo '</tbody></table>'
+                . '<p class="description">Forløbet er andelen af ventetiden til næste kørsel; tid tilbage er den samme ventetid som timer og minutter.</p>';
+        }
         if (!$using_as && defined('DISABLE_WP_CRON') && DISABLE_WP_CRON) {
             echo '<p class="description">DISABLE_WP_CRON is active; a host cron must call wp-cron.php.</p>';
         }

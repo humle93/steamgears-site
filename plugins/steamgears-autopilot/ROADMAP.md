@@ -205,6 +205,18 @@ Plan for dette arbejdspas: 4 developer-dage, fordelt på kortlægning og baselin
 
 **Fremdrift:** 100 % (0,15/0,15 d): advarselslinks, otte regressionstjek, versionsnote 7.89.0, PHP-lint, patch-note-/fejlscan-værn og kildeidentisk zip er gennemført. Den samlede natlige suite har én urelateret eksisterende fejl i `guide-copy` (døde `/go/`-links); release-preflight kan først være ren efter commit på `main`.
 
+**P27 (7.99.0, 29/11 2026) — AI-chatten: 500 værktøjstrin, hurtigere kald, samtale-oversigt og git-værktøj, 0,3 d (gennemført).** Chatten stoppede midt i en opgave, fordi `SGAP_Chat::MAX_ROUNDS` var 6: hver modelrunde med værktøjskald talte, og svaret blev »I stopped after 6 tool steps«. Grænsen er nu **500**, så et langt forløb kan gøres færdigt i ét svar. Samtidig har chatten fået et **git-værktøj** (`includes/git.php`, abilityen `steamgears-autopilot/git`): `status`, `log`, `diff`, `show` og `branch` læser checkouten, mens `commit` og `push` kræver `confirm: true`. Det kører i **WordPress-roden** (`ABSPATH`), starter git med et **argument-array uden shell**, afviser en ref der begynder med `-` og en sti der går ud af repoet, og svarer klart når roden ikke er et git-repo. Fordi det er en almindelig ability i pluginets egen kategori, bliver det bundet til chatten automatisk og kan også kaldes gennem `run-tool`.
+
+| Fil | Ændring | Andel |
+| --- | --- | --- |
+| `includes/git.php` ny, `steamgears-autopilot.php` | git-værktøj med syv handlinger, argument-array, sti- og ref-værn, registreret som ability og indlæst/initialiseret | 30 % |
+| `includes/chat.php`, `assets/pages/chat.js`, `assets/admin.css` | `MAX_ROUNDS` 6 → 500, 12 ture i kontekst, 240 tegn pr. værktøjsbeskrivelse, en meta-nøgle pr. samtale med liste, titler og 30-samtale-loft, venstrekolonne med gamle samtaler og *Ny samtale* | 30 % |
+| `includes/scheduler.php`, `includes/automation.php` | `progress()`, `duration()`, `overview()` og en tabel i Scheduler-kortet med næste kørsel, procent forløbet, timer og tid tilbage | 20 % |
+| `plugins/tests/smoke.php` | 25 checks: grænsen, roden, argument-array, confirm-krav, ref- og sti-værn, svar uden repo, abilityens skema, samtale-oversigten og jobfremdriften | 12 % |
+| `CHANGELOG.md`, plugin-header, `projektstatus.json`, zip | version 7.99.0, patch note, P27-status og byte-identisk pakke | 8 % |
+
+**Fremdrift:** 100 % (0,3/0,3 d): grænsen, git-værktøjet, samtale-oversigten, den mindre payload pr. kald, jobfremdriften, 25 regressionstjek, PHP-lint, `node --check`, hele smoke-suiten, patch-note-værn og kildeidentisk zip er gennemført. **Ikke målt:** git findes ikke i sandkassen, så intet rigtigt commit/push er kørt; 500 runder og den hurtigere payload er ikke målt mod et rigtigt AI-kald, og samtale-oversigten er ikke set i en rigtig wp-admin — det kræver et kald fra sitet.
+
 **P12 (7.85.0, 13/11 2026) — kun OpenRouter, ingen billed-AI, ryddet admin-UI, 4,0 d (plan 4,0 d).** Ejeren bad om tre ting: fjern AIMLAPI, gør OpenRouter til den eneste udbyder, og ryd hele pluginets opsætning. Resultatet er ét AI-trin i guiden, ét nøglekort, én model-dropdown uden standardvalg og ingen billedgenerering: Instagram og Pinterest bruger sidens featured image. Reserve-udbyderen og gratis-model-forsøget er også væk, så en fejl rapporteres med OpenRouters egne ord i stedet for at blive forsøgt igen.
 
 | Fil | Ændring | Andel |

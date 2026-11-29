@@ -809,6 +809,46 @@ check('chat: tool names are provider-safe', (function($t){ foreach(array_keys($t
 check('chat: a name with a space and a digit still becomes callable', isset($ct3['x_y']) && !isset($ct3['9 lives/x y']));
 check('chat: safe_name repairs what providers reject', SGAP_Chat::safe_name('9lives')==='t_9lives' && SGAP_Chat::safe_name('core/list posts')==='core_list_posts' && SGAP_Chat::safe_name('/ /')==='tool' && strlen(SGAP_Chat::safe_name(str_repeat('a',200)))===64);
 check('chat: unique_name never collides', SGAP_Chat::unique_name('list-posts',['list-posts'=>[]])==='list-posts__2');
+// Git-værktøjet (7.90.0): argument-array uden shell, i WordPress-roden, og commit/push kræver confirm.
+check('git: the chat may take 500 tool steps, not 6', SGAP_Chat::MAX_ROUNDS===500);
+check('git: it runs in the WordPress root', SGAP_Git::root()===rtrim(str_replace('\\','/',ABSPATH),'/'));
+$gstat=SGAP_Git::command(['action'=>'status']);
+check('git: status reads the checkout without a shell string', is_array($gstat) && $gstat['args']===['status','--porcelain=v1','--branch']);
+$gmsg='Fix "quotes"; rm -rf / && echo done';
+$gcommit=SGAP_Git::command(['action'=>'commit','message'=>$gmsg,'confirm'=>true]);
+check('git: a commit message stays one argument', is_array($gcommit) && in_array($gmsg,$gcommit['args'],true) && end($gcommit['args'])===$gmsg);
+check('git: a commit without confirm is refused', is_wp_error(SGAP_Git::command(['action'=>'commit','message'=>'x'])));
+check('git: a push without confirm is refused', is_wp_error(SGAP_Git::command(['action'=>'push','branch'=>'main'])));
+check('git: an option cannot pose as a ref', SGAP_Git::safe_token('--upload-pack=touch /tmp/x')==='' && SGAP_Git::safe_token('main')==='main');
+check('git: a path cannot climb out of the repository', SGAP_Git::safe_path('../../etc')==='' && SGAP_Git::safe_path('/wp-content/x')==='wp-content/x');
+$gnorepo=SGAP_Git::execute(['action'=>'status']);
+check('git: without a repository it says so', is_wp_error($gnorepo) && str_contains($gnorepo->get_error_message(),'not a git repository'));
+$gability=$GLOBALS['abilities']['steamgears-autopilot/git']??null;
+check('git: it is registered as an ability with the seven actions', is_array($gability) && ($gability['input_schema']['properties']['action']['enum']??[])===['status','log','diff','show','branch','commit','push']);
+// Samtale-oversigt og hurtigere chat (7.99.0).
+check('chat: the overview keeps 30 conversations', count(SGAP_Chat::prune_threads(array_fill(0,40,['id'=>'x'])))===30);
+check('chat: a title is the first line, shortened', SGAP_Chat::thread_title("  Vis kladderne\nog mere")==='Vis kladderne');
+check('chat: a long title is cut at 60 characters', mb_strlen(SGAP_Chat::thread_title(str_repeat('a',90)))===60);
+check('chat: a conversation id is hex and url-safe', preg_match('/^[a-f0-9]{10}$/',SGAP_Chat::new_thread_id())===1);
+check('chat: only the last twelve turns go with a question', SGAP_Chat::MAX_CONTEXT===12);
+check('chat: a tool description is capped per request', SGAP_Chat::SPEC_DESCRIPTION===240);
+$chat_html='';
+ob_start(); do_action('page_sgap-chat'); $chat_html=ob_get_clean();
+check('chat page: the old conversations have their own column', str_contains($chat_html,'sgap-threads') && str_contains($chat_html,'Tidligere samtaler') && str_contains($chat_html,'Ny samtale'));
+check('chat page: the clear button is gone, the overview replaces it', !str_contains($chat_html,'sgap-chat-clear'));
+// Procent, timer og tid tilbage på de planlagte opgaver.
+$now=1700000000;
+$p=SGAP_Scheduler::progress($now+1800,3600,$now);
+check('scheduler: half the wait gives 50 percent and half an hour left', $p['percent']===50 && $p['hours']===0.5 && $p['eta']==='30 min' && $p['state']==='waiting');
+check('scheduler: a due job says due with nothing left', SGAP_Scheduler::progress($now-5,3600,$now)['state']==='due' && SGAP_Scheduler::progress($now-5,3600,$now)['percent']===100);
+check('scheduler: durations read in days, hours and minutes', SGAP_Scheduler::duration(30)==='30 s' && SGAP_Scheduler::duration(9000)==='2 t 30 min' && SGAP_Scheduler::duration(3*86400+4*3600)==='3 d 4 t');
+check('scheduler: no scheduled job gives no overview row', SGAP_Scheduler::overview()===[]);
+$GLOBALS['next_scheduled']['sgap_publish_tick']=time()+600;
+$jobs=SGAP_Scheduler::overview();
+check('scheduler: a scheduled job is reported with its wait', count($jobs)===1 && $jobs[0]['label']==='Publish tick' && $jobs[0]['eta']!=='');
+ob_start(); SGAP_Auto::scheduler_card(); $job_html=ob_get_clean();
+check('scheduler card: percent, hours and time left are shown', str_contains($job_html,'sgap-jobs') && str_contains($job_html,'%') && str_contains($job_html,' t') && str_contains($job_html,'Tid tilbage'));
+unset($GLOBALS['next_scheduled']['sgap_publish_tick']);
 // Diagnostik: providerens indeks skal kunne oversættes til det konkrete værktøj.
 $aimlapi='* GenerateContentRequest.tools[0].function_declarations[30].name: Invalid function name. Must start with a letter or an underscore.';
 $names=array_map(fn($i)=>'tool-'.$i, range(0,40));

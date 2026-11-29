@@ -10,6 +10,23 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.99.0 — 2026-11-29
+
+**Ændret: AI-chatten er hurtigere og husker gamle samtaler — og den har fået et git-værktøj.**
+
+### Ændret
+- `SGAP_Chat::MAX_ROUNDS` er hævet fra 6 til 500, så et langt forløb med mange værktøjskald kan gøres færdigt i ét svar i stedet for at stoppe med »I stopped after 6 tool steps«.
+- Chatten sender kun de sidste 12 ture med i konteksten (før 20) og højst 240 tegn af hver værktøjsbeskrivelse (den fulde tekst fås stadig gennem `describe-tool`). Det gør hvert kald mindre og hurtigere uden at fjerne et værktøj.
+- Samtaler gemmes nu hver for sig: den nye venstrekolonne på AI Chat viser de 30 nyeste med titel, tid og antal trin, og et klik åbner den igen. *Ny samtale* starter en tom; den gamle ryddeknap er væk.
+
+### Tilføjet
+- Nyt git-værktøj (`includes/git.php`, abilityen `steamgears-autopilot/git`) i WordPress-roden: `status`, `log`, `diff`, `show` og `branch` læser checkouten; `commit` og `push` kræver `confirm: true`. Git startes med et argument-array uden shell, en ref der begynder med `-` og en sti ud af repoet afvises, og en rod uden `.git` svarer med en klar fejl. Værktøjet bliver bundet til chatten automatisk og kan også kaldes gennem `run-tool`.
+- **Procent, timer og tid tilbage på de planlagte opgaver:** Scheduler-kortet har fået en tabel pr. job med næste kørsel, forløbet andel af ventetiden som procent og en linje, hvor mange timer og minutter der er tilbage (`SGAP_Scheduler::progress()`, `::overview()` og `::duration()`).
+
+### Målt
+- 1 716 smoke-checks er grønne, heraf 25 nye: grænsen, roden, argument-arrayet, confirm-kravene, ref- og sti-værnet, svaret uden repository, abilityens skema, samtale-oversigten (30 samtaler, titler, hex-id, 12 ture, 240 tegn) og jobfremdriften (50 % ved halv ventetid, `30 min`, `2 t 30 min`, `3 d 4 t`). `php -l` er rent på de ændrede filer, og `node --check` på `chat.js`.
+- **Ikke målt:** git findes ikke i sandkassen, så intet rigtigt commit/push er kørt, og 500 runder er ikke afprøvet mod et rigtigt AI-kald.
+
 ## 7.98.1 — 2026-11-28
 
 ### Tilføjet
