@@ -204,7 +204,14 @@ update_option('sgap_quiet_start', 0);
 $GLOBALS['sgci_http'] = [];
 $GLOBALS['sgci_job_state'] = 'working';
 // A real JPEG: Instagram's preflight only accepts JPEG, so a PNG would keep those posts out of the run.
-$png = file_get_contents(__DIR__ . '/fixtures/ai-image.jpg');
+// A realistic 1080x1080 JPEG: since 7.102.1 the Instagram checks read the real size of a local file,
+// and the old 160 px fixture is (rightly) too small for Instagram.
+$ci_im = imagecreatetruecolor(1080, 1080);
+imagefill($ci_im, 0, 0, imagecolorallocate($ci_im, 120, 80, 40));
+ob_start();
+imagejpeg($ci_im, null, 80);
+$png = (string) ob_get_clean();
+imagedestroy($ci_im);
 add_filter('pre_http_request', function ($pre, $args, $url) use ($png) {
     $reply = fn(int $code, $body, string $type = 'application/json') => [
         'headers' => ['content-type' => $type],
@@ -809,9 +816,10 @@ imagedestroy($ig_im);
 $ig_url = trailingslashit($ig_up['url']) . 'sgci-ig-test.png';
 $ig_jpeg = SGAP_IGImage::jpeg($ig_url);
 $ig_path = SGAP_IGImage::local_path($ig_jpeg);
-sgci_check('ig-image: a PNG gets a -ig.jpg copy', $ig_jpeg === trailingslashit($ig_up['url']) . 'sgci-ig-test-ig.jpg' && is_file($ig_path), $ig_jpeg);
+sgci_check('ig-image: a PNG gets a -ig.jpg copy', $ig_jpeg === trailingslashit($ig_up['url']) . 'sgci-ig-test-png-ig.jpg' && is_file($ig_path), $ig_jpeg);
 $ig_info = is_file($ig_path) ? getimagesize($ig_path) : [];
 sgci_check('ig-image: the copy really is a 1200×800 JPEG', ($ig_info['mime'] ?? '') === 'image/jpeg' && ($ig_info[0] ?? 0) === 1200 && ($ig_info[1] ?? 0) === 800, $ig_info);
+sgci_check('ig-image: the copy keeps the real size for the Instagram checks', SGAP_IGImage::dimensions($ig_jpeg) === [1200, 800] && SGAP_Preflight::image_info($ig_jpeg)['width'] === 1200);
 sgci_check('ig-image: the original is untouched', is_file($ig_png) && (getimagesize($ig_png)['mime'] ?? '') === 'image/png');
 $ig_again = SGAP_IGImage::jpeg($ig_url);
 sgci_check('ig-image: a second call reuses the copy', $ig_again === $ig_jpeg);

@@ -151,6 +151,11 @@ class SGAP_Preflight {
                 $info['source'] = 'extension';
             }
         }
+        // A file that is not in the media library (e.g. the JPEG copy made for Instagram) has no
+        // attachment metadata: read its size from the file so the size and ratio checks still run.
+        if (($info['width'] === 0 || $info['height'] === 0) && class_exists('SGAP_IGImage')) {
+            [$info['width'], $info['height']] = SGAP_IGImage::dimensions($url);
+        }
         return $info;
     }
 

@@ -507,6 +507,7 @@ $opts['sgap_publer_pinterest_board']='board_1';
 check('preflight: pinterest passes once the board is set', SGAP_Preflight::problems('pinterest',['title'=>'t','body'=>'x','image_url'=>'https://steamgears.eu/a.jpg'])===[]);
 $GLOBALS['attachment_for']=['https://steamgears.eu/wp-content/uploads/pin.png'=>91];
 $GLOBALS['attachment_meta'][91]=['width'=>1000,'height'=>1500,'mime_type'=>'image/png'];
+if (!function_exists('wp_upload_dir')) { function wp_upload_dir(){ return ['basedir'=>sys_get_temp_dir().'/sgap-uploads','baseurl'=>'https://steamgears.eu/wp-content/uploads']; } }
 $info=SGAP_Preflight::image_info('https://steamgears.eu/wp-content/uploads/pin.png');
 check('preflight: size and type come from the media library', $info['mime']==='image/png' && $info['width']===1000 && $info['source']==='attachment');
 check('preflight: a PNG is refused on instagram', in_array('image_not_jpeg',array_column(SGAP_Preflight::problems('instagram',['image_url'=>'https://steamgears.eu/wp-content/uploads/pin.png']),'code'),true));
@@ -2126,8 +2127,9 @@ $ig='https://steamgears.eu/wp-content/uploads/2026/11/poster.webp';
 check('7.102 ig-image: a local WebP/PNG/GIF needs a JPEG, a JPEG does not', SGAP_IGImage::needs_jpeg($ig) && SGAP_IGImage::needs_jpeg('https://steamgears.eu/wp-content/uploads/a.PNG?v=2') && SGAP_IGImage::needs_jpeg('https://steamgears.eu/wp-content/uploads/a.gif') && !SGAP_IGImage::needs_jpeg('https://steamgears.eu/wp-content/uploads/a.jpg'));
 check('7.102 ig-image: an image on another server is left alone (nothing is downloaded)', !SGAP_IGImage::needs_jpeg('https://cdn.example.com/a.webp') && SGAP_IGImage::jpeg('https://cdn.example.com/a.webp')==='https://cdn.example.com/a.webp');
 check('7.102 ig-image: a path with .. is refused', SGAP_IGImage::local_path('https://steamgears.eu/wp-content/uploads/../wp-config.php')==='');
-check('7.102 ig-image: the copy is named name-ig.jpg in the same folder', SGAP_IGImage::sibling($ig)==='https://steamgears.eu/wp-content/uploads/2026/11/poster-ig.jpg' && SGAP_IGImage::sibling('/x/y/A.PNG?z=1')==='/x/y/A-ig.jpg');
+check('7.102 ig-image: the copy is named name-<ext>-ig.jpg in the same folder, one per source extension', SGAP_IGImage::sibling($ig)==='https://steamgears.eu/wp-content/uploads/2026/11/poster-webp-ig.jpg' && SGAP_IGImage::sibling('/x/y/A.PNG?z=1')==='/x/y/A-PNG-ig.jpg' && SGAP_IGImage::sibling('/x/design.png')!==SGAP_IGImage::sibling('/x/design.webp'));
 check('7.102 ig-image: a file that cannot be read leaves the URL as it was, so the warning still says why', SGAP_IGImage::jpeg($ig)===$ig);
+check('7.102.1 ig-image: dimensions of a file that is not there are 0x0', SGAP_IGImage::dimensions($ig)===[0,0] && SGAP_IGImage::dimensions('https://cdn.example.com/a.png')===[0,0]);
 $r1=['channel'=>'facebook','image_url'=>$ig]; $r2=['channel'=>'instagram','image_url'=>'']; 
 check('7.102 ig-image: only Instagram rows with an image are touched', SGAP_IGImage::row($r1)===$r1 && SGAP_IGImage::row($r2)===$r2);
 // P3.2/P3.5-slut

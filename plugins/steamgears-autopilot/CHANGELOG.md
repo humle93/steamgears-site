@@ -10,6 +10,17 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.102.1 — 2026-11-29
+
+**Rettet: to fejl i Instagram-JPEG-kopien fra 7.102.0 (fundet af Codex-review af PR #45).**
+
+### Rettet
+- **Navnekollision:** `design.png` og `design.webp` fik begge `design-ig.jpg`, så et opslag kunne få det andet billede, og en JPEG du selv havde uploadet med det navn kunne blive genbrugt eller overskrevet. Kopien hedder nu `navn-<endelse>-ig.jpg` (`design-png-ig.jpg`, `design-webp-ig.jpg`). Kopier lavet af 7.102.0 virker stadig; de står som almindelige JPEG-URL'er i køen.
+- **Manglende billedtjek:** JPEG-kopien ligger ikke i mediebiblioteket og har derfor ingen metadata, så Instagram-preflight sprang tjekket af mindstebredde og 4:5–1,91:1 over (et 600×1200 PNG slap igennem). `SGAP_Preflight::image_info()` læser nu målene fra selve filen, når metadata mangler.
+
+### Målt
+- `php -l` rent, smoke-test med ny check for målene og for at to endelser får hvert sit filnavn; integrationstesten (rigtig WordPress) kontrollerer nu at kopien er 1200×800 og at preflight ser det. **Ikke målt:** et rigtigt Instagram-opslag med en konverteret JPEG.
+
 ## 7.102.0 — 2026-11-29
 
 **Rettet: Instagram-opslag fejler ikke længere på et WebP- eller PNG-billede.**
