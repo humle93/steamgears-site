@@ -197,7 +197,29 @@ class SGAP_Chat {
         $method = 'GET';
         $body = null;
         if ($action === 'info') $url = $base;
-        elseif ($action === 'issues') $url = $base . '/issues?per_page=20';
+        elseif ($action === 'issues') {
+            // The Issues endpoint also returns pull requests. Follow pages until
+            // 15 real issues are collected or GitHub reports the end of the list.
+            $items = [];
+            for ($page = 1; $page <= 100 && count($items) < 15; $page++) {
+                $issues_url = $base . '/issues?state=open&per_page=100&page=' . $page;
+                $page_response = wp_remote_request($issues_url, ['method' => 'GET', 'timeout' => 20, 'redirection' => 0, 'limit_response_size' => 262144, 'headers' => ['Authorization' => 'Bearer ' . $token, 'Accept' => 'application/vnd.github+json', 'X-GitHub-Api-Version' => '2022-11-28']]);
+                if (is_wp_error($page_response)) return ['error' => 'GitHub request failed'];
+                $page_status = wp_remote_retrieve_response_code($page_response);
+                if ($page_status < 200 || $page_status >= 300) return ['error' => 'GitHub HTTP ' . $page_status];
+                $page_data = json_decode(wp_remote_retrieve_body($page_response), true);
+                if (!is_array($page_data)) return ['error' => 'GitHub returned an invalid response'];
+                foreach ($page_data as $row) {
+                    if (is_array($row) && !isset($row['pull_request'])) {
+                        $items[] = array_intersect_key($row, array_flip(['number', 'title', 'state', 'html_url', 'updated_at']));
+                        if (count($items) >= 15) break;
+                    }
+                }
+                $link = (string) wp_remote_retrieve_header($page_response, 'link');
+                if (count($page_data) < 100 || !preg_match('/<[^>]+>\\s*;\\s*rel="next"/i', $link)) break;
+            }
+            return ['data' => $items];
+        }
         elseif ($action === 'runs') $url = $base . '/actions/runs?per_page=10';
         elseif ($action === 'read') {
             if (preg_match('~(^|/)\.\.(/|$)|[\\\\\x00-\x1f]~', $path)) return ['error' => 'Invalid path'];
