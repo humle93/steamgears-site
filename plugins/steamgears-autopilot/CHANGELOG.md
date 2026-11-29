@@ -10,6 +10,19 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.101.1 — 2026-11-29
+
+**Rettet: plugin-headerens `Version:`-linje var indrykket, så main's CI var rød.**
+
+### Rettet
+- I 7.101.0 stod headeren som ` * Version: 7.101.0` (med et mellemrum foran). WordPress læser den stadig, men CI's zip-tjek (`^\* Version: <version>$`) og integrationstesten af selvopdateringen (som omdøber linjen til 9.9.9) fandt den ikke: *Zip matches source* og *WordPress 6.4/7.1/latest + MySQL* fejlede på main. Linjen står nu som de andre header-linjer.
+
+### Tilføjet
+- Smoke-check `header:` kræver at headeren har præcis `* Version: <SGAP_VERSION>`, så en indrykket linje fanges lokalt før CI. Den fejler på 7.101.0's header.
+
+### Målt
+- 1 738 smoke-checks PASS / 0 FAIL (1 ny), `php -l` rent. Integrationstesten mod rigtig WordPress kører kun i CI.
+
 ## 7.101.0 — 2026-11-29
 
 **Ændret: nøgler testes når de gemmes, og ventende kanal-anmodninger står i »Needs you«.**
