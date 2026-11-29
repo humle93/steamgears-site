@@ -83,6 +83,13 @@ class SGAP_RSS {
                     $error = ucfirst($channel) . ' needs a photo: give the post a featured image.';
                 }
             }
+            if ($error === '' && $channel === 'instagram' && !empty($row['image_url'])) {
+                $jpeg = SGAP_IGImage::jpeg((string) $row['image_url']);
+                if ($jpeg !== (string) $row['image_url']) {
+                    $row['image_url'] = $jpeg;
+                    $wpdb->update($wpdb->prefix . 'sgap_queue', ['image_url' => $jpeg], ['id' => $id]);
+                }
+            }
             if ($error !== '') {
                 $state = SGAP_Queue::mark($id, 'failed', $error);
                 SGAP_Audit::record($id, $channel, $state === 'queued' ? 'requeued' : 'failed', 0, $error);

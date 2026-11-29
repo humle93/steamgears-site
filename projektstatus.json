@@ -550,6 +550,15 @@
           "unit": "d",
           "verified": false,
           "note": "7.101.0 P29: dashboardets Needs you-linje viser én række pr. ventende kanal-anmodning med knappen Approve <kanal>, der fører til netop den anmodnings kort på Channels (admin.php?page=sgap-channels#ch_…), og en række for dumpede nøgletest med Fix keys til den kanals formular; SGAP_Channel_Setup::attention()/url()/anchor_for() leverer rækkerne; Fix keys vælger den nyeste godkendte anmodning, fordi kun dens kort har nøgleformularen, og springer en nyere afvist eller oprettet over (uden en godkendt: Channels uden anker). Når nøgler gemmes kører test(): rent formattjek pr. nøgle (Telegram-token/chat-id, Bluesky-handle/appadgangskode, numeriske id'er, minimumslængder) og derefter udbyderens egen kontrol hvor den findes — Publer via det eksisterende værn SGAP_KeyCheck::run() (resultatet gemmes til Keys-siden), Pinterest via verify(). En dumpet nøgle vises som set — test failed i stedet for set, og en kanal uden udbyder-test vises som not verified. 10 nye smoke-checks; 1 737 PASS / 0 FAIL, php -l rent. IKKE målt: intet kald til en rigtig udbyder, så kun formatgrenen er bevist."
+        },
+        {
+          "id": "p30",
+          "name": "P30 — Instagram: automatisk JPEG-kopi af WebP/PNG",
+          "done": 0.2,
+          "total": 0.2,
+          "unit": "d",
+          "verified": false,
+          "note": "7.102.0: SGAP_IGImage (includes/ig-image.php) laver navn-ig.jpg ved siden af et WebP/PNG/GIF i sitets uploads-mappe og bytter opslagets image_url til den, ved kø-tilføjelse (SGAP_Queue::add), RSS-frigivelse og før direkte afsendelse (instagram.php, publer.php); originalen røres ikke, en eksisterende kopi genbruges, og et fejlet forsøg efterlader URL'en uændret. Opdaget 28/11, da to Instagram-opslag i køen havde WebP-billeder. 6 nye smoke-checks (1 743 PASS / 0 FAIL) og en integrationstest i rigtig WordPress. IKKE målt: et rigtigt Instagram-opslag med den konverterede JPEG."
         }
       ],
       "total": 41.65,

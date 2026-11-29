@@ -799,6 +799,31 @@ if (function_exists('wp_get_ability')) {
 }
 remove_all_filters('pre_http_request');
 
+/* --- 7.102.0: Instagram gets a JPEG copy of a PNG/WebP image --- */
+$ig_up = wp_upload_dir();
+$ig_png = trailingslashit($ig_up['path']) . 'sgci-ig-test.png';
+$ig_im = imagecreatetruecolor(1200, 800);
+imagefill($ig_im, 0, 0, imagecolorallocate($ig_im, 180, 120, 40));
+imagepng($ig_im, $ig_png);
+imagedestroy($ig_im);
+$ig_url = trailingslashit($ig_up['url']) . 'sgci-ig-test.png';
+$ig_jpeg = SGAP_IGImage::jpeg($ig_url);
+$ig_path = SGAP_IGImage::local_path($ig_jpeg);
+sgci_check('ig-image: a PNG gets a -ig.jpg copy', $ig_jpeg === trailingslashit($ig_up['url']) . 'sgci-ig-test-ig.jpg' && is_file($ig_path), $ig_jpeg);
+$ig_info = is_file($ig_path) ? getimagesize($ig_path) : [];
+sgci_check('ig-image: the copy really is a 1200×800 JPEG', ($ig_info['mime'] ?? '') === 'image/jpeg' && ($ig_info[0] ?? 0) === 1200 && ($ig_info[1] ?? 0) === 800, $ig_info);
+sgci_check('ig-image: the original is untouched', is_file($ig_png) && (getimagesize($ig_png)['mime'] ?? '') === 'image/png');
+$ig_again = SGAP_IGImage::jpeg($ig_url);
+sgci_check('ig-image: a second call reuses the copy', $ig_again === $ig_jpeg);
+$ig_q = SGAP_Queue::add(['channel' => 'instagram', 'title' => 'CI ig jpeg', 'destination_url' => home_url('/ig-jpeg/'), 'body' => 'x', 'image_url' => $ig_url]);
+$ig_row = is_array($ig_q) ? $wpdb->get_row($wpdb->prepare("SELECT image_url FROM {$wpdb->prefix}sgap_queue WHERE id = %d", (int) $ig_q['id']), ARRAY_A) : [];
+sgci_check('ig-image: an Instagram queue item is saved with the JPEG and no JPEG warning', is_array($ig_q) && ($ig_row['image_url'] ?? '') === $ig_jpeg && !preg_grep('/only accepts JPEG/', (array) ($ig_q['warnings'] ?? [])), $ig_q);
+$fb_q = SGAP_Queue::add(['channel' => 'facebook', 'title' => 'CI fb keeps png', 'destination_url' => home_url('/fb-png/'), 'body' => 'x', 'image_url' => $ig_url]);
+$fb_row = is_array($fb_q) ? $wpdb->get_row($wpdb->prepare("SELECT image_url FROM {$wpdb->prefix}sgap_queue WHERE id = %d", (int) $fb_q['id']), ARRAY_A) : [];
+sgci_check('ig-image: other channels keep their image as it was', ($fb_row['image_url'] ?? '') === $ig_url, $fb_row);
+@unlink($ig_png);
+@unlink($ig_path);
+
 if ($GLOBALS['sgci_failed']) {
     WP_CLI::error('Integration checks failed.');
 }
