@@ -2,7 +2,7 @@
 /**
  * Instagram only takes JPEG. A featured image is often WebP or PNG, and until 7.102.0 that
  * only produced a warning ("Instagram only accepts JPEG") and a post that failed later.
- * This makes a JPEG copy next to the original (`name-ig.jpg`, quality 90) and swaps the
+ * This makes a JPEG copy next to the original (`name-webp-ig.jpg`, quality 90) and swaps the
  * queue item's image URL to it. The original is never touched; a copy that already exists
  * is reused.
  *
@@ -40,9 +40,20 @@ class SGAP_IGImage {
         return strpos($relative, '..') === false ? $dir . $relative : '';
     }
 
-    /** `…/name.webp` → `…/name-ig.jpg`, in the same folder. */
+    /**
+     * `…/name.webp` → `…/name-webp-ig.jpg`, in the same folder. The source extension is part of
+     * the name so `design.png` and `design.webp` never share a copy, and an upload that happens
+     * to be called `design-ig.jpg` is never reused or overwritten.
+     */
     public static function sibling(string $path_or_url): string {
-        return (string) preg_replace('/\.(webp|png|gif)$/i', self::SUFFIX, (string) strtok($path_or_url, '?#'));
+        return (string) preg_replace('/\.(webp|png|gif)$/i', '-$1' . self::SUFFIX, (string) strtok($path_or_url, '?#'));
+    }
+
+    /** Width and height of a local image file (0, 0 when it is not local or cannot be read). */
+    public static function dimensions(string $url): array {
+        $path = self::local_path($url);
+        $size = ($path !== '' && is_readable($path)) ? @getimagesize($path) : false;
+        return is_array($size) ? [(int) $size[0], (int) $size[1]] : [0, 0];
     }
 
     /**

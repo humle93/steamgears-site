@@ -558,7 +558,7 @@
           "total": 0.2,
           "unit": "d",
           "verified": false,
-          "note": "7.102.0: SGAP_IGImage (includes/ig-image.php) laver navn-ig.jpg ved siden af et WebP/PNG/GIF i sitets uploads-mappe og bytter opslagets image_url til den, ved kø-tilføjelse (SGAP_Queue::add), RSS-frigivelse og før direkte afsendelse (instagram.php, publer.php); originalen røres ikke, en eksisterende kopi genbruges, og et fejlet forsøg efterlader URL'en uændret. Opdaget 28/11, da to Instagram-opslag i køen havde WebP-billeder. 6 nye smoke-checks (1 743 PASS / 0 FAIL) og en integrationstest i rigtig WordPress. IKKE målt: et rigtigt Instagram-opslag med den konverterede JPEG."
+          "note": "7.102.0: SGAP_IGImage (includes/ig-image.php) laver navn-ig.jpg ved siden af et WebP/PNG/GIF i sitets uploads-mappe og bytter opslagets image_url til den, ved kø-tilføjelse (SGAP_Queue::add), RSS-frigivelse og før direkte afsendelse (instagram.php, publer.php); originalen røres ikke, en eksisterende kopi genbruges, og et fejlet forsøg efterlader URL'en uændret. Opdaget 28/11, da to Instagram-opslag i køen havde WebP-billeder. 6 nye smoke-checks (1 743 PASS / 0 FAIL) og en integrationstest i rigtig WordPress. IKKE målt: et rigtigt Instagram-opslag med den konverterede JPEG. 7.102.1: kopien hedder navn-<endelse>-ig.jpg (ingen kollision mellem .png/.webp eller med egne uploads), og preflight læser billedmål fra filen, når metadata mangler (Codex-fund på PR #45)."
         }
       ],
       "total": 41.65,
