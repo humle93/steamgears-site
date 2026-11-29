@@ -38,7 +38,8 @@ så målingen er gjort med curlens standard-UA — den eneste der slipper igenne
 Det kan derimod være én af tre ting, og de kan kun skelnes indefra: varerne er **upublicerede/kladde**,
 butikken står i **»Coming soon«/skjult synlighed**, eller W3TC' **database-cache** står med et tomt svar
 fra et tidspunkt hvor forespørgslen fejlede. De to første er ejerens indstillinger; den tredje kræver en
-cache-flush.
+cache-flush. **Målt igen 29/11 er de tre ikke lige sandsynlige — se §6, der udelukker to af dem og
+navngiver den ene handling.**
 
 ## 3. Hvad det betyder for roadmap-tallene
 
@@ -78,3 +79,37 @@ curl -sD- -o /dev/null 'https://steamgears.eu/wp-json/wc/store/v1/products?per_p
 ```
 
 **Bevis i dette dokument:** de 11 kald i tabellen i §1, alle kørt 29/11 2026 kl. 03:00–03:05 UTC.
+
+## 6. Årsagen indsnævret — målt igen 29/11 kl. 03:05 UTC
+
+De tre muligheder i §2 er ikke lige sandsynlige. Fire uafhængige forespørgselsveje blev målt, og de peger
+alle samme vej:
+
+| Måling | Svar | Udelukker |
+| --- | --- | --- |
+| `/wp-json/wp/v2/product?per_page=1` | 200, **`x-wp-total: 0`** | At varerne er publicerede men skjult af WooCommerce |
+| `/wp-json/wp/v2/product_cat?per_page=100` | alle termer svarer **`count: 0`** (accessories, airship, atelier, …) | At der ligger publicerede varer i kollektionerne |
+| `/sitemap_index.xml` (Rank Math) | kun `post-`, `page-` og `category-sitemap.xml` — **intet produkt-sitemap** | At varerne er publicerede |
+| `/shop/` | 200, men **0** WooCommerce-markører (ingen `product_type_`, `add_to_cart_button`, `wc-block-product-template`, ingen »No products were found«) | At butikssiden blot viser et tomt WooCommerce-loop |
+
+**Hvad det udelukker med sikkerhed:**
+
+- **»Coming soon«/skjult butik er ude.** Den tilstand skjuler butikssiden for gæster, men varerne er stadig
+  *publicerede*: `wp/v2/product` ville svare dem, `product-sitemap.xml` ville findes, og
+  kategori-tællingerne ville ikke være 0. Målt er det modsatte på alle tre.
+- **En tom W3TC-database-cache er ude.** Indlæg (46), sider (29), `/feed/` og REST-roden svarer korrekt, så
+  cachen er ikke tom; og term-tællingerne er gemte tællere i databasen, ikke cachede forespørgsler, så de
+  ville ikke være 0 for et cache-problem.
+
+**Hvad der er tilbage, og hvad der ikke kan skelnes udefra:** varerne er **ikke publicerede** — de står som
+kladde, i papirkurven eller er slettet. Alle tre er usynlige for en anonym klient, så forskellen kan **ikke**
+afgøres udefra uden at gætte. Det kræver WP-admin.
+
+### Den ene handling
+
+**Åbn WooCommerce → Produkter i WP-admin og læs statuslinjen øverst** (»Alle (n) · Publiceret (0) ·
+Kladde (n) · Papirkurv (n)«). Står varerne under **Kladde** eller **Papirkurv**, så markér dem alle og vælg
+**Publicér** i massehandlingen — så er butikken tilbage uden yderligere fejlfinding. Er begge tællinger 0,
+er kataloget slettet og skal gendannes fra en backup (S5.8-øvelsen viste 9/11 at et dump kan afspilles).
+Denne ene handling erstatter rækkefølgen i §5 punkt 1–3; **`/cart/` skal stadig tjekkes bagefter** (den
+svarer 404, og uden kurvsiden kan ingen gennemføre en ordre, heller ikke når varerne er publiceret).
