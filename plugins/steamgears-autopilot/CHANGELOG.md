@@ -15,16 +15,17 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 **Ændret: nøgler testes når de gemmes, og ventende kanal-anmodninger står i »Needs you«.**
 
 ### Tilføjet
-- Dashboardets **Needs you**-linje viser nu også kanaler: antal ventende anmodninger med knappen **Open Channels**, og hvilke kanaler der dumpede den seneste nøgletest med knappen **Fix keys**.
-- `SGAP_Channel_Setup::attention()` samler de to rækker, så dashboardet og testene læser samme kilde.
+- Dashboardets **Needs you**-linje viser nu også kanaler: **én række pr. ventende anmodning** med knappen *Approve &lt;kanal&gt;*, der fører direkte til den anmodnings kort på Channels (`…&page=sgap-channels#ch_…`), og en række for kanaler hvis seneste nøgletest dumpede med **Fix keys**, der lander på den kanals formular.
+- `SGAP_Channel_Setup::attention()` samler rækkerne, og `url()`/`anchor_for()` giver de præcise ankre, så dashboardet og testene læser samme kilde.
 
 ### Ændret
-- Når nøgler gemmes på **Channels**, køres testen straks: formattjek pr. nøgle (Telegram-token og chat-id, Bluesky-handle og appadgangskode, numeriske Instagram- og Facebook-id'er, Mastodon-instans, minimumslængder på tokens) og derefter udbyderens egen kontrol, hvor den findes (Pinterest `verify()`, Publer via `SGAP_KeyCheck`). Resultatet gemmes pr. kanal og vises som pille med tidspunkt.
+- Når nøgler gemmes på **Channels**, køres testen straks: formattjek pr. nøgle (Telegram-token og chat-id, Bluesky-handle og appadgangskode, numeriske Instagram- og Facebook-id'er, Mastodon-instans, minimumslængder på tokens) og derefter udbyderens egen kontrol, hvor den findes. Publer kører det eksisterende værn `SGAP_KeyCheck::run()` (samme som *Test connections*, og resultatet gemmes til Keys-siden), Pinterest kører `verify()`. Resultatet gemmes pr. kanal og vises som pille med tidspunkt.
 - En nøgle der dumper testen vises som **set — test failed** i stedet for **set**, så en tastefejl ikke kan se ud som en gyldig nøgle. Gemmes den rigtige værdi, forsvinder markeringen.
 - Kanaler uden en udbyder-test (Instagram, Facebook, Bluesky, Mastodon, Telegram, Reddit) vises som **not verified**: formatet er tjekket, men intet blev sendt til udbyderen — det siges ærligt i stedet for at kalde det verificeret.
+- **Rettet:** knappen **Fix keys** i »Needs you« peger nu på den nyeste **godkendte** anmodning for kanalen, fordi kun dens kort har nøgleformularen. En nyere afvist eller allerede oprettet anmodning springes over, og findes der ingen godkendt anmodning, fører knappen til Channels uden anker i stedet for til et kort uden formular.
 
 ### Målt
-- 1 730 smoke-checks PASS / 0 FAIL, heraf 4 nye: en nøgle med forkert form dumpede, en dumpet test står ikke som »set«, en velformet nøgle uden udbyder-test er »unverified«, og en ventende anmodning vises i Needs you med link til Channels. `php -l` er rent på de ændrede filer.
+- 1 737 smoke-checks PASS / 0 FAIL, heraf 10 nye: en nøgle med forkert form dumpede, en dumpet test står ikke som »set«, en velformet nøgle uden udbyder-test er »unverified«, hver ventende anmodning får sin egen Needs you-række, linket går til `#ch_…` og det anker findes faktisk på siden, et gemt Publer-nøgle kører keycheck med det samme (`sgap_key_status` skrives), og **Fix keys** springer en nyere afvist/oprettet anmodning over, lander på den godkendte anmodnings `#ch_…` hvor `name="key[bluesky_app_password]"` faktisk findes i HTML'en, og falder tilbage til Channels uden anker når intet er godkendt. `php -l` er rent på de ændrede filer.
 - **Ikke målt:** testen er ikke kørt på det levende site, så ingen rigtig udbyder har svaret; Pinterest- og Publer-grenen er derfor kun dækket af formattjekket i smoke-suiten.
 
 ## 7.100.0 — 2026-11-29

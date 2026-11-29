@@ -304,7 +304,9 @@ class SGAP_Channel_Setup {
                 ? ['ok' => false, 'message' => 'Pinterest refused the token: ' . $who->get_error_message()]
                 : ['ok' => true, 'message' => 'Pinterest accepted the token' . (!empty($who['username']) ? ' as ' . $who['username'] : '') . '.'];
         } elseif ($channel === 'publer' && class_exists('SGAP_KeyCheck')) {
-            $check = SGAP_KeyCheck::check_publer();
+            // The same guard as "Test connections", run now: it stores its result for the Keys screen.
+            $run = SGAP_KeyCheck::run();
+            $check = $run['publer'] ?? ['ok' => null, 'message' => ''];
             $provider = ['ok' => $check['ok'], 'message' => (string) $check['message']];
         }
         if ($provider === null) {
@@ -330,21 +332,44 @@ class SGAP_Channel_Setup {
      */
     public static function attention(): array {
         $items = [];
-        $pending = self::requests('pending');
-        if ($pending) {
-            $items[] = [count($pending) . (count($pending) === 1 ? ' channel request' : ' channel requests') . ' waiting for your approval', 'brass', 'Open Channels', admin_url('admin.php?page=' . self::PAGE)];
+        // One row per request, each linking to that request's own card on the page (its id is the anchor).
+        foreach (self::requests('pending') as $row) {
+            $channel = (string) ($row['channel'] ?? '');
+            $label = self::CHANNELS[$channel]['label'] ?? $channel;
+            $items[] = [$label . ' request waiting for your approval', 'brass', 'Approve ' . $label, self::url((string) $row['id'])];
         }
         $failed = [];
+        $first_failed = '';
         foreach (array_keys(self::CHANNELS) as $channel) {
             $test = self::last_test($channel);
             if ($test && ($test['ok'] ?? null) === false) {
                 $failed[] = self::CHANNELS[$channel]['label'];
+                $first_failed = $first_failed !== '' ? $first_failed : $channel;
             }
         }
         if ($failed) {
-            $items[] = [implode(', ', $failed) . ' failed the key test', 'bad', 'Fix keys', admin_url('admin.php?page=' . self::PAGE)];
+            $items[] = [implode(', ', $failed) . ' failed the key test', 'bad', 'Fix keys', self::url(self::anchor_for($first_failed))];
         }
         return $items;
+    }
+
+    /** The Channels page, optionally scrolled to one request card. */
+    public static function url(string $request_id = ''): string {
+        return admin_url('admin.php?page=' . self::PAGE . ($request_id !== '' ? '#' . $request_id : ''));
+    }
+
+    /**
+     * Anchor of the newest approved request for a channel: that is the only card with the key
+     * form, so "Fix keys" lands where the keys can actually be fixed. A newer rejected or already
+     * created request has no form and is skipped; without an approved request there is no anchor.
+     */
+    public static function anchor_for(string $channel): string {
+        foreach (self::requests() as $row) {
+            if ((string) ($row['channel'] ?? '') === $channel && ($row['status'] ?? '') === 'approved') {
+                return (string) $row['id'];
+            }
+        }
+        return '';
     }
 
     /** What the assistant (and the owner) should do next with a request. */

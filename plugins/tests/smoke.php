@@ -877,9 +877,34 @@ $good=SGAP_Channel_Setup::test('bluesky');
 check('channels: a well-formed key without a provider test is unverified, not failed', ($good['ok']??null)===null && SGAP_Channel_Setup::keys_state('bluesky')['bluesky_app_password']==='set');
 $GLOBALS['opts']['sgap_channel_requests']=[['id'=>'ch_pending','channel'=>'mastodon','goal'=>'','fields'=>['mastodon_token'],'status'=>'pending','at'=>'2026-11-29 10:00:00','by'=>1,'decided_at'=>'','decided_by'=>0,'done_at'=>'']];
 $needs=SGAP_Channel_Setup::attention();
-check('dashboard: a pending channel request sits in Needs you with a link to Channels', str_contains(implode(' | ',array_column($needs,0)),'channel request') && str_contains(implode(' ',(array) array_column($needs,3)),'page=sgap-channels'));
-// Ryd tilstanden, så de senere dashboard-checks ser en tom kø og ingen dumpede tests.
-$GLOBALS['opts']['sgap_channel_requests']=[]; $GLOBALS['opts']['sgap_channel_tests']=[];
+check('dashboard: each pending request has its own Needs you row', count(array_filter(array_column($needs,0),fn($t)=>str_contains((string) $t,'Mastodon request waiting')))===1 && str_contains((string) ($needs[0][2]??''),'Approve Mastodon'));
+check('dashboard: the Needs you link opens that request on Channels', in_array(SGAP_Channel_Setup::url('ch_pending'),(array) array_column($needs,3),true) && str_ends_with(SGAP_Channel_Setup::url('ch_pending'),'page=sgap-channels#ch_pending'));
+ob_start(); SGAP_Channel_Setup::page(); $pending_html=ob_get_clean();
+check('channels page: the request id is really an anchor the link lands on', str_contains($pending_html,'id="ch_pending"') && str_contains($pending_html,'Godkend'));
+// Nøglegem kører keycheck med det samme på de kanaler keycheck dækker.
+SGAP_Settings::set('publer_api_key',str_repeat('k',30));
+SGAP_Channel_Setup::test('publer');
+$key_status=get_option('sgap_key_status',[]);
+check('channels: saving a Publer key runs the keycheck at once', is_array($key_status) && isset($key_status['publer'],$key_status['checked_at']));
+// P29-opfølgning: »Fix keys« skal lande på den nyeste GODKENDTE anmodning for kanalen, fordi kun
+// den har nøgleformularen; en nyere afvist eller allerede oprettet anmodning må ikke stjæle linket.
+SGAP_Settings::set('bluesky_app_password','nope');
+SGAP_Channel_Setup::test('bluesky');
+$bluesky_reqs=[
+ ['id'=>'ch_done','channel'=>'bluesky','goal'=>'','fields'=>['bluesky_app_password'],'status'=>'done','at'=>'2026-11-29 12:00:00','by'=>1,'decided_at'=>'2026-11-29 11:00:00','decided_by'=>1,'done_at'=>'2026-11-29 12:00:00'],
+ ['id'=>'ch_rejected','channel'=>'bluesky','goal'=>'','fields'=>['bluesky_app_password'],'status'=>'rejected','at'=>'2026-11-29 11:00:00','by'=>1,'decided_at'=>'2026-11-29 11:30:00','decided_by'=>1,'done_at'=>''],
+ ['id'=>'ch_approved','channel'=>'bluesky','goal'=>'','fields'=>['bluesky_app_password'],'status'=>'approved','at'=>'2026-11-29 10:00:00','by'=>1,'decided_at'=>'2026-11-29 10:30:00','decided_by'=>1,'done_at'=>''],
+];
+$GLOBALS['opts']['sgap_channel_requests']=$bluesky_reqs;
+check('dashboard: Fix keys skips a newer rejected or created request', SGAP_Channel_Setup::anchor_for('bluesky')==='ch_approved');
+$fix_rows=array_values(array_filter(SGAP_Channel_Setup::attention(),fn($r)=>($r[2]??'')==='Fix keys'));
+check('dashboard: Fix keys links to the approved request\'s key form', count($fix_rows)===1 && str_ends_with((string) $fix_rows[0][3],'page=sgap-channels#ch_approved'));
+ob_start(); SGAP_Channel_Setup::page(); $fix_html=ob_get_clean();
+check('channels page: the Fix keys anchor is the card with the key form', str_contains($fix_html,'id="ch_approved"') && str_contains($fix_html,'name="key[bluesky_app_password]"'));
+$GLOBALS['opts']['sgap_channel_requests']=array_slice($bluesky_reqs,0,2);
+check('dashboard: without an approved request Fix keys falls back to Channels', SGAP_Channel_Setup::anchor_for('bluesky')==='' && (function(){ foreach(SGAP_Channel_Setup::attention() as $r){ if(($r[2]??'')==='Fix keys') return $r[3]===SGAP_Channel_Setup::url(); } return false; })());
+// Ryd tilstanden, så de senere dashboard-checks ser en tom kø, ingen dumpede tests og ingen nøglestatus.
+$GLOBALS['opts']['sgap_channel_requests']=[]; $GLOBALS['opts']['sgap_channel_tests']=[]; unset($GLOBALS['opts']['sgap_key_status']);
 // Diagnostik: providerens indeks skal kunne oversættes til det konkrete værktøj.
 $aimlapi='* GenerateContentRequest.tools[0].function_declarations[30].name: Invalid function name. Must start with a letter or an underscore.';
 $names=array_map(fn($i)=>'tool-'.$i, range(0,40));
