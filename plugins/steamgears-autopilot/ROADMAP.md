@@ -42,6 +42,8 @@ and how long each missing piece takes.
 
 Acceptance: no silent loss of job state, no cross-user memory, no token exposure, no direct production deployment. Record verified progress in projektstatus.json; do not mark live checks complete without evidence.
 
+Ejerens konkrete handlinger og teknisk rest: [docs/p27-owner-todo.md](../../docs/p27-owner-todo.md).
+
 ## P25 — AI-teksterne følger sitet (28/11/2026, 7.96.0)
 
 **Mål:** pluginnet kører på tre sites (steamgears.eu, brygguiden.dk, warpstorm.online). Alle AI-prompter sagde "steamgears.eu, a steampunk shop" og "Write in English", så Kaffeguiden ville få engelske steampunk-opslag. `SGAP_Site` læser sitet i stedet.
