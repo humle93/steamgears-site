@@ -849,6 +849,24 @@ check('scheduler: a scheduled job is reported with its wait', count($jobs)===1 &
 ob_start(); SGAP_Auto::scheduler_card(); $job_html=ob_get_clean();
 check('scheduler card: percent, hours and time left are shown', str_contains($job_html,'sgap-jobs') && str_contains($job_html,'%') && str_contains($job_html,' t') && str_contains($job_html,'Tid tilbage'));
 unset($GLOBALS['next_scheduled']['sgap_publish_tick']);
+// Kanal-opsætning: chatten forbereder, ejeren godkender, nøgler gemmes kun i formularen (7.100.0).
+$GLOBALS['opts']['sgap_channel_requests']=[];
+$planned=SGAP_Channel_Setup::execute(['action'=>'plan','channel'=>'bluesky','goal'=>'Del nye produkter']);
+check('channels: a plan is filed as pending, never approved', ($planned['request']['status']??'')==='pending' && str_starts_with((string) ($planned['request']['id']??''),'ch_'));
+check('channels: the plan waits for the owner', (SGAP_Channel_Setup::next_step(SGAP_Channel_Setup::find($planned['request']['id']))['state']??'')==='awaiting_approval');
+check('channels: an unknown channel is refused', is_wp_error(SGAP_Channel_Setup::execute(['action'=>'plan','channel'=>'tiktok'])));
+check('channels: a setting outside the channel is refused', is_wp_error(SGAP_Channel_Setup::execute(['action'=>'plan','channel'=>'bluesky','fields'=>['facebook_access_token']])));
+check('channels: the tool has no approve action', !in_array('approve',$GLOBALS['abilities']['steamgears-autopilot/channel-setup']['input_schema']['properties']['action']['enum']??[],true));
+$approved=SGAP_Channel_Setup::decide((string) $planned['request']['id'],true);
+check('channels: approving unlocks the provider link', ($approved['status']??'')==='approved' && str_starts_with((string) (SGAP_Channel_Setup::next_step(SGAP_Channel_Setup::find((string) $approved['id']))['open']??''),'https://bsky.app'));
+check('channels: keys read as set or not set only', array_values(array_unique(SGAP_Channel_Setup::keys_state('bluesky')))===['not set']);
+SGAP_Settings::set('bluesky_handle','steamgears.bsky.social');
+$row=SGAP_Channel_Setup::find((string) $approved['id']);
+check('channels: a saved key reads as set, and its value never leaves the site', SGAP_Channel_Setup::keys_state('bluesky')['bluesky_handle']==='set' && !str_contains((string) wp_json_encode(SGAP_Channel_Setup::public_row($row)),'steamgears.bsky.social'));
+check('channels: only an approved request can be marked done', SGAP_Channel_Setup::mark_done('nope')===null && (SGAP_Channel_Setup::mark_done((string) $approved['id'])['status']??'')==='done');
+$second=SGAP_Channel_Setup::execute(['action'=>'plan','channel'=>'mastodon']);
+ob_start(); SGAP_Channel_Setup::page(); $channels_html=ob_get_clean();
+check('channels page: shows each request with its keys and the owner\'s buttons', str_contains($channels_html,'mastodon_token') && str_contains($channels_html,(string) $second['request']['id']) && str_contains($channels_html,'Godkend') && str_contains($channels_html,'bluesky_handle'));
 // Diagnostik: providerens indeks skal kunne oversættes til det konkrete værktøj.
 $aimlapi='* GenerateContentRequest.tools[0].function_declarations[30].name: Invalid function name. Must start with a letter or an underscore.';
 $names=array_map(fn($i)=>'tool-'.$i, range(0,40));

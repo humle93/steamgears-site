@@ -10,6 +10,22 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.100.0 — 2026-11-29
+
+**Tilføjet: chatten kan forberede sociale kanaler — men kun ejeren godkender kontoen og indtaster nøglerne.**
+
+### Tilføjet
+- Nyt værktøj `channel-setup` (Facebook, Instagram, Pinterest, Bluesky, Mastodon, Telegram, Reddit, Publer) med handlingerne `plan`, `status`, `next` og `withdraw`. `plan` opretter en **anmodning**, ikke en konto.
+- Ny side **Steamgears → Channels**: hver anmodning vises med kanal, formål, hvilke indstillinger den kræver og deres tilstand (sat / ikke sat), med **Godkend** og **Afvis**. Først efter godkendelse kan nøgler gemmes i formularen, og kontoen kan markeres som oprettet.
+- Nøgler gemmes gennem `SGAP_Settings::set()` (ikke autoloadet) og vises kun som sat/ikke sat. Hverken chatten eller værktøjet kan læse en værdi tilbage.
+
+### Ændret
+- Chatprompten kræver, at kontoopsætning går gennem `channel-setup`, at ejeren godkender på Channels-siden, og at der aldrig bedes om eller gentages en nøgle i chatten.
+
+### Målt
+- 1 726 smoke-checks PASS / 0 FAIL, heraf 10 nye: anmodningen er altid `pending`, ukendte kanaler og fremmede indstillinger afvises, værktøjet har ingen `approve`-handling, godkendelse åbner udbyderlinket, og en gemt nøgle kan ikke læses ud af værktøjets svar. `php -l` er rent.
+- **Ikke muligt med en API:** selve kontooprettelsen sker hos udbyderen (Meta, Pinterest, Bluesky, Mastodon, BotFather), fordi de kræver ejerens browser eller et trin i deres egen app. Pluginnet gør derfor næste skridt præcist og husker beslutningen i stedet for at påstå, at det kan oprette kontoen selv.
+
 ## 7.99.0 — 2026-11-29
 
 **Ændret: AI-chatten er hurtigere og husker gamle samtaler — og den har fået et git-værktøj.**

@@ -532,6 +532,15 @@
           "unit": "d",
           "verified": false,
           "note": "7.99.0 P27: AI-chatten stopper ikke efter 6 værktøjstrin — SGAP_Chat::MAX_ROUNDS er 500 — og hvert kald er mindre: 12 ture i kontekst og 240 tegn pr. værktøjsbeskrivelse. Samtaler gemmes hver for sig og vises i en venstrekolonne med titel, tid og antal trin; Ny samtale starter en tom. Scheduler-kortet viser procent forløbet, timer og tid tilbage pr. planlagt opgave (progress/duration/overview). Nyt git-værktøj (includes/git.php, steamgears-autopilot/git) læser status/log/diff/show/branch og kan committe og pushe med confirm=true, uden shell, i WordPress-roden. 25 nye smoke-checks; 1 716 PASS / 0 FAIL, PHP-lint og node --check rene. IKKE målt: intet rigtigt AI-kald, intet rigtigt commit/push, og samtale-oversigten er ikke set i en rigtig wp-admin."
+        },
+        {
+          "id": "p28",
+          "name": "P28 — kanal-opsætning med ejer-godkendelse",
+          "done": 0.25,
+          "total": 0.25,
+          "unit": "d",
+          "verified": false,
+          "note": "7.100.0 P28: chatten kan forberede en social kanal, men ejeren godkender altid. Nyt værktøj channel-setup (plan/status/next/withdraw) filer en anmodning pr. kanal (Facebook, Instagram, Pinterest, Bluesky, Mastodon, Telegram, Reddit, Publer); ny side Steamgears → Channels viser krav og nøgletilstand, godkender/afviser, gemmer nøgler i en formular og markerer kontoen oprettet. Værktøjet kan ikke godkende, ikke læse eller gemme en nøgle; nøgler vises kun som set/ikke set. Selve kontooprettelsen sker hos udbyderen, fordi den kræver ejerens browser. 10 nye smoke-checks; 1 726 PASS / 0 FAIL, php -l rent. IKKE målt: intet prøvet på det levende site, og ingen konto oprettet gennem forløbet."
         }
       ],
       "total": 41.5,
@@ -4506,15 +4515,6 @@
     },
     {
       "date": "2026-11-29",
-      "project": "Steamgears Autopilot — plugin",
-      "module": "ingen ændring",
-      "before": 99.3,
-      "after": 99.3,
-      "delta": 0,
-      "basis": "45,1 af 45,4 d (P0 4,65/4,65 · P1 14,45/14,45 · P2 4,75/4,75 · P3 2/2 · P0.7 1/1 · P0.7c 0,25/0,25 · P1.19 0,25/0,25 · P1.20 0,25/0,25 · P1.21 0,25/0,25 · P1.22 0,5/0,5 · P2.6 1,5/1,5 · P3.7 0,6/0,6 · P3.8 0,3/0,3 · P3.9 0,25/0,25 · P1.25 0,15/0,15 · P1.24 0,35/0,35 · P1.23 0,25/0,25 · P6 0,9/0,9 · P7 0,3/0,3 · P8 0,8/0,8 · P9 0,35/0,35 · P9.1 0,3/0,3 · P9.2 0,2/0,2 · P9.3 0,25/0,25 · P9.4 0,2/0,2 · P10 0,5/0,5 · P9.5 0,25/0,25 · P9.6 0,25/0,25 · P9.7 0,15/0,15 · P9.8 0,35/0,4 · P9.9 0,3/0,3 · P11 0,5/0,6 · P12 4/4 · P13 0,25/0,25 · P14 0,2/0,2 · P15 0,6/0,6 · P16 0,15/0,15 · P17 0,3/0,3 · P18 0,4/0,4 · P19 0,15/0,15 · P22 0,15/0,15 · P23 0,5/0,5 · P24 0,25/0,3 · P25 0,25/0,3 · P26 0,25/0,3 · P27 0,3/0,3)"
-    },
-    {
-      "date": "2026-11-29",
       "project": "Dark academia-rebrand",
       "module": "ingen ændring",
       "before": 71.3,
@@ -4575,6 +4575,15 @@
       "after": 100.0,
       "delta": 0,
       "basis": "0,5 af 0,5 d"
+    },
+    {
+      "date": "2026-11-29",
+      "project": "Steamgears Autopilot — plugin",
+      "module": "ingen ændring",
+      "before": 99.3,
+      "after": 99.3,
+      "delta": 0,
+      "basis": "45,35 af 45,65 d (P0 4,65/4,65 · P1 14,45/14,45 · P2 4,75/4,75 · P3 2/2 · P0.7 1/1 · P0.7c 0,25/0,25 · P1.19 0,25/0,25 · P1.20 0,25/0,25 · P1.21 0,25/0,25 · P1.22 0,5/0,5 · P2.6 1,5/1,5 · P3.7 0,6/0,6 · P3.8 0,3/0,3 · P3.9 0,25/0,25 · P1.25 0,15/0,15 · P1.24 0,35/0,35 · P1.23 0,25/0,25 · P6 0,9/0,9 · P7 0,3/0,3 · P8 0,8/0,8 · P9 0,35/0,35 · P9.1 0,3/0,3 · P9.2 0,2/0,2 · P9.3 0,25/0,25 · P9.4 0,2/0,2 · P10 0,5/0,5 · P9.5 0,25/0,25 · P9.6 0,25/0,25 · P9.7 0,15/0,15 · P9.8 0,35/0,4 · P9.9 0,3/0,3 · P11 0,5/0,6 · P12 4/4 · P13 0,25/0,25 · P14 0,2/0,2 · P15 0,6/0,6 · P16 0,15/0,15 · P17 0,3/0,3 · P18 0,4/0,4 · P19 0,15/0,15 · P22 0,15/0,15 · P23 0,5/0,5 · P24 0,25/0,3 · P25 0,25/0,3 · P26 0,25/0,3 · P27 0,3/0,3 · P28 0,25/0,25)"
     }
   ]
 }

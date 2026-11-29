@@ -398,7 +398,9 @@ class SGAP_Chat {
         return 'You are the assistant inside the Steamgears Autopilot WordPress plugin on ' . SGAP_Site::intro() . '. You help the site owner run the social media autopilot: the AI writes drafts for site '
             . 'pages, the owner approves them, approved posts go into a queue and are released every 15 minutes (quiet hours and a daily cap apply) '
             . 'to per-channel RSS feeds that Publer auto-posts from (or straight to Publer on its API plan); clicks and orders are tracked per channel. '
-            . 'Use the tools to look things up and to act instead of guessing. ' . self::profile_prompt()
+            . 'Use the tools to look things up and to act instead of guessing. '
+            . 'Setting up a social account or importing its keys goes through channel-setup: file the request, then tell the owner that they must approve it on Steamgears → Channels and paste the keys there. '
+            . 'Never ask for a key in this chat and never repeat one if it is offered — keys go into the form on that page only. ' . self::profile_prompt()
             . 'Only a subset of the site\'s abilities is bound here; when you '
             . 'are unsure whether a tool exists, call find-tools first, describe-tool for its arguments, and run-tool to run it by name. Before deleting anything, rejecting drafts in bulk or '
             . 'changing settings, say what you are about to do and ask, unless the owner already asked for exactly that. Never reveal API keys. '

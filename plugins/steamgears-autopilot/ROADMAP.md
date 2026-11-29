@@ -217,6 +217,15 @@ Plan for dette arbejdspas: 4 developer-dage, fordelt på kortlægning og baselin
 
 **Fremdrift:** 100 % (0,3/0,3 d): grænsen, git-værktøjet, samtale-oversigten, den mindre payload pr. kald, jobfremdriften, 25 regressionstjek, PHP-lint, `node --check`, hele smoke-suiten, patch-note-værn og kildeidentisk zip er gennemført. **Ikke målt:** git findes ikke i sandkassen, så intet rigtigt commit/push er kørt; 500 runder og den hurtigere payload er ikke målt mod et rigtigt AI-kald, og samtale-oversigten er ikke set i en rigtig wp-admin — det kræver et kald fra sitet.
 
+**P28 (7.100.0, 29/11 2026) — kanal-opsætning med ejer-godkendelse, 0,25 d (gennemført).** Ejeren bad om at give chatten lov til at oprette sociale sider og konti og importere nøgler — men altid med ejerens godkendelse af selve kontoen. Det er bygget som en tre-trins kø i `includes/channel-setup.php`: **(1)** chatten eller en MCP-klient filer en anmodning med `channel-setup plan` (kanal, formål, hvilke indstillinger der kræves), **(2)** ejeren godkender eller afviser på den nye side *Steamgears → Channels*, og **(3)** ejeren opretter kontoen hos udbyderen og indsætter nøglerne i formularen samme sted. Værktøjet har **ingen** `approve`-handling, og det kan hverken læse en nøgle eller gemme en; nøgler rapporteres kun som `set`/`not set`. Otte kanaler har hver deres udbyderlink og krav (Facebook, Instagram, Pinterest, Bluesky, Mastodon, Telegram, Reddit, Publer), og en anmodning kan ikke bede om indstillinger uden for kanalens liste. **Hvorfor ikke automatisk oprettelse:** Meta, Pinterest, Bluesky, Mastodon og BotFather kræver ejerens browsersession eller et trin i deres egen app; en plugin kan ikke oprette kontoen for ejeren, og at påstå det ville give tavse fejl. 10 nye smoke-checks (1 726 PASS / 0 FAIL). **Ikke målt:** intet er prøvet på det levende site, og ingen konto er oprettet gennem forløbet.
+
+| Fil | Ændring | Andel |
+| --- | --- | --- |
+| `includes/channel-setup.php` ny | otte kanaler, anmodningskø med loft på 20, godkend/afvis, nøgleformular, markér-oprettet, ability `channel-setup` | 70 % |
+| `steamgears-autopilot.php`, `includes/chat.php` | require/init, version 7.100.0, chatprompt om godkendelse og om aldrig at modtage nøgler | 10 % |
+| `plugins/tests/smoke.php` | ti checks: altid pending, ukendt kanal, fremmed indstilling, ingen approve-handling, udbyderlink, nøgle kun som tilstand, kun godkendt kan markeres | 12 % |
+| `CHANGELOG.md`, `projektstatus.json`, zip | patch note, P28-status og byte-identisk pakke | 8 % |
+
 **P12 (7.85.0, 13/11 2026) — kun OpenRouter, ingen billed-AI, ryddet admin-UI, 4,0 d (plan 4,0 d).** Ejeren bad om tre ting: fjern AIMLAPI, gør OpenRouter til den eneste udbyder, og ryd hele pluginets opsætning. Resultatet er ét AI-trin i guiden, ét nøglekort, én model-dropdown uden standardvalg og ingen billedgenerering: Instagram og Pinterest bruger sidens featured image. Reserve-udbyderen og gratis-model-forsøget er også væk, så en fejl rapporteres med OpenRouters egne ord i stedet for at blive forsøgt igen.
 
 | Fil | Ændring | Andel |
