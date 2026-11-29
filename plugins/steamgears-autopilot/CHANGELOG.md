@@ -10,6 +10,23 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.101.0 — 2026-11-29
+
+**Ændret: nøgler testes når de gemmes, og ventende kanal-anmodninger står i »Needs you«.**
+
+### Tilføjet
+- Dashboardets **Needs you**-linje viser nu også kanaler: antal ventende anmodninger med knappen **Open Channels**, og hvilke kanaler der dumpede den seneste nøgletest med knappen **Fix keys**.
+- `SGAP_Channel_Setup::attention()` samler de to rækker, så dashboardet og testene læser samme kilde.
+
+### Ændret
+- Når nøgler gemmes på **Channels**, køres testen straks: formattjek pr. nøgle (Telegram-token og chat-id, Bluesky-handle og appadgangskode, numeriske Instagram- og Facebook-id'er, Mastodon-instans, minimumslængder på tokens) og derefter udbyderens egen kontrol, hvor den findes (Pinterest `verify()`, Publer via `SGAP_KeyCheck`). Resultatet gemmes pr. kanal og vises som pille med tidspunkt.
+- En nøgle der dumper testen vises som **set — test failed** i stedet for **set**, så en tastefejl ikke kan se ud som en gyldig nøgle. Gemmes den rigtige værdi, forsvinder markeringen.
+- Kanaler uden en udbyder-test (Instagram, Facebook, Bluesky, Mastodon, Telegram, Reddit) vises som **not verified**: formatet er tjekket, men intet blev sendt til udbyderen — det siges ærligt i stedet for at kalde det verificeret.
+
+### Målt
+- 1 730 smoke-checks PASS / 0 FAIL, heraf 4 nye: en nøgle med forkert form dumpede, en dumpet test står ikke som »set«, en velformet nøgle uden udbyder-test er »unverified«, og en ventende anmodning vises i Needs you med link til Channels. `php -l` er rent på de ændrede filer.
+- **Ikke målt:** testen er ikke kørt på det levende site, så ingen rigtig udbyder har svaret; Pinterest- og Publer-grenen er derfor kun dækket af formattjekket i smoke-suiten.
+
 ## 7.100.0 — 2026-11-29
 
 **Tilføjet: chatten kan forberede sociale kanaler — men kun ejeren godkender kontoen og indtaster nøglerne.**

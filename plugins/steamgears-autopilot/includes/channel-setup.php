@@ -30,6 +30,30 @@ class SGAP_Channel_Setup {
     const SAVE_KEYS = 'sgap_channel_key';
     const MARK_DONE = 'sgap_channel_done';
     const NOTICE = 'sgap_channel_notice_';
+    const TESTS = 'sgap_channel_tests';
+
+    /**
+     * Shape checks run the moment a key is saved: a value that cannot be a Telegram token is a
+     * typo, not a connection problem, and it must not read as "set" until it is fixed.
+     */
+    const FORMAT = [
+        'telegram_bot_token' => '/^\d{6,}:[A-Za-z0-9_-]{30,}$/',
+        'telegram_chat_id' => '/^(-?\d{5,}|@[A-Za-z0-9_]{4,})$/',
+        'bluesky_app_password' => '/^[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}-[a-z0-9]{4}$/',
+        'bluesky_handle' => '/^[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/',
+        'instagram_user_id' => '/^\d{5,}$/',
+        'facebook_page_id' => '/^\d{5,}$/',
+        'mastodon_instance' => '#^https?://[A-Za-z0-9.-]+#',
+    ];
+    /** Keys without a fixed shape still cannot be shorter than this. */
+    const MIN_LENGTH = [
+        'instagram_access_token' => 40, 'facebook_access_token' => 40,
+        'mastodon_token' => 20, 'pinterest_access_token' => 20, 'pinterest_refresh_token' => 20,
+        'pinterest_client_id' => 10, 'pinterest_client_secret' => 10, 'pinterest_board_id' => 5,
+        'publer_api_key' => 20, 'publer_workspace_id' => 1,
+        'reddit_client_id' => 10, 'reddit_client_secret' => 10, 'reddit_username' => 3,
+        'reddit_password' => 4, 'reddit_refresh_token' => 20,
+    ];
 
     /**
      * channel => [label, where the owner creates it, what the provider requires, settings it uses].
@@ -208,13 +232,119 @@ class SGAP_Channel_Setup {
         return null;
     }
 
-    /** 'set' or 'not set' per setting — never the value. */
+    /**
+     * 'not set', 'set' or 'set — test failed' per setting — never the value. A key that failed the
+     * test on save is not reported as a working credential.
+     */
     public static function keys_state(string $channel): array {
+        $test = self::last_test($channel);
+        $failed = is_array($test) && ($test['ok'] ?? null) === false;
         $out = [];
         foreach (self::allowed_keys($channel) as $key) {
-            $out[$key] = (string) SGAP_Settings::get($key) !== '' ? 'set' : 'not set';
+            $set = (string) SGAP_Settings::get($key) !== '';
+            $out[$key] = !$set ? 'not set' : ($failed ? 'set — test failed' : 'set');
         }
         return $out;
+    }
+
+    /** The last test of a channel, or null. Never contains a key. */
+    public static function last_test(string $channel): ?array {
+        $all = get_option(self::TESTS, []);
+        $row = is_array($all) ? ($all[$channel] ?? null) : null;
+        return is_array($row) ? $row : null;
+    }
+
+    /**
+     * Pure shape check: what is wrong with the saved values, as [key => why]. An empty array means
+     * they look like the real thing. Only settings that are set are checked.
+     * @return array<string,string>
+     */
+    public static function shape_problems(string $channel): array {
+        $problems = [];
+        foreach (self::allowed_keys($channel) as $key) {
+            $value = (string) SGAP_Settings::get($key);
+            if ($value === '') {
+                continue;
+            }
+            if (isset(self::FORMAT[$key]) && !preg_match(self::FORMAT[$key], $value)) {
+                $problems[$key] = 'does not have the shape the provider uses';
+            } elseif (isset(self::MIN_LENGTH[$key]) && strlen($value) < self::MIN_LENGTH[$key]) {
+                $problems[$key] = 'is shorter than ' . self::MIN_LENGTH[$key] . ' characters';
+            }
+        }
+        return $problems;
+    }
+
+    /**
+     * Tests a channel's saved values after a save: shape first, then the provider's own check when
+     * the channel has one. ok=null means the shape is right but nothing could be verified.
+     * @return array{ok: ?bool, message: string, at: string, checked: string[]}
+     */
+    public static function test(string $channel): array {
+        $problems = self::shape_problems($channel);
+        $checked = array_keys(array_filter(self::keys_state($channel), static fn($s) => $s !== 'not set'));
+        if ($problems) {
+            $parts = [];
+            foreach ($problems as $key => $why) {
+                $parts[] = $key . ' ' . $why;
+            }
+            $result = ['ok' => false, 'message' => 'Looks like a typo: ' . implode('; ', $parts) . '.', 'at' => current_time('mysql'), 'checked' => $checked];
+            self::remember_test($channel, $result);
+            return $result;
+        }
+        if (!$checked) {
+            $result = ['ok' => null, 'message' => 'Nothing saved yet.', 'at' => current_time('mysql'), 'checked' => []];
+            self::remember_test($channel, $result);
+            return $result;
+        }
+        $provider = null;
+        if ($channel === 'pinterest' && class_exists('SGAP_Pinterest') && method_exists('SGAP_Pinterest', 'verify')) {
+            $who = SGAP_Pinterest::verify();
+            $provider = is_wp_error($who)
+                ? ['ok' => false, 'message' => 'Pinterest refused the token: ' . $who->get_error_message()]
+                : ['ok' => true, 'message' => 'Pinterest accepted the token' . (!empty($who['username']) ? ' as ' . $who['username'] : '') . '.'];
+        } elseif ($channel === 'publer' && class_exists('SGAP_KeyCheck')) {
+            $check = SGAP_KeyCheck::check_publer();
+            $provider = ['ok' => $check['ok'], 'message' => (string) $check['message']];
+        }
+        if ($provider === null) {
+            $result = ['ok' => null, 'message' => 'The format looks right, but this channel has no key test — nothing was sent to the provider.', 'at' => current_time('mysql'), 'checked' => $checked];
+        } else {
+            $result = ['ok' => $provider['ok'], 'message' => $provider['message'], 'at' => current_time('mysql'), 'checked' => $checked];
+        }
+        self::remember_test($channel, $result);
+        return $result;
+    }
+
+    private static function remember_test(string $channel, array $result): void {
+        $all = get_option(self::TESTS, []);
+        $all = is_array($all) ? $all : [];
+        $all[$channel] = $result;
+        update_option(self::TESTS, array_slice($all, -20, null, true), false);
+    }
+
+    /**
+     * What the dashboard's "Needs you" line should add: pending approvals and failed key tests.
+     * Each row is [text, pill kind, button label, url], the same shape the strip uses.
+     * @return array<int, array{0:string,1:string,2:string,3:string}>
+     */
+    public static function attention(): array {
+        $items = [];
+        $pending = self::requests('pending');
+        if ($pending) {
+            $items[] = [count($pending) . (count($pending) === 1 ? ' channel request' : ' channel requests') . ' waiting for your approval', 'brass', 'Open Channels', admin_url('admin.php?page=' . self::PAGE)];
+        }
+        $failed = [];
+        foreach (array_keys(self::CHANNELS) as $channel) {
+            $test = self::last_test($channel);
+            if ($test && ($test['ok'] ?? null) === false) {
+                $failed[] = self::CHANNELS[$channel]['label'];
+            }
+        }
+        if ($failed) {
+            $items[] = [implode(', ', $failed) . ' failed the key test', 'bad', 'Fix keys', admin_url('admin.php?page=' . self::PAGE)];
+        }
+        return $items;
     }
 
     /** What the assistant (and the owner) should do next with a request. */
@@ -310,6 +440,10 @@ class SGAP_Channel_Setup {
             'at' => (string) ($row['at'] ?? ''),
             'fields' => array_values((array) ($row['fields'] ?? [])),
             'keys' => self::keys_state((string) $row['channel']),
+            'test' => (function (string $channel) {
+                $t = self::last_test($channel);
+                return $t ? ['ok' => $t['ok'] ?? null, 'message' => (string) ($t['message'] ?? ''), 'at' => (string) ($t['at'] ?? '')] : null;
+            })((string) $row['channel']),
         ];
     }
 
@@ -348,7 +482,8 @@ class SGAP_Channel_Setup {
                 $saved++;
             }
         }
-        self::notice($saved ? 'saved' : 'empty');
+        $test = $saved ? self::test((string) $row['channel']) : ['ok' => null];
+        self::notice(!$saved ? 'empty' : (($test['ok'] ?? null) === false ? 'tested-fail' : 'saved'));
         wp_safe_redirect(admin_url('admin.php?page=' . self::PAGE . '#' . $id));
         exit;
     }
@@ -378,7 +513,8 @@ class SGAP_Channel_Setup {
             $text = [
                 'approved' => 'Godkendt. Opret kontoen hos udbyderen, og indsæt derefter nøglerne nedenfor.',
                 'rejected' => 'Afvist. Der er ikke oprettet eller gemt noget.',
-                'saved' => 'Nøglerne er gemt. De vises kun som sat/ikke sat.',
+                'saved' => 'Nøglerne er gemt og testet. De vises kun som sat/ikke sat.',
+                'tested-fail' => 'Nøglerne er gemt, men testen dumpede — se fejlen ved den pågældende nøgle. Den står ikke som »set«, før den rettes.',
                 'empty' => 'Ingen felter var udfyldt — der er ikke gemt noget.',
                 'done' => 'Kontoen er markeret som oprettet.',
                 'denied' => 'Det kan kun gøres for en godkendt anmodning.',
@@ -410,9 +546,16 @@ class SGAP_Channel_Setup {
             $keys = self::keys_state($channel);
             echo '<table class="sgap-table"><tbody>';
             foreach ($keys as $key => $value) {
-                echo '<tr><td><code>' . esc_html($key) . '</code></td><td>' . SGAP_UI::pill($value, $value === 'set' ? 'ok' : 'warn') . '</td></tr>';
+                $tone = $value === 'set' ? 'ok' : (str_contains($value, 'failed') ? 'bad' : 'warn');
+                echo '<tr><td><code>' . esc_html($key) . '</code></td><td>' . SGAP_UI::pill($value, $tone) . '</td></tr>';
             }
             echo '</tbody></table>';
+            $test = self::last_test($channel);
+            if ($test) {
+                $ok = $test['ok'] ?? null;
+                echo '<p>' . SGAP_UI::pill($ok === true ? 'Key test ✓' : ($ok === false ? 'Key test ✗' : 'Key test — not verified'), $ok === true ? 'ok' : ($ok === false ? 'bad' : 'brass'))
+                    . ' <span class="description">' . esc_html((string) ($test['message'] ?? '')) . ' (' . esc_html((string) ($test['at'] ?? '')) . ')</span></p>';
+            }
             if ($state === 'pending') {
                 echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" class="sgap-inline">'
                     . '<input type="hidden" name="action" value="' . esc_attr(self::DECIDE) . '">'

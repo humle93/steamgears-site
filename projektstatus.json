@@ -541,9 +541,18 @@
           "unit": "d",
           "verified": false,
           "note": "7.100.0 P28: chatten kan forberede en social kanal, men ejeren godkender altid. Nyt værktøj channel-setup (plan/status/next/withdraw) filer en anmodning pr. kanal (Facebook, Instagram, Pinterest, Bluesky, Mastodon, Telegram, Reddit, Publer); ny side Steamgears → Channels viser krav og nøgletilstand, godkender/afviser, gemmer nøgler i en formular og markerer kontoen oprettet. Værktøjet kan ikke godkende, ikke læse eller gemme en nøgle; nøgler vises kun som set/ikke set. Selve kontooprettelsen sker hos udbyderen, fordi den kræver ejerens browser. 10 nye smoke-checks; 1 726 PASS / 0 FAIL, php -l rent. IKKE målt: intet prøvet på det levende site, og ingen konto oprettet gennem forløbet."
+        },
+        {
+          "id": "p29",
+          "name": "P29 — nøgletest ved gem og kanaler i »Needs you«",
+          "done": 0.15,
+          "total": 0.15,
+          "unit": "d",
+          "verified": false,
+          "note": "7.101.0 P29: dashboardets Needs you-linje viser ventende kanal-anmodninger med knap til Channels og de kanaler hvis nøgletest dumpede med knap til Fix keys, leveret af SGAP_Channel_Setup::attention(). Når nøgler gemmes kører test() et rent formattjek pr. nøgle (Telegram-token/chat-id, Bluesky-handle/appadgangskode, numeriske id'er, minimumslængder) og derefter udbyderens egen kontrol hvor den findes (Pinterest verify, Publer via SGAP_KeyCheck); resultatet gemmes pr. kanal. En dumpet nøgle vises som set — test failed i stedet for set, og en kanal uden udbyder-test vises som not verified. 4 nye smoke-checks; 1 730 PASS / 0 FAIL, php -l rent. IKKE målt: intet kald til en rigtig udbyder, så kun formatgrenen er bevist."
         }
       ],
-      "total": 41.5,
+      "total": 41.65,
       "verified": true
     },
     {
@@ -4583,7 +4592,7 @@
       "before": 99.3,
       "after": 99.3,
       "delta": 0,
-      "basis": "45,35 af 45,65 d (P0 4,65/4,65 · P1 14,45/14,45 · P2 4,75/4,75 · P3 2/2 · P0.7 1/1 · P0.7c 0,25/0,25 · P1.19 0,25/0,25 · P1.20 0,25/0,25 · P1.21 0,25/0,25 · P1.22 0,5/0,5 · P2.6 1,5/1,5 · P3.7 0,6/0,6 · P3.8 0,3/0,3 · P3.9 0,25/0,25 · P1.25 0,15/0,15 · P1.24 0,35/0,35 · P1.23 0,25/0,25 · P6 0,9/0,9 · P7 0,3/0,3 · P8 0,8/0,8 · P9 0,35/0,35 · P9.1 0,3/0,3 · P9.2 0,2/0,2 · P9.3 0,25/0,25 · P9.4 0,2/0,2 · P10 0,5/0,5 · P9.5 0,25/0,25 · P9.6 0,25/0,25 · P9.7 0,15/0,15 · P9.8 0,35/0,4 · P9.9 0,3/0,3 · P11 0,5/0,6 · P12 4/4 · P13 0,25/0,25 · P14 0,2/0,2 · P15 0,6/0,6 · P16 0,15/0,15 · P17 0,3/0,3 · P18 0,4/0,4 · P19 0,15/0,15 · P22 0,15/0,15 · P23 0,5/0,5 · P24 0,25/0,3 · P25 0,25/0,3 · P26 0,25/0,3 · P27 0,3/0,3 · P28 0,25/0,25)"
+      "basis": "45,5 af 45,8 d (P0 4,65/4,65 · P1 14,45/14,45 · P2 4,75/4,75 · P3 2/2 · P0.7 1/1 · P0.7c 0,25/0,25 · P1.19 0,25/0,25 · P1.20 0,25/0,25 · P1.21 0,25/0,25 · P1.22 0,5/0,5 · P2.6 1,5/1,5 · P3.7 0,6/0,6 · P3.8 0,3/0,3 · P3.9 0,25/0,25 · P1.25 0,15/0,15 · P1.24 0,35/0,35 · P1.23 0,25/0,25 · P6 0,9/0,9 · P7 0,3/0,3 · P8 0,8/0,8 · P9 0,35/0,35 · P9.1 0,3/0,3 · P9.2 0,2/0,2 · P9.3 0,25/0,25 · P9.4 0,2/0,2 · P10 0,5/0,5 · P9.5 0,25/0,25 · P9.6 0,25/0,25 · P9.7 0,15/0,15 · P9.8 0,35/0,4 · P9.9 0,3/0,3 · P11 0,5/0,6 · P12 4/4 · P13 0,25/0,25 · P14 0,2/0,2 · P15 0,6/0,6 · P16 0,15/0,15 · P17 0,3/0,3 · P18 0,4/0,4 · P19 0,15/0,15 · P22 0,15/0,15 · P23 0,5/0,5 · P24 0,25/0,3 · P25 0,25/0,3 · P26 0,25/0,3 · P27 0,3/0,3 · P28 0,25/0,25 · P29 0,15/0,15)"
     }
   ]
 }

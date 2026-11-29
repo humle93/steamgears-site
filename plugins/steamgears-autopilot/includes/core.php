@@ -2099,6 +2099,13 @@ class SGAP_Admin {
         if ((int) ($tiles['pending'] ?? 0) > 0) {
             $items[] = [$tiles['pending'] . ' draft' . ((int) $tiles['pending'] === 1 ? '' : 's') . ' waiting for you', 'brass', 'Review drafts', admin_url('admin.php?page=sgap-ai')];
         }
+        // P29: a channel the assistant prepared is not connected until the owner approves it,
+        // and a key that failed its test is not "set" either.
+        if (class_exists('SGAP_Channel_Setup')) {
+            foreach (SGAP_Channel_Setup::attention() as $row) {
+                $items[] = $row;
+            }
+        }
 
         echo '<div class="sgap-attn' . ($items === [] ? ' is-ok' : '') . '"><strong>' . ($items === [] ? 'Status' : 'Needs you') . '</strong>';
         foreach ($items as [$text, $kind]) {

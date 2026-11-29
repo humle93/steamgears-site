@@ -867,6 +867,19 @@ check('channels: only an approved request can be marked done', SGAP_Channel_Setu
 $second=SGAP_Channel_Setup::execute(['action'=>'plan','channel'=>'mastodon']);
 ob_start(); SGAP_Channel_Setup::page(); $channels_html=ob_get_clean();
 check('channels page: shows each request with its keys and the owner\'s buttons', str_contains($channels_html,'mastodon_token') && str_contains($channels_html,(string) $second['request']['id']) && str_contains($channels_html,'Godkend') && str_contains($channels_html,'bluesky_handle'));
+// P29: nøgletest ved gem, så en tastefejl ikke står som »set«, og ventende anmodninger i Needs you.
+SGAP_Settings::set('bluesky_app_password','nope');
+$bad=SGAP_Channel_Setup::test('bluesky');
+check('channels: a key with the wrong shape fails its test', ($bad['ok']??null)===false && str_contains((string) $bad['message'],'typo'));
+check('channels: a failed test never reads as plain set', str_contains((string) SGAP_Channel_Setup::keys_state('bluesky')['bluesky_app_password'],'test failed'));
+SGAP_Settings::set('bluesky_app_password','abcd-efgh-ijkl-mnop');
+$good=SGAP_Channel_Setup::test('bluesky');
+check('channels: a well-formed key without a provider test is unverified, not failed', ($good['ok']??null)===null && SGAP_Channel_Setup::keys_state('bluesky')['bluesky_app_password']==='set');
+$GLOBALS['opts']['sgap_channel_requests']=[['id'=>'ch_pending','channel'=>'mastodon','goal'=>'','fields'=>['mastodon_token'],'status'=>'pending','at'=>'2026-11-29 10:00:00','by'=>1,'decided_at'=>'','decided_by'=>0,'done_at'=>'']];
+$needs=SGAP_Channel_Setup::attention();
+check('dashboard: a pending channel request sits in Needs you with a link to Channels', str_contains(implode(' | ',array_column($needs,0)),'channel request') && str_contains(implode(' ',(array) array_column($needs,3)),'page=sgap-channels'));
+// Ryd tilstanden, så de senere dashboard-checks ser en tom kø og ingen dumpede tests.
+$GLOBALS['opts']['sgap_channel_requests']=[]; $GLOBALS['opts']['sgap_channel_tests']=[];
 // Diagnostik: providerens indeks skal kunne oversættes til det konkrete værktøj.
 $aimlapi='* GenerateContentRequest.tools[0].function_declarations[30].name: Invalid function name. Must start with a letter or an underscore.';
 $names=array_map(fn($i)=>'tool-'.$i, range(0,40));
