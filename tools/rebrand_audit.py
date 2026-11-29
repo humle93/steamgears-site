@@ -9,7 +9,7 @@ måles **offentligt** gennem WooCommerce' Store API — ingen token, ingen admin
     python3 tools/rebrand_audit.py --json         # samme som JSON
     python3 tools/rebrand_audit.py --selftest     # 8 fixtures, ingen netværk
 
-Exit: 0 = alt i effekt · 1 = mindst ét krav mangler · 2 = kunne ikke måle (netværk/HTTP).
+Exit: 0 = alt i effekt · 1 = mindst ét krav mangler · 2 = kunne ikke måle (netværk/HTTP eller tom katalog).
 
 Kravene er batch 4-arbejdsordrens: tees og hoodies 5 billeder, art prints og phone cases 3, småting 4,
 og alle seks kollektioner skal have mindst ét produkt.
@@ -80,6 +80,21 @@ def verdict(result: dict) -> tuple[str, bool]:
             "sine billeder", False)
 
 
+def unmeasurable(count: int) -> str | None:
+    """Nul produkter i svaret er et svar om butikken, ikke om om-mærkningen.
+
+    29/11 svarede Store API `[]` med `x-wp-total: 0`, mens 46 indlæg og 29 sider var i live — et tomt
+    katalog kan komme fra en kladde-/»coming soon«-tilstand, en cache eller en faktisk tømt butik. Ingen
+    af delene er et bevis for at kollektionerne mangler, så dommen må være »kan ikke måle«, ikke »ikke
+    i effekt« (samme fejlklasse som 8/11, hvor en manglende term blev læst som en tom term).
+    """
+    if count:
+        return None
+    return ("butikken svarer med 0 produkter, så om-mærkningen kan ikke måles: et tomt katalog er ikke "
+            "et bevis for at kollektionerne mangler (tjek Coming soon/synlighed, at varerne er publiceret, "
+            "og om W3TC-databasen står med et tomt svar)")
+
+
 def fetch(url: str) -> list[dict]:
     request = urllib.request.Request(url, headers={"User-Agent": "steamgears-rebrand-audit"})
     with urllib.request.urlopen(request, timeout=45) as response:
@@ -125,7 +140,10 @@ def selftest() -> int:
 
     gap = audit([{"id": 1, "name": "X Tee", "images": [1]}], {slug: 2 for slug in COLLECTIONS})
     assert verdict(gap)[1] is True and "mangler billeder" in verdict(gap)[0], verdict(gap)
-    print("[OK] rebrand_audit: 8 fixtures — familie, krav, huller, tom kollektion og dom")
+
+    assert unmeasurable(0) and "0 produkter" in unmeasurable(0), unmeasurable(0)
+    assert unmeasurable(1) is None, unmeasurable(1)
+    print("[OK] rebrand_audit: 10 fixtures — familie, krav, huller, tom kollektion, dom og tomt katalog")
     return 0
 
 
@@ -135,6 +153,10 @@ def main() -> int:
         return selftest()
     try:
         found = products()
+        missing = unmeasurable(len(found))
+        if missing:
+            print(f"kunne ikke måle: {missing}")
+            return 2
         result = audit(found, counts(COLLECTIONS + OLD_COLLECTIONS))
     except (urllib.error.URLError, urllib.error.HTTPError, ValueError) as exc:
         print(f"kunne ikke måle: {exc.__class__.__name__}: {exc}")
