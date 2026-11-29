@@ -204,7 +204,14 @@ update_option('sgap_quiet_start', 0);
 $GLOBALS['sgci_http'] = [];
 $GLOBALS['sgci_job_state'] = 'working';
 // A real JPEG: Instagram's preflight only accepts JPEG, so a PNG would keep those posts out of the run.
-$png = file_get_contents(__DIR__ . '/fixtures/ai-image.jpg');
+// A realistic 1080x1080 JPEG: since 7.102.1 the Instagram checks read the real size of a local file,
+// and the old 160 px fixture is (rightly) too small for Instagram.
+$ci_im = imagecreatetruecolor(1080, 1080);
+imagefill($ci_im, 0, 0, imagecolorallocate($ci_im, 120, 80, 40));
+ob_start();
+imagejpeg($ci_im, null, 80);
+$png = (string) ob_get_clean();
+imagedestroy($ci_im);
 add_filter('pre_http_request', function ($pre, $args, $url) use ($png) {
     $reply = fn(int $code, $body, string $type = 'application/json') => [
         'headers' => ['content-type' => $type],
