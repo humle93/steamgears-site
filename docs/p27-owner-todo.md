@@ -23,3 +23,11 @@ Denne liste er vedvarende og må kun lukkes med konkret bevis. Ingen handling he
 - Tilføjet regressionstest med en PR-only første side og et issue på næste side.
 - Kontrolleret at AI-kaldet på den aktuelle P27-branch allerede bruger op til 120 sekunders provider-timeout og et 165 sekunders turn-budget.
 - CI-resultat og lokal PHP-test er endnu ikke verificeret; ingen ZIP eller liveudrulning udført.
+
+
+## Teknisk leverance — 29/11/2026
+
+- [x] Hukommelseseksport for den aktuelle WordPress-bruger via `project-memory(action=export)`.
+- [x] Slet al projekt-/samtalehukommelse for den aktuelle bruger via `project-memory(action=delete_all)`; andre brugeres metadata berøres ikke.
+- [x] Regressionstests for eksport, sletning og brugeradskillelse i `plugins/tests/smoke.php`.
+- [ ] Kør PHP-lint og fuld smoke-suite i repoets CI; lokal test er ikke kørt i denne GitHub-only arbejdsgang.

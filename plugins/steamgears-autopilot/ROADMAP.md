@@ -35,7 +35,7 @@ and how long each missing piece takes.
 ## P27 — Autonomous AI Agent (2026-11-29)
 
 - [ ] Configurable 50-round default, hard ceiling 200; bounded execution and resumable jobs.
-- [ ] Per-user persistent conversation and project memory, context budget, export and deletion.
+- [x] Per-user project-memory export and deletion are implemented and covered by smoke regression tests; persistent conversation/job resume and explicit conversation export remain open.
 - [ ] GitHub scoped credentials, repository allowlist, read tools and branch-only writes, commits and PRs; no secret or permission administration.
 - [ ] Mobile progress, cancellation, resume and explicit write controls.
 - [ ] Regression tests, security review, versioned ZIP and documentation; live verification separately.
