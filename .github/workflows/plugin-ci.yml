@@ -48,7 +48,9 @@ jobs:
           [ "${#zips[@]}" -eq 1 ] || { echo "Expected one zip, found: ${zips[*]}"; exit 1; }
           version="$(grep -oP "define\('SGAP_VERSION', '\K[^']+" plugins/steamgears-autopilot/steamgears-autopilot.php)"
           [ "${zips[0]}" = "plugins/steamgears-autopilot-v${version}.zip" ] || { echo "Zip name ${zips[0]} does not match version ${version}"; exit 1; }
-          grep -q "^\* Version: ${version}$" plugins/steamgears-autopilot/steamgears-autopilot.php || { echo "Plugin header version differs from SGAP_VERSION"; exit 1; }
+          # WordPress header-linjer står som " * Version: x" inde i kommentaren, så mellemrum før
+          # stjernen og efter kolon skal accepteres — ellers afvises en korrekt header.
+          grep -qE "^[[:space:]]*\*[[:space:]]*Version:[[:space:]]*${version}[[:space:]]*$" plugins/steamgears-autopilot/steamgears-autopilot.php || { echo "Plugin header version differs from SGAP_VERSION"; exit 1; }
           tmp="$(mktemp -d)"
           unzip -q "${zips[0]}" -d "$tmp"
           diff -r "$tmp/steamgears-autopilot" plugins/steamgears-autopilot
