@@ -18,12 +18,9 @@ Hver side får to annoncepladser, `rel="canonical"` til den oprindelige URL og
 `noindex` medmindre `--indekser` bruges (duplikat-indhold skal ikke rangordnes).
 
 Kør:
-    python3 tools/byg_adsense_kopi.py                          # byg (henter også billeder)
-    python3 tools/byg_adsense_kopi.py --check                  # kontrollér hele mappen, intet netværk
-    python3 tools/byg_adsense_kopi.py --domæne https://…       # klar til et rigtigt domæne:
-                                                               # egen canonical, robots.txt,
-                                                               # sitemap.xml og indeksering
-    python3 tools/byg_adsense_kopi.py --indekser               # indeksering uden domæne
+    python3 tools/byg_adsense_kopi.py              # byg (henter også billeder)
+    python3 tools/byg_adsense_kopi.py --check      # kontrollér hele mappen, ingen netværk
+    python3 tools/byg_adsense_kopi.py --indekser   # tillad indeksering
 
 AdSense-id'erne er pladsholdere. Sæt de rigtige som miljøvariabler:
 `ADSENSE_CLIENT`, `ADSENSE_SLOT_TOP`, `ADSENSE_SLOT_BOTTOM` — eller ret dem her.
@@ -243,12 +240,8 @@ def annonce(slot: str, etiket: str) -> str:
 
 
 def skabelon(*, titel: str, beskrivelse: str, indhold: str, canonical: str,
-             indekser: bool, top: str, bund: str, nav: str = "") -> str:
+             indekser: bool, top: str, bund: str) -> str:
     robots = "index,follow" if indekser else "noindex,follow"
-    canonical_tag = (f'  <link rel="canonical" href="{html.escape(canonical)}">\n'
-                     if canonical else "")
-    footer_kilde = (f'Static copy of <a href="{html.escape(canonical)}">{html.escape(canonical)}</a>. '
-                    if canonical else "Static copy of the Steamgears guides. ")
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -257,15 +250,15 @@ def skabelon(*, titel: str, beskrivelse: str, indhold: str, canonical: str,
   <title>{html.escape(titel)} · Steamgears</title>
   <meta name="description" content="{html.escape(beskrivelse)}">
   <meta name="robots" content="{robots}">
-  <meta name="google-adsense-account" content="{CLIENT}">
-{canonical_tag}  <link rel="stylesheet" href="style.css">
+  <link rel="canonical" href="{html.escape(canonical)}">
+  <link rel="stylesheet" href="style.css">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={CLIENT}"
           crossorigin="anonymous"></script>
 </head>
 <body>
   <header class="top">
     <a class="brand" href="index.html">Steamgears</a>
-    <nav>{nav}</nav>
+    <nav><a href="{SITE}/">Original site</a></nav>
   </header>
 {top}
   <main>
@@ -273,15 +266,15 @@ def skabelon(*, titel: str, beskrivelse: str, indhold: str, canonical: str,
   </main>
 {bund}
   <footer>
-    <p>{footer_kilde}Content and images belong to Steamgears.</p>
+    <p>Static copy of <a href="{html.escape(canonical)}">{html.escape(canonical)}</a>.
+       Content and images belong to Steamgears.</p>
   </footer>
 </body>
 </html>
 """
 
 
-def hub(sider: list[dict], poster: list[dict], indekser: bool, top: str, bund: str,
-        nav: str, canonical: str) -> str:
+def hub(sider: list[dict], poster: list[dict], indekser: bool, top: str, bund: str) -> str:
     def liste(emner: list[dict]) -> str:
         punkter = "\n".join(
             f'        <li><a href="{e["fil"]}">{html.escape(e["titel"])}</a></li>' for e in emner)
@@ -292,7 +285,7 @@ def hub(sider: list[dict], poster: list[dict], indekser: bool, top: str, bund: s
                f"    <h2>Guides</h2>\n{liste(poster)}\n"
                f"    <h2>Pages</h2>\n{liste(sider)}")
     return skabelon(titel="Steamgears guides", beskrivelse="Steampunk guides, outfits and looks.",
-                    indhold=indhold, canonical=canonical, indekser=indekser, top=top, bund=bund, nav=nav)
+                    indhold=indhold, canonical=f"{SITE}/", indekser=indekser, top=top, bund=bund)
 
 
 STYLE = """:root{--bg:#14100d;--panel:#1e1813;--tekst:#efe3cf;--daemp:#b8a891;--gulv:#c9a227}
@@ -318,21 +311,7 @@ footer a{color:var(--daemp)}
 
 # ---------------------------------------------------------------- byg
 
-def side_404(indekser: bool, nav: str) -> str:
-    """Egen 404-side. Ingen annoncer: AdSense må ikke stå på fejlsider."""
-    return skabelon(
-        titel="Page not found",
-        beskrivelse="That page does not exist on this site.",
-        indhold=('    <article>\n      <h1>Page not found</h1>\n'
-                 '      <p>That address does not exist here. '
-                 '<a href="index.html">Every guide is listed on the front page.</a></p>\n'
-                 '    </article>'),
-        canonical="", indekser=False, top="", bund="", nav=nav)
-
-
-def byg(indekser: bool, basis: str | None = None) -> int:
-    basis = (basis or "").rstrip("/") or None
-    indekser = indekser or bool(basis)
+def byg(indekser: bool) -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     kort: dict[str, str] = {}
     emner: list[dict] = []
@@ -366,18 +345,6 @@ def byg(indekser: bool, basis: str | None = None) -> int:
         kort[emne["sti"]] = emne["fil"]
     kort.setdefault("/", "index.html")
 
-    # Navigation: hub plus de sider både læser og AdSense-godkendelsen leder efter.
-    nav_links = [("index.html", "Guides")]
-    for slug, etiket in (("about", "About"), ("contact", "Contact"), ("privacy-policy", "Privacy")):
-        for emne in emner:
-            if emne["slug"] == slug:
-                nav_links.append((emne["fil"], etiket))
-                break
-    nav = "".join(f'<a href="{fil}">{html.escape(etiket)}</a>' for fil, etiket in nav_links)
-
-    def canonical_for(emne: dict) -> str:
-        return f"{basis}/{emne['fil']}" if basis else emne["link"]
-
     # Alle billed-URL'er samles først, så de kan hentes én gang for alle sider.
     billeder: set[str] = set()
     for emne in emner:
@@ -402,41 +369,17 @@ def byg(indekser: bool, basis: str | None = None) -> int:
             titel=emne["titel"],
             beskrivelse=f'{emne["titel"]} — Steamgears steampunk guides and looks.',
             indhold=f'    <article>\n      <h1>{html.escape(emne["titel"])}</h1>\n      {dato}\n{indhold}\n    </article>',
-            canonical=canonical_for(emne), indekser=indekser, top=top, bund=bund, nav=nav),
-            encoding="utf-8")
+            canonical=emne["link"], indekser=indekser, top=top, bund=bund), encoding="utf-8")
 
     sider = [e for e in emner if e["gruppe"] == "side"]
     poster = [e for e in emner if e["gruppe"] == "guide"]
-    hub_canonical = f"{basis}/" if basis else f"{SITE}/"
-    (OUT / "index.html").write_text(
-        hub(sider, poster, indekser, top, bund, nav, hub_canonical), encoding="utf-8")
-    (OUT / "404.html").write_text(side_404(False, nav), encoding="utf-8")
-    beholdt = {e["fil"] for e in emner} | {"index.html", "404.html"}
-    for gammel in sorted(OUT.glob("*.html")):
-        if gammel.name not in beholdt:
-            gammel.unlink()
-            print(f"  fjernede forældet {gammel.name}")
+    (OUT / "index.html").write_text(hub(sider, poster, indekser, top, bund), encoding="utf-8")
     (OUT / "style.css").write_text(STYLE, encoding="utf-8")
-    (OUT / "robots.txt").write_text(
-        (f"User-agent: *\nAllow: /\nSitemap: {basis}/sitemap.xml\n" if basis
-         else "User-agent: *\nDisallow: /\n"), encoding="utf-8")
-    sitemap = OUT / "sitemap.xml"
-    if basis:
-        urls = "\n".join(
-            f"  <url><loc>{basis}/{e['fil']}</loc>"
-            + (f"<lastmod>{e['dato']}</lastmod>" if e["dato"] else "") + "</url>"
-            for e in emner)
-        sitemap.write_text(
-            '<?xml version="1.0" encoding="UTF-8"?>\n'
-            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-            f"  <url><loc>{basis}/</loc></url>\n{urls}\n</urlset>\n", encoding="utf-8")
-    elif sitemap.exists():
-        sitemap.unlink()  # uden domæne ville den pege på et domæne der ikke findes
     (OUT / "ads.txt").write_text(
         f"google.com, {CLIENT.removeprefix('ca-')}, DIRECT, f08c47fec0942fa0\n", encoding="utf-8")
     (OUT / "manifest.json").write_text(json.dumps({
         "bygget": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "kilde": SITE, "basis": basis, "indekser": indekser,
+        "kilde": SITE, "indekser": indekser,
         "adsense": {"client": CLIENT, "slot_top": SLOT_TOP, "slot_bottom": SLOT_BOTTOM},
         "sprunget_over": sprunget,
         "medier": len(medier),
@@ -485,11 +428,10 @@ def check() -> int:
         return 1
     manifest = json.loads(manifest_fil.read_text(encoding="utf-8"))
     indekser = bool(manifest.get("indekser"))
-    basis = (manifest.get("basis") or "").rstrip("/") or None
     sider = {s["fil"]: s for s in manifest["sider"]}
 
     html_filer = sorted(OUT.glob("*.html"))
-    forventet = len(sider) + 2  # hub + 404
+    forventet = len(sider) + 1
     if len(html_filer) != forventet:
         fejl.append(f"forventede {forventet} html-filer, fandt {len(html_filer)}")
 
@@ -502,25 +444,20 @@ def check() -> int:
         raw = fil.read_text(encoding="utf-8")
         navn = fil.name
 
-        # 1. Annoncepladser og canonical i hver indholdsside (404 er undtaget).
-        if navn != "404.html":
-            if raw.count('class="adsbygoogle"') < 2:
-                fejl.append(f"{navn}: mangler annoncepladser (fandt {raw.count('class=\"adsbygoogle\"')})")
-            canonical = re.search(r'<link rel="canonical" href="([^"]+)"', raw)
-            if basis:
-                forventet_canonical = f"{basis}/{navn}" if navn in sider else f"{basis}/"
-            else:
-                forventet_canonical = (sider[navn]["original"] if navn in sider else f"{SITE}/")
-            if not canonical:
-                fejl.append(f"{navn}: mangler canonical")
-            elif canonical.group(1) != forventet_canonical:
-                fejl.append(f"{navn}: canonical {canonical.group(1)} matcher ikke {forventet_canonical}")
-        elif re.search(r'<link rel="canonical"', raw):
-            fejl.append("404.html: skal ikke have canonical")
+        # 1. Annoncepladser og canonical i hver fil.
+        if raw.count('class="adsbygoogle"') < 2:
+            fejl.append(f"{navn}: mangler annoncepladser (fandt {raw.count('class=\"adsbygoogle\"')})")
+        canonical = re.search(r'<link rel="canonical" href="([^"]+)"', raw)
+        if not canonical:
+            fejl.append(f"{navn}: mangler canonical")
+        elif not canonical.group(1).startswith(SITE):
+            fejl.append(f"{navn}: canonical peger ikke på sitet ({canonical.group(1)})")
+        if navn in sider and canonical and canonical.group(1) != sider[navn]["original"]:
+            fejl.append(f"{navn}: canonical {canonical.group(1)} matcher ikke manifestet")
         robots = re.search(r'<meta name="robots" content="([^"]+)"', raw)
         if not robots:
             fejl.append(f"{navn}: mangler robots-meta")
-        elif (navn == "404.html" or not indekser) and "noindex" not in robots.group(1):
+        elif not indekser and "noindex" not in robots.group(1):
             fejl.append(f"{navn}: noindex mangler")
         if 'rel="stylesheet" href="style.css"' not in raw:
             fejl.append(f"{navn}: mangler stylesheet")
@@ -559,33 +496,7 @@ def check() -> int:
                 if f'href="{side["fil"]}"' not in raw:
                     fejl.append(f"index.html: mangler link til {side['fil']}")
 
-    # 4. Robots, sitemap og navigation.
-    robots_fil = OUT / "robots.txt"
-    if not robots_fil.exists():
-        fejl.append("mangler robots.txt")
-    else:
-        robots_txt = robots_fil.read_text(encoding="utf-8")
-        if basis:
-            if "Allow: /" not in robots_txt or f"Sitemap: {basis}/sitemap.xml" not in robots_txt:
-                fejl.append("robots.txt tillader ikke crawling eller peger ikke på sitemap")
-        elif "Disallow: /" not in robots_txt:
-            fejl.append("robots.txt uden domæne skal lukke for crawling (Disallow: /)")
-    sitemap_fil = OUT / "sitemap.xml"
-    if basis:
-        if not sitemap_fil.exists():
-            fejl.append("mangler sitemap.xml")
-        else:
-            sitemap_txt = sitemap_fil.read_text(encoding="utf-8")
-            for side in sider.values():
-                if f"{basis}/{side['fil']}" not in sitemap_txt:
-                    fejl.append(f"sitemap.xml mangler {side['fil']}")
-    elif sitemap_fil.exists():
-        fejl.append("sitemap.xml findes uden domæne — den peger på et domæne der ikke findes")
-    nav_del = re.search(r"<nav>(.*?)</nav>", hub_raw, re.S)
-    if not nav_del or 'href="index.html"' not in nav_del.group(1):
-        fejl.append("index.html: header-navigation mangler")
-
-    # 5. Alle medier: findes, ikke tomme, rigtig signatur.
+    # 4. Alle medier: findes, ikke tomme, rigtig signatur.
     medie_filer = sorted((OUT / MEDIA).glob("*")) if (OUT / MEDIA).exists() else []
     for fil in medie_filer:
         if fil.stat().st_size == 0:
@@ -597,8 +508,8 @@ def check() -> int:
     if not medie_filer:
         fejl.append("mappen media/ er tom — billederne blev ikke hentet")
 
-    # 6. Faste filer.
-    for fil in ("index.html", "404.html", "style.css", "ads.txt", "robots.txt"):
+    # 5. Faste filer.
+    for fil in ("index.html", "style.css", "ads.txt"):
         if not (OUT / fil).exists():
             fejl.append(f"mangler {fil}")
     if (OUT / "ads.txt").exists() and "google.com, pub-" not in (OUT / "ads.txt").read_text():
@@ -612,10 +523,9 @@ def check() -> int:
             print(f"  … og {len(fejl) - 25} mere")
         return 1
 
-    tilstand = f"domæne {basis}" if basis else "noindex, ikke udrullet"
-    print(f"[OK] {len(html_filer)} html-filer ({tilstand}): alle indholdssider har 2 annoncepladser "
-          f"og canonical; {lokale_links} lokale referencer peger på filer i mappen, "
-          f"{eksterne_links} absolutte links; "
+    print(f"[OK] {len(html_filer)} html-filer: alle har 2 annoncepladser, canonical og robots; "
+          f"{lokale_links} lokale referencer peger på filer i mappen, "
+          f"{eksterne_links} bevidste links til det levende site; "
           f"{len(medie_filer)} medier i {MEDIA}/ har gyldig signatur.")
     return 0
 
@@ -626,11 +536,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Selvstændig AdSense-kopi af steamgears.eu.")
     parser.add_argument("--check", action="store_true", help="kontrollér hele den byggede mappe")
     parser.add_argument("--indekser", action="store_true", help="tillad søgemaskine-indeksering")
-    parser.add_argument("--domæne", metavar="URL",
-                        help="domænet kopien skal ligge på, fx https://guides.example.dk — "
-                             "så bliver canonical, robots.txt og sitemap.xml rigtige")
     args = parser.parse_args()
-    return check() if args.check else byg(args.indekser, args.domæne)
+    return check() if args.check else byg(args.indekser)
 
 
 if __name__ == "__main__":
