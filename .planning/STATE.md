@@ -4,9 +4,10 @@ Sidst opdateret: 01-12-2026
 
 ## Hvor vi er
 
-- Aktiv milepæl: **M1 — Butikken skal kunne sælge igen**
-- Aktiv fase: **01 `butik-genaabn`** — venter på ejerens beslutning om, hvilke kladder der publiceres.
-- Fase 04 (`gsc-vaekstplan`) kan køre parallelt uden ejeren.
+- **Ejerens beslutning 01-12-2026: ingen produkter publiceres igen — steamgears.eu skal kun give passiv indtægt.**
+- Aktiv milepæl: **M1 — Luk butikken rent**
+- Aktiv fase: **01 `butik-loese-ender`** — ikke startet (kortlægningen kræver ingen live-ændring).
+- Fase 05 (`gsc-vaekstplan`) kan køre parallelt uden ejeren.
 
 ## Fakta man kan stole på (målt 01-12-2026)
 
@@ -18,10 +19,14 @@ Sidst opdateret: 01-12-2026
 
 ## Blokeret / kræver ejeren
 
-- Hvilke produkter der skal sælges (posters-only-beslutningen 15-11 gav 3 publicerede; i dag 0).
+- Hvilket AdSense-publisher-ID der er aktivt (`ads.txt` viser `pub-8388762344150338`; docs nævner den deaktiverede `pub-3051998776166018`).
+- Ja til hver plugin-deaktivering og hver omdirigering af butiks-URL'er.
 - Skriveadgang til guide-copy, Simply (sandkasse, DNS), sociale tokens, Reddit.
 
 ## Log
 
 - 01-12-2026 — GSD-onboarding: PROJECT, REQUIREMENTS, ROADMAP og STATE skrevet ud fra repoet,
   `projektstatus.py --check` og live-målinger (HTTP + Steam-MCP). Ingen live ændring.
+- 01-12-2026 — Ejeren besluttede: ingen produkter igen, kun passiv indtægt. Butiksfaserne (genåbn, kurv/kasse,
+  kollektioner) er droppet; M1 er nu en ren lukning, og en annoncekonto-fase er tilføjet. `projektstatus.json`
+  er ikke ændret endnu (fase 03).

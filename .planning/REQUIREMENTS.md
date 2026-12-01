@@ -2,12 +2,14 @@
 
 Status: open / met / dropped. Tal i parentes er projekt-id'er fra `projektstatus.json`.
 
-## Butikken (højeste prioritet)
+## Butikken — lukket efter ejerens beslutning 01-12-2026
 
-- REQ-1 Kataloget har publicerede produkter, og Store API viser dem. **open** — 01-12-2026: `wp_count_posts(product)` = 0 publish · 93 draft · 49 trash; Store API `x-wp-total: 0`. Kataloget er *ikke* slettet: varerne står som kladder (`site`, `rebrand`)
-- REQ-2 Kurv og kasse svarer (ikke 404) og en testordre kan gennemføres. **open** — `/cart/` var 404 den 29-11 (docs/library/butik-svarer-tomt-2026-11-29.md); ikke målt igen
-- REQ-3 De seks kollektioner fra rebrandet har varer; witchy-tarot venter på ejerens ja til gendannelse af 567. **open** (`rebrand`)
-- REQ-4 Mockups til batch 4 (`rebrand`, 0 af 5 t). **open, kræver billeder**
+Ejeren har besluttet: **ingen produkter publiceres igen; steamgears.eu skal kun give passiv indtægt.** REQ-1–REQ-4 er droppet; REQ-15–REQ-18 dækker en ren lukning og indtægten.
+
+- REQ-1 Kataloget har publicerede produkter, og Store API viser dem. **dropped** (ejerens beslutning 01-12-2026) — 01-12-2026: `wp_count_posts(product)` = 0 publish · 93 draft · 49 trash; Store API `x-wp-total: 0`. Kataloget er *ikke* slettet: varerne står som kladder (`site`, `rebrand`)
+- REQ-2 Kurv og kasse svarer (ikke 404) og en testordre kan gennemføres. **dropped** — `/cart/` var 404 den 29-11 (docs/library/butik-svarer-tomt-2026-11-29.md); ikke målt igen
+- REQ-3 De seks kollektioner fra rebrandet har varer; witchy-tarot venter på ejerens ja til gendannelse af 567. **dropped**
+- REQ-4 Mockups til batch 4 (`rebrand`, 0 af 5 t). **dropped**
 
 ## Indhold og SEO
 
@@ -26,3 +28,10 @@ Status: open / met / dropped. Tal i parentes er projekt-id'er fra `projektstatus
 ## Porteføljen
 
 - REQ-13 KABINE spores ét sted. **open** — `projektstatus.json` her viser KABINE med 34 t i nævneren, mens `humle93/kabine` viser 26 t; de to repos er uenige om samme projekt
+
+## Lukket butik og passiv indtægt (tilføjet 01-12-2026)
+
+- REQ-15 Ingen side lover noget, butikken ikke kan levere: menu-, header- og guide-links til `/shop/`, `/cart/`, kollektioner og produkter fjernes eller omdirigeres (301) til relevante guides. **open**
+- REQ-16 Ingen produktfeeds eller ordrekanaler står åbne for et tomt katalog: Google for WooCommerce, Pinterest for WooCommerce, TikTok, Gelato og Printful er gennemgået, og hvert plugin er enten slået fra eller bevidst beholdt med begrundelse. **open, ejerens ja før live-ændring**
+- REQ-17 Indtægt uden lager eller kundeservice: AdSense og/eller affiliate på guides. **open** — `https://steamgears.eu/ads.txt` viser `pub-8388762344150338` (01-12-2026), mens `docs/adsense-setup.md` beskriver den deaktiverede konto `pub-3051998776166018`; hvilken konto der gælder, og om den er godkendt, skal afklares
+- REQ-18 `projektstatus.json` peger ikke længere på genpublicering. **open** — `next` for `site` og `rebrand` siger stadig »publicér varerne igen«
