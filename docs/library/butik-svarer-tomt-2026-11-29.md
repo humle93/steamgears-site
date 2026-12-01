@@ -113,3 +113,46 @@ Kladde (n) · Papirkurv (n)«). Står varerne under **Kladde** eller **Papirkurv
 er kataloget slettet og skal gendannes fra en backup (S5.8-øvelsen viste 9/11 at et dump kan afspilles).
 Denne ene handling erstatter rækkefølgen i §5 punkt 1–3; **`/cart/` skal stadig tjekkes bagefter** (den
 svarer 404, og uden kurvsiden kan ingen gennemføre en ordre, heller ikke når varerne er publiceret).
+
+## 7. Målt indefra 1/12 kl. ~11 UTC — varerne er kladder, intet er slettet
+
+Målt gennem AI Engine-MCP'en (`wp_count_posts`, `wp_get_posts`, `wp_get_option`) med ejerens egne
+rettigheder. Kun læsning — intet er ændret på sitet i dette pas.
+
+| Måling | Svar 1/12 | Svar 8/11 |
+| --- | --- | --- |
+| `product` publiceret | **0** | 20 |
+| `product` kladde | **93** | 4 |
+| `product` papirkurv | **49** | 92 |
+| Side 23 »Cart« (`woocommerce_cart_page_id = 23`) | **kladde** | publiceret (kurv svarede 200) |
+| Side 24 »Checkout« | **kladde** | publiceret |
+| `woocommerce_coming_soon` | tom (ikke slået til) | — |
+
+**De 93 kladder falder i to grupper, og det er præcis to grupper:**
+
+1. **24 kladder med id under 1559.** Fire af dem var kladder allerede 8/11 (942, 765, 766, 767). De
+   øvrige **20** er netop de 20 varer der var publiceret 8/11:
+   `399, 401, 403, 413, 477, 483, 489, 491, 493, 495, 557, 940, 941, 954, 965, 966, 967, 970, 1255, 1282`.
+2. **69 kladder med id 1559–1873** — plakatserierne (Sky Armada, Clockwork Bestiary, Railway, Neodeco,
+   Dieselpunk m.fl.). De har aldrig været publiceret, og de har ingen trykvej (Gelato er ikke forbundet,
+   råbillederne er 848–896 px).
+
+Kataloget er altså **ikke slettet**: de 20 butiksvarer og kurv/kasse-siderne er sat fra *publiceret* til
+*kladde*. Hvem der gjorde det, kan ikke ses: AI Engines ændringslog viser 50 agent-kørsler
+(`novamira_execute-php`, `run-wp-cli`) 28/11 kl. 21:03–01:55 UTC — lige før målingen 29/11 kl. 03:00 — men
+loggen gemmer ikke hvad PHP-koden gjorde. Repoet indeholder **ingen** beslutning om at lukke butikken; det
+nærmeste er AdSense-kopien (`adsense-kopi/`, 29/11), hvor `cart.html` blev fjernet fra den statiske kopi —
+ikke fra sitet.
+
+### Rettet handling (erstatter §6 »markér alle og vælg Publicér«)
+
+**Markér ikke alle.** »Alle« ville også publicere de 69 plakatkladder uden trykvej. Hvis butikken skal åbne
+igen, er det præcis:
+
+1. **Sider → Cart (23) og Checkout (24) → Publicér.**
+2. **Produkter → de 20 id'er i gruppe 1 → Massehandling → Rediger → Status: Publiceret.**
+3. Kontrol udefra: `curl -sD- -o /dev/null 'https://steamgears.eu/wp-json/wc/store/v1/products?per_page=1' | grep -i x-wp-total`
+   skal give `20`, og `/cart/` skal svare 200. Kør derefter `python3 tools/rebrand_audit.py`.
+
+Var det et bevidst valg at lukke butikken (fx for AdSense-sporet), skal det i stedet skrives ind i
+`projektstatus.json` som scope-ændring for `site` og `rebrand`, så næste pas ikke prøver at genåbne den.
