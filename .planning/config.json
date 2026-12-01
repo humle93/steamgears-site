@@ -1,0 +1,7 @@
+{
+  "tdd_mode": false,
+  "verification": "python3 projektstatus.py --check, tools/*_check.py, live MCP/HTTP measurements",
+  "language": "da",
+  "status_source": "projektstatus.json → docs/projektstatus.md",
+  "commit_rule": "tools/commit_check.py (Modul/Før/Efter/Δ/Grundlag)"
+}
