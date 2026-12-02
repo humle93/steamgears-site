@@ -24,6 +24,12 @@ billede (P31).**
 - Bruges af køens `sgap_missing_photo`-filter ved frigivelse, af AI-kladder der lægges i køen og af evergreen-genopslag,
   så preflight-advarslen ved kø-tilføjelse passer til det, der faktisk sendes.
 
+### Rettet
+- `SGAP_Scheduler::unschedule()` rydder WP-Cron først og fanger en undtagelse fra Action Scheduler. Med
+  WooCommerce 11.3.1 kunne deaktivering ikke gennemføres i CI (pluginnet stod stadig som aktivt, og alle
+  WP-Cron-jobs overlevede), og `WordPress latest + MySQL` var rød på `main`. Integrationstesten tjekker nu, at
+  deaktiveringen faktisk lykkes, og skriver de overlevende events ud, hvis ikke.
+
 ### Baggrund
 - Målt 2/12 2026 (kun læsning): brygguiden.dk havde **22 fejlede** Pinterest-opslag og steamgears.eu flere ventende
   Instagram/Pinterest-opslag med fejlen »needs a photo: give the post a featured image«. Guiderne har billederne i
