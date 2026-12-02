@@ -348,7 +348,7 @@ update_option('sgap_autopilot_enabled', 'no');
 remove_all_filters('pre_http_request');
 
 /* --- v7.4 features: suppression, Etsy orders, product feed --- */
-$res = sgci_rest('POST', '/suppression', ['channel' => 'pinterest', 'angle' => 'angle_a', 'content_type' => 'product', 'format' => 'pin', 'level' => 'blocked', 'reason' => 'CI']);
+$res = sgci_rest('POST', '/suppression', ['channel' => 'pinterest', 'angle' => 'angle_a', 'content_type' => 'post', 'format' => 'pin', 'level' => 'blocked', 'reason' => 'CI']);
 sgci_check('suppression: saved', $res->get_status() === 200 && ($res->get_data()['level'] ?? '') === 'blocked', $res->get_data());
 update_option('sgap_full_auto_enabled', 'yes');
 $blocked = SGAP_Queue::add(['channel' => 'pinterest', 'title' => 'CI suppressed', 'destination_url' => home_url('/s/')]);
@@ -363,7 +363,8 @@ $wpdb->query("DELETE FROM {$wpdb->prefix}sgap_suppression WHERE reason = 'CI'");
 $res = sgci_rest('POST', '/etsy/orders', ['etsy_order_id' => 123456, 'revenue' => 50, 'fees' => 5, 'shipping' => 7.5]);
 sgci_check('etsy: order imported with profit', $res->get_status() === 200 && (float) ($res->get_data()['profit'] ?? 0) === 37.5, $res->get_data());
 wp_set_current_user(0);
-sgci_check('feed: refused without the secret', sgci_rest('GET', '/feed')->get_status() === 403);
+// 7.104.0: the product feed left with the shop; the route must be gone, not open.
+sgci_check('feed: product feed route removed', sgci_rest('GET', '/feed')->get_status() === 404);
 wp_set_current_user((int) $admin[0]);
 
 /* --- Claude / MCP abilities (WordPress 6.9+ only) --- */
