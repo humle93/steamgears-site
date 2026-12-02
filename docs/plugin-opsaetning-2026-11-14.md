@@ -13,7 +13,7 @@ Funktionsindstillinger (auto, alarmer, publicering) ligger på *Settings → Aut
 
 | | |
 | --- | --- |
-| Målt nu | tokenet ligger i **Pinterest for WooCommerce** og virker: `/user_account` svarer 200 som `cpaleadsis` (id 688980580401955331). Men appen har kun `ads`, `billing`, `catalogs`, `pins`, `user_accounts`, så `/pins` og `/boards` afvises, og kanalstatus står `needs_scope` |
+| Målt nu | appen har kun `ads`, `billing`, `catalogs`, `pins`, `user_accounts`, så `/pins` og `/boards` afvises, og kanalstatus står `needs_scope` |
 | Handling | **Pinterest → Developer app → Configure → scopes:** tilføj `boards:read` (behold `pins:read`). Genforbind integrationen, så det nye token får scopet. Alternativt: indsæt et developer-token med `boards:read` + `pins:read` under *Settings → Keys → Pinterest* |
 | Verifikation | `steamgears-autopilot/channel-health` skal skifte `pinterest` fra `needs_scope` til `ready`. Derefter `python3 tools/live_channels.py` |
 

@@ -29,7 +29,7 @@ python3 tools/tilbuds_sammenligning.py --selftest     # 30 checks mod briefens f
 ```
 
 Selftesten er ikke pynt: den holder formlerne op mod de tal, der allerede står i
-[ROI-modellen](roi-model-dropshipping-2026-11-09.md) §2 og briefen §4 — landed 210 ved 749 kr
+ROI-modellen §2 og briefen §4 — landed 210 ved 749 kr
 skal give DB 281, loftet ved CPA 200 skal være 297, og den nødvendige pris skal give 749 tilbage.
 Ændrer man en sats, fejler testen i stedet for at flytte alle tal stiltiende.
 

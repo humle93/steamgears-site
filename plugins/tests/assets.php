@@ -77,7 +77,7 @@ check('assets: kun JSON-LD står tilbage som <script>', substr_count($all, "'<sc
 check('menu: menu-CSS er ikke inline længere', !str_contains((string) file_get_contents(SGAP_PATH . 'includes/admin-menu.php'), '<style'));
 
 // Sidernes adfærd ligger i assets/pages/ — én fil pr. side, ingen script-tags i filen.
-$page_files = ['studio', 'tools', 'chat', 'dashboard', 'setup', 'niche', 'seo'];
+$page_files = ['studio', 'tools', 'chat', 'dashboard', 'setup', 'seo'];
 foreach ($page_files as $name) {
     $path = SGAP_PATH . 'assets/pages/' . $name . '.js';
     check("page: {$name}.js findes og har kode", is_readable($path) && filesize($path) > 400);
@@ -93,8 +93,8 @@ check('page_script: konfigurationen bliver et JS-objekt', ($GLOBALS['localized']
 check('page_script: versionen er filens mtime når filen findes', ctype_digit(SGAP_Assets::version('pages/chat.js')));
 $GLOBALS['enqueued_scripts'] = [];
 $GLOBALS['localized'] = [];
-SGAP_Assets::page_script('niche', 'SGAP_NICHE');
-check('page_script: uden konfiguration kommer der ingen localize', isset($GLOBALS['enqueued_scripts']['sgap-page-niche']) && !isset($GLOBALS['localized']['sgap-page-niche']));
+SGAP_Assets::page_script('seo', 'SGAP_SEO');
+check('page_script: uden konfiguration kommer der ingen localize', isset($GLOBALS['enqueued_scripts']['sgap-page-seo']) && !isset($GLOBALS['localized']['sgap-page-seo']));
 
 // Skærmgenkendelsen er ren og skal ikke ramme andre sider i wp-admin.
 check('screen: pluginets hovedside', SGAP_Assets::is_plugin_screen('toplevel_page_steamgears-autopilot'));

@@ -17,9 +17,6 @@
  *   kliken  1 script-modul (frontendInjection.js fra *.azurefd.net) + inline. Kilden er
  *           transienten _transient_brandagent_backend_url; den bliver ikke slettet her, saa
  *           et senere valg om at bruge Kliken igen kun kraever at filteret slaas fra.
- *   woo     6 scripts + 2 inline paa sider uden kurv- eller produkt-UI (blockUI,
- *           add-to-cart, js-cookie, woocommerce.min, sourcebuster, order-attribution).
- *           Butik, kurv, kasse og konto beholder dem alle — der er de noedvendige.
  *
  * Med vilje IKKE fjernet: Google Listings & Ads. Dets AW-18518250875-tag er den eneste
  * Ads-konvertering tilbage efter S0.9, og en fjernelse ville slukke konverteringssporingen
@@ -34,8 +31,8 @@
  *
  *   block_css  2 inline <style>-blokke pr. side, som hoerer til blokke der ikke findes paa
  *           siden: AI Engines oversaettelses- og opsummeringsstile. Maalt 10/11 2026 paa
- *           forside, /shop/, produktside, indlaeg og /cart/: begge stile er udskrevet paa
- *           alle fem, og ingen af de to blokke findes i markupen — 1 624 B doed CSS pr.
+ *           forside, indlaeg og /: begge stile er udskrevet paa alle sider, og ingen af de
+ *           to blokke findes i markupen — 1 624 B doed CSS pr.
  *           visning. Fjernelsen er betinget: findes blokkens klassemarkoer i body, bliver
  *           stilen staaende, saa en side der faktisk bruger blokken er uaendret.
  *
@@ -51,7 +48,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Er et indgreb slået til? Filtrerbart, så et enkelt indgreb kan rulles tilbage.
  *
- * @param string $part 'emoji', 'tiktok', 'kliken', 'mini_cart', 'woo' eller 'block_css'.
+ * @param string $part 'emoji', 'tiktok', 'kliken' eller 'block_css'.
  * @return bool
  */
 function sga_payload_trim_enabled( string $part ): bool {
@@ -99,56 +96,6 @@ add_action(
 			return;
 		}
 		foreach ( array( 'tt4b_ajax_script', 'tiktok-pixel-tracking-handle-header', 'tiktok-tracking-handle-header' ) as $handle ) {
-			wp_dequeue_script( $handle );
-		}
-	},
-	999
-);
-
-/**
- * Trin 2a — Woo's blok-hook maa ikke sætte mini-kurven og kontoen tilbage.
- *
- * Begge blev fjernet fra header-template-parten (post 12), men Woo hooker dem ind i
- * blokken paa render-tid, saa de dukkede op igen — med React, react-dom og
- * mini-cart.js som følge. Dette filter fjerner praecis de to blokke fra hook-listen.
- */
-add_filter(
-	'hooked_block_types',
-	static function ( $types, $position, $anchor, $context ) {
-		if ( ! sga_payload_trim_enabled( 'mini_cart' ) ) {
-			return $types;
-		}
-		$blocked = array( 'woocommerce/mini-cart', 'woocommerce/customer-account' );
-		return array_values( array_diff( (array) $types, $blocked ) );
-	},
-	10,
-	4
-);
-
-/**
- * Trin 2b — Woo's kurv-scripts kun hvor der er en kurv eller et produkt.
- *
- * Woo enqueuer seks scripts og to config-blokke paa hver side, ogsaa en FAQ-side uden
- * en vare. De bruges til ajax-kurven, attributionscookies og blockUI; intet af det har
- * en funktion paa en tekstside. Butik, produkt, kurv, kasse og konto beholder dem.
- */
-add_action(
-	'wp_enqueue_scripts',
-	static function (): void {
-		if ( ! sga_payload_trim_enabled( 'woo' ) ) {
-			return;
-		}
-		// WooCommerce kan vaere slaaet fra. Saa findes is_woocommerce() ikke, og det
-		// ukontrollerede kald tog 7/11 2026 hele forsiden ned med HTTP 500 (maalt paa
-		// /, /shop/ og /?nocache=1). Er Woo ikke indlaest, findes de seks handles
-		// heller ikke, saa der er intet at fjerne.
-		if ( ! function_exists( 'is_woocommerce' ) ) {
-			return;
-		}
-		if ( is_woocommerce() || is_cart() || is_checkout() || is_account_page() ) {
-			return;
-		}
-		foreach ( array( 'wc-jquery-blockui', 'wc-add-to-cart', 'wc-js-cookie', 'woocommerce', 'sourcebuster-js', 'wc-order-attribution' ) as $handle ) {
 			wp_dequeue_script( $handle );
 		}
 	},

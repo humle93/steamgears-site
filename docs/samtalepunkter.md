@@ -39,55 +39,70 @@ _Opdateret 2026-12-02 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 ### Åbne blokeringer
 
 - **Forum + Reddit — trafikaccelerator (P5)** — Ejerens Reddit-konto og script-app (app-id, secret, brugernavn, adgangskode) samt upload af zip'en gennem Plugins → Tilføj nyt; derefter første rigtige link post og måling af refresh-token-rotationen over to kørsler. WP-Crons forsinkelse på det cachede site er dækket af den eksisterende cron-kicker, men ikke målt for denne kø.
-- **steamgears.eu — site-optimering** — Ingen butiksposter — webshoppen er lukket bevidst 2/12. Tilbage som ejerpunkt: GSC Crawl stats → By response (S0.6) og beslutning om de to inaktive plugins.
+- **steamgears.eu — site-optimering** — Ingen — butiksdelen er fjernet 2/12 2026 (WooCommerce, katalog, priser og betalinger).
 - **steamgears.eu — miljø, server og sandbox (S5)** — Subdomæne + certifikat hos Simply (S5.1); DNS-panelet hos Simply til DKIM og DMARC-rapporter (S5.7 — ændringen kan ikke ses i zonen 9/11); hostpanelet til den sidste del af S5.8 (gendannelse til staging og  værtens backup-politik med opbevaring ≥ 14 dage; øvelsen selv er målt på live 9/11); GitHub Pro/Team til branch protection og environment-regler (S5.9). Ingen af de fire kan lukkes af agenten — hver kræver en konto eller et panel ejeren råder over. Til den automatiske backup-øvelse (S5.12): en databasebruger til øvelsen og fjernadgang til mysql58.unoeuro.com fra runneren — de fire DB_*-secrets kan kun ejeren lægge i repoet.
 - **Steamgears Autopilot — plugin** — Syv led kræver ejeren, alle målt 8/11: (1) **Pinterest-scope** — `token_source` er **`woocommerce`**, og det token svarer **401 `Missing: ['boards:read']`** på `/v5/boards` (målt 10/11 00:12). Vores eget felt har en 40-tegns client secret, men **intet client id**, og `token()` foretrækker integrationen — så et eget token bruges først, når integrationen er afbrudt. Client id'et blev søgt i repo, hele git-historikken, samtalepunkter og backups, `wp_options`/transients/postmeta/usermeta, `wp-config`-konstanter, integrationens nøgler, GitHub-variabler, CI-workflows, tre MCP-klientfiler og agent-loggen: 0 træf (se `docs/library/pinterest-genforbindelse-2026-11-09.md`). Det er offentligt og skal indsættes i Settings → Keys, hvorefter `tools/pinterest_connect.py --authorize` og `--finish '<callback>'` gør resten; (2) **de øvrige kanal-tokens** — Instagram, Bluesky, Mastodon, Telegram og Facebook har intet token (5 af 6 mangler); (3) **AI-kredit** — AI-nøglen er løst uden ejeren: der findes ingen `sk-or-`/`sk-ant-`/`sk-proj-`-nøgle i databasen (0 rækker), AIMLAPI-nøglen autentificerer men svarer 403 »run out of funds«, og i WordPress' connector-lager lå en Google-nøgle (53 tegn, `AQ.`) gemt inde i en curl-kommando — den blev læst med `WP_Secret::reveal()`, testet mod Geminis OpenAI-endpoint (`models/gemini-flash-lite-latest` = 200) og sat som provider, så genereringen kører (målt 9/11 23:56). Tilbage til ejeren: Pinterest `boards:read`, fem kanal-tokens og et eventuelt ønske om OpenRouter i stedet for Gemini; (4) **`sgap_alert_email`** er tom, så fejl registreres men ingen mail sendes; (5) **full auto vs. godkendelse** — `sgap_full_auto_enabled = no` og 40 elementer venter; (6) **distributionsvej** — `publish_mode = rss` og 0 Publer-konti; (7) **P2.1–P2.3** kræver ejerens beslutning om Command Center-retningen. Intet af det må gættes.
-- **Dark academia-rebrand** — ingen — Batch 4 (Gelato og mockups) er ude af scope, fordi butikken er lukket bevidst 2/12.
+- **Dark academia-rebrand** — Ingen butiksblokering tilbage; butiksdelen er fjernet 2/12 2026.
 - **SEO-indholdsproduktion** — Publicering kræver ejerens skriveadgang: post 292, 296 og 295 er kladder, side 550 skal have hub-copyen, og post 699 skal have outfit-copyen — den publicerede side viser stadig «Prices are in USD». Copyen er færdig og målt (15 unikke /go/-id'er, 0 døde, 0 valutaafvigelser), og værnet dækker nu alle fem copyfiler. Mangler: to egne fotos pr. guide og pr. look, og et MCP-token som kun ejeren kan godkende.
+- **Niche-butik — plugin P4** — Ingen — modulet findes ikke længere.
 - **KABINE — bil-interiør som ny butik** — Ingen butiksposter — CVR/bank, leverandør, producentregister og annoncekonti er bortfaldet med butiksdelen 2/12. De sidste 0,5 t jura har intet at lande i uden en butik og står derfor stille, til ejeren beslutter om de skal skrives eller tages ud.
 - **Cirla — AI-indholdsmodul** — Ingen WordPress-installation har kørt modulet: indstillingsformularen, dbDelta-opgraderingen af en kørende installation og et rigtigt AI-kald er ikke målt, og sitet kører 7.70.1 (målt 10/11). Kræver ejerens adgang til Plugins → Tilføj nyt og MCP-adgang til sitet.
 
 ### Næste skridt
 
 - **Forum + Reddit — trafikaccelerator (P5)** — Følg docs/publiceringskoersel-2026-11-09.md §6. Ejer-guiden ligger i docs/library/reddit-opsaetning-2026-11-09.md (+ PDF): to spor, fordi Reddits vilkår (5/10 2026) kræver forhåndsgodkendelse til Data API og en skriftlig aftale ved kommerciel brug — spor A poster i hånden med UTM og virker i dag, spor B kræver Reddits ja og app-type script. Koden er bygget og grøn i smoke (1 277 PASS / 0 FAIL): CPT med native kommentarer, formularværn, DiscussionForumPosting, OAuth med tre grants, link-post-kø med loft/interval/backoff, radar og admin-side. Tilbage er kun det der kræver ejeren: installer plugins/steamgears-autopilot-v7.66.0.zip (repoet er privat, så selvopdateringen kan ikke hente den), opret en Reddit script-app og gem app-id, secret, brugernavn og adgangskode, indsæt [steamgears_forum] på en side, og map tavler til subreddits via term meta reddit_sub. Intet HTTP-kald er kørt mod Reddit endnu — klienten er testet gennem SGAP_Reddit::$transport.
-- **steamgears.eu — site-optimering** — **Butikken er lukket bevidst (ejerens beslutning 2/12):** steamgears.eu er et passive income-site — guides, annoncer og affiliate. De 20 varer og siderne Cart (23) og Checkout (24) står som kladde med vilje og skal **ikke** genpubliceres; de 69 plakatkladder heller ikke. Alle butiksposter fra 8/11 (CVR/telefon, MobilePay/PayPal, fragtzoner EU/UK/RoW, Gelato, produktbilleder, ja/nej for 942/765/766/767) er bortfaldet. S0–S4 er færdige og målt; intet agent-arbejde tilbage. Butikkens historik: docs/library/butik-svarer-tomt-2026-11-29.md §7–§8.
+- **steamgears.eu — site-optimering** — Butiksdelen er fjernet 2/12 2026 sammen med WooCommerce; der er ingen butiksmåling, katalog-, pris- eller betalingsarbejde tilbage i projektet. Status rækken er historik og flyttes ikke.
 - **steamgears.eu — miljø, server og sandbox (S5)** — Følg docs/publiceringskoersel-2026-11-09.md §5. Tilbage er fire poster, alle ejerens: sandkassen (S5.1, subdomæne + certifikat hos Simply), DKIM/DMARC (S5.7 — målt igen 9/11 efter ejerens melding: zonen er **uændret**, `_dmarc.steamgears.eu` er stadig en CNAME til `dmarc.simply.com` med Simplys egne `rua`/`ruf`, apex har kun SPF, og 32 DKIM-selektorer plus CNAME-pejl på otte svarer tomt), de sidste 0,05 d af S5.8 (gendannelse til staging — resten er målt på live 9/11 med 269/269 tabeller og RTO 6 s; værtens backup-politik ≥ 14 dage er stadig ikke dokumenteret) og branch protection (S5.9, GitHub svarer 403 »Upgrade to GitHub Pro«, målt 9/11). S5.7 lukkes af en TXT med butikkens egen adresse plus `v=DKIM1; k=rsa; p=…` på en selector. S5.12 mangler kun den første grønne CI-kørsel: fire repository-secrets (DB_HOST, DB_NAME, DB_USER, DB_PASSWORD) og en fjernadgangstilladelse hos værten — uden dem springes øvelsen over med en ::notice, mens frist-målingen kører videre.
 - **Steamgears Autopilot — plugin** — Målt live 16/11: 7.88.2 kører (selvopdatering virker igen), OpenRouter-nøglen svarer (claude-haiku-5.5), autopilot og full-auto er tændt, og alle tre RSS-feeds bærer opslag. Tilbage: P9.8 (0,05 d) et rigtigt kald fra Command Center, som kræver WP-oplysningerne i CC's .env på serveren, og P11 (0,1 d) ejerens tokens til Facebook/Instagram/Pinterest direkte og ét rigtigt opslag pr. kanal, før Publer opsiges.
-- **Dark academia-rebrand** — Lukket 2/12 efter ejerens beslutning: webshoppen er bevidst lukket, og steamgears.eu er et passive income-site (guides, annoncer, affiliate). Batch 1–3, gentildelingen og mobil-/sæson-CSS'en er udført og målt; Batch 4-mockups er taget ud af scope. Mobil-CSS og sæsonlaget gælder hele sitet og er stadig i brug.
+- **Dark academia-rebrand** — Butiksarbejdet (produkttekster, mockups, kollektioner) er udgået 2/12 2026 sammen med WooCommerce. Rebrand-projektets designarbejde står uændret; de resterende butiksposter er historik.
 - **SEO-indholdsproduktion** — Følg docs/publiceringskoersel-2026-11-09.md §2.1 og §3. Indsæt copyen i 292/296/295, side 550 og post 699 med fotos, Rank Math-felter og FAQPage-schema, og skift 699's dollartekst til kroner; kør derefter python3 tools/guide_check.py som efterkontrol. Publiceringen kræver ejerens OAuth-godkendelse af MCP eller et WordPress application password — der findes ingen credential i sandkassen.
 - **Døde internlinks** — Vedligehold: tjek nye indlæg mod live-URL'er
-- **Niche-butik — plugin P4** — Færdig som roadmap-punkt P4: modulet er kørt mod det levende site (WordPress 7.1.4, WooCommerce 11.2.2) med 8 produktkladder, 5 kollektioner, en sideskits og en navigation, og rullet tilbage til præcis udgangstilstanden. Næste skridt er ejerens: Printful-adgang, publicering og de øvrige punkter i readiness-listen. Målt 8/11 om aftenen er `alert_email` tom, så fejl registreres uden at nogen får mail — det er et ejerpunkt i plugin-roadmappens §8.
+- **Niche-butik — plugin P4** — Modulet er fjernet 2/12 2026 sammen med WooCommerce (mcp-woo, niche-shop og gelato). Rækken bevares som historik og har intet næste skridt.
 - **KABINE — bil-interiør som ny butik** — Butiksdelen er lukket 2/12 efter ejerens beslutning (alt undtagen Command Center er passive income): Shopify-opsætning, leverandørvalg og annoncerunde er ude af scope. Det udførte forarbejde (niche, ROI-model, 30-dages plan, hooks, porteføljetekst, jura- og måltabel) bliver stående som materiale. Tilbage i scope: de sidste 0,5 t af de juridiske sider.
 - **Cirla — AI-indholdsmodul** — Mål 24-timers-vinduet: cirla-status tidligst 17/11 07:13 skal vise modulet tændt, cron planlagt og intet tilbagefald. Tilbagefaldet før 16/11 er ikke forklaret; hvis ejeren slukkede det med vilje, skal det slukkes igen og C7 blive stående.
 - **Steamgears.eu — GSC SEO-strategi** — Implementér prioriteringerne i docs/library/gsc-seo-growth-plan-2026-11-17.md (estimat 1,20 d), og mål Search Console igen efter 28 dage. Denne pakke ændrer ikke live WordPress.
 
 ### Seneste commits
 
-- `da1e5ad Modul: KABINE — butiksdelen ud af scope (passive income)`
-- `8a15e9a Modul: Dark academia-rebrand — Batch 4 ud af scope, butikken lukket bevidst`
-- `8138dc0 Modul: site-optimering — butikkens tilstand målt indefra`
-- `d7bb1d8 chore(status): live-tilstand 2026-12-01`
-- `60c86ed chore(status): daglig projektstatus 2026-12-01`
-- `c33b564 Sync fra Google Drive (2026-12-01 10:14)`
+- `fb70a6a Merge remote-tracking branch 'origin/main' into ccr-bad95d5d-ul5tmg`
+- `56a6617 chore(status): daglig projektstatus 2026-12-02`
+- `6c3b912 Merge pull request #53 from humle93/fix/p32-photo-fallback`
+- `7afd9bc Modul: Steamgears Autopilot P32 — historikken beholder billedpunktets oprindelige række`
+- `17f499b Merge origin/main into fix/p32-photo-fallback (P31 → P32, 7.103.0 oven på 7.102.3)`
+- `ad478dd chore(status): daglig projektstatus 2026-12-02`
 <!-- AUTO:SAMTALEPUNKTER:END -->
 
 ## Beslutninger og fund (nyeste først)
 
-### 2/12 — webshoppen er lukket bevidst; steamgears.eu er passive income
+### 2/12 — porteføljen: alt er passive income undtagen Command Center
 
-**Beslutningen (ejerens, 2/12):** butikken er lukket med vilje, og alle sider skal være passive income
-(guides, annoncer, affiliate). **Målt 1/12 indefra:** intet var slettet — 0 publiceret, 93 kladder, 49 i
-papirkurven; præcis de 20 varer fra 8/11 plus Cart (23) og Checkout (24) var sat til kladde, og de 69 øvrige
-kladder er plakatserier uden trykvej. **Fælden:** den gamle vejledning »markér alle og publicér« ville have
-publiceret alle 93. **Konsekvens:** genpublicér intet; butiksposter (fragt, betaling, CVR, Gelato, billeder)
-er bortfaldet; `rebrand` lukket på 100 % med Batch 4 ude af scope. KABINE (separat Shopify-butik) er ikke
-berørt af beslutningen, før ejeren siger andet.
+**Ejerens beslutning (2/12):** webshoppen blev lukket med vilje, og alt i porteføljen skal være passive
+income **undtagen Command Center**. Steamgears Autopilot-pluginnet regnes som passivt. **Målt 1/12 indefra,
+før WooCommerce-fjernelsen:** intet var slettet — 0 publiceret, 93 kladder, 49 i papirkurven; præcis de 20
+varer fra 8/11 plus Cart (23) og Checkout (24) var sat til kladde. **Fælden:** den daværende vejledning
+»markér alle og publicér« ville have publiceret alle 93, også 69 plakatkladder uden trykvej.
+**Konsekvens i tallene:** `rebrand` lukket på 100 % med Batch 4-mockups (5 t) ude af scope; KABINE's
+butiksdel (butiksopsætning 6 t, leverandørvalg 4 t, annoncerunde 4 t) taget ud, 57,4 → 97,5 %. De sidste
+0,5 t juridiske sider står stille — uden butik har de intet at lande i, og det er ejerens valg.
 
-**Udvidet samme dag:** alt er passive income **undtagen Command Center**, og Steamgears Autopilot-pluginnet
-regnes som passivt. KABINE's butiksdel er derfor lukket: butiksopsætning (6 t), leverandørvalg og prøver
-(4 t) og første annoncerunde (4 t) er taget ud af scope med `scope_change` (57,4 → 97,5 %, 19,5 af 20 t).
-De sidste 0,5 t juridiske sider står stille — uden butik har de intet at lande i, og om de skal skrives eller
-tages ud, er ejerens valg.
+### 2/12 — WooCommerce er fjernet fra repoet, og butikken skal fjernes fra sitet
+
+- **Beslutning (ejeren):** WooCommerce og hele butiksdelen skal væk — både fra det levende site og fra
+  dokumentationen. Butikken har svaret tomt udefra siden 29/11, og ejeren har afvist at vente på en
+  gendannelse.
+- **Repo, kode:** `includes/mcp-woo.php`, `includes/niche-shop.php` og `includes/gelato.php` er slettet sammen
+  med deres værktøjer, evner, indstillinger, menu-punkter, tests og shop-mu-plugins. Detaljerne står i
+  commit-beskeden.
+- **Repo, dokumentation:** 59 butiksrettede dokumenter i `docs/library/` er slettet med deres PDF'er, og
+  indekset er ryddet. WooCommerce-omtaler i de øvrige, aktuelle dokumenter er fjernet; daterede
+  historikfiler (daily-briefs, `projektstatus.md`, changelogs) står urørt, fordi de er målinger.
+- **Status:** `projektstatus.json` er **ikke** skrevet om. De historiske procenter og `blocked_by`-tekster
+  bliver stående, fordi de er den målte historik; butikkens projekter er ikke længere arbejde, der kan
+  fortsættes.
+- **Live:** sitet kan ikke ændres herfra — der er ingen MCP-credential i sandkassen. Ejeren skal fjerne
+  WooCommerce under *Plugins*, slette siderne Shop/Kurv/Kasse/Min konto og fjerne butikspunkterne fra menuen.
+- **Fælde:** AUTO-blokkene længere oppe genereres fortsat fra `projektstatus.json` og citerer derfor stadig
+  butikkens tal og næste handling. Det er statuskilden, ikke en ny beslutning; rettelsen hører i JSON-filen.
 
 ### 15/11 — øvelsen kører nu af sig selv, uden om MCP
 
@@ -308,7 +323,7 @@ kræver `$wpdb->next` sat, ellers måler den tom-tilstand. Dokument:
 - **Målt 10/11:** `guide_check.py` → **6 af 6 copyblokke består**, **18 unikke `/go/`-id'er, 0 døde**,
   0 valutaafvigelser, `unclassified()` tom. `dkk`-modulet i `projektstatus.json` går fra 5/5 til **6/6**
   (procenten bliver 100 %, fordi siden allerede var talt med som »copy« — nu er den også målbar).
-- **PDF:** `reports/steampunk-outfit-ideas-for-women.pdf` (5 sider) renderet igen og set efter; `####`
+- **PDF:** `reports/` (PDF udgår) (5 sider) renderet igen og set efter; `####`
   renderer ikke i husets renderer og blev rettet til `###`. `guide-vaern-daekning-2026-11-09.md` har fået
   et »Lukket 10/11«-afsnit, og dens PDF er renderet igen.
 - **Stadig ejerens:** at indsætte copyen i 699 (ingen skriveadgang), og Pinterest-appens client id.
@@ -964,7 +979,7 @@ statusser, ellers ser en papirkurv ud som et tomt svar.
   `/cart/` og `/checkout/` 200 med varer. Alt som anonym besøgende.
 - **Rollback står i dokumentet:** backup af `master.php` ligger i `uploads/w3tc-master-foer-minify-2026-11-08.php`
   (32 346 bytes, md5 `7e05b002…`), og de gamle USD-priser står i tabellen i
-  [library/w3tc-og-valuta-2026-11-08.md](../docs/library/w3tc-og-valuta-2026-11-08.md).
+  library/w3tc-og-valuta-2026-11-08.md.
 - **EUR kan stadig ikke vises:** der er ingen currency-switcher på sitet (0 aktive plugins med »currenc«).
   Det er en ejerhandling, ikke en agent-opgave.
 
@@ -1717,7 +1732,7 @@ deaktivering, aktivering, opdatering, admin-login, fatale fejl — med bruger, I
 `do_action('deactivated_plugin', …)`, og `/`, `/shop/`, en produkt-URL og `/wp-login.php` svarer
 stadig 200. Filen ligger også i repoet som `library/hjalpefiler/steamgears-site-events.php`.
 
-Dokument: [`library/hvorfor-butikken-faldt-2026-11-06.md`](library/hvorfor-butikken-faldt-2026-11-06.md).
+Dokument: `library/hvorfor-butikken-faldt-2026-11-06.md`.
 
 ### 6/11 — butikken var nede i 1 t 38 min (den vigtigste hændelse i dag)
 
@@ -1731,7 +1746,7 @@ URL'er). Årsagen er **ikke fastslået** — `recently_activated` giver sekundet
 `rank_math/sitemap/index`-filter, altså en kodeændring), butikken har 20 publicerede produkter mod 39 målt
 2/11, og indlæg 898 står som `test` med tre hub-links der lover “10 couple costumes”.
 
-Dokument: [`library/butik-nede-og-genoprettet-2026-11-06.md`](library/butik-nede-og-genoprettet-2026-11-06.md).
+Dokument: `library/butik-nede-og-genoprettet-2026-11-06.md`.
 
 To opsætningsrettelser blev lavet i samme pas, begge målt: `/shipping/` og `/returns/` står nu i footerens
 Support-kolonne (1 forekomst på `/`, `/shop/`, `/faq/`), og corset-guiden (1394) er kommet ind i hubbens

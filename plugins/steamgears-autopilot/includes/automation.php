@@ -323,7 +323,7 @@ class SGAP_Auto {
     /**
      * P32 (7.103.0): the best photo a page already has, for Instagram and Pinterest.
      * In order: the featured image, the social image the owner set in Rank Math, the first
-     * WooCommerce gallery image, the first media-library image in the text, and the first
+     * media-library image in the text, and the first
      * <img> in the text on the site's own domain. Nothing is generated or downloaded, and an
      * image on another server is skipped (it can vanish; Images → Rescue copies it home).
      * Measured 2/12 2026: 22 Pinterest posts on brygguiden.dk failed with "needs a photo"
@@ -341,13 +341,6 @@ class SGAP_Auto {
             $social = trim((string) get_post_meta($post_id, $key, true));
             if (self::own_image($social)) {
                 return $social;
-            }
-        }
-        $gallery = (string) get_post_meta($post_id, '_product_image_gallery', true);
-        foreach (array_filter(array_map('absint', explode(',', $gallery))) as $attachment) {
-            $src = self::attachment_url($attachment);
-            if ($src !== '') {
-                return $src;
             }
         }
         $post = get_post($post_id);
@@ -462,7 +455,7 @@ class SGAP_Auto {
             $ideas = SGAP_AI::json_call(
                 SGAP_AI::system() . ' You plan SEO content for the blog.',
                 "Suggest {$missing} new article or guide topics for " . SGAP_Site::intro() . " that people search for and the site does not cover yet. Write the topics in " . SGAP_Site::language() . ". "
-                . "Prefer seasonal or evergreen searches with buying intent" . (SGAP_Site::is_shop() ? " that can link to the shop" : "") . ". Existing titles:\n- " . implode("\n- ", $titles),
+                . "Prefer seasonal or evergreen searches with buying intent. Existing titles:\n- " . implode("\n- ", $titles),
                 $schema, 4000
             );
             if (is_wp_error($ideas)) {
@@ -663,7 +656,7 @@ class SGAP_Auto {
 
     public static function cron_advice(int $lag): string {
         if (SGAP_Scheduler::backend() === 'action-scheduler') {
-            return "Action Scheduler is {$lag} minutes behind, so posts are released late. Check WooCommerce → Status → Scheduled Actions; from a shell, `wp action-scheduler run --group=sgap` runs the queue now.";
+            return "Action Scheduler is {$lag} minutes behind, so posts are released late. Check the scheduled actions screen; from a shell, `wp action-scheduler run --group=sgap` runs the queue now.";
         }
         return "WP-Cron is {$lag} minutes behind, so posts are released late. Set up a free external cron that calls "
             . site_url('wp-cron.php') . ' every 5 minutes (e.g. cron-job.org or your host\'s cron), or add the feeds in Publer – its polling also keeps cron running.';

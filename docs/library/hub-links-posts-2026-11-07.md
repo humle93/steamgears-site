@@ -112,4 +112,4 @@ fulde sider i træk.
 - Roadmap-punktet: [`../roadmap.md`](../roadmap.md) → **S2.8**.
 - Status: [`../../projektstatus.json`](../../projektstatus.json) → `site` / `s2`.
 - Den ældre linkmåling: [`guide-links-live-2026-11-05.md`](guide-links-live-2026-11-05.md).
-- Værnet for linkplanen: [`../../tools/link_plan_check.py`](../../tools/link_plan_check.py).
+- Værnet for linkplanen: `tools/link_plan_check.py` (fjernet sammen med butiksdelen 2/12 2026).

@@ -6,7 +6,7 @@ Kør:
 
 Understøtter det Markdown-subset dokumenterne i docs/library bruger: h1–h3, afsnit,
 punktopstilling, tabeller, kodeblokke, citatblokke, horisontale linjer samt inline
-**fed**, `kode` og [link](url). Layoutet følger husstilen fra tools/seo_audit_report.py
+**fed**, `kode` og [link](url). Layoutet følger husstilen fra rapport-rendereren
 (navy/copper, A4, 18 mm margin).
 
 Fontvalg: DejaVu hvis den findes, ellers Helvetica med en ASCII-erstatning, så

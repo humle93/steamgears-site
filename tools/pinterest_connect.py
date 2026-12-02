@@ -230,10 +230,6 @@ def finish(value: str, redirect: str) -> int:
     print(json.dumps(result, ensure_ascii=False, indent=1))
     check = json.loads(wp(VERIFY_PHP))
     print(json.dumps(check, ensure_ascii=False, indent=1))
-    if check.get("token_source") == "woocommerce":
-        print("Bemaerk: kanalen bruger stadig Pinterest for WooCommerce-integrationens token "
-              "(token_source=woocommerce). Det nye token ligger klar i feltet, men bruges foerst naar "
-              "integrationen er afbrudt — eller naar dens eget token har boards:read.")
     return 0 if check.get("ok") else 1
 
 

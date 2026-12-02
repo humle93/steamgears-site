@@ -49,16 +49,13 @@ class SGAP_Coach {
     /* ---------------- what the site is ---------------- */
 
     /**
-     * The site's own facts. Every read is guarded, because an install without WooCommerce or
-     * without a published product must still get a brief instead of a fatal.
-     * @return array{products:int,product_drafts:int,posts:int,currency:string,newest_days:int|null,pending_drafts:int}
+     * The site's own facts. Every read is guarded, so an install without a
+     * published post must still get a brief instead of a fatal.
+     * @return array{posts:int,newest_days:int|null,pending_drafts:int}
      */
     public static function facts(): array {
         $facts = [
-            'products' => self::count_type('product', 'publish'),
-            'product_drafts' => self::count_type('product', 'draft'),
             'posts' => self::count_type('post', 'publish'),
-            'currency' => function_exists('get_woocommerce_currency') ? strtoupper((string) get_woocommerce_currency()) : '',
             'newest_days' => self::newest_days(),
             'pending_drafts' => self::pending_drafts()
         ];
@@ -84,7 +81,7 @@ class SGAP_Coach {
         if (!function_exists('get_posts') || !function_exists('post_type_exists')) {
             return null;
         }
-        $types = array_values(array_filter(['post', 'product'], 'post_type_exists'));
+        $types = array_values(array_filter(['post'], 'post_type_exists'));
         if ($types === []) {
             return null;
         }
@@ -328,8 +325,7 @@ class SGAP_Coach {
 
         $lines = ['WHAT THIS SITE HAS MEASURED (' . wp_date('j M Y') . ', last ' . $outcomes['window_days'] . ' days)'];
         $site = [];
-        if ((int) ($facts['products'] ?? 0) > 0) $site[] = (int) $facts['products'] . ' published products';
-        if ((int) ($facts['product_drafts'] ?? 0) > 0) $site[] = (int) $facts['product_drafts'] . ' product drafts';
+
         if ((int) ($facts['posts'] ?? 0) > 0) $site[] = (int) $facts['posts'] . ' published posts';
         if ($currency !== '') $site[] = 'currency ' . $currency;
         if (is_int($facts['newest_days'] ?? null)) $site[] = 'newest page ' . (int) $facts['newest_days'] . ' day(s) old';

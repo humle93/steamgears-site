@@ -64,7 +64,7 @@ push har aldrig ændret en fil på sitet. Det er ikke en mangel — det er sikke
 | Publicere den | Ja, samme vej — men først efter preflight (§4) | samme |
 | Skifte plugin-mappen | **Nej**, kun WordPress selv | [`live-7-64-9-2026-11-08.md`](live-7-64-9-2026-11-08.md) |
 | Lægge en mu-plugin-fil ind | Ja, via `novamira/execute-php` — med fil-backup først | [`robots-filter-2026-11-08.md`](robots-filter-2026-11-08.md) |
-| Rydde W3TC- og Rank Math-cache | Ja, samme vej | [`w3tc-og-valuta-2026-11-08.md`](w3tc-og-valuta-2026-11-08.md) |
+| Rydde W3TC- og Rank Math-cache | Ja, samme vej | `w3tc-og-valuta-2026-11-08.md` |
 | Bestemme CVR, valuta, betaling, fragt | **Nej** — det er ejerens tal og aftaler | `docs/roadmap.md` §4c |
 
 ---
@@ -538,7 +538,7 @@ FØR / EFTER
 - [`robots-og-nedbrud-2026-11-07.md`](robots-og-nedbrud-2026-11-07.md) — parse-fejlen, cachen og de tre genopretninger
 - [`genaktivering-og-oprydning-2026-11-07.md`](genaktivering-og-oprydning-2026-11-07.md) — 500 vs. 200 og cache-fælden
 - [`tre-saeson-guides-2026-11-08.md`](tre-saeson-guides-2026-11-08.md) — sitemap-filcachen og guide-publiceringen
-- [`w3tc-og-valuta-2026-11-08.md`](w3tc-og-valuta-2026-11-08.md) — cache/minify og DKK-omlægningen
+- `w3tc-og-valuta-2026-11-08.md` — cache/minify og DKK-omlægningen
 - [`rollback-til-7-64-6-2026-11-08.md`](rollback-til-7-64-6-2026-11-08.md) — rollback fra git-historikken
 - [`payload-loft-beslutning-2026-11-07.md`](payload-loft-beslutning-2026-11-07.md) — lofterne pr. skabelon
-- [`s15-produktlink-daekning-2026-11-08.md`](s15-produktlink-daekning-2026-11-08.md) — hvorfor et 302 ikke er nok
+- `s15-produktlink-daekning-2026-11-08.md` — hvorfor et 302 ikke er nok

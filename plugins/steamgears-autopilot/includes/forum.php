@@ -335,30 +335,7 @@ class SGAP_Forum {
             return $content;
         }
         $id = (int) get_the_ID();
-        return self::thread_box($id) . $content . self::product_tips($id);
-    }
-
-    /**
-     * Three product short links. A visitor from Reddit should be one click from something
-     * buyable; `/go/<id>/` also counts the click, so the thread's value is measurable.
-     */
-    public static function product_tips(int $id): string {
-        if (!function_exists('wc_get_products')) {
-            return '';
-        }
-        $products = wc_get_products(['limit' => 3, 'status' => 'publish', 'orderby' => 'date', 'order' => 'DESC']);
-        if (!is_array($products) || $products === []) {
-            return '';
-        }
-        $out = '<div class="sgf-card sgf-tips"><h3>If the thread made you curious</h3><ul>';
-        foreach ($products as $product) {
-            if (!is_object($product) || !method_exists($product, 'get_id')) {
-                continue;
-            }
-            $out .= '<li><a rel="nofollow" href="' . esc_url(home_url('/go/' . (int) $product->get_id() . '/')) . '">'
-                . esc_html(method_exists($product, 'get_name') ? (string) $product->get_name() : 'Product') . '</a></li>';
-        }
-        return $out . '</ul><p class="sgf-meta">Links are tracked; the price and the product page are the shop\'s.</p></div>';
+        return self::thread_box($id) . $content;
     }
 
     /** Threads need replies even when the theme has comments switched off elsewhere. */

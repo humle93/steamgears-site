@@ -3,10 +3,9 @@
  * Scheduling adapter — Action Scheduler when the site already has it, WP-Cron when it does not.
  *
  * Why an adapter instead of a dependency: Action Scheduler is GPL-3.0 and designed to be
- * bundled, but WooCommerce already ships it on every site that runs the shop. A second copy
- * inside our zip would be dead weight that has to be re-synced with every Woo release, and
- * the library's own version handling would load the newest copy anyway. So this class asks
- * the site what it has:
+ * bundled, but a second copy inside our zip would be dead weight that has to be re-synced
+ * with every release, and the library's own version handling would load the newest copy
+ * anyway. So this class asks the site what it has:
  *
  *   function_exists('as_schedule_recurring_action')  → Action Scheduler, group `sgap`
  *   otherwise                                        → wp_schedule_event() / WP-Cron
@@ -196,9 +195,8 @@ class SGAP_Scheduler {
             'backend' => self::backend(),
             'action_scheduler' => self::available(),
             'as_version' => defined('ACTION_SCHEDULER_VERSION') ? (string) ACTION_SCHEDULER_VERSION : '',
-            'woocommerce' => class_exists('WooCommerce'),
             'note' => self::available()
-                ? 'Jobs kører på Action Scheduler, som WooCommerce leverer; WP-Cron er kun triggeren.'
+                ? 'Jobs kører på Action Scheduler; WP-Cron er kun triggeren.'
                 : 'Action Scheduler er ikke indlæst; jobs kører på WP-Cron og arver dets pålidelighed.',
         ];
     }

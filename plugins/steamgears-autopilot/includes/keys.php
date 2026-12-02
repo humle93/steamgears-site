@@ -3,7 +3,7 @@
  * The one place keys are pasted.
  *
  * Every secret the plugin uses — the MWAPI key, Publer, SerpApi, Bluesky,
- * Mastodon, Telegram, the merchant feed and the MCP token — lives on this single screen, one
+ * Mastodon, Telegram and the MCP token — lives on this single screen, one
  * card per service. Nothing else in the plugin renders a key field, so the owner never has to
  * guess which tab a credential was on.
  *
@@ -147,17 +147,6 @@ class SGAP_Keys {
             'body' => 'A bot that sends queue notices and failure alerts to your chat.',
             'links' => [['@BotFather', 'https://t.me/BotFather']],
             'hint' => 'Message @BotFather, /newbot, and paste the token it prints.',
-            'optional' => true
-        ],
-        'feed' => [
-            'title' => 'Product feed',
-            'icon' => 'rss',
-            'keys' => ['merchant_feed_secret'],
-            'owner' => 'You — a password you invent. No service is involved and nobody else holds it.',
-            'why' => 'Keeps the product feed closed: Google and price comparison sites get the products, everyone else gets nothing.',
-            'body' => 'A password you make up yourself. The merchant feed stays closed until it is in the URL, so Google and price comparison sites get the products and nobody else does.',
-            'links' => [],
-            'hint' => 'Any long random text. The feed address is shown under Shop & feeds.',
             'optional' => true
         ],
         'mcp' => [

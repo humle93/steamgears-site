@@ -1,6 +1,6 @@
 <?php
 /**
- * Tidies the Steamgears side menu: one fixed order, five short groups, the rarely used pages
+ * Tidies the Steamgears side menu: one fixed order, four short groups, the rarely used pages
  * folded behind "More", and plain names that say what a page is for. Pages and capabilities
  * are untouched — this only reorders and relabels what the other classes already registered,
  * so a page that is not listed here still shows up (at the end of "More").
@@ -17,7 +17,6 @@ class SGAP_Menu {
         '' => ['steamgears-autopilot' => 'Overview', 'sgap-setup' => ''],
         'Create' => ['sgap-chat' => 'AI Chat', 'sgap-cirla' => 'Cirla', 'sgap-studio' => 'Content Studio', 'sgap-ai' => 'Drafts to approve'],
         'Publish' => ['sgap-campaigns' => 'Campaigns', 'sgap-queue' => 'Publishing queue', 'sgap-evergreen' => 'Evergreen', 'sgap-fullauto' => 'Full Auto', 'sgap-forum' => 'Forum & Reddit'],
-        'Shop' => ['sgap-niche' => 'Niche shop', 'sgap-merchant' => 'Shop & feeds', 'sgap-gelato' => 'Gelato print orders', 'sgap-etsy' => 'Etsy'],
         'Results & health' => ['sgap-reports' => 'Reports', 'sgap-log' => 'Publishing history', 'sgap-diagnostics' => 'Troubleshooting'],
         'Configure' => ['sgap-settings' => 'Settings & keys']
     ];

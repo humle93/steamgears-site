@@ -41,7 +41,6 @@ find plugins -name '*.php' -print0 | xargs -0 -n1 php -l
 
 # 5. Plugin-tests
 php plugins/tests/smoke.php
-php plugins/tests/gelato-order.php
 bash plugins/tests/integration.sh        # kræver WP + MySQL, kun CI
 
 # 6. Release-kontrol

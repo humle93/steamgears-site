@@ -55,11 +55,11 @@ $GLOBALS['cron'] = [];
 delete_option('sgap_agent_lessons');
 
 // ---- 1) the site's facts ---------------------------------------------------
-$GLOBALS['filters']['sgap_agent_facts'] = fn($facts) => ['products' => 20, 'currency' => 'DKK'];
+$GLOBALS['filters']['sgap_agent_facts'] = fn($facts) => ['posts' => 20];
 $GLOBALS['rows'] = [];
 $wpdb->next = ['wp_sgap_ai_drafts', '9'];
 $facts = SGAP_Coach::facts();
-check('coach: a filter can supply the catalogue facts without blanking the shape', $facts['products'] === 20 && $facts['currency'] === 'DKK' && array_key_exists('posts', $facts) && array_key_exists('newest_days', $facts));
+check('coach: a filter can supply the site facts without blanking the shape', $facts['posts'] === 20 && array_key_exists('posts', $facts) && array_key_exists('newest_days', $facts));
 check('coach: the draft backlog is counted from the table', $facts['pending_drafts'] === 9);
 unset($GLOBALS['filters']['sgap_agent_facts']);
 
@@ -227,7 +227,7 @@ unset($GLOBALS['filters']['sgap_agent_brief']);
 sgap_coach_learn_db([sgap_coach_row('facebook', 'angle_a', 1, 30, 1, 200.0, '2026-10-29 12:00:00')]);
 SGAP_Coach::learn();
 $ability = SGAP_Abilities::agent_brief(['days' => 7]);
-check('coach: the ability answers with the window, the facts and the lessons', $ability['window_days'] === 7 && isset($ability['facts']['products']) && is_array($ability['lessons']) && is_string($ability['brief']));
+check('coach: the ability answers with the window, the facts and the lessons', $ability['window_days'] === 7 && isset($ability['facts']['posts']) && is_array($ability['lessons']) && is_string($ability['brief']));
 check('coach: the ability is registered as read-only and not destructive', (function () {
     SGAP_Abilities::register();
     $reg = $GLOBALS['abilities']['steamgears-autopilot/agent-brief'] ?? [];

@@ -54,12 +54,12 @@ men repoet er privat, så den anonyme hentning svarer 404 — opdatering sker vi
 | --- | --- | --- |
 | `projektstatus.yml` | dagligt | selftest → check → update → efterkontrol |
 | `natlig-push.yml` | 02 dansk tid | status + brief, commit alt, push til `main`, kør alle værn |
-| `plugin-ci.yml` | push/PR | lint, smoke, Gelato-order, zip-paritet, WP+MySQL-integration |
+| `plugin-ci.yml` | push/PR | lint, smoke, zip-paritet, WP+MySQL-integration |
 | `commit-vaern.yml` | push | `commit_check.py --range` |
 | `backup-doelse.yml` | 1. i måneden | DB-øvelse + frist-måling |
 | `novamira-keepalive.yml` | dagligt 03 | fornyer MCP-token, måler live-tilstand |
-| `niche-scan.yml` | dagligt 02:30 | Pinterest Trends mod kataloget |
-| `seo_audit.yml` | ugentligt | måler butikken, kører `seo_agent.py` |
+
+| `seo_audit.yml` | ugentligt | kører `seo_agent.py` og committer planen |
 | `docs-pdf.yml`, `release.yml`, `cron-tick.yml`, `rebrand-apply.yml`, `promote-vaern.yml`, `backup-doelse-bevis.yml` | øvrige | PDF, release, cron, rebrand, promovering, bevis |
 
 ## 6. Måling af det levende site (uden for repoet)
@@ -68,7 +68,6 @@ men repoet er privat, så den anonyme hentning svarer 404 — opdatering sker vi
 curl -sS 'https://steamgears.eu/wp-json/wc/store/v1/products?per_page=1' | head -c 200
 python3 tools/waf_check.sh          # neutral UA skal give 200
 python3 tools/live_state.py         # kræver CI-token
-python3 tools/guide_check.py        # copy, /go/-links, valuta
 ```
 
 MCP-fladerne (AI Engine `/wp-json/mcp/v1/http`, Novamira `/wp-json/mcp/novamira-oauth`) kræver et

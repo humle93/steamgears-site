@@ -14,15 +14,15 @@ itself reads its updates from the same repository (`plugins/steamgears-autopilot
 The whole social autopilot runs inside WordPress (Command Center is retired):
 
 1. **Write** – once a day the AI model you picked on OpenRouter writes one post per
-   channel for 1–2 of the site's posts/products that have not been promoted in
+   channel for 1–2 of the site's posts that have not been promoted in
    the last `repost_cooldown_days`.
 2. **Approve** – posts wait under *Steamgears → AI Drafts* (Approve / Reject), or go
    straight to the queue when **Full auto** is on.
 3. **Publish** – every 15 minutes due posts follow the selected method in *Settings → Publishing*:
-   - **Direct** sends Facebook, Instagram, Pinterest, Bluesky, Mastodon and Telegram posts from WordPress without Publer. Add each platform's account ID, token and required publishing permissions under *Settings → Publishing* and *Settings → Keys*. Pinterest also needs its destination board ID; after adding a separate Pinterest token select *Steamgears token* under *Pinterest connection to use* so it takes precedence over the WooCommerce integration; Instagram needs a publicly accessible JPEG and a professional account. Saving account details does not verify platform permissions. LinkedIn, X, Threads and Google Business are not available in direct mode: their posts remain queued.
+   - **Direct** sends Facebook, Instagram, Pinterest, Bluesky, Mastodon and Telegram posts from WordPress without Publer. Add each platform's account ID, token and required publishing permissions under *Settings → Publishing* and *Settings → Keys*. Pinterest also needs its destination board ID; Instagram needs a publicly accessible JPEG and a professional account. Saving account details does not verify platform permissions. LinkedIn, X, Threads and Google Business are not available in direct mode: their posts remain queued.
    - **RSS** and **Publer API** keep the existing Publer workflows. Before switching, stop the corresponding Publer automations to avoid posting twice. Existing feed entries and previously submitted Publer jobs remain separate.
    - In direct mode, posts wait without spending attempts while their account is not configured. A lost response or server error can mean a post was already published, so the queue stops that post for review instead of sending it again automatically. Check the platform before retrying.
-4. **Measure** – every post links via `/go/<id>/`, so clicks (and WooCommerce
+4. **Measure** – every post links via `/go/<id>/`, so clicks
    orders) are counted per channel.
 
 Install: Plugins → Add New → Upload → `../steamgears-autopilot-v7.102.3.zip` → Activate. On an existing
@@ -61,10 +61,10 @@ in *Settings → General*).
 ## Keys in one place (7.47)
 
 Every credential the plugin uses sits on **one** screen, *Settings → Keys*, one card per service:
-the OpenRouter key, Publer, SerpApi, Bluesky, Mastodon, Telegram, the product-feed secret
+the OpenRouter key, Publer, SerpApi, Bluesky, Mastodon, Telegram
 and the MCP token. Each card says what the key is for, where to get it (a link to the service or to
 your own Mastodon instance), whether it is saved, and whether the last test passed. Nothing else in
-the plugin renders a key field: the AI, Publishing, Shop and MCP tabs carry settings only, and the
+the plugin renders a key field: the AI, Publishing and MCP tabs carry settings only, and the
 settings page strips any secret that is listed outside the Keys tab, so a key added to the wrong tab
 later still appears in exactly one place.
 
@@ -134,8 +134,8 @@ tool, `set-ai-profile`, so the assistant can switch when it is asked to:
 | Profile | Who it is | Tools |
 |---|---|---|
 | **Autopilot assistant** (default) | The social autopilot's own assistant | Reads everything; the site-changing tools are withheld |
-| **Site administration** | WordPress and WooCommerce administrator | Every tool the site has — and **access all**: AI Engine's Dynamic REST + Abilities are switched on the moment the profile is chosen, so the whole REST surface is reachable after the MCP client reconnects |
-| **WordPress SEO expert** | Technical and on-page SEO | Everything read-only, plus content, SEO fields, products and media; plugin and settings work is refused |
+| **Site administration** | WordPress administrator | Every tool the site has — and **access all**: AI Engine's Dynamic REST + Abilities are switched on the moment the profile is chosen, so the whole REST surface is reachable after the MCP client reconnects |
+| **WordPress SEO expert** | Technical and on-page SEO | Everything read-only, plus content, SEO fields and media; plugin and settings work is refused |
 
 `enable-full-access` itself stays out of the chat in every profile: the profile is the switch, so the assistant
 cannot quietly change its own access level. Switching away from *Site administration* leaves full REST access as
@@ -162,9 +162,8 @@ Every writer used to start from the same fixed prompt and one page's snapshot. A
   measurement that could not be read is left out, and the brief says so.
 
 The repo's weekly SEO agent gets the same idea from the other side: `tools/agent_brief.py` measures the live
-catalogue (products, currency, price range, categories, posts, pages, newest post) and writes
-`docs/agent-brief.md`, which `seo_agent.py` reads as its own source. That is why the plan no longer describes
-39 products in USD.
+site (posts, pages and newest post) and writes
+`docs/agent-brief.md`, which `seo_agent.py` reads as its own source.
 
 ## AI editor (7.83, 7.86)
 
@@ -182,7 +181,7 @@ campaign drafts are left out. The self-check names how many are still without an
 ## Campaign agent (7.68)
 
 The autopilot promotes whatever is next in line. The campaign agent starts from something you chose: a
-published post, page or product, and a written goal — *"sell the brass goggles to cosplayers before
+published post or page, and a written goal — *"sell the brass goggles to cosplayers before
 Halloween"*. It writes one post per configured channel for that page, runs each one through the channel
 pre-flight and the quality gate, and saves them **as drafts under AI Drafts**. That is the whole of it:
 
@@ -244,7 +243,7 @@ all admin-only, none of them deleting anything:
 | `steamgears-autopilot/check-keys` | Test the Publer and AI keys (see below) |
 | `steamgears-autopilot/check-publer` | Workspaces, accounts, channels without an account |
 | `steamgears-autopilot/list-evergreen` | Evergreen pages with budget, expiry, last share and whether they are ready — read-only |
-| `steamgears-autopilot/mark-evergreen` | Mark or unmark a post/product, with an optional budget and expiry date |
+| `steamgears-autopilot/mark-evergreen` | Mark or unmark a post, with an optional budget and expiry date |
 | `steamgears-autopilot/recycle-evergreen` | Write and queue the next variation for the due pages now |
 | `steamgears-autopilot/meta-audit` | Title and meta-description audit on published posts: missing, too long, too short — read-only |
 | `steamgears-autopilot/optimize-site-seo` | Whole-site SEO/AEO/GEO scan in one pass; `fix=true` also writes the missing meta |
@@ -254,7 +253,7 @@ Example: "Write today's posts and show them to me" → `generate`, then
 
 ## General WordPress tools (from v7.26)
 
-Twenty-six more abilities in the `steamgears-tools` category, so the site can be
+The abilities in the `steamgears-tools` category let the site be
 run end to end from an MCP client instead of a browser tab. All administrator-only.
 
 | Tool | What it does |
@@ -270,16 +269,13 @@ run end to end from an MCP client instead of a browser tab. All administrator-on
 | `steamgears-tools/flush-caches` | Object cache, Rank Math sitemap cache, LiteSpeed/WP Rocket/W3TC/Autoptimize |
 | `steamgears-tools/list-cron` | Scheduled events with next run and recurrence |
 | `steamgears-tools/run-cron` | Run one scheduled hook now |
-| `steamgears-tools/list-posts` | Any post type with status, date, URL, and price/stock for products |
-| `steamgears-tools/get-post` | One post with content, SEO meta and product fields |
-| `steamgears-tools/create-post` | Create a post, page or product (draft by default) with SEO meta |
+| `steamgears-tools/list-posts` | Any post type with status, date and URL |
+| `steamgears-tools/get-post` | One post with content and SEO meta |
+| `steamgears-tools/create-post` | Create a post or page (draft by default) with SEO meta |
 | `steamgears-tools/update-post` | Change content, status, slug, SEO meta or featured image |
 | `steamgears-tools/trash-post` | Move to trash; permanent deletion only for something already trashed |
 | `steamgears-tools/list-media` | Media library with id, MIME, URL, alt text |
 | `steamgears-tools/upload-media` | Upload from a URL or base64, set alt text and featured image |
-| `steamgears-tools/list-products` | WooCommerce products with price and stock |
-| `steamgears-tools/get-product` | One product with SEO, categories, gallery |
-| `steamgears-tools/update-product` | Price, sale price, stock, name, description, status |
 | `steamgears-tools/indexnow-submit` | Ping IndexNow with up to 100 URLs |
 | `steamgears-tools/indexnow-status` | The key file URL, whether it currently serves the key, and Rank Math's log tail |
 | `steamgears-tools/sitemap-audit` | Reads `sitemap_index.xml`, follows every child sitemap, counts URLs, checks one URL |
@@ -289,7 +285,7 @@ run end to end from an MCP client instead of a browser tab. All administrator-on
 | `steamgears-tools/mcp-refresh` | Renew the MCP access token now, verify it with `initialize` + `tools/list` and store the rotated refresh token |
 
 The last two are the point: `list-abilities` shows what exists — WordPress core,
-WooCommerce, Rank Math, AI Engine, this plugin — and `call-ability` runs it. New
+Rank Math, AI Engine, this plugin — and `call-ability` runs it. New
 plugins that register abilities become reachable without another code change.
 
 ### MCP access that renews itself (7.44)
@@ -311,36 +307,6 @@ access no longer depends on repository secrets or on a loop running in a sandbox
 Approval is still one owner click: `python3 tools/mcp_oauth.py --start` prints the link, `--finish '<code>'`
 saves the pair outside the repo, and the two values are pasted under *Settings → MCP access*.
 
-### Shop tools that cannot underprice themselves (7.45; Printful removed 7.88)
-
-The WooCommerce side is no longer a second plugin. Five tools live in the same `steamgears-tools`
-category as everything else, so the site's MCP server exposes them without another credential:
-
-| Tool | What it does |
-| --- | --- |
-| `woo-catalog` | Products with price, cost, **where that cost came from**, the margin, and the lowest price your setting allows |
-| `woo-propose` | Builds a proposal (title, description, price) and queues it — the shop is not touched |
-| `woo-queue` | The proposals waiting for approval, with before and after |
-| `woo-apply` | Writes one proposal; dry run unless `confirm` is true |
-| `woo-discard` | Drops a proposal without touching the product |
-
-A cost is **never invented**. It is the product's own `_sgap_cost` field — the real cost, which for
-this shop is the **Gelato** price (Gelato is the print route, connected through the official *Gelato
-Integration for WooCommerce* plugin, not through this one). A note in `_sgap_cost_source` (e.g.
-*Gelato price 15/11*) is shown next to the number. Without a cost the call is refused and says how
-to fix it. The floor is `floor(cost × (1 + margin)) + 0.95`, raised by one when that would land
-*under* the margin, and it is recomputed at apply time — so a cost that rose while a proposal was
-waiting raises the price instead of quietly breaking the promise. The tools do not write the copy
-themselves: the MCP client is an assistant already, and *Content Studio* writes product texts for
-the owner — so `woo-propose` takes the text you send and carries the rest over unchanged.
-
-Until 7.88 a sixth tool, `woo-cost-import`, filled the cost field from Printful's sync variants.
-Printful (like Printify) is no longer used, so the tool, the Printful key card, its key test and
-the saved Printful token and store id are gone; the upgrade deletes the two settings.
-
-*Settings → Shop & feeds* holds the product-feed secret and the minimum margin (45 % by default: a
-cost of 100 refuses anything under 145.95).
-
 ### IndexNow key
 
 `indexnow-submit` serves its own key rather than borrowing Rank Math's (that key
@@ -355,9 +321,8 @@ so the failure is visible instead of silent. A 202 from the API only means
 Queue page with Re-queue / Delete, *Approve & Queue* / *Approve only* / *Reject*
 on drafts, Campaigns (learning matrix, winners and losers), Reports (30-day ROI and
 ROAS against the budget, attributed orders), **Evergreen** (mark a page, see its
-budget and next share, recycle now), Etsy orders and profit, Full Auto (suppressed
-combinations, reposts) and an XML product feed for Google Merchant Center and
-Pinterest Catalogs (*Google Feed*, needs a feed secret and WooCommerce).
+budget and next share, recycle now), Etsy orders and profit, and Full Auto (suppressed
+combinations, reposts).
 
 ## Whole-site SEO, GEO and AEO (7.19)
 
@@ -365,12 +330,12 @@ Pinterest Catalogs (*Google Feed*, needs a feed secret and WooCommerce).
 
 | Button | What it does | Cost |
 |---|---|---|
-| **Scan the whole site** | Scores every published post, page and product in one pass against 20 rules, plus four whole-domain checks (llms.txt, sitemap, robots.txt, product feed) | Free — database and HTTP only |
+| **Scan the whole site** | Scores every published post and page in one pass against 20 rules, plus three whole-domain checks (llms.txt, sitemap, robots.txt) | Free — database and HTTP only |
 | **Scan and fix meta** | Runs the same scan, then writes Rank Math/Yoast title, description and focus keyword for the weakest URLs | One AI call per page, default 8 per round |
 
 Rules by group:
 
-- **SEO** — title and meta length, missing meta, focus keyword, keyword in title, one H1, enough text for the type (post 500 / page 400 / product 120 words), internal links, image alt text, featured image, slug, duplicate title and duplicate description across the site.
+- **SEO** — title and meta length, missing meta, focus keyword, keyword in title, one H1, enough text for the type (post 500 / page 400 words), internal links, image alt text, featured image, slug, duplicate title and duplicate description across the site.
 - **AEO** (answer engines) — question-shaped H2/H3, an FAQ block with `FAQPage` schema, a direct answer in the first paragraph, lists or tables.
 - **GEO** (generative engines) — the brand named in the opening, quotable numbers, structured data, outbound citations, freshness.
 
@@ -390,284 +355,6 @@ to paste a token to fix a missing file. Since
 its own line. Saving a new access token forgets the old verdict, and the next successful call clears
 it. Before 7.64.4 the one channel the screen called ready answered 401 on every call.
 
-**7.64.6** adds two things. The token is read from **Pinterest for WooCommerce** when that
-integration is connected — through its own `get_access_token()`, because the value stored in
-`pinterest_for_woocommerce_data` is encrypted and answers 401 as-is; the integration also renews
-it, so it is preferred over a pasted token. And a **scope** answer is no longer reported as a
-dead token: Pinterest's *insufficient permissions … Missing: ['boards:read']* is recorded as
-`sgap_pinterest_scope` and shown as `needs_scope` with the missing scope named.
-
-**7.64.7** closes the three holes that came with the token change. A 401 on the integration's token is
-**never renewed with this plugin's own app credentials** — those would rotate a token that is not the one
-being sent — and a scope answer is not retried at all. A refusal is stamped with the credential it is
-about (source plus an 8-character sha256 prefix, never the token), so an integration that rotates its
-token does not inherit last week's `refused`. And a scope verdict belongs to **the endpoint that was
-denied**: `/user_account` answering 200 proves the token, not that `/pins` may be read, so only a
-successful `/pins` clears the `boards:read` verdict.
-
-## Pre-flight per channel (7.20)
-
-Every post is checked against the destination network's own limits **before** anything is sent to
-Publer (`includes/preflight.php`, `SGAP_Preflight`). Publer's rejection arrives as a vague error after a
-failed upload and also spends one of the three attempts; this check runs on the site, first, and costs
-nothing.
-
-| Channel | Refused | Repaired automatically |
-|---|---|---|
-| Instagram | no photo; PNG/WebP/GIF instead of JPEG; width under 320 px; photo outside 4:5–1.91:1 | caption over 2 200 characters |
-| Pinterest | no photo; no board set in Settings | title over 100, description over 500 |
-| Threads | — | caption over 500 (the tracking link is counted in), more than one hashtag |
-| Facebook / LinkedIn | — | caption over 63 206 / 3 000 |
-| X | — | 280 characters, with any link counted as 23 |
-| Bluesky / Mastodon / Telegram / Google | — | caption over 300 / 500 / 1 024 / 1 500 including the link |
-
-Two safety valves. The checker never downloads the photo, so type and size are only judged when the image
-is in the media library (mime type and dimensions come from the attachment metadata) or the file extension
-is known — an image it cannot inspect is never blocked on a guess. And queueing a post reports the same
-problems as **warnings** in the API response (`warnings`), because a photo can still arrive later: the
-featured image, or the AI photo `SGAP_RSS` adds at release. The refusal happens at publish time, which is
-the moment before Publer.
-
-The ability `steamgears-autopilot/check-post` runs the same rules without queueing anything and returns
-`problems`, `repairs` and the text that would actually be sent.
-
-## Blackout calendar (7.21)
-
-Settings → *Schedule & limits* → **Blackout days** takes one range per line:
-
-```
-2026-12-24..2026-12-26 Christmas
-2026-12-31 New Year's Eve
-```
-
-Nothing is released on those days, and a post that is already queued inside a range is **moved to the
-next free day at the same time of day** — not dropped, and not saved up so the whole backlog lands at once
-when the range ends. The move runs from the publish tick every 15 minutes, so a range you add this morning
-is honoured before the next post goes out, and a post that was shifted is not shifted again on the next
-tick. The Queue page explains why nothing is going out, and the range label is carried into the message.
-
-Two details worth knowing. Only queued posts move: `published` and in-flight `sending` rows are never
-touched, so a blackout cannot rewrite history. And the calendar is a day filter, not a pause: the daily cap,
-quiet hours and the pre-flight checks still apply on the free day the post lands on. A post placed more
-than 60 days ahead of everything blocked is placed anyway, so a badly typed never-ending range cannot keep
-a post out of the queue forever.
-
-## Quality gate before queueing (7.22)
-
-Every post enters the queue through one function, so the gate sits there: a post that a person would have
-stopped gets stopped while it is still a draft, not after Instagram has it. Settings → *Publishing* →
-**Quality gate** and **Banned words**.
-
-It checks four things:
-
-- **Banned words.** Your own list, one per line or comma-separated. Whole words only, so `sale` does not fire
-  on `wholesale` — but a hashtag counts, because `#sale` is the same word in a different dress.
-- **Dead links.** Internal links are resolved against WordPress itself, so a link to a slug that no longer
-  exists, or to a post that is still a draft, is caught before it ships. Archives, feeds, search and the front
-  page are recognised and left alone. External hosts are **not** fetched — see the limitation below.
-- **Missing alt text.** A featured image with an empty *Alternative text* field is reported, so screen readers
-  and image search are not left with nothing.
-- **Near-duplicate captions.** The caption is compared with the last 40 posts on the same channel; 85 % word
-  overlap or more is the same caption in other words, and the message names the post it repeats.
-
-Three modes: **Block** (default) refuses the post and says why, **Warn** queues it and reports the problems,
-**Off** does not look. A refusal is not a dead end: pass `force`, or press *queue anyway* where the plugin
-shows the refusal, and the post is queued with its findings returned as warnings — a deliberate repost is
-your call, not the plugin's. Captions shorter than eight words are never called duplicates: "New drop" and
-"New drop!" are similar without being a repeat worth blocking.
-
-**The limitation, stated plainly:** external links are not probed. A HEAD request per link would put an
-outbound HTTP dependency in the queueing path — slow, rate-limited and wrong the one time the far site is
-briefly down. So the gate catches what it can prove without the network: placeholders (`example.com`),
-links with no domain, `http` instead of `https`, and internal addresses that do not resolve. A Pinterest pin
-that 404s is still only found by opening it.
-
-## Duplicate guard across systems (7.40.1)
-
-The queue has more than one writer: the AI generator, the Studio, the REST API, an MCP client and
-Command Center can all add a post, and two of them can hand over the same one. Command Center syncs
-every 30 minutes, so a dashboard that retries a hand-over would post twice.
-
-`includes/duplicate.php` (`SGAP_Duplicate`) keys on the fingerprint the database already indexes —
-`channel|destination_url|title`, sha256 — and refuses the second one with **409** and a message that
-names the row it collided with:
-
-> Already queued as #412 (queued, 2026-11-08 10:00). The same channel, destination and title went in
-> in the last 30 days — change the title, or delete the old row if this repeat is deliberate.
-
-- **Still queued always blocks**, however old the row is: it is about to go out.
-- **A published post blocks for `dupe_days`** (Settings → Publishing, default **30**, `0` = the whole
-  history), so an evergreen campaign can legitimately repeat a title next quarter.
-- **Failed rows never block** — a post that gave up is the owner's to retry.
-- `/snapshot` carries `fingerprint` on every queue row, so an outside dashboard can recognise its own
-  hand-over instead of learning from a 409.
-
-## Evergreen recycling (7.41)
-
-Some pages keep earning long after their first post: a fitting guide, the goggles everyone searches for,
-the corset explainer. Mark one as **evergreen** — in the editor sidebar, on the **Evergreen** page, or with
-the `mark-evergreen` ability — and the plugin brings it back on a schedule with a **freshly written
-caption**, not the same one again.
-
-- **Settings → Evergreen** holds the four numbers: the switch, the days between two shares (default 60),
-the default share budget per page (default 3) and how many pages may be recycled per day (default 1).
-- A page can override the budget and set an **expiry date** in the editor; `0` shares and an empty date mean
-"use the setting" and "never expires".
-- Each share rotates to the next channel (and the next angle) and goes through the normal queue, so the
-  quality gate, pre-flight, blackout calendar and duplicate guard all apply. A share is counted when the
-  post reaches the queue; a page with a post still queued is skipped, not doubled.
-- The variation prompt gets the page, the channel, the angle and the last captions for that page, and is
-  told what not to repeat. The `sgap_evergreen_variation` filter replaces the AI call with a human editor or
-  another model.
-- An expired page or one that has used its budget stays marked but stops; the Evergreen page says which
-  of the two it is, in words.
-
-The daily cron runs the recycler after the normal generator (20 minutes past the hour), and the **Evergreen**
-page has a *Recycle now* button plus `recycle-evergreen` for an MCP client. Nothing is published by the
-recycler itself: it only queues, exactly like the AI writer.
-
-## Post meta audit (7.23)
-
-The ability `steamgears-autopilot/meta-audit` lets Claude run the meta round itself: it reads the published
-posts and pages and reports, per post: title length, meta-description
-length and what is outside the limits — **title 60 characters, description 70–155 characters**. Posts with no
-description at all are counted separately, because that is a different fix from shortening one.
-
-The description is read from Rank Math (`rank_math_description`) and, if that is empty, Yoast
-(`_yoast_wpseo_metadesc`); the report says which plugin answered, so a "0 missing" can be trusted. Nothing is
-written: the audit only reads, and the answer names the worst posts first (most problems, then the longest
-title) so the next meta round starts with the posts that matter.
-
-`meta-audit` takes two optional arguments: `scan` (how many of the newest posts to check, default 100, max
-500) and `limit` (how many of the worst to return, default 20, max 100).
-
-## Naming a campaign (7.24)
-
-Every link already carried `utm_campaign=steamgears_premium_evergreen`, hardcoded, so a named campaign could
-not be separated from the everyday stream in GA4. Now the name has two levels:
-
-- **Settings → General → Campaign name** (`utm_campaign`) sets the name for everything queued from now on.
-  Set it once at the start of a campaign and change it back afterwards — the old posts keep the name they were
-  queued with, because the value is baked into each link when the post joins the queue. Letters, digits, `-`
-  and `_` only; empty means `steamgears_premium_evergreen`, so nothing ever goes out with a blank campaign.
-- **Per post:** pass `campaign` to `POST /queue` (or the `queue-post` ability, which since 7.25 also takes
-  `angle`, `content_type` and `format`) for a single post, e.g.
-  `campaign=clockwork_punk_2026_11`. The post's own name wins over the setting, which is what a finite series
-  needs: twelve posts can be measured as one campaign while the evergreen posts run on the setting.
-
-In GA4 the campaign shows up under *Traffic acquisition → Session campaign* and in *Explore* as the dimension
-`Session campaign`. The plugin's own `/stats` still counts clicks and orders per channel and angle, so a
-campaign can be read from two independent sources instead of one.
-
-## Remind me instead of posting (7.27)
-
-Some formats only exist inside the network's own app: a story, a carousel, a native upload. The API refuses
-them, so the post spent three attempts, landed in *failed* and the owner had to read an error to find out what
-the caption said anyway. A queue item can now be flagged **remind me**: it is neither sent to Publer nor
-released into the RSS feed — it is mailed to you with everything needed to post it by hand, and its status
-becomes `reminded`.
-
-- **Where:** the *Remind me* button on a row in **Queue**, or `remind: true` on `POST /queue` and on the
-  `queue-post` ability. *Re-queue* clears the flag again, because re-queueing means "let the autopilot try".
-- **The mail** carries the channel, format, title, due time, the full caption, the image URL (or a note to pick
-  one from the media library), the tracked link and a link to the queue row. It goes to the address under
-  **Settings → Alerts** (`alert_email`, falling back to the admin address).
-- **Not an alert:** a reminder is the post itself, so it is mailed even when Alerts is set to `off`. A queue item
-  is never mailed twice inside six hours, and a broken mail setup cannot leave it spinning: the item is marked
-  `reminded` either way, with the reason in the publish log.
-- **Not a failure:** `reminded` is terminal. No retry, no backoff, no failure mail, and the publish log gets an
-  outcome of its own (*Reminded by mail*) so the history still says what happened.
-
-RSS mode uses the same path: a flagged item is held back from the feed (leaving it in would be the opposite of
-"do not post this one for me") and mailed instead.
-
-## Bluesky (direct posting)
-
-Bluesky needs no app review and no partner tier, so the plugin posts there itself instead of going through
-Publer: `includes/bluesky.php` logs in with `com.atproto.server.createSession` and posts with
-`com.atproto.repo.createRecord`, both through WordPress' HTTP API. Configure it under **Settings → Publer**:
-
-1. **Handle** — e.g. `steamgears.bsky.social`. The `@` is optional.
-2. **App password** — Bluesky → Settings → Privacy and security → App passwords. Not the account password.
-   It is stored like the Publer key: never shown again, and an empty field keeps the saved value.
-3. **Channels** — add `bluesky` to the list. That is also the switch: drop it again, or clear the password,
-   and posts for that channel go back to Publer.
-
-The login is cached for 90 minutes, and a refused token (401) is renewed once before the post is retried.
-Text follows Bluesky's 300 **graphemes**, not bytes: the tracking link is reserved first and never cut, the
-body is trimmed at a grapheme boundary with an ellipsis, and the link is sent as a richtext facet so it is
-clickable. Hashtags become tag facets. Direct posting runs in API mode only — in RSS mode the feed still owns
-every channel.
-
-Every failure is the ordinary path: missing credentials, a refused login, a refused post and a network error
-all put the item back in the queue with the same backoff, fire the alert after the last attempt and write a
-publish-log row. Nothing is swallowed, and no SDK is needed.
-
-## Mastodon (direct posting)
-
-One call to the instance's own API: `POST {instance}/api/v1/statuses` with the access token as a Bearer header
-and an `Idempotency-Key` per queue item, so a retried run cannot post twice. Settings → Publer:
-
-1. **Instance** — the server the account lives on, e.g. `mastodon.social`. `https://` is added when missing.
-2. **Access token** — Preferences → Development → New application, scope `write:statuses`.
-3. **Channels** — add `mastodon`. Removing it, or clearing the token, hands the channel back to Publer.
-
-The limit is **500 characters** by default because every instance accepts that; raise *Mastodon limit* only when
-the instance documents more. Trimming is grapheme-aware and keeps the tracking link whole. The API's own error
-text — `The access token is invalid`, a validation message — is what lands in the queue and the publish log,
-so a refused post says why.
-
-## Telegram (direct posting)
-
-One call to `https://api.telegram.org/bot<token>/sendMessage`. Settings → Publer:
-
-1. **Bot token** — from BotFather (`/newbot`, or `/token` for an existing bot).
-2. **Chat id** — `@channelname` for a public channel, or the numeric id; a group id is negative. The bot has to
-   be an administrator of the channel, otherwise the API refuses the message.
-3. **Channels** — add `telegram`.
-
-Telegram answers **HTTP 200 with `{"ok": false}`** when it refuses a message, so the plugin checks `ok` before
-anything else and reports `description` as the error — a refusal never looks like a published post. The limit is
-4096 characters, trimmed the same way as the others, and the bot token never appears in an error message.
-
-## Multi-language variants
-
-One source post can carry a caption per language. Under **Settings → AI content**, set the language the posts
-are written in (*Source language*, default `en`) and the languages you want (*Languages*, e.g. `da,sv,de`).
-When the list is not empty, every post that enters the queue also queues one translated caption per language.
-
-The translated page comes from **WPML or Polylang** — the plugin never guesses a URL. A language only gets a
-variant when the post has a translation in that language, and the variant points at that translation instead
-of the original. The caption is translated by the configured model through the same HTTP API as the rest of
-the plugin, and the `sgap_locale_translator` filter can hand that job to DeepL or to a human instead.
-
-Nothing is dropped silently: a language without a translated page, without an AI key, with an API error or
-with an empty answer is reported back in `locale_errors` on the queue result, while the source post stays
-queued. Variants are ordinary queue rows — same channel, angle, format, image, quality gate and blackout
-rules — carrying their language and the id of the post they came from, and a variant never spawns variants
-of its own.
-
-The **Queue** page shows that on the row itself: a *Language* column names the language and marks the row
-*original* or *translation*, and a *Source* column links a translation to the queued post it came from — one
-click jumps to that row. A source that has since been deleted still shows its id instead of a guess.
-
-## Command Center link (7.33)
-
-Command Center (the self-hosted dashboard) talks to this plugin **one way**: it reads `GET /wp-json/sgap/v1/snapshot`
-every 30 minutes and sends posts as drafts with `POST /drafts`, using an administrator application password.
-Nothing on the site calls Command Center.
-
-- Every Command Center call carries `X-Command-Center: <version>`. The plugin notes it (option `sgap_cc_seen`,
-  at most once a minute, only for administrators on the `sgap/v1` routes).
-- The Self-check card shows **"Command Center … connected · last sync N min ago"**; `status` and `/snapshot`
-  report it as `command_center` (`connected` / `stale` / `never`).
-- If a Command Center that used to call has been silent for **more than 2 hours**, the daily self-check lists it
-  as a problem (and so the alerts fire). A site that never had Command Center is not nagged.
-- Command Center 7.19+ also calls `wp-cron.php` every 5 minutes, so the publishing cron runs on time even on a
-  quiet site. A real host cron (below) is still the better fix.
-- The **Command Center URL** setting (General) adds a "Log ind i Command Center" button to the dashboard. It opens
-  the dashboard in a new tab. Leave it empty to hide the button. The plugin does not call Command Center; the link is only a shortcut.
-
 ### Article keywords from Command Center (7.92)
 
 Command Center scans every site for new search phrases (its content feed) and sends the waiting article and
@@ -681,7 +368,7 @@ and only asks the AI for its own topics to fill the rest of the week.
 - The answer lists what became a post (`written`: id, post id, status) and `status.writing`. Command Center only
   hands the phrases over (so it does not write the same article itself) when `writing` is true, i.e. articles
   per week is above 0 and the autopilot is on.
-- A phrase the site already covers is not written again (7.93.2): a post, page or product with the same Rank Math
+- A phrase the site already covers is not written again (7.93.2): a post or page with the same Rank Math
   focus keyword, title (the phrase or the planned title) or slug, also scheduled posts and drafts. It is reported
   under `written` with that post's id and status `exists`, so Command Center marks it done as well.
 - A phrase that fails 3 times is not tried again. `/snapshot` shows `status.cc_keywords` (received, active,
@@ -695,7 +382,7 @@ Command Center press **Forbind Command Center (linkkode)**: the plugin shows one
 works once and for 15 minutes. Paste it into Command Center. Command Center calls `POST /sgap/v1/pair`
 on the address inside the string, and the plugin answers once with an application password named
 *Command Center* for the administrator who pressed the button, plus the site's domain, name, locale and
-whether WooCommerce is active. Only a hash of the code is stored, five wrong codes burn it, and pairing
+whether a shop plugin is active. Only a hash of the code is stored, five wrong codes burn it, and pairing
 needs https (localhost excepted). The site never calls Command Center. Revoke the access under
 Users → Profile → Application Passwords.
 
@@ -714,60 +401,6 @@ Gemini), the role (editor or author, never administrator) and whether it may pub
   description and focus keyword are writable through the posts REST API for users who can edit posts.
 - Every REST call by an AI user is logged (newest 200). *Close access* deletes the key and removes the role; a new key
   replaces the old one.
-
-## One niche, one shop (7.64)
-
-*Steamgears → Shop → Niche shop* answers one question: **what is the shop about?** Type a niche
-— `steampunk airship`, `cottagecore mushroom`, `celestial zodiac` — and the plugin turns it into a
-shop skeleton you can publish from:
-
-1. **A plan, before anything is written.** Ten archetypes (steampunk, dark academia, gothic,
-   cottagecore, nautical, botanical, cyberpunk, celestial, retro, and a neutral fallback) decide the
-   five collections, the motifs, the voice and the brand suggestions. The plan holds priced products
-   across the print-on-demand families (tee, hoodie, art print, tote, mug, phone case), five page
-   drafts, a menu and the schema types the shop needs. Same niche and settings give the same plan
-   key, so a plan can be reviewed and shared before it is created.
-2. **Drafts, never live products.** *Create drafts* writes `product_cat` terms, WooCommerce product
-   drafts (price, SKU, `_sgap_niche` marker), page drafts and the menu — as a `wp_navigation` post on
-   a block theme, as a nav menu elsewhere, with real links to the shop, the collection archives and
-   the pages that exist. Nothing is published, no existing product is touched, and every id is
-   stored under the run key. The menu is not pointed at the header automatically: swapping the live
-   navigation is the owner's decision, but the navigation sits ready to be picked.
-3. **Roll back in one click.** The Runs table keeps the ten newest runs. A rollback deletes the
-   drafts, empty terms and menu *that run* created and keeps anything already published — the report
-   says which is which. Running the same plan twice writes nothing new; the page says so with the
-   date of the first run.
-4. **Honest about the rest.** Every plan ends with the steps only the owner can take: the Gelato connection
-   (real costs and 5–8 mockups), publishing approval, currency and prices, payment methods,
-   CVR/name/address/phone, the EU consent model, shipping zones, and confirming the shop name. The
-   page copy marks each owner-only fact with `[EJER: …]` instead of inventing it.
-
-Prices always clear the margin floor in *Settings → Shop & feeds* (`woo_min_margin`); the price is
-the higher of `cost × 2.6` and `SGAP_MCP_Woo::floor_price()`, ending in `,95`. Costs are marked
-`estimate` until the Gelato costs are in each product's cost field, so no number in the plan pretends to be measured.
-
-From Claude or any MCP client: `niche-plan` (read-only), `niche-apply`, `niche-runs` and
-`niche-rollback`. Over REST: `POST /wp-json/sgap/v1/niche` (`niche`, `count`, `margin`, `apply`),
-`POST /sgap/v1/niche/rollback` (`plan_key`, `dry`) and `GET /sgap/v1/niche/runs`. All of them need
-`manage_options`.
-
-## Gelato print orders (7.91)
-
-Paid orders for the 19 Steamgears posters go straight to Gelato's order API with their print file, so no product
-has to be connected in Gelato's own app. *Steamgears → Gelato print orders* holds the Gelato API key, the mode and
-the shipping method, and shows whether all 38 print files exist and the latest sends.
-
-| Mode | What happens on a paid order |
-| --- | --- |
-| Off (default) | Nothing is sent |
-| Draft | A draft order is created in Gelato and approved there |
-| Live | The order goes to print right away |
-
-- Only order lines whose variant SKU is `SG-DA|SG-CC|SG-AC-NN-3040|5070` are sent; other products are left alone.
-- Products: 200 gsm matte (`flat_product_pf_300x400-mm…`, `…500x700-mm…`). Files: `uploads/<sggf_print_dir>/steamgears-<series>-<motif>-<30x40|50x70>.pdf`.
-- One Gelato order per WooCommerce order. Rate limits (429) are retried after 15 and 30 minutes while the order remains paid. An uncertain response (including a timeout, 5xx or a success without an order ID) pauses all resends. Check Gelato for the order reference; only if no order exists, use the order action *Gelato: confirmed no order exists — allow resend*, then *Send posters to Gelato*. A 4xx is recorded in an order note.
-- **Do not connect the same 19 products in Gelato's own app**, or they are printed twice.
-- Moved in from the stand-alone plugin `sg-gelato-forward`; the `sggf_*` keys are unchanged. While that plugin is active, this module sends nothing.
 
 ## Updates
 
@@ -883,20 +516,14 @@ define('SGAP_TELEGRAM_BOT_TOKEN', '...');
 ## Click tracking
 
 Every queue item gets a short link `https://steamgears.eu/go/<id>/`. Use that link
-in the post instead of the raw URL. **A `/go/<id>/` with no queue item is treated as a product short
-link** and resolves to that product's permalink (7.32.0), so the same route can be used in guides,
-newsletters and print; only an id that is neither a queue item nor a product falls back to the front
-page. Product links are not counted in the per-channel click stats, because they have no queue item
-to attribute to. A visit:
+in the post instead of the raw URL; an id that is not a queue item falls back to the front page. A visit:
 
 1. logs a `click` event (bots and link-preview crawlers are ignored),
 2. sets a first-party cookie `sgap_click` (30 days, HttpOnly),
 3. redirects to the UTM-tagged destination (only steamgears.eu and etsy.com;
    add hosts with the `sgap_redirect_hosts` filter).
 
-When WooCommerce is active, a paid order (processing/completed) placed with that
-cookie is credited to the post: `sgap_cro` gets the order id and revenue and an
-`order` event is logged. Register `sgap_click` in Complianz as a statistics cookie.
+Register `sgap_click` in Complianz as a statistics cookie.
 
 ## REST API — `/wp-json/sgap/v1`
 
@@ -920,7 +547,6 @@ add posts or read the numbers.
 | GET/POST | `/suppression` | List, or block/reduce a channel+angle+type+format combination (Full Auto skips blocked ones). |
 | GET/POST | `/reposts` | List, or record a repost of a winner (max `repost_max`). |
 | POST | `/etsy/orders` | Import an Etsy order (`etsy_order_id`, `revenue`, `fees`, `shipping`, ...). |
-| GET | `/feed?key=<secret>` | XML product feed (public, protected by the feed secret). |
 
 Example:
 

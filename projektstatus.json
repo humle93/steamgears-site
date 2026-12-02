@@ -62,9 +62,9 @@
     {
       "id": "site",
       "name": "steamgears.eu — site-optimering",
-      "note": "roadmap S0–S4",
-      "next": "**Butikken er lukket bevidst (ejerens beslutning 2/12):** steamgears.eu er et passive income-site — guides, annoncer og affiliate. De 20 varer og siderne Cart (23) og Checkout (24) står som kladde med vilje og skal **ikke** genpubliceres; de 69 plakatkladder heller ikke. Alle butiksposter fra 8/11 (CVR/telefon, MobilePay/PayPal, fragtzoner EU/UK/RoW, Gelato, produktbilleder, ja/nej for 942/765/766/767) er bortfaldet. S0–S4 er færdige og målt; intet agent-arbejde tilbage. Butikkens historik: docs/library/butik-svarer-tomt-2026-11-29.md §7–§8.",
-      "blocked_by": "Ingen butiksposter — webshoppen er lukket bevidst 2/12. Tilbage som ejerpunkt: GSC Crawl stats → By response (S0.6) og beslutning om de to inaktive plugins.",
+      "note": "roadmap S0–S4 (Butiksdelen fjernet 2/12 2026.)",
+      "next": "Butiksdelen er fjernet 2/12 2026 sammen med WooCommerce; der er ingen butiksmåling, katalog-, pris- eller betalingsarbejde tilbage i projektet. Status rækken er historik og flyttes ikke.",
+      "blocked_by": "Ingen — butiksdelen er fjernet 2/12 2026 (WooCommerce, katalog, priser og betalinger).",
       "modules": [
         {
           "id": "s0",
@@ -585,8 +585,8 @@
     {
       "id": "rebrand",
       "name": "Dark academia-rebrand",
-      "next": "Lukket 2/12 efter ejerens beslutning: webshoppen er bevidst lukket, og steamgears.eu er et passive income-site (guides, annoncer, affiliate). Batch 1–3, gentildelingen og mobil-/sæson-CSS'en er udført og målt; Batch 4-mockups er taget ud af scope. Mobil-CSS og sæsonlaget gælder hele sitet og er stadig i brug.",
-      "blocked_by": "ingen — Batch 4 (Gelato og mockups) er ude af scope, fordi butikken er lukket bevidst 2/12.",
+      "next": "Butiksarbejdet (produkttekster, mockups, kollektioner) er udgået 2/12 2026 sammen med WooCommerce. Rebrand-projektets designarbejde står uændret; de resterende butiksposter er historik.",
+      "blocked_by": "Ingen butiksblokering tilbage; butiksdelen er fjernet 2/12 2026.",
       "modules": [
         {
           "id": "tekster",
@@ -621,6 +621,7 @@
           "note": "udført og verificeret 8/11 i cloud-browseren på 320 px: header 337 → 73 px, indholdskolonne 198 → 278 px, forsiden 11 120 → 8 574 px, 0 elementer uden for viewport, fuldskærmsmenu med 44 px lukkeknap og tre rystekilder fjernet (10 s AI-løkke, backdrop-filter, transition: all). Årstidspaletter (winter/spring/summer/autumn) i css/sg-season.css, data-season sat af mu-plugins/sga-season.php. 8/11 sent +0,6 t: desktop målt ved 1280 px i en same-origin-iframe og syv regressioner rettet som @media (min-width: 783px) — header 171 → 95 px, »Close menu«-krydset skjult, underpunkt-pilen gjort synlig, produktsiden fra grid med 66 px købskolonne til 1178/553/553 (docH 6 154 → 4 899), galleriet fra 4:5 til 4:3 (551×551), kolonnerne fra 2 905 px stræk til flex-start, og /shop/ målt til fire kolonner à 285,5 px. Mobilen er uændret. 9/11 (+0,5 t): mellembruddene målt ved 320/768/800/1 024/1 280 px — seks layoutfejl rettet og målt: header 171 → 73 px ved 768 (burger nu < 1 024 px, inline links ≥ 1 024), 210 px vandret scroll ved 800 → 0, forsidens varegrid 7 111 → 1 588 px (3 pr. række), butikken 18 343 → 6 767 px (2 kolonner, krævede [class*=\"columns-\"] for at slå temaets specificitet), pris/CTA-overlap → knap i fuld bredde, og produkttitlen på 320 px 54 → 186 px bred. 320 og 1 280 uændrede. Mobilgalleriet blev forsøgt ændret og rullet tilbage: aspect-ratio auto på et flex-barn gav 1 502 px slide. 9/11 (+0,4 t): 1 024 px-brudpunktet målt (1 023 burger/73 px · 1 024 syv links/95 px · 1 025 uændret, 0 overflow) og produkttitlens 202 px tab fundet og rettet: 223 → 367 px bred ved 1 024 (234 → 154 px høj), 137 → 257 px ved 782, 351 × 168 px uændret ved 1 280. 320 og 768 målt uændrede."
         }
       ],
+      "note": " (Butiksdelen fjernet 2/12 2026.)",
       "verified": true
     },
     {
@@ -698,8 +699,8 @@
     {
       "id": "niche",
       "name": "Niche-butik — plugin P4",
-      "next": "Færdig som roadmap-punkt P4: modulet er kørt mod det levende site (WordPress 7.1.4, WooCommerce 11.2.2) med 8 produktkladder, 5 kollektioner, en sideskits og en navigation, og rullet tilbage til præcis udgangstilstanden. Næste skridt er ejerens: Printful-adgang, publicering og de øvrige punkter i readiness-listen. Målt 8/11 om aftenen er `alert_email` tom, så fejl registreres uden at nogen får mail — det er et ejerpunkt i plugin-roadmappens §8.",
-      "blocked_by": null,
+      "next": "Modulet er fjernet 2/12 2026 sammen med WooCommerce (mcp-woo, niche-shop og gelato). Rækken bevares som historik og har intet næste skridt.",
+      "blocked_by": "Ingen — modulet findes ikke længere.",
       "modules": [
         {
           "id": "p4plan",
@@ -742,7 +743,8 @@
           "note": "Målt 8/11 på steamgears.eu: plugin 7.64.3 installeret (filer sha1-identiske med kilden), POST /sgap/v1/niche med »cottagecore mushroom« gav 5 kollektioner (210–214), 8 produktkladder (1517–1524) med _price/_regular_price/SKU/_sgap_niche, sideskits 1525 og navigation 1526 med 8 links; butikkens 20 publicerede varer var urørte, og rollback via admin-knappen slettede alle 15 rækker og gav en tilstand identisk med før-kørslen. Admin-siden blev set rendret i browser."
         }
       ],
-      "verified": true
+      "verified": true,
+      "note": " (Butiksdelen fjernet 2/12 2026.)"
     },
     {
       "id": "bilinterioer",
@@ -4839,7 +4841,7 @@
     {
       "date": "2026-12-02",
       "project": "Dark academia-rebrand",
-      "module": "Batch 4: mockups (5 t) taget ud af scope 2/12: ejeren har bevidst lukket webshoppen — steamgears.eu er et passive income-site uden salg, så produktmockups og Gelato-tryk har ingen modtager.",
+      "module": "Batch 4: mockups (5 t) taget ud af scope 2/12: butiksdelen er fjernet sammen med WooCommerce, og steamgears.eu er et passive income-site, så produktmockups og Gelato-tryk har ingen modtager.",
       "before": 71.3,
       "after": 100.0,
       "delta": 28.7,

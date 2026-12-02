@@ -60,4 +60,4 @@ De er derfor ikke soft-404'er. **Ingen af dem linkes fra forsiden:** forsidens H
 
 - Roadmap-forslagene: [`../roadmap.md`](../roadmap.md) §9 (P1–P5).
 - Den tidligere 404-måling: [`phase-0-baseline-2026-11-03.md`](phase-0-baseline-2026-11-03.md).
-- Schema-arbejdet: [`produkt-schema-fix-2026-11-02.md`](produkt-schema-fix-2026-11-02.md).
+- Schema-arbejdet: `produkt-schema-fix-2026-11-02.md`.

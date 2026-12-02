@@ -5,7 +5,7 @@ Nichen er **valgt**: bil-interiør og detailing, drevet som egen butik med tre p
 de ti manuskripter og de krav butikken skal opfylde, før den første annonce går live.
 
 Aritmetikken er kørt gennem de fire formler i
-[roi-model-dropshipping-2026-11-09.md](roi-model-dropshipping-2026-11-09.md) §2 og verificeret
+roi-model-dropshipping-2026-11-09.md §2 og verificeret
 med Python i dette pas. Alle priser er i DKK inkl. 25 % moms, medmindre andet står. **Indkøbs-,
 fragt- og annoncepriser er estimater** — der er ingen leverandørtilbud bag tallene.
 
@@ -237,7 +237,7 @@ Forskellen fra småhunde-casen er, at hero-varen allerede har margen nok.
   udlandet, ikke lagerhotel og ikke en løn.
 - **Ingen lagerpost.** Se §7: det lokale lager er likviditet, ikke enhedsøkonomi.
 - **Kilder:** CPM-spænd og konverteringsrater er de samme som i
-  [roi-model-dropshipping-2026-11-09.md](roi-model-dropshipping-2026-11-09.md); reglerne om
+  roi-model-dropshipping-2026-11-09.md; reglerne om
   GPSR, emballageansvar og prisoplysning er dansk/EU-ret og skal bekræftes af revisor eller
   Erhvervsstyrelsen før registrering, ikke af dette dokument.
 

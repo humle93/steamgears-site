@@ -33,7 +33,7 @@ final class SGAP_Cron_Kicker
     public const MAX_SECONDS = 30;
 
     /** Sider hvor en kørende cron-opgave ville kunne mærkes af en kunde. */
-    private const SKIP_PATHS = ['/cart', '/checkout', '/my-account', '/wc-ajax', '/wp-login', '/wp-cron', '/wp-admin'];
+    private const SKIP_PATHS = ['/wp-login', '/wp-cron', '/wp-admin'];
 
     /** Værn mod at run_due kalder sig selv gennem en planlagt hook. */
     private static bool $busy = false;

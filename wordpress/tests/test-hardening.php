@@ -175,14 +175,12 @@ $routes = array(
 	'/wp/v2/users'               => array(),
 	'/wp/v2/users/(?P<id>[\d]+)' => array(),
 	'/wp/v2/posts'               => array(),
-	'/wc/store/products'         => array(),
 );
 $anon = sgap_hardening_strip_user_routes( $routes, false );
-th_is( 'anonym mister begge brugerruter', 2, count( $anon ) );
+th_is( 'anonym mister begge brugerruter', 1, count( $anon ) );
 th_ok( 'anonym beholder indlæg', isset( $anon['/wp/v2/posts'] ) );
-th_ok( 'anonym beholder butikken', isset( $anon['/wc/store/products'] ) );
 $privileged = sgap_hardening_strip_user_routes( $routes, true );
-th_is( 'list_users beholder alle ruter', 4, count( $privileged ) );
+th_is( 'list_users beholder alle ruter', 3, count( $privileged ) );
 
 /* 3. forfatter-robots */
 $indexed = array( 'index' => 'index', 'follow' => 'follow', 'max-snippet' => 'max-snippet:-1' );
@@ -241,9 +239,6 @@ $out      = sgap_hardening_rest_post_dispatch( $response, null, new WP_REST_Requ
 th_is( 'indeks-svaret får Cache-Control', 'public, max-age=60, s-maxage=60', $out->headers['Cache-Control'] ?? null );
 th_ok( 'indeks-svaret får Expires', isset( $out->headers['Expires'] ) );
 
-$other = new WP_REST_Response();
-sgap_hardening_rest_post_dispatch( $other, null, new WP_REST_Request( '/wc/store/products' ) );
-th_is( 'butikkens svar røres ikke', array(), $other->headers );
 $bad = sgap_hardening_rest_post_dispatch( 'ikke-et-svar', null, new WP_REST_Request( '/' ) );
 th_is( 'et ikke-svar crasher ikke', 'ikke-et-svar', $bad );
 

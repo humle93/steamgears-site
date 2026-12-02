@@ -62,8 +62,7 @@ class SGAP_Research {
 class SGAP_Studio {
     const TYPES = [
         'guide' => 'Step-by-step DIY guide / how-to',
-        'article' => 'Blog article (inspiration, history, style, lists)',
-        'product' => 'Product description (WooCommerce product text)'
+        'article' => 'Blog article (inspiration, history, style, lists)'
     ];
     const LENGTHS = ['short' => 700, 'medium' => 1300, 'long' => 2200];
 
@@ -79,9 +78,9 @@ class SGAP_Studio {
 
     /* ---- writing ---- */
 
-    /** Published posts/products the AI may link to: [title, url]. */
+    /** Published posts and pages the AI may link to: [title, url]. */
     public static function link_targets(int $limit = 40): array {
-        $types = array_values(array_filter(['post', 'page', 'product'], 'post_type_exists'));
+        $types = array_values(array_filter(['post', 'page'], 'post_type_exists'));
         $posts = get_posts(['post_type' => $types, 'post_status' => 'publish', 'posts_per_page' => $limit, 'orderby' => 'modified', 'no_found_rows' => true]);
         return array_map(fn($p) => ['title' => get_the_title($p), 'url' => get_permalink($p), 'type' => $p->post_type], $posts);
     }
@@ -207,7 +206,7 @@ class SGAP_Studio {
             return new WP_Error('sgap_empty', 'The AI returned no article text.');
         }
         $content .= self::faq_html((array) ($data['faq'] ?? []));
-        $post_type = $a['type'] === 'product' && post_type_exists('product') ? 'product' : 'post';
+        $post_type = 'post';
         $post_id = wp_insert_post([
             'post_type' => $post_type,
             'post_status' => 'draft',
@@ -262,7 +261,7 @@ class SGAP_Studio {
      */
     public static function optimize(int $post_id, bool $apply = true) {
         $post = get_post($post_id);
-        if (!$post || !in_array($post->post_type, ['post', 'page', 'product'], true)) {
+        if (!$post || !in_array($post->post_type, ['post', 'page'], true)) {
             return new WP_Error('sgap_no_post', "No post, page or product #{$post_id}.");
         }
         $schema = ['type' => 'object', 'additionalProperties' => false, 'required' => ['focus_keyword', 'meta_title', 'meta_description', 'suggestions'], 'properties' => [
@@ -349,7 +348,7 @@ class SGAP_Studio {
         $ai_ok = SGAP_AI::api_key() !== '' && SGAP_AI::model() !== '';
         echo '<div class="sgap-pills">' . SGAP_UI::pill('Writer: ' . SGAP_AI::provider_name() . ' · ' . (SGAP_AI::model() ?: 'no model picked'), $ai_ok ? 'ok' : 'bad')
             . SGAP_UI::pill('Keyword research: ' . (SGAP_Settings::get('serpapi_key') !== '' ? 'SerpApi on' : 'off – add a SerpApi key'), SGAP_Settings::get('serpapi_key') !== '' ? 'ok' : 'warn') . '</div>';
-        $recent = get_posts(['post_type' => array_values(array_filter(['post', 'page', 'product'], 'post_type_exists')), 'post_status' => ['publish', 'draft'], 'posts_per_page' => 60, 'orderby' => 'modified', 'no_found_rows' => true]);
+        $recent = get_posts(['post_type' => array_values(array_filter(['post', 'page'], 'post_type_exists')), 'post_status' => ['publish', 'draft'], 'posts_per_page' => 60, 'orderby' => 'modified', 'no_found_rows' => true]);
         $options = '';
         foreach ($recent as $p) {
             $options .= '<option value="' . (int) $p->ID . '">' . esc_html(get_the_title($p) . ' (' . $p->post_type . ($p->post_status === 'draft' ? ', draft' : '') . ')') . '</option>';

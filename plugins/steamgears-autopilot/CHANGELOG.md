@@ -10,6 +10,23 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.104.0 — 2026-12-02
+
+**WooCommerce er ude af pluginnet: butiksmodulerne, shop-værktøjerne, shop-indstillingerne og shop-menuen er fjernet.**
+
+### Fjernet
+- `includes/mcp-woo.php` (woo-catalog, woo-propose, woo-queue, woo-apply, woo-discard, margin-gulv og kostprisfeltet `_sgap_cost`), `includes/niche-shop.php` (nicheplan, kladde-udrulning, rollback, fire niche-abilities, REST-ruter og admin-siden *Niche shop*) og `includes/gelato.php` (Gelato-ordreafsendelse og siden *Gelato print orders*).
+- MCP-værktøjerne `list-products`, `get-product` og `update-product`, WooCommerce-optionerne i den skrivbare allowlist, produktfelterne i post-værktøjerne og `woocommerce` i site-info/Command Center-parringen.
+- Shop-indstillingerne `woo_min_margin` og `merchant_feed_secret`, fanen *Shop & feeds*, XML-produktfeedet (`GET /sgap/v1/feed`) og Google Merchant-siden.
+- WooCommerce-ordre-attributionen (`woocommerce_checkout_create_order`, `woocommerce_store_api_checkout_update_order_meta`, `woocommerce_order_status_changed`), produktlink-fallbacken på `/go/<id>/` og produkt-tips i forum-tråde.
+- Pinterest-tokenet kan ikke længere læses fra *Pinterest for WooCommerce*; egne app-credentials, wp-config-konstanten og et indsat token er de eneste kilder.
+- Testfilerne `mcp-woo.php`, `niche-shop.php`, `gelato-order.php` og `gelato-woocommerce.php`, Gelato-blokken i smoke, produktværktøjerne i værktøjskataloget og Woo-forløbet i `integration.sh`.
+
+### Ændret
+- Køens `content_type` falder nu tilbage til `post`; site-beskrivelsen siger »a blog …« og `SGAP_Site::info()` har ikke længere et `shop`-felt.
+- README og ROADMAP beskriver ikke længere butiksmodulerne; release-historikken før 7.103.0 står urørt.
+- `php -l` er ren på alle PHP-filer, smoke er **1 642 PASS / 0 FAIL** oven på P32 (7.103.0), `updater_cache` 9/9, og zip'en er bygget på ny som `steamgears-autopilot-v7.104.0.zip`.
+
 ## 7.103.0 — 2026-12-02
 
 **Tilføjet: Instagram og Pinterest finder selv et billede, sitet allerede har, når opslaget mangler et fremhævet

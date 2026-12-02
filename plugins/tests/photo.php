@@ -18,11 +18,6 @@ $p28_post(9102, '<p>Tekst</p>');
 $GLOBALS['postmeta'][9102]['rank_math_facebook_image'] = 'https://www.brygguiden.dk/wp-content/uploads/og.webp';
 check('P32 photo: without a featured image the Rank Math social image is used (www or not)', SGAP_Auto::photo_for_post(9102) === 'https://www.brygguiden.dk/wp-content/uploads/og.webp');
 
-$p28_post(9103, '<p>x</p>');
-$GLOBALS['postmeta'][9103]['_product_image_gallery'] = '0,77,78';
-$GLOBALS['attachment_url'][77] = 'https://brygguiden.dk/wp-content/uploads/gallery-1.jpg';
-check('P32 photo: a product without a featured image uses its first gallery image', SGAP_Auto::photo_for_post(9103) === 'https://brygguiden.dk/wp-content/uploads/gallery-1.jpg');
-
 $p28_post(9104, '<!-- wp:image {"id":55} --><figure><img src="https://cdn.other.test/x.jpg" class="wp-image-55"/></figure><!-- /wp:image -->');
 $GLOBALS['attachment_url'][55] = 'https://brygguiden.dk/wp-content/uploads/2026/11/v60-large.jpg';
 check('P32 photo: an image block in the text gives its media-library file (large size)', SGAP_Auto::photo_for_post(9104) === 'https://brygguiden.dk/wp-content/uploads/2026/11/v60-large.jpg');

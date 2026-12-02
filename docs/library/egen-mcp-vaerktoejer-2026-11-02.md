@@ -111,7 +111,7 @@ Rangeret efter hvor meget manuelt arbejde det fjerner, og alle læsende, fordi s
 Drafts Only indtil ejeren slår det fra:
 
 1. **`meta-audit`** — titel- og metabeskrivelseslængder på tværs af publicerede poster. I dag en manuel runde
-   med 11 rettelser ([`meta-fixes-og-produktlinks-2026-11-02.md`](meta-fixes-og-produktlinks-2026-11-02.md)).
+   med 11 rettelser (`meta-fixes-og-produktlinks-2026-11-02.md`).
    **Bygget 2/11 2026 i plugin 7.23.0:** `includes/meta-audit.php` (`SGAP_Meta_Audit`), ability
    `steamgears-autopilot/meta-audit`, 11 nye smoke-checks (208 → 219). Læser Rank Math og derefter Yoast,
    tæller manglende/for lange/for korte beskrivelser og sorterer de værste poster først. Skriver intet —
@@ -123,7 +123,7 @@ Drafts Only indtil ejeren slår det fra:
 3. **`link-audit`** — døde interne links og links til kladder. Dækker samme grund som quality-gaten, men
    kaldes ovenfra i stedet for ved kø-tid.
 4. **`schema-audit`** — om product-schemaet faktisk ligger i JSON-LD på de ni guides. Verifikationen i
-   [`produkt-schema-fix-2026-11-02.md`](produkt-schema-fix-2026-11-02.md) er i dag manuel.
+   `produkt-schema-fix-2026-11-02.md` er i dag manuel.
 
 Først når Drafts Only slås fra, giver skrivende værktøjer mening — og de bør da have `destructive`-annotation
 og gerne approval, så et forkert kald ikke kan slette en post.

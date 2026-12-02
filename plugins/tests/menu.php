@@ -21,7 +21,7 @@ check('menu: the unused group labels are not invented', !in_array('sgap-group-sh
 check('menu: "More" is closed while a main page is open, open on a rare one', !str_contains($arranged[$more][4], 'is-open') && str_contains(SGAP_Menu::arrange($rows, 'sgap-tools')[array_search('sgap-group-more', array_column(SGAP_Menu::arrange($rows, 'sgap-tools'), 2), true)][4], 'is-open'));
 check('menu: AI Drafts is renamed to what it does', $arranged[array_search('sgap-ai', $slugs, true)][0] === 'Drafts to approve');
 
-// 2. 7.88.0: Printful er ude (Gelato er printvejen): ingen nøgletest, intet kort, og de gemte felter slettes.
+// 2. 7.88.0: Printful er ude: ingen nøgletest, intet kort, og de gemte felter slettes.
 check('printful (7.88): the key test no longer checks Printful', !array_key_exists('printful', SGAP_KeyCheck::run()) && !method_exists('SGAP_KeyCheck', 'check_printful')
     && !in_array('printful_api_key', SGAP_KeyCheck::WATCH, true));
 $GLOBALS['opts']['sgap_printful_api_key'] = 'pf-old'; $GLOBALS['opts']['sgap_printful_store_id'] = '77'; $GLOBALS['opts']['sgap_version'] = '7.87.1';

@@ -27,7 +27,7 @@ workflow — så det kan efterprøves uden at huske samtalen._
 
 - **REQ-7** — Nye dokumenter lægges i `docs/` (audits/research i `docs/library/`) og skrives ind i
   `docs/library/README.md` eller refereres fra README/roadmap.
-  _Værn:_ `docs/library/README.md`, `tools/guide_check.py --coverage`.
+  _Værn:_ `docs/library/README.md`.
 - **REQ-8** — Viden, der er værd at gemme, findes både som Markdown i `docs/library/` og som PDF i
   `reports/`, renderet med `tools/md_to_pdf.py`.
   _Værn:_ PDF-render-kontrollen i `tools/natlige-vaern.sh`.
@@ -45,9 +45,8 @@ workflow — så det kan efterprøves uden at huske samtalen._
   _Værn:_ `python3 tools/patch_notes.py --check` (kører i `natlige-vaern.sh` og i release).
 - **REQ-12** — Alle PHP-filer skal bestå `php -l`, og pluginnet skal være PHP 8.2+-kompatibelt.
   _Værn:_ `plugin-ci.yml` (lint-matrix) og `tools/natlige-vaern.sh`.
-- **REQ-13** — Plugin-tests skal være grønne: smoke, Gelato-order og WordPress/MySQL-integration.
-  _Værn:_ `plugins/tests/smoke.php`, `plugins/tests/gelato-order.php`,
-  `plugins/tests/integration.sh`.
+- **REQ-13** — Plugin-tests skal være grønne: smoke og WordPress/MySQL-integration.
+  _Værn:_ `plugins/tests/smoke.php`, `plugins/tests/integration.sh`.
 - **REQ-14** — Sikkerhed: nonce/capability på handlers, `sanitize_*` på input, `esc_*` på output og
   `$wpdb->prepare()` ved custom SQL.
   _Værn:_ kodegennemgang + `plugins/tests/smoke.php`; ikke en statisk analysator.
@@ -58,11 +57,11 @@ workflow — så det kan efterprøves uden at huske samtalen._
 ## Drift og adgang
 
 - **REQ-16** — Sitet må kun ændres gennem autoriseret MCP/WordPress-adgang; ejerafhængige data
-  (tokens, CVR, priser, aftaler) må aldrig gættes eller opfindes.
+  (tokens, CVR, aftaler) må aldrig gættes eller opfindes.
   _Værn:_ adgangsmatrix i `docs/agent-profil.md` §4; MCP-tests i `tools/test_mcp_*.py`.
 - **REQ-17** — Påstande om det levende site skal være målt, ikke antaget; et dokumenteret workflow er
   ikke bevis for en vellykket kørsel.
-  _Værn:_ `tools/live_state.py`, `tools/live_channels.py`, `tools/waf_check.sh`, `tools/guide_check.py`.
+  _Værn:_ `tools/live_state.py`, `tools/live_channels.py`, `tools/waf_check.sh`.
 - **REQ-18** — Den månedlige backup-øvelse skal være højst 31 dage gammel, grøn og have RTO under 300 s.
   _Værn:_ `tools/db_drill_check.py` (+ `tools/db_drill_ci.py`, `backup-doelse.yml`).
 - **REQ-19** — Al arbejde ender på `main`, pushet i samme tur; natlig auto-push er sikkerhedsnet, ikke
@@ -85,7 +84,6 @@ workflow — så det kan efterprøves uden at huske samtalen._
 
 | Krav | Blokering | Bevis |
 | --- | --- | --- |
-| Butiksmåling (REQ-17) | Butikken svarer tomt udefra; ejeren skal se WooCommerce → Produkter | `docs/library/butik-svarer-tomt-2026-11-29.md` |
 | Plugin på live (REQ-10/11) | Live 7.88.2 mod repo 7.102.2; kræver upload/opdatering | `docs/samtalepunkter.md` (målt 16/11) |
-| Kanal-tokens (REQ-16) | Pinterest `boards:read`, fem andre kanaler, Reddit-app, Gelato-forbindelse | `projektstatus.json` → `blocked_by` |
+| Kanal-tokens (REQ-16) | Pinterest `boards:read`, fem andre kanaler, Reddit-app | `projektstatus.json` → `blocked_by` |
 | Backup-øvelse i CI (REQ-18) | Fire `DB_*`-secrets og fjernadgang hos værten | `backup-doelse.yml` |

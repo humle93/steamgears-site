@@ -6,7 +6,7 @@
 
 Steamgears.eu har fået et tydeligt løft i synlighed fra et meget lille sammenligningsgrundlag. GSC målte **20 klik og 789 visninger** i 28-dagesperioden 18/10–14/11 2026, mod **1 klik og 9 visninger** i perioden 20/9–17/10. CTR var 2,53 % mod 11,11 %, og gennemsnitlig position var 13,74 mod 10,33 (`get_site_summary`). Klik- og visningsvæksten er positiv; faldet i CTR og den højere positionsværdi viser samtidig, at den nye synlighed endnu ikke omsættes effektivt til klik. Den foregående periode var meget lille, så den er ikke en stabil baseline.
 
-**Vurdering: Stabil med realistiske vækstmuligheder.** Næste indsats bør fokusere på få sider, der allerede får visninger, og på at afklare tekniske datafejl. Hold informationsindhold adskilt fra produktløfter: butikken skiftede til plakatfokus 15/11 ifølge [posters-only-status](posters-only-butik-2026-11-15.md), altså efter GSC-periodens afslutning.
+**Vurdering: Stabil med realistiske vækstmuligheder.** Næste indsats bør fokusere på få sider, der allerede får visninger, og på at afklare tekniske datafejl. Hold informationsindhold adskilt fra produktløfter: butikken skiftede til plakatfokus 15/11 ifølge posters-only-status, altså efter GSC-periodens afslutning.
 
 ## 2. Verificerede Search Console-data
 

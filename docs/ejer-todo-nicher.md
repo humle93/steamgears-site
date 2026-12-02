@@ -1,7 +1,6 @@
 # Ejer-to-do — fire nicher, én start
 
-**Til ejeren. Skrevet 9. november 2026.** Roadmap'en ligger i
-[`docs/library/niche-roadmap-2026-11-09.md`](library/niche-roadmap-2026-11-09.md). Denne liste er
+**Til ejeren. Skrevet 9. november 2026.** Roadmap'en er arkiveret sammen med butiksdokumentationen 2/12 2026. Denne liste er
 kun de handlinger, **du** skal udføre — agenten kan ikke oprette konti, underskrive aftaler, tage
 fotos eller godkende jura.
 

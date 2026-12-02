@@ -1,6 +1,6 @@
 # Organisk trafik 29/11 — hvad der er ændret siden vækstplanen 17/11
 
-**Formål:** opdatere vækstplanen af 17/11 med det, der er målt siden. Read-only: ingen CMS-, indholds-, kode- eller publiceringsændringer er udført. Butikkens tilstand er udredt i [`butik-svarer-tomt-2026-11-29.md`](butik-svarer-tomt-2026-11-29.md); dette dokument gentager ikke den måling, men bruger den.
+**Formål:** opdatere vækstplanen af 17/11 med det, der er målt siden. Read-only: ingen CMS-, indholds-, kode- eller publiceringsændringer er udført. Butikkens tilstand er udredt i `butik-svarer-tomt-2026-11-29.md`; dette dokument gentager ikke den måling, men bruger den.
 
 ## Kort svar
 
@@ -62,6 +62,6 @@ Sitet sælger nu plakater, ikke kostumer. Det betyder, at kostume- og DIY-indlæ
 
 **Førstehåndsdata 29/11:** `wc/store/v1/products` (0), `wp/v2/posts` (46, median 1.606 ord), `post-sitemap.xml` (50), `page-sitemap.xml` (27), `product-sitemap.xml` (404), HTTP-status på fire produkt-URL'er og `/go/1/`–`/go/2/`, Rank Math 404-log, `steamgears-tools_list-products`, `rank-math_get-sitemap-status`.
 
-**Projektets tidligere målinger:** [`gsc-seo-growth-plan-2026-11-17.md`](gsc-seo-growth-plan-2026-11-17.md) (GSC 18/10–14/11), [`butik-svarer-tomt-2026-11-29.md`](butik-svarer-tomt-2026-11-29.md) (tom butik, årsag indsnævret), [`posters-only-butik-2026-11-15.md`](posters-only-butik-2026-11-15.md) (plakat-skiftet), [`organisk-trafik-live-prioritering-2026-11-10.md`](organisk-trafik-live-prioritering-2026-11-10.md).
+**Projektets tidligere målinger:** [`gsc-seo-growth-plan-2026-11-17.md`](gsc-seo-growth-plan-2026-11-17.md) (GSC 18/10–14/11), `butik-svarer-tomt-2026-11-29.md` (tom butik, årsag indsnævret), `posters-only-butik-2026-11-15.md` (plakat-skiftet), [`organisk-trafik-live-prioritering-2026-11-10.md`](organisk-trafik-live-prioritering-2026-11-10.md).
 
 **Google Search Central:** [Performance report](https://support.google.com/webmasters/answer/7576553), [Merchant listings](https://developers.google.com/search/docs/appearance/structured-data/merchant-listing), [Ask Google to recrawl](https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl).

@@ -48,8 +48,6 @@ LOADER_PATH = ROOT / "wordpress" / "mu-plugins" / "sga-design-system.php"
 REQUIRED = (
     (":focus-visible", "fokusring på alle interaktive elementer"),
     (":where(a, button, input, select, textarea, summary", "fokusringen rammer også links og formularfelter"),
-    (".woocommerce ul.products", "produktlisten er stylet (ellers står Woo's egen liste)"),
-    (".single_add_to_cart_button", "køb-knappen er entydig på produktsiden"),
     (".sg-skip", "skip-link til hovedindholdet"),
     ("@media (max-width: 782px)", "reflow ved tablet/mobil"),
     ("@media (prefers-reduced-motion", "bevægelse respekteres"),
@@ -249,10 +247,9 @@ GOOD_CSS = """
         --sg-surface: #1B1510; --sg-on-dark-muted: #C9B99A; --sg-focus: #F0D27C; }
 body.sg-ui { color: var(--sg-on-dark); background: var(--sg-ink); }
 ::where(a, button, input, select, textarea, summary):focus-visible { outline: 2px solid var(--sg-focus); }
-.woocommerce ul.products { display: grid; }
-.single_add_to_cart_button { background: var(--sg-brass); }
+.wp-block-button__link { background: var(--sg-brass); }
 .sg-skip { position: absolute; }
-@media (max-width: 782px) { .woocommerce ul.products { grid-template-columns: 1fr; } }
+@media (max-width: 782px) { .sg-skip { position: static; } }
 @media (prefers-reduced-motion: reduce) { * { transition-duration: .01ms; } }
 @media (forced-colors: active) { a { outline: 3px solid Highlight; } }
 @media print { .sg-skip { display: none; } }

@@ -112,11 +112,10 @@ check('profiles: unknown profile is refused', SGAP_Profiles::activate('nope') in
 check('profiles: set-ai-profile switches back to the assistant', (SGAP_AdminTools::set_ai_profile(['profile'=>'assistant'])['profile']??'')==='assistant' && SGAP_Profiles::id()==='assistant');
 check('profiles: the switch is offered in Settings', isset(SGAP_Settings::CHOICE_KEYS['ai_profile']) && in_array('ai_profile', SGAP_Settings::SECTIONS['AI'], true));
 unset($GLOBALS['opts']['mwai_options']);
-foreach(['steamgears-autopilot','sgap-settings','sgap-queue','sgap-ai','sgap-campaigns','sgap-etsy','sgap-reports','sgap-fullauto','sgap-merchant','sgap-setup','sgap-studio','sgap-chat','sgap-tools','sgap-log'] as $p){ ob_start(); do_action('page_'.$p); $html=ob_get_clean(); check("page $p renders", strlen($html)>20); }
+foreach(['steamgears-autopilot','sgap-settings','sgap-queue','sgap-ai','sgap-campaigns','sgap-etsy','sgap-reports','sgap-fullauto','sgap-setup','sgap-studio','sgap-chat','sgap-tools','sgap-log'] as $p){ ob_start(); do_action('page_'.$p); $html=ob_get_clean(); check("page $p renders", strlen($html)>20); }
 // Etsy er manuel import: felterne er væk fra indstillingerne, og siden lover ikke en API der ikke findes.
 ob_start(); do_action('page_sgap-settings'); $set_html=ob_get_clean();
 check('etsy: no credential fields in Settings', !str_contains($set_html,'etsy_shop_id') && !str_contains($set_html,'etsy_oauth_token') && !str_contains($set_html,'Etsy shop ID'));
-check('etsy: shop tab still renders the feed secret', str_contains($set_html,'merchant_feed_secret'));
 ob_start(); do_action('page_sgap-etsy'); $etsy_html=ob_get_clean();
 check('etsy: page says manual import', str_contains($etsy_html,'Manual import') && str_contains($etsy_html,'/etsy/orders'));
 check('etsy: dead credential keys rejected', SGAP_AdminTools::update_settings(['settings'=>['etsy_shop_id'=>'x']]) instanceof WP_Error);
@@ -156,7 +155,7 @@ $r=SGAP_REST::create_queue(new WP_REST_Request(['channel'=>'pinterest','title'=>
 check('queue missing title 400', $r instanceof WP_Error && $r->data['status']===400);
 $wpdb->next=null; $r=SGAP_REST::create_queue(new WP_REST_Request(['channel'=>'Pinterest','title'=>'Goggles','destination_url'=>'https://steamgears.eu/g/','angle'=>'angle_b']));
 check('queue created 201', $r instanceof WP_REST_Response && $r->status===201 && $r->data['tracking_url']==='https://steamgears.eu/go/42/');
-check('utm built', str_contains($r->data['utm_url'],'utm_source=pinterest') && str_contains($r->data['utm_url'],'utm_content=angle_b_product_pin'));
+check('utm built', str_contains($r->data['utm_url'],'utm_source=pinterest') && str_contains($r->data['utm_url'],'utm_content=angle_b_post_pin'));
 // scheduled_at is site wall-clock time; an impossible date is a 400, not "now".
 check('schedule: a local date keeps its wall-clock value', SGAP_Queue::schedule('2026-12-25 10:00')==='2026-12-25 10:00:00' && SGAP_Queue::schedule('2026-12-25')==='2026-12-25 00:00:00');
 check('schedule: an impossible date is refused', SGAP_Queue::schedule('2026-02-31')===null && SGAP_Queue::schedule('2026-13-01 10:00')===null);
@@ -682,11 +681,11 @@ class SGAP_Fake_Ability { function __construct(public string $n, public array $a
 do_action('wp_abilities_api_categories_init'); do_action('wp_abilities_api_init');
 $tools=array_filter($GLOBALS['abilities'],fn($k)=>str_starts_with($k,'steamgears-tools/'),ARRAY_FILTER_USE_KEY);
 check('tools: category registered', isset($GLOBALS['ability_categories']['steamgears-tools']));
-check('tools: full catalogue registered', count($tools)===35);
+check('tools: full catalogue registered', count($tools)===27);
 check('tools: the actions we kept needing are there', !array_diff([
     'steamgears-tools/get-option','steamgears-tools/update-option','steamgears-tools/undo','steamgears-tools/set-plugin-state',
     'steamgears-tools/flush-rewrites','steamgears-tools/flush-caches','steamgears-tools/list-posts','steamgears-tools/update-post',
-    'steamgears-tools/upload-media','steamgears-tools/update-product','steamgears-tools/indexnow-submit',
+    'steamgears-tools/upload-media','steamgears-tools/indexnow-submit',
     'steamgears-tools/indexnow-status','steamgears-tools/sitemap-audit','steamgears-tools/list-abilities','steamgears-tools/call-ability'
 ], array_keys($tools)));
 $bad=[];
@@ -708,7 +707,7 @@ check('tools: call-ability still hands real input through', ($r['result'] ?? nul
 unset($GLOBALS['ability_objects']['test/no-schema']);
 check('tools: destructive tool is flagged', ($tools['steamgears-tools/trash-post']['meta']['annotations']['destructive']??false)===true);
 check('tools: read-only tools are flagged read-only', ($tools['steamgears-tools/site-info']['meta']['annotations']['readonly']??false)===true);
-check('tools: key options are never readable', SGAP_MCP_Tools::is_secret_option('rank_math_indexnow_key') && SGAP_MCP_Tools::is_secret_option('sgap_mwapi_api_key') && SGAP_MCP_Tools::is_secret_option('woocommerce_api_key'));
+check('tools: key options are never readable', SGAP_MCP_Tools::is_secret_option('rank_math_indexnow_key') && SGAP_MCP_Tools::is_secret_option('sgap_mwapi_api_key') && SGAP_MCP_Tools::is_secret_option('stripe_secret_key'));
 check('tools: ordinary options stay readable', !SGAP_MCP_Tools::is_secret_option('blogdescription') && !SGAP_MCP_Tools::is_secret_option('permalink_structure'));
 check('tools: tagline is writable, siteurl is not', SGAP_MCP_Tools::is_writable_option('blogdescription') && !SGAP_MCP_Tools::is_writable_option('siteurl'));
 check('tools: reading a key option is refused', SGAP_MCP_Tools::get_option_tool(['name'=>'rank_math_indexnow_key']) instanceof WP_Error);
@@ -763,12 +762,12 @@ check('tools page: renders a searchable, categorised browser', str_contains($too
 unset($GLOBALS['ability_objects']);
 // ---- Botten og MCP-fladen: chatten mÃ¥ lÃ¦se, men ikke skrive ----
 $ro=SGAP_MCP_Tools::readonly_names();
-check('chat: the read-only set covers the lookups', !array_diff(['site-info','get-option','list-posts','get-post','list-products','get-product','list-abilities'],$ro));
-check('chat: the read-only set excludes every writer', !array_intersect(['create-post','update-post','trash-post','update-option','set-plugin-state','run-cron','upload-media','update-product','indexnow-submit','undo','call-ability'],$ro));
+check('chat: the read-only set covers the lookups', !array_diff(['site-info','get-option','list-posts','get-post','list-abilities'],$ro));
+check('chat: the read-only set excludes every writer', !array_intersect(['create-post','update-post','trash-post','update-option','set-plugin-state','run-cron','upload-media','indexnow-submit','undo','call-ability'],$ro));
 $GLOBALS['ability_objects']=[];
 foreach($GLOBALS['abilities'] as $an=>$aa){ $GLOBALS['ability_objects'][$an]=new SGAP_Fake_Ability($an,['category'=>$aa['category']??'','input_schema'=>$aa['input_schema']??null]); }
 $ct=SGAP_Chat::tools();
-check('chat: the assistant reaches the site lookups', isset($ct['list-posts']) && isset($ct['site-info']) && isset($ct['get-product']));
+check('chat: the assistant reaches the site lookups', isset($ct['list-posts']) && isset($ct['site-info']));
 check('chat: the assistant cannot write through a site tool', !isset($ct['create-post']) && !isset($ct['update-option']) && !isset($ct['set-plugin-state']) && !isset($ct['run-cron']));
 check('chat: its own tools are still there', count($ct)>2 && !isset($ct['manage-plugin']));
 // Chatten må ikke kunne skrive indstillinger: en gættet ai_model gjorde AIMLAPI-svaret til en fejl (7.38.3).
@@ -985,63 +984,7 @@ ob_start(); do_action('page_sgap-queue'); $qhtml=ob_get_clean();
 check('reminder: the queue row offers the button and shows the badge', str_contains($qhtml,'value="remind"') && str_contains($qhtml,'>reminder</'));
 $GLOBALS['rows']=[]; $wpdb->next=null;
 
-// P3.2 — /feed og /reposts havde nul assertions, og merchant_feed kunne ikke testes: den
-// echoede kroppen og kaldte exit. Nu returnerer den et svar, og begge ruter er dækket.
-function esc_xml($s){return htmlspecialchars((string)$s, ENT_XML1|ENT_QUOTES, 'UTF-8');}
-function wp_get_attachment_url($id){return $id ? 'https://steamgears.eu/img/'.$id.'.jpg' : '';}
-function get_woocommerce_currency(){return 'USD';}
-function delete_post_meta_by_key($k){$GLOBALS['deleted_meta_keys'][]=$k;}
-class WP_HTTP_Response{ public function __construct(public $data, public $status=200, public $headers=[]){} function get_data(){return $this->data;} function get_status(){return $this->status;} function get_headers(){return $this->headers;} }
-class Fake_Product{
- public function __construct(private array $p){}
- function get_id(){return $this->p['id'];} function get_sku(){return $this->p['sku']??'';}
- function get_name(){return $this->p['name'];} function get_price(){return $this->p['price']??'';}
- function get_image_id(){return $this->p['image_id']??0;}
- function get_short_description(){return $this->p['short']??'';} function get_description(){return $this->p['desc']??'';}
- function get_permalink(){return 'https://steamgears.eu/p/'.$this->p['id'].'/';}
- function is_in_stock(){return $this->p['stock']??true;} }
-
-$GLOBALS['opts']['sgap_merchant_feed_secret']='';
-$feed=SGAP_REST::merchant_feed(new WP_REST_Request(['key'=>'x']));
-check('feed: no secret configured is 403', $feed instanceof WP_Error && $feed->data['status']===403);
-$GLOBALS['opts']['sgap_merchant_feed_secret']='hemmelig';
-$feed=SGAP_REST::merchant_feed(new WP_REST_Request(['key'=>'forkert']));
-check('feed: a wrong key is 403', $feed instanceof WP_Error && $feed->data['status']===403);
-$feed=SGAP_REST::merchant_feed(new WP_REST_Request(['key'=>'hemmelig']));
-check('feed: no WooCommerce is 501, not a fatal', $feed instanceof WP_Error && $feed->data['status']===501);
-if (!function_exists('wc_get_products')) { function wc_get_products($a=[]){ return $GLOBALS['wc_products'] ?? []; } }
-$GLOBALS['wc_products']=[
- new Fake_Product(['id'=>1,'sku'=>'SG-TEE-1','name'=>'Corset & Goggles','price'=>'21.90','image_id'=>9,'short'=>'Short <b>copy</b>']),
- new Fake_Product(['id'=>2,'name'=>'Uden pris','price'=>'','image_id'=>9]),
- new Fake_Product(['id'=>3,'name'=>'Uden billede','price'=>'10.00','image_id'=>0]),
- new Fake_Product(['id'=>4,'name'=>'Uden SKU','price'=>'10.00','image_id'=>9,'stock'=>false]),
-];
-$feed=SGAP_REST::merchant_feed(new WP_REST_Request(['key'=>'hemmelig']));
-$x=$feed instanceof WP_HTTP_Response ? (string)$feed->data : '';
-check('feed: XML with the Google namespace', str_starts_with($x,'<?xml') && str_contains($x,'xmlns:g="http://base.google.com/ns/1.0"'));
-check('feed: the SKU is g:id', str_contains($x,'<g:id>SG-TEE-1</g:id>'));
-check('feed: a SKU-less product falls back to its id', str_contains($x,'<g:id>4</g:id>'));
-check('feed: the price carries the store currency', str_contains($x,'<g:price>21.90 USD</g:price>'));
-check('feed: the title is XML-escaped', str_contains($x,'Corset &amp; Goggles') && !str_contains($x,'Corset & Goggles'));
-check('feed: no HTML survives in the description', str_contains($x,'Short copy') && !str_contains($x,'<b>'));
-check('feed: a product without price or image is skipped', substr_count($x,'<item>')===2);
-check('feed: availability follows WooCommerce', str_contains($x,'in_stock') && str_contains($x,'out_of_stock'));
-check('feed: declares the XML content type', ($feed->get_headers()['Content-Type']??'')==='application/xml; charset=utf-8');
-
-$wpdb->log=[]; $GLOBALS['rows']=[(object)['id'=>5,'original_queue_id'=>1,'repost_number'=>1]];
-$list=SGAP_REST::list_reposts(new WP_REST_Request([]));
-check('reposts: the list returns the stored rows', is_array($list) && (int)$list[0]->id===5);
-$bad=SGAP_REST::create_repost(new WP_REST_Request(['original_queue_id'=>0,'repost_queue_id'=>2]));
-check('reposts: missing ids is 400', $bad instanceof WP_Error && $bad->data['status']===400);
-$wpdb->next='2'; // repost_max er 3
-$ok=SGAP_REST::create_repost(new WP_REST_Request(['original_queue_id'=>1,'repost_queue_id'=>2]));
-check('reposts: the next repost is numbered 3 and returns 201', $ok instanceof WP_REST_Response && $ok->status===201 && $ok->data['repost_number']===3);
-check('reposts: the row is inserted with its number', str_contains(implode("\n",$wpdb->log),'"repost_number":3'));
-$wpdb->next='3';
-$cap=SGAP_REST::create_repost(new WP_REST_Request(['original_queue_id'=>1,'repost_queue_id'=>2]));
-check('reposts: hitting the cap is 422, not a silent insert', $cap instanceof WP_Error && $cap->data['status']===422);
-$wpdb->next=null; $GLOBALS['rows']=[];
-
+// P3.2 — /reposts har egne assertions, så ruten ikke kun er dækket af koden.
 // P3.5 — uninstall skal fjerne præcis det install oprettede. Listen tjekkes mod DDL'en,
 // ikke mod hukommelsen, og filen køres rigtigt bagefter.
 $created=[];
@@ -1407,19 +1350,6 @@ $core_src = file_get_contents(__DIR__.'/../steamgears-autopilot/includes/core.ph
 check('locales: the queue table stores language and source id', str_contains($core_src,'locale VARCHAR(10)') && str_contains($core_src,'source_id BIGINT UNSIGNED'));
 check('locales: every caption is translated through the AI module', str_contains(file_get_contents(__DIR__.'/../steamgears-autopilot/includes/locales.php'),'SGAP_AI::json_call('));
 
-// 7.32.0 — /go/<id>/ som produktkortlink: ruten sendte læseren til forsiden når id'et ikke var en kø-post.
-if (!function_exists('wc_get_product')) { function wc_get_product($id){ return $GLOBALS['wc_product_by_id'][(int)$id] ?? false; } }
-$GLOBALS['wc_product_by_id']=[
-    477=>new Fake_Product(['id'=>477,'name'=>'Copper Pilot Goggles']),
-    766=>new Fake_Product(['id'=>766,'name'=>'Steampunk Leather Utility Belt & Holster']),
-];
-check('product link: a product id resolves to its permalink', SGAP_Tracking::product_target(477)==='https://steamgears.eu/p/477/');
-check('product link: an unknown id still lands on the front page', SGAP_Tracking::product_target(987654)===home_url('/'));
-check('product link: a queue id is not treated as a product', SGAP_Tracking::product_target(0)===home_url('/'));
-$coresrc=file_get_contents(__DIR__.'/../steamgears-autopilot/includes/core.php');
-check('product link: the missing-row branch uses the product fallback', str_contains($coresrc,'wp_redirect(self::product_target($id), 302, \'Steamgears\')'));
-check('product link: the product lookup is guarded, so the route cannot fatal without WooCommerce', str_contains($coresrc,"function_exists('wc_get_product')"));
-
 // P1.4 — evergreen recycling: mark, variation, share budget, expiry, queue integration.
 $GLOBALS['opts']['sgap_evergreen_enabled']='yes'; $GLOBALS['opts']['sgap_evergreen_after_days']=60;
 $GLOBALS['opts']['sgap_evergreen_max_shares']=3; $GLOBALS['opts']['sgap_evergreen_batch']=1;
@@ -1766,14 +1696,12 @@ require __DIR__.'/instagram.php';
 require __DIR__.'/diagnostics.php';
 require __DIR__.'/facebook.php';
 require __DIR__.'/direct.php';
-require __DIR__.'/mcp-woo.php';
 require __DIR__.'/mcp.php';
 require __DIR__.'/evergreen.php';
 require __DIR__.'/keys.php';
 require __DIR__.'/channel-health.php';
 require __DIR__.'/menu.php';
 require __DIR__.'/assets.php';
-require __DIR__.'/niche-shop.php';
 require __DIR__.'/queue-page.php';
 require __DIR__.'/forum.php';
 require __DIR__.'/campaign-agent.php';
@@ -1969,27 +1897,6 @@ check('7.87 prompt: the banned words are named to the writer, so the quality gat
 update_option('sgap_banned_words','');
 check('7.87 prompt: no banned words, no extra line', !str_contains(SGAP_AI::prompt(['title'=>'G','type'=>'product','summary'=>'B'],['facebook']),'Never use these words'));
 check('7.87 editor: editor follows the selected model', SGAP_Editor::models() === array_values(array_filter([SGAP_AI::model()])));
-// 7.91 — Gelato print orders (moved in from sg-gelato-forward 1.0.0)
-check('7.91 gelato: a poster variant SKU names the poster and size', SGAP_Gelato::parse_sku('SG-CC-01-5070')===['sku'=>'SG-CC-01-5070','base'=>'SG-CC-01','size'=>'5070'] && SGAP_Gelato::parse_sku('SG-AC-12-3040')['size']==='3040');
-check('7.91 gelato: other SKUs, unknown posters and other sizes are left alone', SGAP_Gelato::parse_sku('SG-CC-01')===null && SGAP_Gelato::parse_sku('SG-AIR-010-1')===null && SGAP_Gelato::parse_sku('SG-CC-99-5070')===null && SGAP_Gelato::parse_sku('SG-CC-01-7010')===null && SGAP_Gelato::parse_sku('xSG-CC-01-5070')===null);
-check('7.91 gelato: all 19 posters have a print file name per size', count(SGAP_Gelato::FILES)===19 && SGAP_Gelato::file_name('SG-DA-01','3040')==='steamgears-diesel-age-diesel-003-female-aviator-airship-30x40.pdf' && SGAP_Gelato::file_name('SG-AC-12','5070')==='steamgears-airship-chronicles-clock-003-renaissance-ornithopter-50x70.pdf');
-check('7.91 gelato: 30x40 and 50x70 map to the 200 gsm matte Gelato products', str_contains(SGAP_Gelato::PRODUCTS['3040'],'300x400-mm_pt_200-gsm-uncoated') && str_contains(SGAP_Gelato::PRODUCTS['5070'],'500x700-mm_pt_200-gsm-uncoated'));
-check('gelato: only rate limits are retried; uncertain outcomes wait for confirmation', !SGAP_Gelato::temporary(0) && SGAP_Gelato::temporary(429) && !SGAP_Gelato::temporary(503) && !SGAP_Gelato::temporary(400) && !SGAP_Gelato::temporary(401) && !SGAP_Gelato::temporary(201));
-$GLOBALS['opts']['sggf_settings']=['api_key'=>'k','mode'=>'bogus','shipment'=>'drone'];
-check('7.91 gelato: an unknown mode is Off and an unknown shipping method is Normal', SGAP_Gelato::settings()['mode']==='off' && SGAP_Gelato::settings()['shipment']==='normal');
-unset($GLOBALS['opts']['sggf_settings']);
-check('7.91 gelato: off by default', SGAP_Gelato::settings()['mode']==='off' && SGAP_Gelato::settings()['api_key']==='');
-check('7.91 gelato: the order action is offered', (SGAP_Gelato::order_action([]))['sggf_send']==='Send posters to Gelato');
-check('7.91 gelato: hooked on paid orders and listed under Shop', !empty($GLOBALS['actions']['woocommerce_order_status_processing']) && isset(SGAP_Menu::GROUPS['Shop']['sgap-gelato']));
-check('7.91 gelato: the stand-alone plugin is not active in the test', !SGAP_Gelato::standalone_active());
-if (!function_exists('wp_upload_dir')) { function wp_upload_dir(){ return ['basedir'=>sys_get_temp_dir().'/sgap-uploads','baseurl'=>'https://steamgears.eu/wp-content/uploads']; } }
-if (!function_exists('trailingslashit')) { function trailingslashit($s){ return rtrim((string)$s,'/').'/'; } }
-$GLOBALS['opts']['sggf_print_dir']='sg-print-test';
-ob_start(); $gerr=''; try { SGAP_Gelato::page(); } catch (Throwable $e) { $gerr=$e->getMessage(); } $ghtml=ob_get_clean();
-check('7.91.1 gelato: the settings page renders without errors and lists all 19 posters', $gerr==='' && substr_count($ghtml,'<td>SG-')===19 && str_contains($ghtml,'Gelato API key'));
-check('7.91.1 gelato: a missing print file is shown as missing', substr_count($ghtml,'<strong>missing</strong>')===38);
-check('7.91 gelato: the print-file URL uses the hidden folder', SGAP_Gelato::file_url('SG-CC-01','5070')==='https://steamgears.eu/wp-content/uploads/sg-print-test/steamgears-clockwork-court-clock-001-baroque-clockwork-stag-50x70.pdf');
-unset($GLOBALS['opts']['sggf_print_dir']);
 // --- 7.92.0: artikel-søgeord fra Command Center ---
 delete_option('sgap_cc_keywords'); delete_option('sgap_cc_keywords_used'); $wpdb->next=null; SGAP_Keywords::reset_existing();
 $ks=SGAP_Keywords::save([

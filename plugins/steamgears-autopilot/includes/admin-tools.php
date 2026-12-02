@@ -93,7 +93,7 @@ class SGAP_AdminTools {
             ],
             'enable-full-access' => [
                 'Turn on full REST access for Claude',
-                'Switches on AI Engine\'s "Dynamic REST" MCP module (and Abilities), which exposes the whole WordPress REST API (posts, pages, media, users, settings, plugins, WooCommerce, ...) as MCP tools. Takes effect when the MCP connection is reopened. enabled=false turns it off again.',
+                'Switches on AI Engine\'s "Dynamic REST" MCP module (and Abilities), which exposes the whole WordPress REST API (posts, pages, media, users, settings, plugins, ...) as MCP tools. Takes effect when the MCP connection is reopened. enabled=false turns it off again.',
                 ['enabled' => ['type' => 'boolean', 'default' => true]],
                 [], [__CLASS__, 'enable_full_access'], false, true, false
             ],

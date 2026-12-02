@@ -1,29 +1,29 @@
 # ROADMAP — steamgears-site
 
-_GSD-roadmap skrevet ved onboarding 2026-12-02. Den gentager **ikke** de to autoritative roadmaps:
-[`docs/roadmap.md`](../docs/roadmap.md) (site, S0–S5) og
-[`plugins/steamgears-autopilot/ROADMAP.md`](../plugins/steamgears-autopilot/ROADMAP.md) (plugin, P0–P30).
-Denne fil ordner det **næste arbejde** i faser, så en frisk session kan tage ét skridt ad gangen._
+_GSD-roadmap skrevet ved onboarding 2026-12-02 og opdateret samme dag, da WooCommerce blev fjernet. Den
+gentager **ikke** de to autoritative roadmaps: [`docs/roadmap.md`](../docs/roadmap.md) (site, S0–S5,
+historik) og [`plugins/steamgears-autopilot/ROADMAP.md`](../plugins/steamgears-autopilot/ROADMAP.md)
+(plugin, P0–P30). Denne fil ordner det **næste arbejde** i faser, så en frisk session kan tage ét skridt ad
+gangen._
 
 Tallene kommer fra `projektstatus.json` (opdateret 2026-11-29). Et milestone er ikke færdigt, før
-`projektstatus.json` siger det og `python3 projektstatus.py --check` er grøn.
+`projektstatus.json` siger det og `python3 projektstatus.py --check` er grøn. Butikkens projekter i filen
+er **historik** og indgår ikke i rækkefølgen nedenfor.
 
 ## Rækkefølgen og hvorfor
 
-Butikken svarer **tomt udefra** (målt 29/11), så ingen katalogmåling kan gentages. Det blokerer både
-site-projektet og rebrandens batch 4. Derfor kommer butikkens tilstand før alt andet, derefter
-plugin-versionen på live, og først derefter de øvrige spor, som alle kræver ejerens konti.
+WooCommerce er fjernet fra repoet 2/12, men det levende site har det stadig, og plugin-versionen på live
+(7.88.2) er bagud. Derfor kommer de to ejerhandlinger først — de kræver et klik, ikke kode — og derefter de
+spor der kan arbejdes på uden ejerens konti.
 
 | # | Milestone | Status | Ejer/agent |
 | --- | --- | --- | --- |
 | M1 | Grundlag og styring | **Fase 01 færdig 2/12** | agent |
-| M2 | Butikken svarer igen | Blokeret | ejer (WP-admin) + agent (kontrol) |
-| M3 | Plugin i mål og på sitet | 99,7 % · live 7.88.2 | ejer (klik/tokens) + agent |
-| M4 | Forum og Reddit i drift | 96,7 % | ejer (Reddit-app) |
-| M5 | KABINE som butik | 57,4 % | ejer (E1–E6) |
-| M6 | Miljø, server og sandbox | 60,3 % | ejer (paneler) |
-| M7 | Rebrand batch 4 | 71,3 % | ejer (Gelato + billeder) |
-| M8 | Cirla C7-overvågning | 98,3 % | automation |
+| M2 | Plugin i mål og på sitet | 99,7 % · live 7.88.2 | ejer (klik/tokens) + agent |
+| M3 | Forum og Reddit i drift | 96,7 % | ejer (Reddit-app) |
+| M4 | KABINE som butik | 57,4 % | ejer (E1–E6) |
+| M5 | Miljø, server og sandbox | 60,3 % | ejer (paneler) |
+| M6 | Cirla C7-overvågning | 98,3 % | automation |
 
 ---
 
@@ -36,36 +36,18 @@ plugin-versionen på live, og først derefter de øvrige spor, som alle kræver 
 **Mål i én sætning:** Kortlæg repoets indgange, moduler, tests og kommandoer i `.planning/`, og udled
 PROJECT/REQUIREMENTS/ROADMAP fra det målte indhold.
 
-- Status: **færdig og verificeret 2/12 2026**.
+- Status: **færdig og verificeret 2/12 2026**, opdateret samme dag efter butikkens fjernelse.
 - Bevis: `.planning/codebase/`, `python3 projektstatus.py --check` → 11 projekter, 0 drift.
-- Begrænsning: PHP findes ikke i sandkassen, så `php -l`, smoke og integration blev **ikke** kørt her.
+- Begrænsning: PHP findes ikke i en frisk sandkasse; hent den med `tools/setup-agent-tools.sh`.
 - Næste: M2.
 
 ---
 
-## M2 — Butikken svarer igen
-
-**Mål:** Butikken svarer med produkter igen, så katalog-, pris- og kollektionsmålinger kan gentages.
-
-### Fase 02 — butikkens tilstand (blokeret)
-
-**Mål i én sætning:** Afklar om de 90 kladder/92 papirkurv-poster skal publiceres eller gendannes, og
-mål butikken igen bagefter.
-
-- Ejer: åbn `WooCommerce → Produkter`, læs statuslinjen, markér og publicér — eller gendan fra backup,
-  hvis begge tællinger er 0.
-- Agent bagefter: mål `x-wp-total`, `/cart/`, `product-sitemap.xml` og forsidens produktlinks; skriv
-  resultatet i `docs/library/` med PDF og indekspost.
-- Bevis/premise: `docs/library/butik-svarer-tomt-2026-11-29.md` §6.
-- Definition of done: Store API svarer med produkter, og målingen står i et dateret dokument.
-
----
-
-## M3 — Plugin i mål og på sitet
+## M2 — Plugin i mål og på sitet
 
 **Mål:** Det installerede plugin er samme version som repoet, og de sidste 0,15 d er lukket.
 
-### Fase 03 — installér 7.102.2 på live
+### Fase 02 — installér 7.102.2 på live
 
 **Mål i én sætning:** Få det levende site fra 7.88.2 til repoets 7.102.2 og verificér versionen.
 
@@ -76,7 +58,7 @@ mål butikken igen bagefter.
   `docs/library/plugin-installation-via-mcp-2026-11-09.md`.
 - Definition of done: live-version = repo-version, målt gennem MCP.
 
-### Fase 04 — de sidste 0,15 d (P9.8 + P11)
+### Fase 03 — de sidste 0,15 d (P9.8 + P11)
 
 **Mål i én sætning:** Luk P9.8 (et rigtigt Command Center-kald) og P11 (ét rigtigt opslag pr. kanal).
 
@@ -86,11 +68,11 @@ mål butikken igen bagefter.
 
 ---
 
-## M4 — Forum og Reddit i drift
+## M3 — Forum og Reddit i drift
 
 **Mål:** F6 lukkes, så Reddit-sporet er prøvet med en rigtig post.
 
-### Fase 05 — Reddit script-app og første post
+### Fase 04 — Reddit script-app og første post
 
 **Mål i én sætning:** Opret ejerens Reddit script-app, gem de fire værdier, og mål ét rigtigt link-post
 samt refresh-token-rotationen over to kørsler.
@@ -100,11 +82,12 @@ samt refresh-token-rotationen over to kørsler.
 
 ---
 
-## M5 — KABINE som butik
+## M4 — KABINE som butik
 
-**Mål:** De resterende 14,5 t af 34 t kan udføres, når ejeren har leveret E1–E6.
+**Mål:** De resterende 14,5 t af 34 t kan udføres, når ejeren har leveret E1–E6. KABINE er en selvstændig
+Shopify-butik og har intet med det fjernede WooCommerce at gøre.
 
-### Fase 06 — butiksopsætning, leverandør og annoncer
+### Fase 05 — butiksopsætning, leverandør og annoncer
 
 **Mål i én sætning:** Omsæt de færdige forberedelser (jura, annoncer, mails, 30-dages plan) til en
 kørende Shopify-butik.
@@ -116,11 +99,11 @@ kørende Shopify-butik.
 
 ---
 
-## M6 — Miljø, server og sandbox
+## M5 — Miljø, server og sandbox
 
 **Mål:** S5's fire ejerposter lukkes, så ændringer kan prøves uden at ramme produktion.
 
-### Fase 07 — staging, DKIM/DMARC og branch protection
+### Fase 06 — staging, DKIM/DMARC og branch protection
 
 **Mål i én sætning:** Etablér et staging-miljø og luk de fire ejerposter i S5.
 
@@ -131,26 +114,11 @@ kørende Shopify-butik.
 
 ---
 
-## M7 — Rebrand batch 4
-
-**Mål:** Mockupserien kommer fra 0/5 t, når Gelato er forbundet og billederne findes.
-
-### Fase 08 — Gelato-forbindelse og trykfiler
-
-**Mål i én sætning:** Forbind Gelato, skaf 5–8 færdige billeder pr. produkt, og løft batch 4.
-
-- Blokering: Gelato Connect kræver ejerens login; plakat-råbillederne er 848–896 px og skal op
-  5,6–6,8× før tryk.
-- Bevis: `docs/library/printvej-gelato-2026-11-15.md` og `batch-4-arbejdsordre-2026-11-08.md`.
-- Definition of done: `rebrand` når 100 % med mockups målt, ikke antaget.
-
----
-
-## M8 — Cirla C7-overvågning
+## M6 — Cirla C7-overvågning
 
 **Mål:** C7's 24-timers-vindue bliver dækket af en målt serie uden tilbagefald.
 
-### Fase 09 — bekræft vinduet
+### Fase 07 — bekræft vinduet
 
 **Mål i én sætning:** Lad `tools/cirla_watch.py` samle mindst to målinger over 24 timer og afgør, om
 modulet blev ved med at være tændt.
@@ -164,4 +132,6 @@ modulet blev ved med at være tændt.
 
 - Alt der kræver en konto, et panel eller en underskrift, står i `projektstatus.json` → `blocked_by`.
   Roadmappen gentager dem ikke som agent-opgaver.
-- Site-projektet (S0–S4) og SEO/links/niche/GSC er 100 % og kræver kun vedligehold.
+- Site-projektet (S0–S3) og SEO/links/GSC er 100 % og kræver kun vedligehold.
+- Butikkens projekter (`site` S4, `niche`, rebrandens mockups) er historik efter 2/12 2026 og har ingen
+  fase her.
