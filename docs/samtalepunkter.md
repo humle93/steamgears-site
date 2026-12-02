@@ -67,15 +67,25 @@ _Opdateret 2026-12-02 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 
 ### Seneste commits
 
+- `7521b95 Modul: Brygguiden.dk — affiliate-link på alle publicerede artikler`
 - `ad2a72e Merge pull request #56 from humle93/release/checksum-releases-2`
 - `ab36364 fix(updater): dashboardkortet tilbyder ikke en opdatering, når udgivelsen er ubrugelig`
 - `ed6fdf3 test(integration): den falske release har også sin .sha256-asset`
 - `18fc145 fix(updater): kræv .sha256-asset før en opdatering annonceres; release altid oprettet (7.104.1)`
 - `f77d929 Merge remote-tracking branch 'origin/main' into release/checksum-releases`
-- `4840c20 chore(status): daglig projektstatus 2026-12-02`
 <!-- AUTO:SAMTALEPUNKTER:END -->
 
 ## Beslutninger og fund (nyeste først)
+
+### 2/12 sen eftermiddag — køreplanen udført
+
+**Køreplan (ejeren: »lav en køreplan og følg den«):** (1) brygguiden-kladderne 311-316 planlagt kl. 14 hver
+anden dag 3.-13. dec. med affiliate-oplysning og -link — »Julekaffe« udkommer 3/12; (2) photonsleep: de tre
+første artikler fra søgeordskøen (#7, #23, #25) skrevet som kladder med kilder tjekket mod PubMed/PMC
+(photonsleep.com PR #2); (3) dagens viden samlet i `docs/library/passive-income-og-novamira-2026-12-02.md`
+(+ PDF). **Fælde:** photonsleep-repoets regel 6 kræver `Co-authored-by: Perplexity` i commits, ikke Claude.
+**Ingen Novamira-forbindelse til photonsleep.com** i sessionen — sitet kan kun læses udefra (0 publicerede
+indlæg, begge sitemap-adresser 404).
 
 ### 2/12 eftermiddag — butikken slettes, KABINE på pause, brygguiden gjort færdig så langt det kan
 
