@@ -749,9 +749,9 @@
     {
       "id": "bilinterioer",
       "name": "KABINE — bil-interiør som ny butik",
-      "note": "Forberedelse frem mod første annonce. Model, tal og plan står i docs/library/bilinterioer-launch-2026-11-09.md (+ PDF); porteføljerækkefølgen og deploymentplanen for alle fire nicher står i docs/library/niche-roadmap-2026-11-09.md (+ PDF). Aritmetikken er kørt gennem de fire formler i roi-model-dropshipping-2026-11-09.md §2 og verificeret med Python 9/11.",
-      "next": "Butiksdelen er lukket 2/12 efter ejerens beslutning (alt undtagen Command Center er passive income): Shopify-opsætning, leverandørvalg og annoncerunde er ude af scope. Det udførte forarbejde (niche, ROI-model, 30-dages plan, hooks, porteføljetekst, jura- og måltabel) bliver stående som materiale. Tilbage i scope: de sidste 0,5 t af de juridiske sider.",
-      "blocked_by": "Ingen butiksposter — CVR/bank, leverandør, producentregister og annoncekonti er bortfaldet med butiksdelen 2/12. De sidste 0,5 t jura har intet at lande i uden en butik og står derfor stille, til ejeren beslutter om de skal skrives eller tages ud.",
+      "note": "PÅ PAUSE fra 2/12 2026 efter ejerens beslutning. Butiksdelen er ude af scope, og der arbejdes ikke på projektet, før ejeren selv genåbner det. Model, tal og plan står i docs/library/bilinterioer-launch-2026-11-09.md (+ PDF).",
+      "next": "På pause (ejerens beslutning 2/12). Intet agent-arbejde, før ejeren genåbner projektet. Forarbejdet (niche, ROI-model, 30-dages plan, hooks, porteføljetekst, jura- og måltabel) ligger klar som materiale.",
+      "blocked_by": "På pause efter ejerens beslutning 2/12 — ikke blokeret af en mangel. De sidste 0,5 t juridiske sider venter på, at projektet genåbnes.",
       "modules": [
         {
           "id": "b1",
@@ -926,6 +926,39 @@
         }
       ],
       "verified": true
+    },
+    {
+      "id": "brygguiden",
+      "name": "Brygguiden.dk — affiliate-site om kaffegrej",
+      "note": "Passive income-site (affiliate + annoncer). Planen står i docs/library/kaffeguiden-plan-2026-11-12.md. Målt 2/12 2026 over Novamira og den offentlige REST: 39 publicerede indlæg, 15 planlagte, 8 kladder, 7 sider.",
+      "next": "Udvalgt billede på de 39 publicerede artikler (planen §5: AI-illustrationer med »Illustration (AI)« i billedteksten, uden mærker). Det fjerner også de 23 fejlede Pinterest-opslag (»needs a photo«).",
+      "blocked_by": "Billederne kræver en billednøgle: AI Engine har intet OpenAI-nøgle på brygguiden.dk (målt 2/12) eller på steamgears.eu (mwai_image: »No API Key provided«), og MWAPI har kun tekstmodeller. Ejeren lægger en OpenAI-nøgle i AI Engine → Settings på brygguiden.dk.",
+      "modules": [
+        {
+          "id": "bg1",
+          "name": "De første 20 artikler fra planen + Om, Sådan tester vi og Affiliate",
+          "done": 23,
+          "total": 23,
+          "unit": "sider",
+          "note": "Alle 20 planlagte artikler og de tre troværdighedssider er publiceret og svarer 200 (målt 2/12)."
+        },
+        {
+          "id": "bg2",
+          "name": "Affiliate-oplysning og /go/-link på publicerede artikler",
+          "done": 39,
+          "total": 39,
+          "unit": "sider",
+          "note": "12 artikler (251, 341-351) fik oplysning og reklamelink-knap 2/12 via eksisterende ThirstyAffiliates-links; målt 39/39 med /go/ i den offentlige REST, /go/-link 302 → Partner-Ads."
+        },
+        {
+          "id": "bg3",
+          "name": "Udvalgt billede på publicerede artikler",
+          "done": 0,
+          "total": 39,
+          "unit": "sider",
+          "note": "0 af 39 har featured image (målt 2/12); blokeret af manglende billednøgle."
+        }
+      ]
     }
   ],
   "history": [
@@ -4857,6 +4890,15 @@
       "delta": 40.1,
       "basis": "19,5 af 20 t (Niche-valg, brand og produktstige 2/2 · ROI-model og enhedsøkonomi 2/2 · 30-dages plan og KPI-gates 2/2 · Kreativt: ti hooks som manuskript 2/2 · Kravliste: butik, betaling, tracking og jura 1,5/1,5 · Juridiske sider: handelsbetingelser, retur, privatliv 2/2,5 · Niche-portefølje: roadmap og færdig butikstekst 6/6 · Jura og måltabel: de tre øvrige butikker 1/1 · Flademåling: annoncer, mails, kontakter og værn 1/1)",
       "scope_change": true
+    },
+    {
+      "date": "2026-12-02",
+      "project": "Brygguiden.dk — affiliate-site om kaffegrej",
+      "module": "baseline",
+      "before": null,
+      "after": 61.4,
+      "delta": null,
+      "basis": "62 af 101 sider (De første 20 artikler fra planen + Om, Sådan tester vi og Affiliate 23/23 · Affiliate-oplysning og /go/-link på publicerede artikler 39/39 · Udvalgt billede på publicerede artikler 0/39)"
     }
   ]
 }

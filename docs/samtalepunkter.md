@@ -35,6 +35,7 @@ _Opdateret 2026-12-02 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 | **KABINE — bil-interiør som ny butik** | **97,5 %** | 19,5 af 20 t (B1 2/2 · B2 2/2 · B3 2/2 · B4 2/2 · B5 1,5/1,5 · B8 2/2,5 · B10 6/6 · B11 1/1 · B12 1/1) |
 | **Cirla — AI-indholdsmodul** | **98,3 %** | 2,95 af 3 d (C1 0,35/0,35 · C2 0,2/0,2 · C3 0,4/0,4 · C4 0,25/0,25 · C5 0,2/0,2 · C6 0,8/0,8 · C7 0,55/0,6 · C8 0,2/0,2) |
 | **Steamgears.eu — GSC SEO-strategi** | **100 %** | 0,5 af 0,5 d (PLAN 0,5/0,5) |
+| **Brygguiden.dk — affiliate-site om kaffegrej** | **61,4 %** | 62 af 101 sider (BG1 23/23 · BG2 39/39 · BG3 0/39) |
 
 ### Åbne blokeringer
 
@@ -45,8 +46,9 @@ _Opdateret 2026-12-02 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 - **Dark academia-rebrand** — Ingen butiksblokering tilbage; butiksdelen er fjernet 2/12 2026.
 - **SEO-indholdsproduktion** — Publicering kræver ejerens skriveadgang: post 292, 296 og 295 er kladder, side 550 skal have hub-copyen, og post 699 skal have outfit-copyen — den publicerede side viser stadig «Prices are in USD». Copyen er færdig og målt (15 unikke /go/-id'er, 0 døde, 0 valutaafvigelser), og værnet dækker nu alle fem copyfiler. Mangler: to egne fotos pr. guide og pr. look, og et MCP-token som kun ejeren kan godkende.
 - **Niche-butik — plugin P4** — Ingen — modulet findes ikke længere.
-- **KABINE — bil-interiør som ny butik** — Ingen butiksposter — CVR/bank, leverandør, producentregister og annoncekonti er bortfaldet med butiksdelen 2/12. De sidste 0,5 t jura har intet at lande i uden en butik og står derfor stille, til ejeren beslutter om de skal skrives eller tages ud.
+- **KABINE — bil-interiør som ny butik** — På pause efter ejerens beslutning 2/12 — ikke blokeret af en mangel. De sidste 0,5 t juridiske sider venter på, at projektet genåbnes.
 - **Cirla — AI-indholdsmodul** — Ingen WordPress-installation har kørt modulet: indstillingsformularen, dbDelta-opgraderingen af en kørende installation og et rigtigt AI-kald er ikke målt, og sitet kører 7.70.1 (målt 10/11). Kræver ejerens adgang til Plugins → Tilføj nyt og MCP-adgang til sitet.
+- **Brygguiden.dk — affiliate-site om kaffegrej** — Billederne kræver en billednøgle: AI Engine har intet OpenAI-nøgle på brygguiden.dk (målt 2/12) eller på steamgears.eu (mwai_image: »No API Key provided«), og MWAPI har kun tekstmodeller. Ejeren lægger en OpenAI-nøgle i AI Engine → Settings på brygguiden.dk.
 
 ### Næste skridt
 
@@ -58,21 +60,39 @@ _Opdateret 2026-12-02 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 - **SEO-indholdsproduktion** — Følg docs/publiceringskoersel-2026-11-09.md §2.1 og §3. Indsæt copyen i 292/296/295, side 550 og post 699 med fotos, Rank Math-felter og FAQPage-schema, og skift 699's dollartekst til kroner; kør derefter python3 tools/guide_check.py som efterkontrol. Publiceringen kræver ejerens OAuth-godkendelse af MCP eller et WordPress application password — der findes ingen credential i sandkassen.
 - **Døde internlinks** — Vedligehold: tjek nye indlæg mod live-URL'er
 - **Niche-butik — plugin P4** — Modulet er fjernet 2/12 2026 sammen med WooCommerce (mcp-woo, niche-shop og gelato). Rækken bevares som historik og har intet næste skridt.
-- **KABINE — bil-interiør som ny butik** — Butiksdelen er lukket 2/12 efter ejerens beslutning (alt undtagen Command Center er passive income): Shopify-opsætning, leverandørvalg og annoncerunde er ude af scope. Det udførte forarbejde (niche, ROI-model, 30-dages plan, hooks, porteføljetekst, jura- og måltabel) bliver stående som materiale. Tilbage i scope: de sidste 0,5 t af de juridiske sider.
+- **KABINE — bil-interiør som ny butik** — På pause (ejerens beslutning 2/12). Intet agent-arbejde, før ejeren genåbner projektet. Forarbejdet (niche, ROI-model, 30-dages plan, hooks, porteføljetekst, jura- og måltabel) ligger klar som materiale.
 - **Cirla — AI-indholdsmodul** — Mål 24-timers-vinduet: cirla-status tidligst 17/11 07:13 skal vise modulet tændt, cron planlagt og intet tilbagefald. Tilbagefaldet før 16/11 er ikke forklaret; hvis ejeren slukkede det med vilje, skal det slukkes igen og C7 blive stående.
 - **Steamgears.eu — GSC SEO-strategi** — Implementér prioriteringerne i docs/library/gsc-seo-growth-plan-2026-11-17.md (estimat 1,20 d), og mål Search Console igen efter 28 dage. Denne pakke ændrer ikke live WordPress.
+- **Brygguiden.dk — affiliate-site om kaffegrej** — Udvalgt billede på de 39 publicerede artikler (planen §5: AI-illustrationer med »Illustration (AI)« i billedteksten, uden mærker). Det fjerner også de 23 fejlede Pinterest-opslag (»needs a photo«).
 
 ### Seneste commits
 
-- `fb70a6a Merge remote-tracking branch 'origin/main' into ccr-bad95d5d-ul5tmg`
-- `56a6617 chore(status): daglig projektstatus 2026-12-02`
-- `6c3b912 Merge pull request #53 from humle93/fix/p32-photo-fallback`
-- `7afd9bc Modul: Steamgears Autopilot P32 — historikken beholder billedpunktets oprindelige række`
-- `17f499b Merge origin/main into fix/p32-photo-fallback (P31 → P32, 7.103.0 oven på 7.102.3)`
-- `ad478dd chore(status): daglig projektstatus 2026-12-02`
+- `ad2a72e Merge pull request #56 from humle93/release/checksum-releases-2`
+- `ab36364 fix(updater): dashboardkortet tilbyder ikke en opdatering, når udgivelsen er ubrugelig`
+- `ed6fdf3 test(integration): den falske release har også sin .sha256-asset`
+- `18fc145 fix(updater): kræv .sha256-asset før en opdatering annonceres; release altid oprettet (7.104.1)`
+- `f77d929 Merge remote-tracking branch 'origin/main' into release/checksum-releases`
+- `4840c20 chore(status): daglig projektstatus 2026-12-02`
 <!-- AUTO:SAMTALEPUNKTER:END -->
 
 ## Beslutninger og fund (nyeste først)
+
+### 2/12 eftermiddag — butikken slettes, KABINE på pause, brygguiden gjort færdig så langt det kan
+
+**Beslutning (ejeren):** »slet alt med butikken«, KABINE på pause, få brygguiden og Steamgears færdige.
+**Udført:** KABINE står på pause i `projektstatus.json` (note/next/blocked_by; procenten 97,5 % er uændret,
+fordi navnet er nøgle i historikken og ikke kan omdøbes). De 7 ugedagskørsler for steamgears.eu er skrevet om
+fra butik til passive income (tirsdag er nu opfriskning af ældre indlæg, lørdag et ressource-roundup).
+Brygguiden er tilføjet som projekt: 12 artikler (251, 341-351) fik affiliate-oplysning og reklamelink-knap via
+eksisterende `/go/`-links, så alle 39 publicerede har et link (målt i den offentlige REST, `/go/` → 302
+Partner-Ads). **Fælde 1:** Novamiras kodetjek sender kald gennem en funktionsvariabel (`$wrap(...)`) og
+destruktive kald (sletning af plugins) til menneskelig godkendelse, og den vej svarer MCP-gatewayen
+»Bad Gateway« uden at oprette en anmodning — så skriv kode uden closures, og slettekald må laves af ejeren i
+WP-admin. **Fælde 2:** ingen af sitene har en billednøgle: AI Engine har intet OpenAI-nøgle på brygguiden.dk
+eller steamgears.eu, og MWAPI har kun tekstmodeller, så de 39 manglende udvalgte billeder (og de 23 fejlede
+Pinterest-opslag) venter på ejeren. **Butikken på steamgears.eu:** WooCommerce er deaktiveret, men 142 varer,
+324 varianter, 36 WC-tabeller og 7 butiks-plugins ligger stadig — sletningen blev ikke udført (Bad Gateway);
+backuppen `backup_2026-12-02-0052` (UpdraftPlus, 5,9 MB) er vejen tilbage.
 
 ### 2/12 — porteføljen: alt er passive income undtagen Command Center
 
