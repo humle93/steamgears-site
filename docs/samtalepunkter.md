@@ -32,7 +32,7 @@ _Opdateret 2026-12-02 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 | **SEO-indholdsproduktion** | **100 %** | 14 af 14 guides (BATCH 3/3 · COPY 4/4 · CORSET 1/1 · DKK 6/6) |
 | **Døde internlinks** | **100 %** | 39 af 39 links (FIX 39/39) |
 | **Niche-butik — plugin P4** | **100 %** | 1 af 1 d (P4PLAN 0,3/0,3 · P4APPLY 0,25/0,25 · P4UI 0,2/0,2 · P4SHIP 0,1/0,1 · P4LIVE 0,15/0,15) |
-| **KABINE — bil-interiør som ny butik** | **57,4 %** | 19,5 af 34 t (B1 2/2 · B2 2/2 · B3 2/2 · B4 2/2 · B5 1,5/1,5 · B6 0/6 · B7 0/4 · B8 2/2,5 · B9 0/4 · B10 6/6 · B11 1/1 · B12 1/1) |
+| **KABINE — bil-interiør som ny butik** | **97,5 %** | 19,5 af 20 t (B1 2/2 · B2 2/2 · B3 2/2 · B4 2/2 · B5 1,5/1,5 · B8 2/2,5 · B10 6/6 · B11 1/1 · B12 1/1) |
 | **Cirla — AI-indholdsmodul** | **98,3 %** | 2,95 af 3 d (C1 0,35/0,35 · C2 0,2/0,2 · C3 0,4/0,4 · C4 0,25/0,25 · C5 0,2/0,2 · C6 0,8/0,8 · C7 0,55/0,6 · C8 0,2/0,2) |
 | **Steamgears.eu — GSC SEO-strategi** | **100 %** | 0,5 af 0,5 d (PLAN 0,5/0,5) |
 
@@ -44,7 +44,7 @@ _Opdateret 2026-12-02 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 - **Steamgears Autopilot — plugin** — Syv led kræver ejeren, alle målt 8/11: (1) **Pinterest-scope** — `token_source` er **`woocommerce`**, og det token svarer **401 `Missing: ['boards:read']`** på `/v5/boards` (målt 10/11 00:12). Vores eget felt har en 40-tegns client secret, men **intet client id**, og `token()` foretrækker integrationen — så et eget token bruges først, når integrationen er afbrudt. Client id'et blev søgt i repo, hele git-historikken, samtalepunkter og backups, `wp_options`/transients/postmeta/usermeta, `wp-config`-konstanter, integrationens nøgler, GitHub-variabler, CI-workflows, tre MCP-klientfiler og agent-loggen: 0 træf (se `docs/library/pinterest-genforbindelse-2026-11-09.md`). Det er offentligt og skal indsættes i Settings → Keys, hvorefter `tools/pinterest_connect.py --authorize` og `--finish '<callback>'` gør resten; (2) **de øvrige kanal-tokens** — Instagram, Bluesky, Mastodon, Telegram og Facebook har intet token (5 af 6 mangler); (3) **AI-kredit** — AI-nøglen er løst uden ejeren: der findes ingen `sk-or-`/`sk-ant-`/`sk-proj-`-nøgle i databasen (0 rækker), AIMLAPI-nøglen autentificerer men svarer 403 »run out of funds«, og i WordPress' connector-lager lå en Google-nøgle (53 tegn, `AQ.`) gemt inde i en curl-kommando — den blev læst med `WP_Secret::reveal()`, testet mod Geminis OpenAI-endpoint (`models/gemini-flash-lite-latest` = 200) og sat som provider, så genereringen kører (målt 9/11 23:56). Tilbage til ejeren: Pinterest `boards:read`, fem kanal-tokens og et eventuelt ønske om OpenRouter i stedet for Gemini; (4) **`sgap_alert_email`** er tom, så fejl registreres men ingen mail sendes; (5) **full auto vs. godkendelse** — `sgap_full_auto_enabled = no` og 40 elementer venter; (6) **distributionsvej** — `publish_mode = rss` og 0 Publer-konti; (7) **P2.1–P2.3** kræver ejerens beslutning om Command Center-retningen. Intet af det må gættes.
 - **Dark academia-rebrand** — ingen — Batch 4 (Gelato og mockups) er ude af scope, fordi butikken er lukket bevidst 2/12.
 - **SEO-indholdsproduktion** — Publicering kræver ejerens skriveadgang: post 292, 296 og 295 er kladder, side 550 skal have hub-copyen, og post 699 skal have outfit-copyen — den publicerede side viser stadig «Prices are in USD». Copyen er færdig og målt (15 unikke /go/-id'er, 0 døde, 0 valutaafvigelser), og værnet dækker nu alle fem copyfiler. Mangler: to egne fotos pr. guide og pr. look, og et MCP-token som kun ejeren kan godkende.
-- **KABINE — bil-interiør som ny butik** — Seks ejerhandlinger, målt 9/11: E1 CVR, telefon, adresse og bankaftale til butikken (uden dem ingen faktura, ingen MobilePay, ingen lovlig handel); E2 leverandørvalg med GPSR-dokumentation og to prøver (ellers er indkøbspris, kvalitet og leveringstid gæt); E3 registrering i producentregistret for emballage (markedsføring må ikke starte før); E4 navn og domæne plus Shopify-konto — kabine.dk, oploft.dk, stille.dk og immer.dk er alle registreret (DNS, 9/11), så der skal købes, lejes eller renames; E5 beslutning om start 9/11 i Q4-priser eller 5/1 til lavere CPA; E6 annoncekonto med betalingsmetode og 10.000 kr. Ingen af de seks kan lukkes af agenten — hver kræver en konto, et panel eller en underskrift. **Forberedt 14/11:** jura-teksterne ligger i `deploy/nicher/indhold/kabine.json` (10/11), og `docs/kabine/juridik/README.md` indeholder verificeringen plus indsæt-listen over de 29 pladsholdere (0 umarkerede huller, preflight grøn). Tilbage er data, korrektur og publicering.
+- **KABINE — bil-interiør som ny butik** — Ingen butiksposter — CVR/bank, leverandør, producentregister og annoncekonti er bortfaldet med butiksdelen 2/12. De sidste 0,5 t jura har intet at lande i uden en butik og står derfor stille, til ejeren beslutter om de skal skrives eller tages ud.
 - **Cirla — AI-indholdsmodul** — Ingen WordPress-installation har kørt modulet: indstillingsformularen, dbDelta-opgraderingen af en kørende installation og et rigtigt AI-kald er ikke målt, og sitet kører 7.70.1 (målt 10/11). Kræver ejerens adgang til Plugins → Tilføj nyt og MCP-adgang til sitet.
 
 ### Næste skridt
@@ -57,18 +57,18 @@ _Opdateret 2026-12-02 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 - **SEO-indholdsproduktion** — Følg docs/publiceringskoersel-2026-11-09.md §2.1 og §3. Indsæt copyen i 292/296/295, side 550 og post 699 med fotos, Rank Math-felter og FAQPage-schema, og skift 699's dollartekst til kroner; kør derefter python3 tools/guide_check.py som efterkontrol. Publiceringen kræver ejerens OAuth-godkendelse af MCP eller et WordPress application password — der findes ingen credential i sandkassen.
 - **Døde internlinks** — Vedligehold: tjek nye indlæg mod live-URL'er
 - **Niche-butik — plugin P4** — Færdig som roadmap-punkt P4: modulet er kørt mod det levende site (WordPress 7.1.4, WooCommerce 11.2.2) med 8 produktkladder, 5 kollektioner, en sideskits og en navigation, og rullet tilbage til præcis udgangstilstanden. Næste skridt er ejerens: Printful-adgang, publicering og de øvrige punkter i readiness-listen. Målt 8/11 om aftenen er `alert_email` tom, så fejl registreres uden at nogen får mail — det er et ejerpunkt i plugin-roadmappens §8.
-- **KABINE — bil-interiør som ny butik** — Følg docs/publiceringskoersel-2026-11-09.md §7. Seks forberedelsesmoduler er færdige (15,5 af 32 t, 48,4 %): niche og brand valgt, enhedsøkonomi regnet, 30-dages plan med KPI-gates skrevet, ti hooks som manuskript, kravlisten for butik, betaling, tracking og jura, og roadmap plus færdig tekst til alle fire nicher. Resten er butiksopsætning (6 t), leverandør og prøver (4 t), de sidste 0,5 t jura (ejerens værdier, rådgiverlæsning, publicering) og første annoncerunde (4 t) — alle fire starter først når ejeren har leveret E1-E6. Jurateksterne er skrevet 10/11 for alle fire butikker (docs/library/kabine-jura-2026-11-10.md og docs/library/niche-jura-portefolje-2026-11-10.md), og hele fladen er målt uden huller (docs/library/niche-flade-audit-2026-11-10.md). Domænemåling 9/11: alle fire ønskede .dk-domæner er taget, så E4 kræver en købs-/leje- eller rename-beslutning.
+- **KABINE — bil-interiør som ny butik** — Butiksdelen er lukket 2/12 efter ejerens beslutning (alt undtagen Command Center er passive income): Shopify-opsætning, leverandørvalg og annoncerunde er ude af scope. Det udførte forarbejde (niche, ROI-model, 30-dages plan, hooks, porteføljetekst, jura- og måltabel) bliver stående som materiale. Tilbage i scope: de sidste 0,5 t af de juridiske sider.
 - **Cirla — AI-indholdsmodul** — Mål 24-timers-vinduet: cirla-status tidligst 17/11 07:13 skal vise modulet tændt, cron planlagt og intet tilbagefald. Tilbagefaldet før 16/11 er ikke forklaret; hvis ejeren slukkede det med vilje, skal det slukkes igen og C7 blive stående.
 - **Steamgears.eu — GSC SEO-strategi** — Implementér prioriteringerne i docs/library/gsc-seo-growth-plan-2026-11-17.md (estimat 1,20 d), og mål Search Console igen efter 28 dage. Denne pakke ændrer ikke live WordPress.
 
 ### Seneste commits
 
+- `8a15e9a Modul: Dark academia-rebrand — Batch 4 ud af scope, butikken lukket bevidst`
 - `8138dc0 Modul: site-optimering — butikkens tilstand målt indefra`
 - `d7bb1d8 chore(status): live-tilstand 2026-12-01`
 - `60c86ed chore(status): daglig projektstatus 2026-12-01`
 - `c33b564 Sync fra Google Drive (2026-12-01 10:14)`
 - `28109c6 chore(status): daglig projektstatus 2026-12-01`
-- `b24b9f6 Sync fra Google Drive (2026-12-01 08:13)`
 <!-- AUTO:SAMTALEPUNKTER:END -->
 
 ## Beslutninger og fund (nyeste først)
@@ -82,6 +82,12 @@ kladder er plakatserier uden trykvej. **Fælden:** den gamle vejledning »marké
 publiceret alle 93. **Konsekvens:** genpublicér intet; butiksposter (fragt, betaling, CVR, Gelato, billeder)
 er bortfaldet; `rebrand` lukket på 100 % med Batch 4 ude af scope. KABINE (separat Shopify-butik) er ikke
 berørt af beslutningen, før ejeren siger andet.
+
+**Udvidet samme dag:** alt er passive income **undtagen Command Center**, og Steamgears Autopilot-pluginnet
+regnes som passivt. KABINE's butiksdel er derfor lukket: butiksopsætning (6 t), leverandørvalg og prøver
+(4 t) og første annoncerunde (4 t) er taget ud af scope med `scope_change` (57,4 → 97,5 %, 19,5 af 20 t).
+De sidste 0,5 t juridiske sider står stille — uden butik har de intet at lande i, og om de skal skrives eller
+tages ud, er ejerens valg.
 
 ### 15/11 — øvelsen kører nu af sig selv, uden om MCP
 

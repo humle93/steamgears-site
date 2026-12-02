@@ -17,6 +17,11 @@ de 20 tidligere varer og siderne Cart/Checkout står som kladde med vilje og ska
 butiksposter (fragt, betaling, CVR, Gelato, produktbilleder) er bortfaldet. Butikstallene nedenfor er historik.
 Læseren er typisk en voksen, der skal til cosplay, halloween, marked eller et temafest — ikke en børneforælder.
 
+**Porteføljen (ejerens beslutning 2/12 2026):** alt er passive income **undtagen Command Center**.
+Steamgears Autopilot-pluginnet regnes som passivt (automatisering, der kører sig selv). KABINE's butiksdel
+(Shopify, leverandør, annoncer) er lukket; det udførte forarbejde står tilbage som materiale. Foreslå ikke
+butiksopsætning, betalte annoncer eller ordreflow uden at ejeren selv åbner for det igen.
+
 | Led | Fakta |
 | --- | --- |
 | Platform | WordPress 7.1.4 + WooCommerce, PHP 8.5.12, hostet hos **Simply** |
