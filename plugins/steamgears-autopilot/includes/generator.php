@@ -351,17 +351,30 @@ class SGAP_AI {
      * @param array|WP_Error $decoded
      */
     public static function affordable_tokens($decoded, int $requested): int {
-        if (!is_wp_error($decoded) || $requested <= 0) {
+        if ($requested <= 0) {
             return 0;
         }
-        if (!preg_match('/can only afford (\d+)/i', $decoded->get_error_message(), $m)) {
+        $n = self::afforded($decoded);
+        if ($n < 0) {
             return 0;
         }
-        $afford = (int) floor(((int) $m[1]) * 0.97);
+        $afford = (int) floor($n * 0.97);
         if ($afford >= $requested || $afford < self::RETRY_MIN_TOKENS || $afford < (int) ceil($requested * self::RETRY_MIN_SHARE)) {
             return 0;
         }
         return $afford;
+    }
+
+    /**
+     * The N in MWAPI's "can only afford N", or -1 when the error is not that refusal. The one place
+     * that knows the format: affordable_tokens() and SGAP_Generator::out_of_credit() both read it (7.102.3).
+     * @param array|WP_Error $decoded
+     */
+    public static function afforded($decoded): int {
+        if (!is_wp_error($decoded) || !preg_match('/can only afford (\d+)/i', $decoded->get_error_message(), $m)) {
+            return -1;
+        }
+        return (int) $m[1];
     }
 
     /** Kept as the name the chat loop and the tests already use. */
@@ -461,7 +474,11 @@ class SGAP_Generator {
             wp_send_json_error('That page is not published.');
         }
         $report = ['sources' => 0, 'drafts' => 0, 'queued' => 0, 'errors' => []];
-        self::write_for($post, SGAP_Publer::channels(), SGAP_Settings::enabled('full_auto_enabled'), $report);
+        if (self::write_for($post, SGAP_Publer::channels(), SGAP_Settings::enabled('full_auto_enabled'), $report)) {
+            // 7.102.3 (Codex P2 on #36): the dashboard batch stops too; {n} = pages left, filled in by dashboard.js.
+            $report['stop'] = true;
+            $report['stop_text'] = self::credit_stop_message('{n}');
+        }
         wp_send_json_success($report);
     }
 
@@ -546,22 +563,58 @@ class SGAP_Generator {
             return $report;
         }
         $full_auto = SGAP_Settings::enabled('full_auto_enabled');
-        foreach (self::pick($count ?? (int) SGAP_Settings::get('posts_per_day', 2)) as $post) {
-            self::write_for($post, $channels, $full_auto, $report);
-        }
+        self::write_pages(self::pick($count ?? (int) SGAP_Settings::get('posts_per_day', 2)), $channels, $full_auto, $report);
         delete_transient('sgap_dashboard_stats');
         update_option('sgap_last_generate', ['at' => current_time('mysql')] + $report, false);
         return $report;
     }
 
-    /** Asks the AI for one page's posts and stores them as drafts (queued in Full auto). Adds to $report. */
-    public static function write_for(WP_Post $post, array $channels, bool $full_auto, array &$report): void {
+    /**
+     * 7.102.3 (P31): writes the pages in order and stops at the first MWAPI credit refusal.
+     * Measured 28/11: 4 pages in a row each asked for 3 600 tokens with 623 affordable, so every
+     * call after the first was refused the same way. The rest keep their cooldown (it is only set
+     * after a success), so the next run picks them up once there is credit.
+     * @param WP_Post[] $posts
+     */
+    public static function write_pages(array $posts, array $channels, bool $full_auto, array &$report): void {
+        $posts = array_values($posts);
+        foreach ($posts as $i => $post) {
+            if (self::write_for($post, $channels, $full_auto, $report)) {
+                $left = count($posts) - $i - 1;
+                if ($left > 0) {
+                    $report['credit_stop'] = $left;
+                    $report['errors'][] = self::credit_stop_message((string) $left);
+                }
+                return;
+            }
+        }
+    }
+
+    /** The one line a credit stop adds to the report; $left is the number of pages that wait. */
+    public static function credit_stop_message(string $left): string {
+        return 'Stopped: the MWAPI key has too little credit, so ' . $left . ' more page(s) wait for the next run. Add credit to the MWAPI key (Settings → AI) or raise its limit.';
+    }
+
+    /**
+     * True when MWAPI refused for credit (after chat_completions()' one smaller retry, if any): its
+     * "can only afford N" (read by SGAP_AI::afforded()) or a plain credit refusal.
+     */
+    public static function out_of_credit($error): bool {
+        return SGAP_AI::afforded($error) >= 0
+            || (is_wp_error($error) && (bool) preg_match('/requires more credits|insufficient credits/i', $error->get_error_message()));
+    }
+
+    /**
+     * Asks the AI for one page's posts and stores them as drafts (queued in Full auto). Adds to $report.
+     * Returns true when the run should stop: MWAPI refused for credit (7.102.3).
+     */
+    public static function write_for(WP_Post $post, array $channels, bool $full_auto, array &$report): bool {
         global $wpdb;
         $report['sources']++;
         $posts = SGAP_AI::generate(self::source($post), $channels);
         if (is_wp_error($posts)) {
             $report['errors'][] = get_the_title($post) . ': ' . $posts->get_error_message();
-            return;
+            return self::out_of_credit($posts);
         }
         update_post_meta($post->ID, self::META, time());
         // 7.83.0: the AI editor reads every post before it may reach the queue. No editor answer =
@@ -602,5 +655,6 @@ class SGAP_Generator {
                 }
             }
         }
+        return false;
     }
 }
