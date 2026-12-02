@@ -28,11 +28,11 @@ _Opdateret 2026-12-02 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 | **steamgears.eu — site-optimering** | **100 %** | 20,95 af 20,95 d (S0 2,35/2,35 · S1 3,6/3,6 · S2 6,9/6,9 · S3 4,05/4,05 · S4 4,05/4,05) |
 | **steamgears.eu — miljø, server og sandbox (S5)** | **60,3 %** | 1,9 af 3,15 d (S5 1,9/3,15) |
 | **Steamgears Autopilot — plugin** | **99,5 %** | 46,1 af 46,35 d (P0 4,65/4,65 · P1 14,45/14,45 · P2 4,75/4,75 · P3 2/2 · P0S 1/1 · P0C 0,25/0,25 · P1D 0,25/0,25 · P1E 0,25/0,25 · P1F 0,25/0,25 · P1G 0,5/0,5 · P2F 1,5/1,5 · P3OPT 0,6/0,6 · P3JS 0,3/0,3 · P3LIVE 0,25/0,25 · P1KEYDIAGNOSE 0,15/0,15 · P1FALLBACK 0,35/0,35 · P1OR 0,25/0,25 · P6 0,9/0,9 · P7 0,3/0,3 · P8 0,8/0,8 · P9 0,35/0,35 · P91 0,3/0,3 · P92 0,2/0,2 · P93 0,25/0,25 · P94 0,2/0,2 · P10 0,5/0,5 · P95 0,25/0,25 · P96 0,25/0,25 · P97 0,15/0,15 · P98 0,35/0,4 · P99 0,3/0,3 · P11 0,5/0,6 · P12 4/4 · P13 0,25/0,25 · P14 0,2/0,2 · P15 0,6/0,6 · P16 0,15/0,15 · P17 0,3/0,3 · P18 0,4/0,4 · P19 0,15/0,15 · P22 0,15/0,15 · P23 0,5/0,5 · P24 0,3/0,3 · P25 0,3/0,3 · P31 0,1/0,15 · P26 0,3/0,3 · P27 0,3/0,3 · P28 0,25/0,25 · P29 0,15/0,15 · P30 0,2/0,2 · P32 0,15/0,2) |
-| **Dark academia-rebrand** | **71,3 %** | 12,4 af 17,4 t (TEKSTER 8,5/8,5 · MOCKUPS 0/5 · BATCH4 0,5/0,5 · GENTILDELING 0,4/0,4 · MOBIL-OG-SAESON 3/3) |
+| **Dark academia-rebrand** | **100 %** | 12,4 af 12,4 t (TEKSTER 8,5/8,5 · BATCH4 0,5/0,5 · GENTILDELING 0,4/0,4 · MOBIL-OG-SAESON 3/3) |
 | **SEO-indholdsproduktion** | **100 %** | 14 af 14 guides (BATCH 3/3 · COPY 4/4 · CORSET 1/1 · DKK 6/6) |
 | **Døde internlinks** | **100 %** | 39 af 39 links (FIX 39/39) |
 | **Niche-butik — plugin P4** | **100 %** | 1 af 1 d (P4PLAN 0,3/0,3 · P4APPLY 0,25/0,25 · P4UI 0,2/0,2 · P4SHIP 0,1/0,1 · P4LIVE 0,15/0,15) |
-| **KABINE — bil-interiør som ny butik** | **57,4 %** | 19,5 af 34 t (B1 2/2 · B2 2/2 · B3 2/2 · B4 2/2 · B5 1,5/1,5 · B6 0/6 · B7 0/4 · B8 2/2,5 · B9 0/4 · B10 6/6 · B11 1/1 · B12 1/1) |
+| **KABINE — bil-interiør som ny butik** | **97,5 %** | 19,5 af 20 t (B1 2/2 · B2 2/2 · B3 2/2 · B4 2/2 · B5 1,5/1,5 · B8 2/2,5 · B10 6/6 · B11 1/1 · B12 1/1) |
 | **Cirla — AI-indholdsmodul** | **98,3 %** | 2,95 af 3 d (C1 0,35/0,35 · C2 0,2/0,2 · C3 0,4/0,4 · C4 0,25/0,25 · C5 0,2/0,2 · C6 0,8/0,8 · C7 0,55/0,6 · C8 0,2/0,2) |
 | **Steamgears.eu — GSC SEO-strategi** | **100 %** | 0,5 af 0,5 d (PLAN 0,5/0,5) |
 
@@ -45,7 +45,7 @@ _Opdateret 2026-12-02 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 - **Dark academia-rebrand** — Ingen butiksblokering tilbage; butiksdelen er fjernet 2/12 2026.
 - **SEO-indholdsproduktion** — Publicering kræver ejerens skriveadgang: post 292, 296 og 295 er kladder, side 550 skal have hub-copyen, og post 699 skal have outfit-copyen — den publicerede side viser stadig «Prices are in USD». Copyen er færdig og målt (15 unikke /go/-id'er, 0 døde, 0 valutaafvigelser), og værnet dækker nu alle fem copyfiler. Mangler: to egne fotos pr. guide og pr. look, og et MCP-token som kun ejeren kan godkende.
 - **Niche-butik — plugin P4** — Ingen — modulet findes ikke længere.
-- **KABINE — bil-interiør som ny butik** — Seks ejerhandlinger, målt 9/11: E1 CVR, telefon, adresse og bankaftale til butikken (uden dem ingen faktura, ingen MobilePay, ingen lovlig handel); E2 leverandørvalg med GPSR-dokumentation og to prøver (ellers er indkøbspris, kvalitet og leveringstid gæt); E3 registrering i producentregistret for emballage (markedsføring må ikke starte før); E4 navn og domæne plus Shopify-konto — kabine.dk, oploft.dk, stille.dk og immer.dk er alle registreret (DNS, 9/11), så der skal købes, lejes eller renames; E5 beslutning om start 9/11 i Q4-priser eller 5/1 til lavere CPA; E6 annoncekonto med betalingsmetode og 10.000 kr. Ingen af de seks kan lukkes af agenten — hver kræver en konto, et panel eller en underskrift. **Forberedt 14/11:** jura-teksterne ligger i `deploy/nicher/indhold/kabine.json` (10/11), og `docs/kabine/juridik/README.md` indeholder verificeringen plus indsæt-listen over de 29 pladsholdere (0 umarkerede huller, preflight grøn). Tilbage er data, korrektur og publicering.
+- **KABINE — bil-interiør som ny butik** — Ingen butiksposter — CVR/bank, leverandør, producentregister og annoncekonti er bortfaldet med butiksdelen 2/12. De sidste 0,5 t jura har intet at lande i uden en butik og står derfor stille, til ejeren beslutter om de skal skrives eller tages ud.
 - **Cirla — AI-indholdsmodul** — Ingen WordPress-installation har kørt modulet: indstillingsformularen, dbDelta-opgraderingen af en kørende installation og et rigtigt AI-kald er ikke målt, og sitet kører 7.70.1 (målt 10/11). Kræver ejerens adgang til Plugins → Tilføj nyt og MCP-adgang til sitet.
 
 ### Næste skridt
@@ -58,21 +58,32 @@ _Opdateret 2026-12-02 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 - **SEO-indholdsproduktion** — Følg docs/publiceringskoersel-2026-11-09.md §2.1 og §3. Indsæt copyen i 292/296/295, side 550 og post 699 med fotos, Rank Math-felter og FAQPage-schema, og skift 699's dollartekst til kroner; kør derefter python3 tools/guide_check.py som efterkontrol. Publiceringen kræver ejerens OAuth-godkendelse af MCP eller et WordPress application password — der findes ingen credential i sandkassen.
 - **Døde internlinks** — Vedligehold: tjek nye indlæg mod live-URL'er
 - **Niche-butik — plugin P4** — Modulet er fjernet 2/12 2026 sammen med WooCommerce (mcp-woo, niche-shop og gelato). Rækken bevares som historik og har intet næste skridt.
-- **KABINE — bil-interiør som ny butik** — Følg docs/publiceringskoersel-2026-11-09.md §7. Seks forberedelsesmoduler er færdige (15,5 af 32 t, 48,4 %): niche og brand valgt, enhedsøkonomi regnet, 30-dages plan med KPI-gates skrevet, ti hooks som manuskript, kravlisten for butik, betaling, tracking og jura, og roadmap plus færdig tekst til alle fire nicher. Resten er butiksopsætning (6 t), leverandør og prøver (4 t), de sidste 0,5 t jura (ejerens værdier, rådgiverlæsning, publicering) og første annoncerunde (4 t) — alle fire starter først når ejeren har leveret E1-E6. Jurateksterne er skrevet 10/11 for alle fire butikker (docs/library/kabine-jura-2026-11-10.md og docs/library/niche-jura-portefolje-2026-11-10.md), og hele fladen er målt uden huller (docs/library/niche-flade-audit-2026-11-10.md). Domænemåling 9/11: alle fire ønskede .dk-domæner er taget, så E4 kræver en købs-/leje- eller rename-beslutning.
+- **KABINE — bil-interiør som ny butik** — Butiksdelen er lukket 2/12 efter ejerens beslutning (alt undtagen Command Center er passive income): Shopify-opsætning, leverandørvalg og annoncerunde er ude af scope. Det udførte forarbejde (niche, ROI-model, 30-dages plan, hooks, porteføljetekst, jura- og måltabel) bliver stående som materiale. Tilbage i scope: de sidste 0,5 t af de juridiske sider.
 - **Cirla — AI-indholdsmodul** — Mål 24-timers-vinduet: cirla-status tidligst 17/11 07:13 skal vise modulet tændt, cron planlagt og intet tilbagefald. Tilbagefaldet før 16/11 er ikke forklaret; hvis ejeren slukkede det med vilje, skal det slukkes igen og C7 blive stående.
 - **Steamgears.eu — GSC SEO-strategi** — Implementér prioriteringerne i docs/library/gsc-seo-growth-plan-2026-11-17.md (estimat 1,20 d), og mål Search Console igen efter 28 dage. Denne pakke ændrer ikke live WordPress.
 
 ### Seneste commits
 
-- `9c0a177 Modul: samtalepunkter — AUTO-blok efter WooCommerce-fjernelsen Før: —  →  Efter: —  (Δ —) Grundlag: ingen ændring`
-- `2056254 Modul: WooCommerce-fjernelse — plugin, dokumentation, værktøjer og assets Før: —  →  Efter: —  (Δ —) Grundlag: ingen ændring`
+- `fb70a6a Merge remote-tracking branch 'origin/main' into ccr-bad95d5d-ul5tmg`
 - `56a6617 chore(status): daglig projektstatus 2026-12-02`
 - `6c3b912 Merge pull request #53 from humle93/fix/p32-photo-fallback`
 - `7afd9bc Modul: Steamgears Autopilot P32 — historikken beholder billedpunktets oprindelige række`
 - `17f499b Merge origin/main into fix/p32-photo-fallback (P31 → P32, 7.103.0 oven på 7.102.3)`
+- `ad478dd chore(status): daglig projektstatus 2026-12-02`
 <!-- AUTO:SAMTALEPUNKTER:END -->
 
 ## Beslutninger og fund (nyeste først)
+
+### 2/12 — porteføljen: alt er passive income undtagen Command Center
+
+**Ejerens beslutning (2/12):** webshoppen blev lukket med vilje, og alt i porteføljen skal være passive
+income **undtagen Command Center**. Steamgears Autopilot-pluginnet regnes som passivt. **Målt 1/12 indefra,
+før WooCommerce-fjernelsen:** intet var slettet — 0 publiceret, 93 kladder, 49 i papirkurven; præcis de 20
+varer fra 8/11 plus Cart (23) og Checkout (24) var sat til kladde. **Fælden:** den daværende vejledning
+»markér alle og publicér« ville have publiceret alle 93, også 69 plakatkladder uden trykvej.
+**Konsekvens i tallene:** `rebrand` lukket på 100 % med Batch 4-mockups (5 t) ude af scope; KABINE's
+butiksdel (butiksopsætning 6 t, leverandørvalg 4 t, annoncerunde 4 t) taget ud, 57,4 → 97,5 %. De sidste
+0,5 t juridiske sider står stille — uden butik har de intet at lande i, og det er ejerens valg.
 
 ### 2/12 — WooCommerce er fjernet fra repoet, og butikken skal fjernes fra sitet
 

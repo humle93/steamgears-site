@@ -11,8 +11,16 @@ Arbejdsreglerne (procenter, daglig status, AUTO-blokke) står i [`../AGENTS.md`]
 
 ## 1. Hvad projektet er
 
-**steamgears.eu** er en lille dansk webshop med print-on-demand i steampunk/dark academia-stil. Kunden er
-typisk en voksen, der skal til cosplay, halloween, marked eller et temafest — ikke en børneforælder.
+**steamgears.eu** er et dansk **passive income-site** i steampunk/dark academia-stil: guides, DIY og gratis
+ressourcer, der tjener på annoncer og affiliate. **Webshoppen er lukket bevidst (ejerens beslutning 2/12 2026)** —
+de 20 tidligere varer og siderne Cart/Checkout står som kladde med vilje og skal ikke genpubliceres;
+WooCommerce er fjernet fra repoet 2/12 og skal også fjernes i WP-admin. Butiksposter (fragt, betaling, CVR, Gelato, produktbilleder) er bortfaldet. Butikstallene nedenfor er historik.
+Læseren er typisk en voksen, der skal til cosplay, halloween, marked eller et temafest — ikke en børneforælder.
+
+**Porteføljen (ejerens beslutning 2/12 2026):** alt er passive income **undtagen Command Center**.
+Steamgears Autopilot-pluginnet regnes som passivt (automatisering, der kører sig selv). KABINE's butiksdel
+(Shopify, leverandør, annoncer) er lukket; det udførte forarbejde står tilbage som materiale. Foreslå ikke
+butiksopsætning, betalte annoncer eller ordreflow uden at ejeren selv åbner for det igen.
 
 | Led | Fakta |
 | --- | --- |

@@ -597,14 +597,6 @@
           "note": "batch 1–3 udført og verificeret 1/11: 32/39 omdøbt med titel/description/fokusord og 39 produkttekster skrevet. Målt 8/11 via Store API: titlerne er i effekt på de 20 publicerede (fx 413, 401, 399, 403, 557), men kollektionstildelingen er ikke — alle seks nye kollektioner har 0 produkter, så den del er flyttet til modulet `gentildeling`."
         },
         {
-          "id": "mockups",
-          "name": "Batch 4: mockups",
-          "done": 0,
-          "total": 5,
-          "unit": "t",
-          "note": "ejer-blokeret: kræver Gelato-forbindelsen (officielt plugin v1.3.3 installeret og aktiveret 13/11, Connect kræver ejerens login) samt 5–8 mockups eller fotos pr. produkt. Målt 8/11: 24 produkter (20 publiceret + 4 kladde), 26 billeder i alt, 24 af 24 har under 3 billeder, 0 mangler alt-tekst, 8 er under 1000 px. Plakat-råbillederne er målt 13/11 til 848–896 × 1200–1264 px = 7,2–7,6 cm ved 300 dpi, mens 50×70 cm kræver 5906×8268 px; de skal op 5,6–6,8× og efterbearbejdes. Repoet har 0 trykfiler og 0 tøj-skabeloner. Plan og koblingsværktøj: docs/library/sky-armada-drop-1-2026-11-13.md og tools/poster_attach.py."
-        },
-        {
           "id": "batch4",
           "name": "Batch 4-forberedelse: arbejdsordre, filnavne, alt-tekster, rækkefølge",
           "done": 0.5,
@@ -629,7 +621,8 @@
           "note": "udført og verificeret 8/11 i cloud-browseren på 320 px: header 337 → 73 px, indholdskolonne 198 → 278 px, forsiden 11 120 → 8 574 px, 0 elementer uden for viewport, fuldskærmsmenu med 44 px lukkeknap og tre rystekilder fjernet (10 s AI-løkke, backdrop-filter, transition: all). Årstidspaletter (winter/spring/summer/autumn) i css/sg-season.css, data-season sat af mu-plugins/sga-season.php. 8/11 sent +0,6 t: desktop målt ved 1280 px i en same-origin-iframe og syv regressioner rettet som @media (min-width: 783px) — header 171 → 95 px, »Close menu«-krydset skjult, underpunkt-pilen gjort synlig, produktsiden fra grid med 66 px købskolonne til 1178/553/553 (docH 6 154 → 4 899), galleriet fra 4:5 til 4:3 (551×551), kolonnerne fra 2 905 px stræk til flex-start, og /shop/ målt til fire kolonner à 285,5 px. Mobilen er uændret. 9/11 (+0,5 t): mellembruddene målt ved 320/768/800/1 024/1 280 px — seks layoutfejl rettet og målt: header 171 → 73 px ved 768 (burger nu < 1 024 px, inline links ≥ 1 024), 210 px vandret scroll ved 800 → 0, forsidens varegrid 7 111 → 1 588 px (3 pr. række), butikken 18 343 → 6 767 px (2 kolonner, krævede [class*=\"columns-\"] for at slå temaets specificitet), pris/CTA-overlap → knap i fuld bredde, og produkttitlen på 320 px 54 → 186 px bred. 320 og 1 280 uændrede. Mobilgalleriet blev forsøgt ændret og rullet tilbage: aspect-ratio auto på et flex-barn gav 1 502 px slide. 9/11 (+0,4 t): 1 024 px-brudpunktet målt (1 023 burger/73 px · 1 024 syv links/95 px · 1 025 uændret, 0 overflow) og produkttitlens 202 px tab fundet og rettet: 223 → 367 px bred ved 1 024 (234 → 154 px høj), 137 → 257 px ved 782, 351 × 168 px uændret ved 1 280. 320 og 768 målt uændrede."
         }
       ],
-      "note": " (Butiksdelen fjernet 2/12 2026.)"
+      "note": " (Butiksdelen fjernet 2/12 2026.)",
+      "verified": true
     },
     {
       "id": "seo",
@@ -757,8 +750,8 @@
       "id": "bilinterioer",
       "name": "KABINE — bil-interiør som ny butik",
       "note": "Forberedelse frem mod første annonce. Model, tal og plan står i docs/library/bilinterioer-launch-2026-11-09.md (+ PDF); porteføljerækkefølgen og deploymentplanen for alle fire nicher står i docs/library/niche-roadmap-2026-11-09.md (+ PDF). Aritmetikken er kørt gennem de fire formler i roi-model-dropshipping-2026-11-09.md §2 og verificeret med Python 9/11.",
-      "next": "Følg docs/publiceringskoersel-2026-11-09.md §7. Seks forberedelsesmoduler er færdige (15,5 af 32 t, 48,4 %): niche og brand valgt, enhedsøkonomi regnet, 30-dages plan med KPI-gates skrevet, ti hooks som manuskript, kravlisten for butik, betaling, tracking og jura, og roadmap plus færdig tekst til alle fire nicher. Resten er butiksopsætning (6 t), leverandør og prøver (4 t), de sidste 0,5 t jura (ejerens værdier, rådgiverlæsning, publicering) og første annoncerunde (4 t) — alle fire starter først når ejeren har leveret E1-E6. Jurateksterne er skrevet 10/11 for alle fire butikker (docs/library/kabine-jura-2026-11-10.md og docs/library/niche-jura-portefolje-2026-11-10.md), og hele fladen er målt uden huller (docs/library/niche-flade-audit-2026-11-10.md). Domænemåling 9/11: alle fire ønskede .dk-domæner er taget, så E4 kræver en købs-/leje- eller rename-beslutning.",
-      "blocked_by": "Seks ejerhandlinger, målt 9/11: E1 CVR, telefon, adresse og bankaftale til butikken (uden dem ingen faktura, ingen MobilePay, ingen lovlig handel); E2 leverandørvalg med GPSR-dokumentation og to prøver (ellers er indkøbspris, kvalitet og leveringstid gæt); E3 registrering i producentregistret for emballage (markedsføring må ikke starte før); E4 navn og domæne plus Shopify-konto — kabine.dk, oploft.dk, stille.dk og immer.dk er alle registreret (DNS, 9/11), så der skal købes, lejes eller renames; E5 beslutning om start 9/11 i Q4-priser eller 5/1 til lavere CPA; E6 annoncekonto med betalingsmetode og 10.000 kr. Ingen af de seks kan lukkes af agenten — hver kræver en konto, et panel eller en underskrift. **Forberedt 14/11:** jura-teksterne ligger i `deploy/nicher/indhold/kabine.json` (10/11), og `docs/kabine/juridik/README.md` indeholder verificeringen plus indsæt-listen over de 29 pladsholdere (0 umarkerede huller, preflight grøn). Tilbage er data, korrektur og publicering.",
+      "next": "Butiksdelen er lukket 2/12 efter ejerens beslutning (alt undtagen Command Center er passive income): Shopify-opsætning, leverandørvalg og annoncerunde er ude af scope. Det udførte forarbejde (niche, ROI-model, 30-dages plan, hooks, porteføljetekst, jura- og måltabel) bliver stående som materiale. Tilbage i scope: de sidste 0,5 t af de juridiske sider.",
+      "blocked_by": "Ingen butiksposter — CVR/bank, leverandør, producentregister og annoncekonti er bortfaldet med butiksdelen 2/12. De sidste 0,5 t jura har intet at lande i uden en butik og står derfor stille, til ejeren beslutter om de skal skrives eller tages ud.",
       "modules": [
         {
           "id": "b1",
@@ -801,36 +794,12 @@
           "note": "Ti krav med begrundelse og status: MobilePay/Apple Pay/kort, Meta CAPI + Consent Mode v2, 1-3 dages levering, 14 dages fortrydelse og 2 års reklamation, GPSR med EU-ansvarlig person, emballageproducentansvar, ingen falsk før-pris, værdi under 150 EUR (IOSS), ingen væske i fly, TARIC før indkøbsprisen er reel."
         },
         {
-          "id": "b6",
-          "name": "Butiksopsætning: Shopify, MobilePay, CAPI, sider",
-          "done": 0,
-          "total": 6,
-          "unit": "t",
-          "note": "Ikke startet: kræver E4 (domæne og konto)."
-        },
-        {
-          "id": "b7",
-          "name": "Leverandørvalg, GPSR-dokumentation og prøver",
-          "done": 0,
-          "total": 4,
-          "unit": "t",
-          "note": "Ikke startet: kræver E2. Indkøb 85-125 kr. og fragt 45 kr. er estimater indtil der ligger tilbud."
-        },
-        {
           "id": "b8",
           "name": "Juridiske sider: handelsbetingelser, retur, privatliv",
           "done": 2.0,
           "total": 2.5,
           "unit": "t",
           "note": "Skrevet 10/11: handelsbetingelser (3.756 tegn), privatlivspolitik (3.772), fortrydelse (2.388) og levering/retur (2.072) står færdige i deploy/nicher/indhold/kabine.json med standardfortrydelsesformular, 6-måneders-formodningsregel, 14-dages-tilbagebetaling, GPSR-afsnit, emballageregistrering, cookie-tabel og formål/grundlag pr. behandling; preflight grøn (4 nicher, ingen fejl, ingen drift). Tilbage 0,5 t: ejerens 29 unikke felter (E1/E3), rådgiverlæsning og publicering."
-        },
-        {
-          "id": "b9",
-          "name": "Første annoncerunde uge 1-2",
-          "done": 0,
-          "total": 4,
-          "unit": "t",
-          "note": "Ikke startet: kræver E5 og E6."
         },
         {
           "id": "b10",
@@ -4867,6 +4836,26 @@
       "after": 99.5,
       "delta": -0.1,
       "basis": "46,1 af 46,35 d (P0 4,65/4,65 · P1 14,45/14,45 · P2 4,75/4,75 · P3 2/2 · P0.7 1/1 · P0.7c 0,25/0,25 · P1.19 0,25/0,25 · P1.20 0,25/0,25 · P1.21 0,25/0,25 · P1.22 0,5/0,5 · P2.6 1,5/1,5 · P3.7 0,6/0,6 · P3.8 0,3/0,3 · P3.9 0,25/0,25 · P1.25 0,15/0,15 · P1.24 0,35/0,35 · P1.23 0,25/0,25 · P6 0,9/0,9 · P7 0,3/0,3 · P8 0,8/0,8 · P9 0,35/0,35 · P9.1 0,3/0,3 · P9.2 0,2/0,2 · P9.3 0,25/0,25 · P9.4 0,2/0,2 · P10 0,5/0,5 · P9.5 0,25/0,25 · P9.6 0,25/0,25 · P9.7 0,15/0,15 · P9.8 0,35/0,4 · P9.9 0,3/0,3 · P11 0,5/0,6 · P12 4/4 · P13 0,25/0,25 · P14 0,2/0,2 · P15 0,6/0,6 · P16 0,15/0,15 · P17 0,3/0,3 · P18 0,4/0,4 · P19 0,15/0,15 · P22 0,15/0,15 · P23 0,5/0,5 · P24 0,3/0,3 · P25 0,3/0,3 · P31 0,1/0,15 · P26 0,3/0,3 · P27 0,3/0,3 · P28 0,25/0,25 · P29 0,15/0,15 · P30 0,2/0,2 · P32 0,15/0,2)",
+      "scope_change": true
+    },
+    {
+      "date": "2026-12-02",
+      "project": "Dark academia-rebrand",
+      "module": "Batch 4: mockups (5 t) taget ud af scope 2/12: butiksdelen er fjernet sammen med WooCommerce, og steamgears.eu er et passive income-site, så produktmockups og Gelato-tryk har ingen modtager.",
+      "before": 71.3,
+      "after": 100.0,
+      "delta": 28.7,
+      "basis": "12,4 af 12,4 t (Batch 1–3: kortlægning, titler/SEO/kollektioner, 39 produkttekster 8,5/8,5 · Batch 4-forberedelse: arbejdsordre, filnavne, alt-tekster, rækkefølge 0,5/0,5 · Batch 2-gentildeling: de seks kollektioner skal tildeles igen 0,4/0,4 · Mobil-CSS, menu og årstidsfarver 3/3)",
+      "scope_change": true
+    },
+    {
+      "date": "2026-12-02",
+      "project": "KABINE — bil-interiør som ny butik",
+      "module": "KABINE-butiksdelen taget ud af scope 2/12 (14 t: butiksopsætning 6 t, leverandørvalg og prøver 4 t, første annoncerunde 4 t): ejeren har besluttet at alle projekter undtagen Command Center skal være passive income, og butiksdelen lukkes.",
+      "before": 57.4,
+      "after": 97.5,
+      "delta": 40.1,
+      "basis": "19,5 af 20 t (Niche-valg, brand og produktstige 2/2 · ROI-model og enhedsøkonomi 2/2 · 30-dages plan og KPI-gates 2/2 · Kreativt: ti hooks som manuskript 2/2 · Kravliste: butik, betaling, tracking og jura 1,5/1,5 · Juridiske sider: handelsbetingelser, retur, privatliv 2/2,5 · Niche-portefølje: roadmap og færdig butikstekst 6/6 · Jura og måltabel: de tre øvrige butikker 1/1 · Flademåling: annoncer, mails, kontakter og værn 1/1)",
       "scope_change": true
     }
   ]
