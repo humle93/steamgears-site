@@ -776,11 +776,25 @@ foreach ($files as $file) {
 }
 $zip->close();
 $GLOBALS['sgci_update_zip'] = $new_zip;
-add_filter('pre_http_request', function ($pre, $args, $url) {
-    if ($url === SGAP_Updater::RAW . 'steamgears-autopilot/steamgears-autopilot.php') {
-        return ['headers' => [], 'body' => "<?php\n/**\n* Plugin Name: Steamgears Autopilot\n* Version: 9.9.9\n*/", 'response' => ['code' => 200, 'message' => 'OK'], 'cookies' => [], 'filename' => null];
+$sgci_package = SGAP_Updater::package_url('9.9.9');
+$sgci_sha = hash_file('sha256', $new_zip);
+add_filter('pre_http_request', function ($pre, $args, $url) use ($sgci_package, $sgci_sha) {
+    if ($url === SGAP_Updater::API) {
+        $body = json_encode([
+            'tag_name' => 'v9.9.9',
+            'html_url' => 'https://github.com/humle93/steamgears-site/releases/tag/v9.9.9',
+            'body' => 'Test release: the package is this plugin relabelled 9.9.9.',
+            'assets' => [
+                ['name' => 'steamgears-autopilot-v9.9.9.zip', 'browser_download_url' => $sgci_package],
+                ['name' => 'steamgears-autopilot-v9.9.9.zip.sha256', 'browser_download_url' => $sgci_package . '.sha256'],
+            ],
+        ]);
+        return ['headers' => [], 'body' => $body, 'response' => ['code' => 200, 'message' => 'OK'], 'cookies' => [], 'filename' => null];
     }
-    if ($url === SGAP_Updater::package_url('9.9.9')) {
+    if ($url === $sgci_package . '.sha256') {
+        return ['headers' => [], 'body' => $sgci_sha . "  steamgears-autopilot-v9.9.9.zip\n", 'response' => ['code' => 200, 'message' => 'OK'], 'cookies' => [], 'filename' => null];
+    }
+    if ($url === $sgci_package) {
         if (!empty($args['stream']) && !empty($args['filename'])) {
             copy($GLOBALS['sgci_update_zip'], $args['filename']);
         }

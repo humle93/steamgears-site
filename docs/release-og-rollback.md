@@ -14,7 +14,7 @@ Tilbage er altid en ny release eller en gendannelse — aldrig et manuelt indgre
 | Lag | Fil | Stopper |
 | --- | --- | --- |
 | Commit-besked | `tools/commit_check.py` (hook + CI) | et pas uden Modul / Før / Efter / Δ / Grundlag |
-| Preflight | `tools/release.py --check --guards` | ucommittet træ, forkert gren, zip der ikke matcher headeren, tag der findes, rødt værn |
+| Preflight | `tools/release.py --check --guards` | ucommittet træ, forkert gren, en zip i `plugins/`, tag der findes, rødt værn |
 | Pre-push (lokal klon) | `.git/hooks/pre-push` (installeres af `tools/release.py --install-hook`) | et push hvor preflighten ikke holder |
 | CI på hvert push | `.github/workflows/promote-vaern.yml` | samme preflight, synligt på commit'en — den del der virker på Free |
 | Promote | `.github/workflows/release.yml` | en release uden et menneske, der har skrevet `TAG` |
@@ -47,14 +47,15 @@ sandkasse ligger git-mappen uden for worktreen; der installeres ingen hook.
 ## 2. Promote — fra grøn til live
 
 1. **Værnene skal være grønne.** `bash tools/natlige-vaern.sh` (33 værn) og CI på `main`.
-2. **Versionér op.** Ret `Version:` i `plugins/steamgears-autopilot/steamgears-autopilot.php`, læg den nye
-   zip i `plugins/` og **slet den gamle** — der må ligge præcis én.
+2. **Versionér op.** Ret `Version:`/`SGAP_VERSION` i `plugins/steamgears-autopilot/steamgears-autopilot.php`
+   og skriv noten i `CHANGELOG.md`. Der lægges **ingen** zip i git: pakken bygges af den taggede kilde.
 3. **Preflight.** `python3 tools/release.py --check --guards` skal svare `✓ alle regler holder`.
 4. **Tag med et menneske bag.** Actions → *Release (manuel promote)* → `version` = 7.65.1, `confirm` = `TAG`.
-   Workflowen kører preflight igen, opretter annotated tag `v7.65.1`, pusher det og laver release-noterne.
-5. **Læg på sitet.** Pluginnet via *Plugins → Tilføj nyt → Upload* (selvopdateringen kan ikke bruges mens
-   repoet er privat). Mu-plugins via Simplys File Manager til `wp-content/mu-plugins/` — de kan ikke uploades
-   som plugin.
+   Workflowen kører preflight igen, opretter annotated tag `v7.65.1`, bygger pakken af den taggede kilde,
+   lægger zip + `.sha256` på releasen og kontrollerer at releasen kan læses af pluginnet.
+5. **Læg på sitet.** Pluginnet opdaterer sig selv fra releasen (checksum kontrolleres før installation);
+   manuel upload af release-asset'en er kun til første installation eller gendannelse. Mu-plugins via Simplys
+   File Manager til `wp-content/mu-plugins/` — de kan ikke uploades som plugin.
 6. **Ryd cachen og mål.** `w3tc_flush_all()` (eller WP Admin → Performance → Empty all caches), derefter
    smoke-test: `/`, `/shop/`, produktside, `/cart/`, `/checkout/`, `/wp-json/sgap/v1/tick` og — for
    hardningen — `python3 tools/s5_measure.py --strict`.
@@ -79,23 +80,24 @@ aldrig. En fejl rettes med en ny commit og et **nyt** versionsnummer, så `v7.65
 
 ### 3.1 Forrige plugin-version tilbage
 
+Hver udgivelse ligger som en GitHub-release med pakken og dens checksum. Hent versionen, og verificér den,
+før den uploades:
+
 ```bash
-# find den commit hvor den gamle zip lå i plugins/
-git log --oneline -- plugins/steamgears-autopilot-v7.64.6.zip
-
-# hent den ud af historikken UDEN at røre arbejdstræet
-git show <sha>:plugins/steamgears-autopilot-v7.64.6.zip > /tmp/steamgears-autopilot-v7.64.6.zip
-
-# bevis at arkivet er intakt, før det uploades
-unzip -t /tmp/steamgears-autopilot-v7.64.6.zip | tail -2
-sha256sum /tmp/steamgears-autopilot-v7.64.6.zip
+ver=7.102.2
+base="https://github.com/humle93/steamgears-site/releases/download"
+curl -fsSL -O "$base/v$ver/steamgears-autopilot-v$ver.zip"
+curl -fsSL -O "$base/v$ver/steamgears-autopilot-v$ver.zip.sha256"
+sha256sum -c "steamgears-autopilot-v$ver.zip.sha256"
+unzip -t "steamgears-autopilot-v$ver.zip" | tail -2
 ```
 
 Derefter *Plugins → Tilføj nyt → Upload* → vælg zip → »Erstat nuværende med den uploadede«. Ryd cachen, mål
 `/shop/` og `/wp-json/sgap/v1/tick`, og skriv versionen ned.
 
-**Målt 8/11:** 7.64.6 ligger i git-historikken som 375 815 bytes, 48 filer, SHA-256
-`a7399406…69e6c2d` — så rollback er mulig uden en ekstra kopi i `plugins/`.
+**Hvorfor ikke git-historikken:** pakken ligger ikke længere i `plugins/`. Vil man bygge en gammel version selv,
+så hent dens tag (`git checkout v$ver`) og kør `python3 tools/release.py --build-zip --out dist`. Bygningen er
+byte-stabil, så den lokale SHA-256 kan sammenlignes med den publicerede `.sha256`.
 
 ### 3.2 Mu-plugin tilbage
 

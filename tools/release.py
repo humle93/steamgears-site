@@ -12,27 +12,32 @@ skriver præcis hvilke indstillinger der mangler den dag planen tillader dem.
     python3 tools/release.py --check --guards # + projektstatus og fejlscan
     python3 tools/release.py --notes          # udgivelsesnoter siden sidste tag
     python3 tools/release.py --tag --confirm 7.65.1
+    python3 tools/release.py --build-zip       # byg release-pakken + SHA-256 (til release-workflowen)
     python3 tools/release.py --protection     # hvad der er slået til,og hvad der mangler
     python3 tools/release.py --install-hook   # pre-push-hook i .git/hooks/
 
 Reglen om at alt arbejde ender på `main` (AGENTS.md §5) står ved magt: gaten
 forbyder ikke pushes til main, den forbyder pushes der ikke kan stå distancen —
-ucommittede ændringer, en zip der ikke matcher headeren, et tag der allerede
-findes, eller et rødt værn.
+ucommittede ændringer, en zip i `plugins/` (pakken hører på GitHub-releasen),
+et tag der allerede findes, eller et rødt værn. Pakken bygges af kilden med
+`--build-zip`, så den altid matcher den kode der blev tagget.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import subprocess
 import sys
+import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PLUGIN_MAIN = "plugins/steamgears-autopilot/steamgears-autopilot.php"
+SLUG = "steamgears-autopilot"
+PLUGIN_MAIN = f"plugins/{SLUG}/{SLUG}.php"
 ZIP_GLOB = "plugins/steamgears-autopilot-v*.zip"
 HOOK = ".git/hooks/pre-push"
 
@@ -99,20 +104,12 @@ def check_state(state: State, require_main: bool = False) -> Report:
     if state.header_version is None:
         report.problems.append(f"kunne ikke læse Version: i {PLUGIN_MAIN}")
 
-    if not state.zip_versions:
-        report.problems.append("der ligger ingen plugin-zip i plugins/ — reglen kræver præcis én")
-    elif len(state.zip_versions) > 1:
+    if state.zip_versions:
         report.problems.append(
-            "der ligger %d zips i plugins/ (%s) — plugin-ci fejler på mere end én"
-            % (len(state.zip_versions), ", ".join(sorted(state.zip_versions)))
+            "der ligger en zip i plugins/ (%s) — pakken bygges af release-workflowen og "
+            "lægges på GitHub-releasen, ikke i git; slet filen"
+            % ", ".join(sorted(state.zip_versions))
         )
-
-    if state.header_version and state.zip_versions:
-        wrong = [v for v in state.zip_versions if v != state.header_version]
-        if wrong:
-            report.problems.append(
-                f"zip {', '.join(sorted(wrong))} matcher ikke headerens {state.header_version}"
-            )
 
     if state.dirty:
         report.problems.append("arbejdstræet er ikke rent — commit eller smid væk før et release")
@@ -146,6 +143,45 @@ def check_state(state: State, require_main: bool = False) -> Report:
         )
 
     return report
+
+
+def build_zip(out_dir: Path, root: Path | None = None) -> tuple[Path, str]:
+    """Byg release-pakken af kilden — den pakke release-workflowen lægger på releasen.
+
+    Byte-stabil: filerne sorteres, tidsstempler og rettigheder sættes fast, så samme
+    kode giver samme SHA-256. Det er dét, der gør checksummen brugbar som bevis.
+    """
+    root = ROOT if root is None else root
+    plugin = root / "plugins" / SLUG
+    main = plugin / f"{SLUG}.php"
+    if not main.is_file():
+        raise SystemExit(f"kunne ikke læse plugin-filen {main}")
+    version = parse_header_version(main.read_text(encoding="utf-8"))
+    if version is None:
+        raise SystemExit(f"kunne ikke læse Version: i {main}")
+
+    target = out_dir / f"{SLUG}-v{version}.zip"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    files = sorted(
+        path for path in plugin.rglob("*")
+        if path.is_file() and "__pycache__" not in path.parts
+    )
+    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
+        for path in files:
+            name = f"{SLUG}/{path.relative_to(plugin).as_posix()}"
+            info = zipfile.ZipInfo(name, (1980, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = 0o644 << 16
+            archive.writestr(info, path.read_bytes())
+    return target, hashlib.sha256(target.read_bytes()).hexdigest()
+
+
+def write_checksum(archive: Path) -> Path:
+    """Skriv `<zip>.sha256` i samme format som `sha256sum` (hash, to mellemrum, filnavn)."""
+    digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+    checksum = archive.with_name(archive.name + ".sha256")
+    checksum.write_text(f"{digest}  {archive.name}\n", encoding="utf-8")
+    return checksum
 
 
 def release_notes(commit_lines: list[str]) -> str:
@@ -345,6 +381,9 @@ def main() -> int:
     parser.add_argument("--confirm", default=None, help="version der skal bekræftes ved tag")
     parser.add_argument("--tag", action="store_true", help="opret annotated tag for versionen")
     parser.add_argument("--notes", action="store_true", help="udgivelsesnoter")
+    parser.add_argument("--build-zip", action="store_true",
+                        help="byg release-pakken af kilden og skriv dens SHA-256")
+    parser.add_argument("--out", default=str(ROOT / "dist"), help="mappe til --build-zip")
     parser.add_argument("--protection", action="store_true", help="vis beskyttelsesstatus")
     parser.add_argument("--install-hook", action="store_true", help="installér pre-push-hook")
     parser.add_argument("--require-main", action="store_true",
@@ -353,10 +392,17 @@ def main() -> int:
     parser.add_argument("--quiet", action="store_true")
     args = parser.parse_args()
 
-    if not any((args.check, args.tag, args.notes, args.protection, args.install_hook)):
+    if not any((args.check, args.tag, args.notes, args.build_zip, args.protection, args.install_hook)):
         parser.print_help()
         return 2
 
+    if args.build_zip:
+        archive, digest = build_zip(Path(args.out))
+        checksum = write_checksum(archive)
+        print(f"  ✓ {archive} ({archive.stat().st_size} bytes)")
+        print(f"  ✓ {checksum}")
+        print(f"  sha256  {digest}")
+        return 0
     if args.check:
         return cmd_check(args)
     if args.tag:

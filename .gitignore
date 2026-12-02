@@ -31,6 +31,10 @@ artifacts/
 # Novamira CLI + dens token (runtime, aldrig i repoet)
 .novamira-global/
 
+# Release-pakken bygges af kilden og lægges på GitHub-releasen — ikke i git
+plugins/*.zip
+dist/
+
 # Midlertidige MCP-payloads fra agentsandkassen
 .tmp/
 

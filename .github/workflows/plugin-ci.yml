@@ -33,26 +33,33 @@ jobs:
         run: find plugins -name '*.php' -print0 | xargs -0 -n1 php -l
       - name: Smoke test with stubbed WordPress
         run: php plugins/tests/smoke.php
+      - name: Self-update — releases, checksum and loud errors
+        run: php plugins/tests/updater_release.php
+      - name: Self-update — the dashboard must not cache “up to date”
+        run: php plugins/tests/updater_cache.php
 
-  zip:
-    name: Zip matches source
+  package:
+    name: Release package builds from source
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v5
-      - name: Exactly one zip, same files and content as plugins/steamgears-autopilot
+      - name: No zip in git — the package belongs to the GitHub release
         run: |
           set -euo pipefail
-          zips=(plugins/steamgears-autopilot-v*.zip)
-          [ "${#zips[@]}" -eq 1 ] || { echo "Expected one zip, found: ${zips[*]}"; exit 1; }
+          tracked="$(git ls-files 'plugins/*.zip')"
+          [ -z "$tracked" ] || { echo "A zip is committed: $tracked"; echo "Releases carry the package and its .sha256; git carries the source."; exit 1; }
+      - name: Build zip + checksum from source and compare file by file
+        run: |
+          set -euo pipefail
+          python3 tools/release.py --build-zip --out dist
           version="$(grep -oP "define\('SGAP_VERSION', '\K[^']+" plugins/steamgears-autopilot/steamgears-autopilot.php)"
-          [ "${zips[0]}" = "plugins/steamgears-autopilot-v${version}.zip" ] || { echo "Zip name ${zips[0]} does not match version ${version}"; exit 1; }
-          # WordPress header-linjer står som " * Version: x" inde i kommentaren, så mellemrum før
-          # stjernen og efter kolon skal accepteres — ellers afvises en korrekt header.
-          grep -qE "^[[:space:]]*\*[[:space:]]*Version:[[:space:]]*${version}[[:space:]]*$" plugins/steamgears-autopilot/steamgears-autopilot.php || { echo "Plugin header version differs from SGAP_VERSION"; exit 1; }
+          zip="dist/steamgears-autopilot-v${version}.zip"
+          [ -f "$zip" ] || { echo "Expected $zip"; exit 1; }
+          grep -qE "^[0-9a-f]{64}  steamgears-autopilot-v${version}\.zip$" "${zip}.sha256" || { echo "Checksum file is missing, malformed or names another file"; exit 1; }
           tmp="$(mktemp -d)"
-          unzip -q "${zips[0]}" -d "$tmp"
+          unzip -q "$zip" -d "$tmp"
           diff -r "$tmp/steamgears-autopilot" plugins/steamgears-autopilot
-          echo "Zip is up to date (v${version})."
+          echo "Package v${version} matches the source; sha256 $(cut -d' ' -f1 "${zip}.sha256")."
 
   wordpress:
     name: WordPress ${{ matrix.wp }} + MySQL

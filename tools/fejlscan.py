@@ -96,8 +96,8 @@ def check_version(root: Path) -> list[tuple[str, str]]:
     if not header:
         found.append(("version-missing", "plugin-headeren har ingen Version:-linje"))
     zips = sorted((root / "plugins").glob("*.zip"))
-    if len(zips) != 1:
-        found.append(("zip-count", f"{len(zips)} zip-filer i plugins/ (forventet præcis 1): "
+    if len(zips) > 1:
+        found.append(("zip-count", f"{len(zips)} zip-filer i plugins/ (højst 1, kun til lokal prøve): "
                                    + ", ".join(z.name for z in zips)))
     if constant and header and constant.group(1) != header.group(1):
         found.append(("version-mismatch", f"SGAP_VERSION {constant.group(1)} mod header {header.group(1)}"))

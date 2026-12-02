@@ -148,4 +148,5 @@ $wpdb->row = null;
 // ---- the GitHub link the owner asked for ----
 ob_start(); SGAP_Updater::panel(); $panel = ob_get_clean();
 check('plugin: the dashboard links to the repository', str_contains($panel, 'github.com/humle93/steamgears-site'), $panel);
-check('plugin: the dashboard link says the repository is private', str_contains($panel, 'private'));
+check('plugin: the dashboard links to the releases', str_contains($panel, 'github.com/humle93/steamgears-site/releases'), $panel);
+check('plugin: an unreadable source is said out loud on the dashboard', str_contains($panel, 'could not be read'), $panel);

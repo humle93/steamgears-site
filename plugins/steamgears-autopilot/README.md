@@ -7,9 +7,9 @@ Gem MWAPI-nøglen under **Settings → Keys**, og åbn **Settings → AI**. Tryk
 Tidligere OpenRouter-indstillinger bruges ikke. Brug **Indlæs modeller** igen, hvis dit modeludvalg ændres. Vælg en MWAPI-model med billedgenerering til billedfeltet.
 
 
-Source, roadmap and releases: [github.com/humle93/steamgears-site](https://github.com/humle93/steamgears-site)
-— the repository is private, so the link opens for the GitHub accounts the owner has given access. The plugin
-itself reads its updates from the same repository (`plugins/steamgears-autopilot` on `main`).
+Source, roadmap and releases: [github.com/humle93/steamgears-site](https://github.com/humle93/steamgears-site).
+The plugin reads its updates from that repository's latest **release**: the package and its `.sha256` are
+assets on the release, not files in `main`, so nothing is installed unless the checksum matches.
 
 The whole social autopilot runs inside WordPress (Command Center is retired):
 
@@ -25,14 +25,17 @@ The whole social autopilot runs inside WordPress (Command Center is retired):
 4. **Measure** – every post links via `/go/<id>/`, so clicks
    orders) are counted per channel.
 
-Install: Plugins → Add New → Upload → `../steamgears-autopilot-v7.102.3.zip` → Activate. On an existing
-install the same zip arrives through the self-updater (see *Updates*), so an upload is only needed for the
-first install or a recovery.
+Install: download `steamgears-autopilot-v<version>.zip` from the
+[latest release](https://github.com/humle93/steamgears-site/releases/latest), then Plugins → Add New →
+Upload → Activate. Verify it first if you like: `sha256sum -c steamgears-autopilot-v<version>.zip.sha256`.
+On an existing install the same release arrives through the self-updater (see *Updates*), so an upload is
+only needed for the first install or a recovery. To build the package yourself:
+`python3 tools/release.py --build-zip --out dist`.
 
 Patch notes: [`CHANGELOG.md`](CHANGELOG.md) says what was added, changed or fixed in every
 release from 7.65.0 onwards, newest first. The top entry always matches the version in the plugin
-header and the zip name, and `python3 tools/patch_notes.py --check` fails the check when a version
-ships without notes.
+header and the release package name, and `python3 tools/patch_notes.py --check` fails the check when a
+version ships without notes.
 
 ## OpenRouter only, and the Command Center login (7.85)
 
