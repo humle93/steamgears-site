@@ -317,11 +317,84 @@ class SGAP_Auto {
         if ($url !== '') {
             return $url;
         }
-        $post_id = (int) ($row['post_id'] ?? 0);
-        if ($post_id && ($thumb = get_the_post_thumbnail_url($post_id, 'large'))) {
-            return (string) $thumb;
+        return self::photo_for_post((int) ($row['post_id'] ?? 0));
+    }
+
+    /**
+     * P32 (7.103.0): the best photo a page already has, for Instagram and Pinterest.
+     * In order: the featured image, the social image the owner set in Rank Math, the first
+     * WooCommerce gallery image, the first media-library image in the text, and the first
+     * <img> in the text on the site's own domain. Nothing is generated or downloaded, and an
+     * image on another server is skipped (it can vanish; Images → Rescue copies it home).
+     * Measured 2/12 2026: 22 Pinterest posts on brygguiden.dk failed with "needs a photo"
+     * because the guides carry their photos in the text, not as a featured image.
+     */
+    public static function photo_for_post(int $post_id): string {
+        if ($post_id <= 0) {
+            return '';
+        }
+        $thumb = (string) (get_the_post_thumbnail_url($post_id, 'large') ?: '');
+        if ($thumb !== '') {
+            return $thumb;
+        }
+        foreach (['rank_math_facebook_image', 'rank_math_twitter_image'] as $key) {
+            $social = trim((string) get_post_meta($post_id, $key, true));
+            if (self::own_image($social)) {
+                return $social;
+            }
+        }
+        $gallery = (string) get_post_meta($post_id, '_product_image_gallery', true);
+        foreach (array_filter(array_map('absint', explode(',', $gallery))) as $attachment) {
+            $src = self::attachment_url($attachment);
+            if ($src !== '') {
+                return $src;
+            }
+        }
+        $post = get_post($post_id);
+        $html = is_object($post) ? (string) ($post->post_content ?? '') : '';
+        if ($html === '') {
+            return '';
+        }
+        if (preg_match_all('/wp-image-(\d+)/', $html, $ids)) {
+            foreach ($ids[1] as $attachment) {
+                $src = self::attachment_url((int) $attachment);
+                if ($src !== '') {
+                    return $src;
+                }
+            }
+        }
+        if (preg_match_all('/<img\b[^>]*?\ssrc=["\']([^"\']+)["\']/i', $html, $srcs)) {
+            foreach ($srcs[1] as $src) {
+                $src = html_entity_decode((string) $src, ENT_QUOTES);
+                if (self::own_image($src)) {
+                    return $src;
+                }
+            }
         }
         return '';
+    }
+
+    /** A media-library image's large size, '' when it is not an image. */
+    private static function attachment_url(int $attachment): string {
+        if ($attachment <= 0 || !function_exists('wp_get_attachment_image_url')) {
+            return '';
+        }
+        return (string) (wp_get_attachment_image_url($attachment, 'large') ?: '');
+    }
+
+    /** An http(s) image file (jpg/jpeg/png/webp/gif) on this site's own domain, www or not. */
+    public static function own_image(string $url): bool {
+        if ($url === '' || !preg_match('#^https?://#i', $url)) {
+            return false;
+        }
+        $host = strtolower((string) wp_parse_url($url, PHP_URL_HOST));
+        $home = strtolower((string) wp_parse_url(home_url('/'), PHP_URL_HOST));
+        $strip = static fn(string $h): string => preg_replace('/^www\./', '', $h);
+        if ($host === '' || $strip($host) !== $strip($home)) {
+            return false;
+        }
+        $path = strtolower((string) wp_parse_url($url, PHP_URL_PATH));
+        return (bool) preg_match('/\.(jpe?g|png|webp|gif)$/', $path);
     }
 
     /* ---- new posts and products ---- */
