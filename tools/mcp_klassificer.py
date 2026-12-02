@@ -36,7 +36,7 @@ UNKNOWN = "ukendt"
 
 # Præfikser der kun siger hvem der ejede abilityen — ikke hvad den gør. De fjernes før
 # kategori-reglerne kører, så `steamgears-autopilot_generate-image` bliver media og ikke social.
-PREFIXES = ("steamgears-tools_", "steamgears-autopilot_", "steamgears_autopilot_", "woocommerce_")
+PREFIXES = ("steamgears-tools_", "steamgears-autopilot_", "steamgears_autopilot_")
 
 # Håndafgjorte værktøjer: navn → (kategori, risiko, begrundelse). Slås op på det fulde navn
 # først og derefter på navnet uden præfiks, så én linje dækker begge former.
@@ -88,7 +88,7 @@ CATEGORY_HINTS: tuple[tuple[str, tuple[str, ...]], ...] = (
                 "change_log", "approval")),
     ("ai", ("mwai",)),
     ("seo", ("seo", "rank_math", "redirect", "sitemap", "indexnow", "canonical", "robots", "keyword")),
-    ("commerce", ("product", "order", "coupon", "stock", "variation", "woocommerce", "shop")),
+    ("commerce", ("product", "order", "coupon", "stock", "variation")),
     ("social", ("queue", "publish", "draft", "article", "social", "autopilot")),
     ("ops", ("plugin", "theme", "cron", "cache", "option", "setting", "rewrite", "user", "key",
              "health", "diagnostic", "maintenance", "access", "info", "mode")),

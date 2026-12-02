@@ -12,7 +12,7 @@ Flyttet hertil 2/11 2026. Rækkefølgen i tabellen er nyeste først.
 | [autopilot-status-2026-10-30.md](autopilot-status-2026-10-30.md) | Status for plugin og Command Center 30/10 | [plugin-audit-2026-11-02.md](../plugin-audit-2026-11-02.md) + [plugin-opdateringer-triage-2026-11-02.md](../plugin-opdateringer-triage-2026-11-02.md) |
 | [chat-prioriteter-2026-10-26.md](chat-prioriteter-2026-10-26.md) | Prioriteret liste over chats 26/10 | [`../../roadmap.md`](../../roadmap.md) |
 | [keyword-morgenscan-26-10.md](keyword-morgenscan-26-10.md) (+ [guide](keyword-morgenscan-26-10-guide.html), [paste-tekst](keyword-morgenscan-26-10-paste.txt)) | Morgenscan af keywords 26/10 | [`../../seo.md`](../../seo.md) som løbende metode |
-| [trend-scan-26-10.md](trend-scan-26-10.md) | Trend-scan for Steamgears og Warpstorm | [niche-scan-procedure-2026-11-02.md](../niche-scan-procedure-2026-11-02.md) + `tools/niche_scanner.py` |
+| [trend-scan-26-10.md](trend-scan-26-10.md) | Trend-scan for Steamgears og Warpstorm | niche-scan-procedure-2026-11-02.md + `tools/niche_scanner.py` |
 | [deep-dive-my-steampunk-style-24-10.md](deep-dive-my-steampunk-style-24-10.md) | Konkurrentanalyse 24/10 | [`../competitors.md`](../../competitors.md) |
 | [gsc-fakta-genopbygning-25-10.md](gsc-fakta-genopbygning-25-10.md) | GSC-fakta efter genopbygningen 23/10 | [`../indholdsaudit-2026-11-01.md`](../indholdsaudit-2026-11-01.md) |
 | [pinterest-klar-til-liste-26-10.md](pinterest-klar-til-liste-26-10.md) | Ejerens 2-min-opgaver til Pinterest 26/10 | [`../pinterest-board-plan.md`](../pinterest-board-plan.md) |

@@ -1,7 +1,7 @@
 <?php
 /**
  * Setup wizard, the tabbed Settings page and the "Get started" checklist.
- * Patterns from WooCommerce/WPForms/Rank Math onboarding: one decision per step,
+ * Patterns from WPForms/Rank Math onboarding: one decision per step,
  * choice cards and switches, an inline key test, and a checklist that lets you
  * finish later. Loaded from steamgears-autopilot.php.
  */
@@ -21,13 +21,12 @@ class SGAP_Setup {
         'publer_workspace_id' => 'Publer workspace', 'publer_pinterest_board' => 'Pinterest board ID', 'daily_cap' => 'Max posts per day',
         'batch_size' => 'Posts per 15-minute run', 'quiet_start' => 'Quiet from', 'quiet_end' => 'Quiet until', 'labor_rate' => 'Your hourly rate',
         'monthly_budget' => 'Monthly budget', 'target_roi' => 'Target ROI %', 'winner_min_clicks' => 'Winner after clicks', 'loser_min_clicks' => 'Loser after clicks',
-        'repost_cooldown_days' => 'Days before a page is promoted again', 'repost_max' => 'Max reposts', 'merchant_feed_secret' => 'Product feed secret',
+        'repost_cooldown_days' => 'Days before a page is promoted again', 'repost_max' => 'Max reposts',
         'evergreen_enabled' => 'Recycle evergreen pages', 'evergreen_after_days' => 'Days between two shares', 'evergreen_max_shares' => 'Default shares per page', 'evergreen_batch' => 'Pages recycled per day',
-        'auto_seo' => 'SEO meta for new posts & products', 'articles_per_week' => 'SEO articles per week',
+        'auto_seo' => 'SEO meta for new posts', 'articles_per_week' => 'SEO articles per week',
         'auto_publish_articles' => 'Publish weekly articles automatically', 'weekly_report' => 'Weekly e-mail report', 'rescue_hosts' => 'Copy images from these servers',
         'mcp_client_id' => 'MCP client ID', 'mcp_refresh_token' => 'MCP refresh token',
         'telegram_bot_token' => 'Bot token', 'bluesky_app_password' => 'App password', 'mastodon_token' => 'Access token',
-        'woo_min_margin' => 'Minimum margin %',
         'pinterest_client_id' => 'Pinterest App ID', 'pinterest_client_secret' => 'Pinterest app secret', 'pinterest_token_source' => 'Pinterest connection to use',
         'pinterest_access_token' => 'Pinterest access token', 'pinterest_refresh_token' => 'Pinterest refresh token',
         'instagram_user_id' => 'Instagram account ID', 'instagram_graph_host' => 'Graph host',
@@ -50,13 +49,12 @@ class SGAP_Setup {
      * key added to the wrong tab later still shows up in exactly one place.
      */
     const TABS = [
-        'keys' => ['Keys', 'lock', ['publer_api_key', 'mwapi_api_key', 'serpapi_key', 'telegram_bot_token', 'merchant_feed_secret', 'bluesky_app_password', 'mastodon_token', 'mcp_refresh_token', 'pinterest_access_token', 'pinterest_refresh_token', 'pinterest_client_secret', 'instagram_access_token', 'facebook_access_token', 'reddit_client_secret', 'reddit_password', 'reddit_refresh_token']],
+        'keys' => ['Keys', 'lock', ['publer_api_key', 'mwapi_api_key', 'serpapi_key', 'telegram_bot_token', 'bluesky_app_password', 'mastodon_token', 'mcp_refresh_token', 'pinterest_access_token', 'pinterest_refresh_token', 'pinterest_client_secret', 'instagram_access_token', 'facebook_access_token', 'reddit_client_secret', 'reddit_password', 'reddit_refresh_token']],
         'basics' => ['Basics', 'admin-home', ['autopilot_enabled', 'full_auto_enabled', 'channels', 'posts_per_day']],
         'ai' => ['AI', 'superhero-alt', ['ai_profile', 'mwapi_model', 'mwapi_image_model', 'site_about', 'site_voice', 'content_language']],
         'publishing' => ['Publishing', 'megaphone', ['publish_mode', 'publer_workspace_id', 'publer_pinterest_board', 'pinterest_client_id', 'instagram_user_id', 'instagram_graph_host', 'facebook_page_id', 'facebook_graph_version', 'facebook_direct', 'instagram_direct', 'pinterest_direct', 'pinterest_board_id', 'pinterest_token_source', 'bluesky_handle', 'mastodon_instance', 'mastodon_limit', 'telegram_chat_id', 'quality_gate', 'banned_words', 'dupe_days']],
         'schedule' => ['Schedule & limits', 'clock', ['quiet_start', 'quiet_end', 'blackout_ranges', 'daily_cap', 'batch_size', 'repost_cooldown_days']],
         'evergreen' => ['Evergreen', 'update', ['evergreen_enabled', 'evergreen_after_days', 'evergreen_max_shares', 'evergreen_batch']],
-        'shop' => ['Shop & feeds', 'cart', ['woo_min_margin']],
         'mcp' => ['MCP access', 'admin-links', ['mcp_client_id']],
         'automation' => ['Automation', 'update-alt', ['auto_seo', 'articles_per_week', 'auto_publish_articles', 'weekly_report', 'rescue_hosts']],
         'advanced' => ['Economics', 'chart-line', ['labor_rate', 'monthly_budget', 'target_roi', 'winner_min_clicks', 'loser_min_clicks', 'repost_max']],
@@ -75,11 +73,10 @@ class SGAP_Setup {
         'publishing' => 'How posts leave the site, which accounts they go to, and what the quality gate refuses.',
         'schedule' => 'When posts are released, how many per day, and the days when nothing goes out at all.',
         'evergreen' => 'Pages worth sharing more than once: how long between two shares, and how many each page gets.',
-        'shop' => 'The product feed and the margin floor the shop tools may not undercut (costs come from each product\'s own cost field).',
         'mcp' => 'The client id the site uses when it renews its own MCP token.',
         'automation' => 'What runs by itself: SEO meta on new posts, weekly articles and the image rescue.',
         'advanced' => 'Your hourly rate and the numbers that decide whether a post is a winner, a loser or worth repeating.',
-        'forum' => 'A forum for the questions the shop answers in public, and the Reddit account that gives the threads readers.'
+        'forum' => 'A forum for the questions the site answers in public, and the Reddit account that gives the threads readers.'
     ];
 
     const CHANNEL_LABELS = [

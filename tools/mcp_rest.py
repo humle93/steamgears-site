@@ -220,7 +220,7 @@ def ask() -> int:
 
 WRITE_HINTS = ("create", "update", "delete", "edit", "publish", "insert", "set", "upload", "trash",
                "duplicate", "execute", "run", "apply", "modify")
-TARGETS = ("product", "page", "post", "order", "media", "user", "comment", "ability")
+TARGETS = ("page", "post", "media", "user", "comment", "ability")
 
 
 def classify(tool: dict) -> dict:
@@ -307,7 +307,7 @@ def abilities(auth: str, csv_path: Path | None = None, diff_path: Path | None = 
 def split_tools(names: list[str], ours_csv: Path | None = None) -> dict:
     """Del en værktøjsliste i vores egne, AI Engines indbyggede og alt andet.
 
-    Alt andet er i praksis abilities fra andre plugins (WooCommerce, Autopilot-konkurrenter osv.),
+    Alt andet er i praksis abilities fra andre plugins (SEO-, formular- og AI-plugins osv.),
     fordi AI Engine laver ét værktøj pr. offentlig ability. Kører sitet en anden AI Engine-version end
     den kendte liste, havner dens nye værktøjer også i »andet« — derfor står der en note med i svaret.
     """

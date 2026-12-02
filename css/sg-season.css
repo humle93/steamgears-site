@@ -66,6 +66,8 @@ html:root {
   --sg-focus: #f0d27c;
 }
 
+
+
 /* efterår — messing, rust og tør ivory (september til november) */
 html:root[data-season="autumn"] {
   --sg-bg: #0e120e;
@@ -79,6 +81,8 @@ html:root[data-season="autumn"] {
   --sg-brass: #cba04a;
   --sg-brass-text: #e6c288;
 }
+
+
 
 /* vinter — gran, frost og kold messing (december til februar) */
 html:root[data-season="winter"] {
@@ -102,6 +106,8 @@ html:root[data-season="winter"] {
   --sg-focus: #f1dda6;
 }
 
+
+
 /* forår — ung gran, messing og en kold mint (marts til maj) */
 html:root[data-season="spring"] {
   --sg-bg: #0d130f;
@@ -115,6 +121,8 @@ html:root[data-season="spring"] {
   --sg-brass: #cdac5c;
   --sg-brass-text: #e4cd95;
 }
+
+
 
 /* sommer — sol, messing og varm kobber (juni til august) */
 html:root[data-season="summer"] {
@@ -130,6 +138,8 @@ html:root[data-season="summer"] {
   --sg-brass-text: #ecc97f;
 }
 
+
+
 /* temaets blok-farver skal følge den samme palette, ellers står
    de lyse standardfarver (hvid baggrund, lilla primary) tilbage */
 html:root {
@@ -143,10 +153,14 @@ html:root {
   --wp--preset--color--black: var(--sg-ink);
 }
 
+
+
 html:root {
   background-color: var(--sg-bg);
   scroll-padding-top: 76px; /* sticky header må ikke dække ankeret */
 }
+
+
 
 html body.sg-ui,
 html body {
@@ -160,6 +174,8 @@ html body {
   text-size-adjust: 100%;
 }
 
+
+
 html body .wp-site-blocks,
 html body main,
 html body footer,
@@ -167,11 +183,15 @@ html body header {
   background-color: transparent;
 }
 
+
+
 /* footeren havde en 2 px messingkant hele vejen rundt */
 html body footer.wp-block-template-part {
   border: 0 !important;
   border-top: 1px solid var(--sg-hair) !important;
 }
+
+
 
 /* =========================================================
    2 · RYSTERI — tre kilder, målt 8/11 2026
@@ -198,6 +218,8 @@ html body footer.wp-block-template-part {
   }
 }
 
+
+
 /* c) eksplicitte overgange i stedet for `all` */
 header,
 header *,
@@ -208,6 +230,8 @@ header *,
   transition-duration: 0.18s;
   transition-timing-function: var(--sg-ease);
 }
+
+
 
 /* =========================================================
    3 · HEADER — én række, 60 px, uden de dobbelte guldrammer
@@ -225,6 +249,8 @@ header.wp-block-template-part {
   box-shadow: 0 10px 24px -22px rgba(0, 0, 0, 0.9);
 }
 
+
+
 /* den gamle header havde en 63 px guld-slæde som ::after hen over hele
    bjælken — den er årsagen til »guldstangen« under logoet */
 header .is-style-ext-preset--group--natural-1--header-1::after,
@@ -232,6 +258,8 @@ header .is-style-ext-preset--group--natural-1--header-1::before {
   display: none !important;
   content: none !important;
 }
+
+
 
 /* rækken skal være gennemsigtig, så bjælken står som én flade */
 header.wp-block-template-part .wp-block-group.alignwide {
@@ -241,10 +269,14 @@ header.wp-block-template-part .wp-block-group.alignwide {
   box-shadow: none !important;
 }
 
+
+
 header.wp-block-template-part {
   background-color: color-mix(in srgb, var(--sg-bg) 96%, transparent) !important;
   padding-bottom: 0 !important;
 }
+
+
 
 /* den ydre ramme-boks: ingen ekstra luft, ingen indre ramme */
 header.wp-block-template-part > .wp-block-group,
@@ -256,6 +288,8 @@ header.wp-block-template-part .is-style-ext-preset--group--natural-1--header-1 {
   background: none !important;
   min-height: 0 !important;
 }
+
+
 
 /* rækken: logo til venstre, værktøj til højre */
 header.wp-block-template-part .wp-block-group.alignwide {
@@ -273,6 +307,8 @@ header.wp-block-template-part .wp-block-group.alignwide {
   height: auto !important;
 }
 
+
+
 /* de to grupper indeni må ikke have deres egen ramme eller luft */
 header.wp-block-template-part .wp-block-group.alignwide > .wp-block-group {
   flex: 0 0 auto !important;
@@ -288,6 +324,8 @@ header.wp-block-template-part .wp-block-group.alignwide > .wp-block-group {
   width: auto !important;
 }
 
+
+
 header .sg-logo,
 header .wp-block-site-logo a,
 header a[rel="home"] {
@@ -300,6 +338,8 @@ header a[rel="home"] {
   padding: 0;
 }
 
+
+
 header .sg-logo img,
 header .wp-block-site-logo img {
   width: 30px;
@@ -309,6 +349,8 @@ header .wp-block-site-logo img {
   padding: 2px;
   background: var(--sg-surface);
 }
+
+
 
 header .sg-word,
 header .wp-block-site-title,
@@ -322,10 +364,14 @@ header .wp-block-site-title a {
   margin: 0 !important;
 }
 
+
+
 header .sg-word b {
   color: var(--sg-gold-light);
   font-weight: 700;
 }
+
+
 
 /* værktøjsikonerne: 44 px trykflade, ingen ramme */
 .sg-header-tools {
@@ -333,6 +379,8 @@ header .sg-word b {
   align-items: center;
   gap: 2px;
 }
+
+
 
 .sg-header-tool {
   min-width: 44px;
@@ -346,11 +394,15 @@ header .sg-word b {
   align-items: center;
 }
 
+
+
 .sg-header-tool:hover,
 .sg-header-tool:focus-visible {
   background-color: color-mix(in srgb, var(--sg-gold) 16%, transparent);
   color: var(--sg-gold-light) !important;
 }
+
+
 
 /* Menuen skifter ved 1024 px, ikke ved 783. Målt 9/11: temaet viser de syv
    inline-links (START HERE, BUILD, SHOP, GALLERY, GUIDES, ABOUT, CONTACT) helt
@@ -368,9 +420,12 @@ header .sg-word b {
 }
 
 @media (min-width: 1024px) {
+  
   .wp-block-navigation__responsive-container-open:not(.always-shown) {
     display: none !important;
   }
+
+  
 
   /* Lukke-krydset hører kun til det åbne mobilark. Stod det fremme på
      desktop, lagde det sig oven på »Contact« som en 44 px guldramme (målt 8/11). */
@@ -379,6 +434,8 @@ header .sg-word b {
     display: none !important;
   }
 }
+
+
 
 /* burgeren: 44 × 44, messing-streger, ikke en guldklods */
 .wp-block-navigation__responsive-container-open,
@@ -398,6 +455,8 @@ header .sg-word b {
   box-shadow: none !important;
 }
 
+
+
 .wp-block-navigation__responsive-container-open svg,
 .wp-block-navigation__responsive-container-close svg {
   width: 22px;
@@ -405,11 +464,15 @@ header .sg-word b {
   fill: currentColor;
 }
 
+
+
 .wp-block-navigation__responsive-container-open:hover,
 .wp-block-navigation__responsive-container-close:hover {
   background-color: color-mix(in srgb, var(--sg-gold) 14%, transparent) !important;
   border-color: var(--sg-gold) !important;
 }
+
+
 
 /* desktop-navigation: små versaler med messing-understregning */
 @media (min-width: 1024px) {
@@ -468,6 +531,8 @@ header .sg-word b {
   }
 }
 
+
+
 /* =========================================================
    4 · MENUEN — fuldskærms-sheet i stedet for det halve panel
    ========================================================= */
@@ -490,6 +555,8 @@ header .sg-word b {
   -webkit-overflow-scrolling: touch;
 }
 
+
+
 /* containeren indeni må ikke have sin egen indrykning eller sit eget scroll */
 .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__container,
 .wp-block-navigation__responsive-container.is-menu-open ul {
@@ -499,6 +566,8 @@ header .sg-word b {
   max-width: 100% !important;
   list-style: none;
 }
+
+
 
 /* den hvide kant forsvinder: alt indeni er mørkt */
 .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__responsive-container-content,
@@ -518,6 +587,8 @@ header .sg-word b {
   gap: 0 !important;
 }
 
+
+
 /* lukke-knappen: lille cirkel øverst til højre, ikke en guldbjælke */
 .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__responsive-container-close {
   position: fixed !important;
@@ -532,16 +603,22 @@ header .sg-word b {
   z-index: 2;
 }
 
+
+
 /* luft under lukke-knappen + et lille mærke i toppen */
 .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__responsive-container-content {
   padding-top: calc(54px + env(safe-area-inset-top, 0px)) !important;
 }
+
+
 
 /* menupunkter: 56 px rækker, én hårlinje imellem */
 .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item {
   border-bottom: 1px solid color-mix(in srgb, var(--sg-hair) 70%, transparent);
   padding: 0 !important;
 }
+
+
 
 .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item__content {
   display: flex !important;
@@ -556,16 +633,22 @@ header .sg-word b {
   text-decoration: none;
 }
 
+
+
 .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item__content:hover,
 .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item__content:focus-visible {
   color: var(--sg-gold-light) !important;
 }
+
+
 
 .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item__content:focus-visible {
   outline: 2px solid var(--sg-focus) !important;
   outline-offset: -3px !important;
   border-radius: 8px !important;
 }
+
+
 
 /* undermenu: mindre skrift, messing-streg til venstre, chevron på knappen */
 .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__submenu-container {
@@ -580,9 +663,13 @@ header .sg-word b {
   margin-left: 2px;
 }
 
+
+
 .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__submenu-container .wp-block-navigation-item {
   border-bottom: 0;
 }
+
+
 
 .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__submenu-container .wp-block-navigation-item__content {
   min-height: 46px;
@@ -593,9 +680,13 @@ header .sg-word b {
   color: var(--sg-on-dark-muted) !important;
 }
 
+
+
 .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__submenu-container .wp-block-navigation-item__content:hover {
   color: var(--sg-gold-light) !important;
 }
+
+
 
 /* chevron-knappen ved "Shop" */
 .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-submenu__toggle {
@@ -609,10 +700,14 @@ header .sg-word b {
   background: none;
 }
 
+
+
 /* sidens indhold må ikke kunne scrolles under menuen */
 body:has(.wp-block-navigation__responsive-container.is-menu-open) {
   overflow: hidden !important;
 }
+
+
 
 /* AI-boblen må ikke ligge oven på menuen */
 body:has(.wp-block-navigation__responsive-container.is-menu-open) .mwai-trigger,
@@ -620,6 +715,8 @@ body:has(.wp-block-navigation__responsive-container.is-menu-open) .mwai-open-but
 body:has(.wp-block-navigation__responsive-container.is-menu-open) .mwai-chat {
   display: none !important;
 }
+
+
 
 /* =========================================================
    5 · INDHOLD — den samme atelier-rytme, men strammet
@@ -635,9 +732,13 @@ html body .wp-block-group[class*="is-style-ext-preset--group"] {
   box-shadow: none !important;
 }
 
+
+
 html body .wp-block-group[class*="is-style-ext-preset--group"] {
   padding: 0 !important;
 }
+
+
 
 /* side-wrapperen på undersiderne (butik, produkt, kurv) er en direkte
    gruppe under .wp-site-blocks. Den får sidenes luft — og sin bordeaux
@@ -651,6 +752,8 @@ html body main.wp-block-group {
   background-color: transparent !important;
 }
 
+
+
 /* temaets paneler er bordeaux (#301e20 → #140e10) overalt: kolonner,
    sektioner, købsboks og brødtextbaggrund. De bliver årstidens flade i
    stedet, så undersiderne ikke står i en rød kasse midt i et grønt design. */
@@ -661,6 +764,8 @@ html body main .wp-block-columns {
   box-shadow: none !important;
 }
 
+
+
 /* de to produktkolonner (galleri og købsboks) er de eneste der skal være
    paneler — resten af siden er én flade */
 html body main .wp-block-column {
@@ -669,99 +774,40 @@ html body main .wp-block-column {
   border-radius: var(--sg-radius) !important;
 }
 
-/* produktsiden: gruppen .woocommerce.product havde 16 px luft, messingkant
-   og den samme bordeaux gradient som resten af det gamle design */html body .wp-block-group.woocommerce,
-html body .wp-block-group.woocommerce.product {
-  background-image: linear-gradient(180deg, var(--sg-surface), var(--sg-bg)) !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  padding: 0 !important;
-  box-shadow: none !important;
-}
+
 
 /* Produktsiden: temaets produktgruppe var en to-kolonne-grid, men den eneste
    gæst i kolonne to er Pinterests »Gem«-knap. Ved 1280 px tog den 506 px, så
    købsboksen blev 66 px bred og h1 stod én bogstav pr. linje (målt 8/11).
    Gruppen bliver en almindelig blok, og Gem-knappen flyder ind over indholdet. */
 @media (min-width: 783px) {
-  html body .wp-block-group.woocommerce.product {
-    display: block !important;
-  }
 
-  html body .wp-block-group.woocommerce.product > .pinterest-for-woocommerce-image-wrapper {
-    float: right;
-    margin: 0 0 12px 12px;
-  }
 }
 
-/* brødkrummen skal kunne læses på én-to linjer, ikke fire */
-html body .wc-block-breadcrumbs,
-html body .woocommerce-breadcrumb {
-  font-size: 11px !important;
-  letter-spacing: 0.1em !important;
-  line-height: 1.5 !important;
-  text-transform: uppercase;
-  color: var(--sg-muted) !important;
-  margin-bottom: 8px !important;
-}
 
-html body .wc-block-breadcrumbs a,
-html body .woocommerce-breadcrumb a {
-  color: var(--sg-brass-text) !important;
-  text-decoration: none !important;
-}
 
-/* produktbilledet må aldrig være større end kolonnen, uanset hvad temaet
-   har sat af bredde og aspect-ratio */
-html body .woocommerce-product-gallery img,
-html body .wp-block-woocommerce-product-image img,
-html body .wc-block-components-product-image img {
-  width: 100% !important;
-  max-width: 100% !important;
-  height: auto !important;
-  object-fit: contain !important;
-}
 
-html body .woocommerce-product-gallery__image,
-html body .wp-block-woocommerce-product-image {
-  max-width: 100% !important;
-}
 
-/* Woo-blokken lægger et 4:5-billede i en firkantet boks med »contain«, så
-   der blev en tom bjælke over fotoet. Boksen får samme forhold som billedet;
-   den absolutte inder-container og lazy-load-markeringen får lov at være. */
-html body .wc-block-components-product-image {
-  width: 100% !important;
-  max-width: 100% !important;
-  aspect-ratio: 4 / 5 !important;
-  height: auto !important;
-  overflow: hidden;
-  border-radius: var(--sg-radius);
-}
+
+
+
+
+
+
+
+
+
 
 /* På desktop er der plads til billedet: den faste 4:5-ramme var kun nødvendig
    i den smalle mobilkolonne. Her følger rammen fotoets eget forhold, så et
    landskabsprint ikke svæver i tom luft (målt 8/11: 551 × 689 ramme om et
    print på 551 × 394). Gitterkortene i butikken beholder 4:5. */
 @media (min-width: 783px) {
-  html body .wp-block-woocommerce-product-gallery [class*="wc-block-product-gallery-large-image"] {
-    height: auto !important;
-  }
 
   /* 4:3-ramme i stedet for mobilens 4:5: på 551 px bredde gav 4:5 et print
      på 551 × 300 placeret i en 689 px høj ramme — 60 % tom flade.
      Rammen er nu 551 × 413, og billedet fylder den med »contain«. */
-  html body .wp-block-woocommerce-product-gallery .wc-block-components-product-image {
-    aspect-ratio: 4 / 3 !important;
-    height: auto !important;
-  }
 
-  html body .wp-block-woocommerce-product-gallery img {
-    width: 100% !important;
-    height: 100% !important;
-    aspect-ratio: auto !important;
-    object-fit: contain !important;
-  }
 
   /* kolonnerne må ikke strækkes til den højeste: galleri-panelet blev 2 905 px
      højt med 2 200 px tom flade under fotoet */
@@ -770,21 +816,11 @@ html body .wc-block-components-product-image {
   }
 }
 
-/* Woo sætter hvert galleri-slide til en fast px-bredde fra en CSS-variabel
-   (målt 668 px i en 222 px kolonne), så billedet blev klippet og der kom en
-   tom bjælke. Slidene følger nu kolonnen. */
-html body [class*="wc-block-product-gallery-large-image"] {
-  width: 100% !important;
-  max-width: 100% !important;
-  min-width: 0 !important;
-  flex: 1 1 auto !important;
-}
 
-html body .wc-block-components-product-image img {
-  width: 100% !important;
-  max-width: 100% !important;
-  object-fit: contain !important;
-}
+
+
+
+
 
 /* værktøjslinjen i butikken (»Showing 1–16 of 20 results« + sortering)
    skal være en rolig panel-række, ikke en bordeaux boks med 20 px luft */
@@ -796,10 +832,7 @@ html body .wp-block-group.alignwide.is-content-justification-space-between {
   gap: 10px !important;
 }
 
-html body .wp-block-woocommerce-product-collection,
-html body .wc-block-product-template {
-  margin: 0 !important;
-}
+
 
 /* Købsboksen er fire grupper inde i hinanden, og hver af dem lagde 20 px
    luft til: ved 320 px gik 224 px kolonne → 180 → 138 → 96 → **54 px titel**,
@@ -821,6 +854,8 @@ html body .wc-block-product-template {
   }
 }
 
+
+
 /* Samme fire grupper spiser også pladsen på desktop, men først dér hvor
    kolonnen er smal nok til at det ses. Målt 9/11 ved 1 024 px: kolonnen er
    425 px, de fire lag tager 202 px, og produkttitlen stod i **223 px bredde /
@@ -835,25 +870,22 @@ html body .wc-block-product-template {
   }
 }
 
+
+
 /* Tablet (600–1 023 px). Målt 9/11 ved 768 px: butikken faldt til ÉN kolonne
    på 668 px, så de 16 varer gav en side på 18 441 px, og produkttitlen stod i
    17,6 px — mindre end brødteksten — fordi temaets fluid-typografi først
    springer ved 783 px. To varer pr. række og en titel der følger bredden. */
 @media (min-width: 600px) and (max-width: 1023px) {
-  /* [class*="columns-"] er med, fordi temaets egen regel
-     `ul.wc-block-product-template__responsive[class*="columns-"]` (én klasse +
-     ét attribut) ellers vinder over en ren klasse-selector — målt 9/11: den
-     tvang stadig 1fr ved 768 px, selv om reglen her havde !important. */
-  html body ul.wc-block-product-template__responsive[class*="columns-"] {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 20px !important;
-  }
+  
 
   html body.single-product .wp-block-post-title {
     font-size: clamp(26px, 4.6vw, 38px) !important;
     line-height: 1.15 !important;
   }
 }
+
+
 
 /* Ved 782 px skifter temaet produktkolonnerne til to pr. række, og så er
    kolonnen kun 307 px bred — mens de fire indre grupper stadig tager 202 px.
@@ -873,6 +905,8 @@ html body .wc-block-product-template {
     font-size: clamp(24px, 3.3vw, 34px) !important;
   }
 }
+
+
 
 /* Forsidens varegrid («Selected Works») havde kun en regel under 783 px og ved
    380 px; mellem 783 og 1 023 px faldt det tilbage til én kolonne, så de ti
@@ -897,10 +931,14 @@ html body .wc-block-product-template {
   }
 }
 
+
+
 /* footerens indre gruppe havde samme bordeaux gradient */
 html body footer .wp-block-group {
   background-image: none !important;
 }
+
+
 
 /* den gamle side-ramme: main havde baade 20 px luft, en messingkant og en
    bred skygge, så alt indhold sad i en indre »ramme«. Den er væk nu. */
@@ -909,6 +947,8 @@ html body main.wp-block-group {
   border: 0 !important;
   box-shadow: none !important;
 }
+
+
 
 /* den dobbelte indsnævring: post-content havde sin egen luft oveni wrap */
 .entry-content.has-global-padding,
@@ -919,6 +959,8 @@ main .entry-content {
   --wp--style--root--padding-right: 0;
 }
 
+
+
 .sga-wrap {
   width: 100% !important;
   max-width: var(--sg-wrap) !important;
@@ -926,15 +968,21 @@ main .entry-content {
   padding-inline: var(--sg-gutter) !important;
 }
 
+
+
 .sga-hero {
   padding-block: clamp(40px, 8vw, 96px) !important;
   background: radial-gradient(120% 90% at 50% 0%, var(--sg-season-glow), transparent 62%), var(--sg-bg) !important;
   border-bottom: 1px solid var(--sg-hair);
 }
 
+
+
 .sga-section {
   padding-block: var(--sg-section-y) !important;
 }
+
+
 
 .sga-eyebrow {
   letter-spacing: clamp(2px, 0.9vw, 6px) !important;
@@ -944,11 +992,15 @@ main .entry-content {
   text-wrap: balance;
 }
 
+
+
 .sga-h1 {
   font-size: clamp(28px, 7.4vw, 62px) !important;
   line-height: 1.1 !important;
   text-wrap: balance;
 }
+
+
 
 .sga-h2 {
   font-size: clamp(22px, 4.6vw, 38px) !important;
@@ -956,17 +1008,23 @@ main .entry-content {
   text-wrap: balance;
 }
 
+
+
 .sga-sub {
   font-size: clamp(13px, 3.4vw, 18px) !important;
   letter-spacing: 0.1em !important;
   text-wrap: balance;
 }
 
+
+
 .sga-lede {
   font-size: clamp(15.5px, 3.9vw, 17.5px) !important;
   line-height: 1.62 !important;
   text-wrap: pretty;
 }
+
+
 
 .sga-prod {
   border-radius: var(--sg-radius) !important;
@@ -976,6 +1034,8 @@ main .entry-content {
   box-shadow: var(--sg-shadow-1);
 }
 
+
+
 .sga-prod img,
 .sga-ph img {
   display: block;
@@ -984,6 +1044,8 @@ main .entry-content {
   aspect-ratio: 4 / 5;
   object-fit: cover;
 }
+
+
 
 .sga-btn,
 .sga-ghost {
@@ -1000,16 +1062,22 @@ main .entry-content {
   text-transform: uppercase;
 }
 
+
+
 .sga-note {
   background: linear-gradient(180deg, var(--sg-surface), var(--sg-surface-2));
   border-block: 1px solid var(--sg-hair);
 }
+
+
 
 footer.wp-block-template-part {
   border-top: 1px solid var(--sg-hair);
   padding-inline: 0 !important;
   background: linear-gradient(180deg, var(--sg-surface), var(--sg-bg)) !important;
 }
+
+
 
 /* footer-links: ingen understregning, messing ved hover — mere ro og mere moderne */
 footer a {
@@ -1019,22 +1087,30 @@ footer a {
   transition: color 0.18s var(--sg-ease), border-color 0.18s var(--sg-ease);
 }
 
+
+
 footer a:hover,
 footer a:focus-visible {
   color: var(--sg-gold-light);
   border-bottom-color: var(--sg-gold);
 }
 
+
+
 footer .wp-block-column p + p,
 footer .wp-block-column ul + ul {
   margin-top: 2px;
 }
+
+
 
 footer .wp-block-column p {
   margin-block: 4px;
   font-size: 0.95rem;
   line-height: 1.5;
 }
+
+
 
 footer .wp-block-column h4 {
   font-size: 0.82rem !important;
@@ -1043,6 +1119,8 @@ footer .wp-block-column h4 {
   color: var(--sg-brass-text);
   margin-bottom: 8px;
 }
+
+
 
 /* =========================================================
    6 · MOBIL — 390 px og ned. Det her er hovedretten.
@@ -1251,6 +1329,8 @@ footer .wp-block-column h4 {
   }
 }
 
+
+
 /* smalle telefoner: 360 px og ned */
 @media (max-width: 380px) {
   .sga-grid {
@@ -1262,6 +1342,8 @@ footer .wp-block-column h4 {
   }
 }
 
+
+
 /* =========================================================
    7 · BRUGERGRÆNSEFLADER — kurv, kasse, formularer, fokus
    ========================================================= */
@@ -1270,26 +1352,27 @@ input,
 select,
 textarea,
 .button,
-.wp-block-button__link,
-.woocommerce a.button,
-.woocommerce button.button {
+.wp-block-button__link{
   font-size: 16px; /* iOS zoommer ikke når feltet er 16 px */
   border-radius: 10px;
 }
 
-.woocommerce a.button,
-.woocommerce button.button,
+
 .wp-block-button__link {
   border-radius: 999px !important;
   min-height: var(--sg-tap);
   padding: 12px 22px !important;
 }
 
+
+
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
   outline: 2px solid var(--sg-focus);
   outline-offset: 3px;
   border-radius: 6px;
 }
+
+
 
 /* hover-løft kun hvor der findes en rigtig mus */
 @media (hover: hover) and (pointer: fine) {
@@ -1299,6 +1382,8 @@ textarea,
     border-color: color-mix(in srgb, var(--sg-gold) 55%, transparent) !important;
   }
 }
+
+
 
 /* =========================================================
    8 · TILGÆNGELIGHED
@@ -1316,15 +1401,20 @@ textarea,
 }
 
 @media (prefers-contrast: more) {
+  
   :root {
     --sg-hair: rgba(201, 162, 83, 0.55);
     --sg-muted: #d9d3c3;
   }
 
+  
+
   .sga-prod {
     border-width: 2px !important;
   }
 }
+
+
 
 /* print: menuen og boblerne skal ikke med */
 @media print {

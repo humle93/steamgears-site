@@ -39,7 +39,7 @@ Det vigtigste fund i dag, og det forklarer hvorfor auditeringerne ikke stemmer o
 | Redirect-kort, verificeret | `deploy/steamgears/redirects.json` + `redirects.csv` | 9 rækker, alle kilder døde og alle mål levende ved kørsel. Kan importeres i Redirection uden en gruppe — hvilket var det der blokerede S0.4 |
 | Redirect-bygger | `tools/deploy/build_redirects.py --verify` | Validerer rækker og tjekker dem live; fejler hvis en kilde lever eller et mål er dødt |
 | Punk-lancering, klar til MCP | `deploy/steamgears/` + `assets/punk/` | 3 kollektioner klar, 6 kladser med tekst, 25 mockup-pladser og medie-upload testet |
-| Punk-tekster og upload-plan | [punk-lancering](punk-lancering-2026-11-02.md), [punk-upload](punk-upload-2026-11-02.md) | Seks produkter kan oprettes som kladde så snart credentials og de fem tekstblokke er der |
+| Punk-tekster og upload-plan | punk-lancering, punk-upload | Seks produkter kan oprettes som kladde så snart credentials og de fem tekstblokke er der |
 | `/inspiration/` som kladde | `deploy/steamgears/pages/inspiration.json` + `pages-manifest.json` | 803 ord, 34 interne links, alle verificeret levende. Den sidste af de tre hubs |
 
 De ni redirects dækker: `/inspiration/`, `/shipping/`, `/returns/`, `/refund-and-returns/`, tre forældede kategorislugs og to produkter der aldrig har eksisteret. De er ikke intern-link-rester — de er indgange fra pins, annoncer og gamle bogmærker.

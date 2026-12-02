@@ -56,9 +56,6 @@ INSERT INTO fx7c1a9b2e_options (option_name, option_value, autoload) VALUES
   ('show_on_front', 'posts', 'yes'),
   ('template', 'steamgears', 'yes'),
   ('stylesheet', 'steamgears', 'yes'),
-  ('woocommerce_currency', 'DKK', 'yes'),
-  ('woocommerce_price_thousand_sep', '.', 'yes'),
-  ('woocommerce_price_decimal_sep', ',', 'yes'),
   ('sgap_full_auto_enabled', 'no', 'yes'),
   ('sgap_alert_email', '', 'yes');
 

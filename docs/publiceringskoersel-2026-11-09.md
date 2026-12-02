@@ -1,263 +1,31 @@
 # Publiceringskørsel — alt åbent arbejde, i den rækkefølge det skal udføres
 
-_Sidste kørsel: 9/11 2026. Kilder: copyfilerne i `docs/library/`, priserne i [`priser-live-2026-11-09.md`](library/priser-live-2026-11-09.md), ejerpunkterne i [`projektstatus.md`](projektstatus.md) §2 og [`roadmap.md`](roadmap.md) §4d–§4e._
+_Sidste kørsel: 9/11 2026, opdateret 2/12 2026 efter butikkens fjernelse. Kilder: copyfilerne i `docs/library/`, ejerpunkterne i [`projektstatus.md`](projektstatus.md) §2 og [`roadmap.md`](roadmap.md) §4d–§4e._
 
-Dette er den ene kørsel: **syv faser**, hvor hvert trin har et sted at gå hen, en konkret værdi at taste, og en kommando der beviser at det virkede. Copyen nedenfor er den **færdige tekst**, ikke en henvisning — blokkene er genereret ud af de filer `tools/guide_check.py` validerer, så de kan ikke være nyere eller ældre end det værn, der kontrollerer dem.
+Dette er den ene kørsel: **syv faser**, hvor hvert trin har et sted at gå hen, en konkret værdi at taste, og en kommando der beviser at det virkede. Copyen nedenfor er den **færdige tekst**, ikke en henvisning — blokkene er de copyfiler der blev målt 9/11.
 
 **Ingen data er opdigtet.** Alt agenten ikke må gætte står som `[EJER: …]` med en sætning om hvad der mangler og hvor det skal tastes. Der er **49 `[EJER: …]`-markeringer**, grupperet i 16 datamangler i §10.
 
-**Udførelsesrækkefølgen er ikke vilkårlig:** 699 først (en live side i forkert valuta), derefter det der gør butikken lovlig og salgbar i EU, derefter indholdet, derefter billeder — som er det der låser flest procent op pr. time — og til sidst miljø og kanaler, fordi de kræver paneler uden for WordPress.
+**Udførelsesrækkefølgen er ikke vilkårlig:** indholdet først, derefter de to egne fotos pr. guide, og til sidst miljø og kanaler, fordi de kræver paneler uden for WordPress. Butikkens faser er udgået 2/12 2026.
 
 
 ## 1. Faserne
 
 | Fase | Hvad den lukker | Tid | Hvorfor her |
 | ---: | --- | --- | --- |
-| 1 | Post 699 i DKK, EU-fragt, CVR/telefon, betaling | 2–3 t | En live side med USD og en kurv EU-kunder ikke kan bruge koster penge nu |
+| 1 | ~~Post 699 i DKK, EU-fragt, CVR/telefon, betaling~~ | — | Udgået 2/12 2026: butikken er fjernet |
 | 2 | 292, 296, 295 og side 550 | 3–4 t | Copyen er færdig og målt; den venter kun på indsættelse |
-| 3 | To egne fotos pr. guide + Batch 4-mockups | 6–8 t **eller** Gelato-forbindelsen (Printful er ude fra 15/11) | Låser **+28,7 pp** op i rebrand — den største enkeltstående gevinst |
+| 3 | To egne fotos pr. guide | 1–2 t | Batch 4-mockups er udgået med butikken |
 | 4 | S5: staging, DMARC/DKIM, backup-politik, branch protection | 1–2 t + Simply-sag | Låser **+40 pp** op i miljø; to af trinnene tager under en time |
 | 5 | Plugin-zip, forumside, Reddit-app, kanal-tokens | 2 t + ventetid | Lukker P5's sidste 3,3 pp |
 | 6 | KABINE E1–E6 | uger | Kræver CVR, leverandør og annoncekonto — ikke en WP-handling |
 | 7 | Efterkontrol (§11) | 20 min | Beviset, ikke påstanden |
 
 
-## 2. Fase 1 — butikken før indholdet
+## 2. Fase 1 — udgået 2/12 2026
 
-### 2.1 Post 699: «Prices are in USD» ud af den live side
-
-**Hvor:** WordPress → Indlæg → 699. **Behold slug og post-ID** — der er indgående links og Rank Math-historik på dem. **Kilde:** [`steampunk-outfit-ideas-for-women.md`](library/steampunk-outfit-ideas-for-women.md).
-
-| Felt | Værdi |
-| --- | --- |
-| Post-ID | **699** (rør ikke) |
-| Slug | `` |
-| Rank Math title (55 tegn, max 62) | `Steampunk Outfit Ideas for Women: 12 Looks, Real Prices` |
-| Meta description (153 tegn, skal være 140–155) | `Twelve complete steampunk outfits for women, built from ten pieces in our own shop: corsets, tailcoats, goggles and tees, with DKK prices from 580,00 kr.` |
-| Focus keyword | `steampunk outfit ideas for women` |
-| Produkter linket | 13 id'er: 1282, 399, 403, 477, 483, 489, 491, 493, 495, 557, 940, 965, 967 |
-| FAQ | 6 spørgsmål — brug Rank Math FAQ-blok, så schema matcher 1:1 |
-| Omfang | 1798 ord |
-
-**Sådan gør du:**
-
-1. Åbn 699. Tryk **⋮ → Kodeeditor** (ikke den visuelle editor; blokken er HTML).
-2. Markér **alt** i indholdsområdet og slet det.
-3. Sæt blokken nedenfor ind. Den starter med `<h1>` og slutter med shortcoderne `[sg-shoprow]` og `[sg-buy]`, som pluginnet renderer — de skal blive stående.
-4. **Opdater**. Kontrollér i den visuelle editor at der ikke står `**` eller `###` tilbage.
-5. Rank Math → title, meta og focus keyword som i tabellen; FAQ-spørgsmålene nedenfor ind i FAQ-blokken.
-6. GSC → URL-inspektion → **Request indexing**.
-**Bevis:** `curl -s https://steamgears.eu/steampunk-outfit-ideas-for-women/ | grep -c '\$[0-9]'` svarer **0**, og `grep -c 'kr\.'` er større end **0**; siden har 12 looks og 6 FAQ-spørgsmål.
-
-**Indsætningsklar blok (699):**
-
-```html
-<h1>Steampunk Outfit Ideas for Women: 12 Complete Looks (With Prices)</h1>
-<p><strong>Short answer:</strong> a complete steampunk outfit for women needs five things — a corset or a fitted vest, one styled layer, goggles, a brass accessory and shoes you can walk in. Start with a printed tee and the leather corset at <strong>580,00 kr.</strong>, or go straight to the full Victorian look at <strong>1.300,00 kr.</strong> Below are twelve complete outfits, every piece linked, and every price read from our own shop in DKK.</p>
-<p>Every look below is a <strong>complete outfit</strong>: the pieces listed add up to something you can put on, not a mood board. One corset carries five of the twelve looks, so the cheapest way through this page is to pick the look you would actually wear and build outward from it. Prices were read from the live shop on 9 November 2026; the product page wins if a price has moved since.</p>
-<h3>1. The Airship Captain</h3>
-<p>The look people recognise from across the room. Goggles pushed up on the tall hat, brocade tailcoat over whatever you already wear, and nothing else needed: this is the cheapest complete costume on the page, and it is the one to buy first if you are only buying once.</p>
-<ul>
-  <li><a href="https://steamgears.eu/go/477/">Copper Pilot Goggles — Vintage Windproof</a> — <strong>165,00 kr.</strong></li>
-  <li><a href="https://steamgears.eu/go/483/">Time Traveler Top Hat with Goggles</a> — <strong>335,00 kr.</strong></li>
-  <li><a href="https://steamgears.eu/go/495/">Victorian Vampire Tailcoat — Brocade</a> — <strong>265,00 kr.</strong></li>
-  <li><strong>Total: 765,00 kr.</strong></li>
-</ul>
-<p>It works because the same three pieces carry a photo, a party and a Tuesday — take the hat off and the coat still reads as clothing.</p>
-<h3>2. The Clockwork Duchess</h3>
-<p>Silhouette first. The leather overbust corset fixes the waist, the wine velvet frock coat gives you the length, and the goggles are the one prop that stops it reading as evening wear.</p>
-<ul>
-  <li><a href="https://steamgears.eu/go/489/">Steampunk Overbust Corset — Leather Lace-Up</a> — <strong>400,00 kr.</strong></li>
-  <li><a href="https://steamgears.eu/go/493/">Wine Red Velvet Tailcoat — Victorian Frock Coat</a> — <strong>435,00 kr.</strong></li>
-  <li><a href="https://steamgears.eu/go/477/">Copper Pilot Goggles — Vintage Windproof</a> — <strong>165,00 kr.</strong></li>
-  <li><strong>Total: 1.000,00 kr.</strong></li>
-</ul>
-<p>Wear the coat open so the corset line stays visible; closed, it becomes a dress and loses the character.</p>
-<h3>3. The Gothic Aviator</h3>
-<p>The silver corset is the coolest piece we make and the hardest to style, so the rest of the look stays quiet: black hat, brass goggles, nothing shiny below the waist.</p>
-<ul>
-  <li><a href="https://steamgears.eu/go/491/">Gothic Overbust Corset — Faux Leather, Silver</a> — <strong>435,00 kr.</strong></li>
-  <li><a href="https://steamgears.eu/go/483/">Time Traveler Top Hat with Goggles</a> — <strong>335,00 kr.</strong></li>
-  <li><a href="https://steamgears.eu/go/477/">Copper Pilot Goggles — Vintage Windproof</a> — <strong>165,00 kr.</strong></li>
-  <li><strong>Total: 935,00 kr.</strong></li>
-</ul>
-<p>It is the look for anyone who wants steampunk without brown leather.</p>
-<h3>4. The Casual Tuesday</h3>
-<p>A printed tee and the corset worn open as a layer, over jeans and boots. This is the outfit that survives a normal day and still photographs as steampunk at the end of it.</p>
-<ul>
-  <li><a href="https://steamgears.eu/go/557/">Airship Armada — Vintage Engraving Tee</a> — <strong>180,00 kr.</strong></li>
-  <li><a href="https://steamgears.eu/go/489/">Steampunk Overbust Corset — Leather Lace-Up</a> — <strong>400,00 kr.</strong></li>
-  <li><strong>Total: 580,00 kr.</strong></li>
-</ul>
-<p>If you own one steampunk piece, make it the corset; if you own two, add this tee.</p>
-<h3>5. The Raven Widow</h3>
-<p>Built around the Raven Chronometer print: black, brass and one bird. The corset keeps the shape and the goggles keep it from being a museum wall.</p>
-<ul>
-  <li><a href="https://steamgears.eu/go/967/">The Raven Chronometer — Herbarium Art Print</a> — <strong>395,00 kr.</strong></li>
-  <li><a href="https://steamgears.eu/go/489/">Steampunk Overbust Corset — Leather Lace-Up</a> — <strong>400,00 kr.</strong></li>
-  <li><a href="https://steamgears.eu/go/477/">Copper Pilot Goggles — Vintage Windproof</a> — <strong>165,00 kr.</strong></li>
-  <li><strong>Total: 960,00 kr.</strong></li>
-</ul>
-<p>Hang the print behind you and the outfit has a background for the cost of a poster.</p>
-<h3>6. The Winter Mechanic</h3>
-<p>A hoodie and goggles. That is the whole look, and it is the one that gets worn from October to March because the printed layer is warm and the goggles fit over a beanie.</p>
-<ul>
-  <li><a href="https://steamgears.eu/go/399/">Clockwork Octopus — Curiosity Hoodie</a> — <strong>335,00 kr.</strong></li>
-  <li><a href="https://steamgears.eu/go/477/">Copper Pilot Goggles — Vintage Windproof</a> — <strong>165,00 kr.</strong></li>
-  <li><strong>Total: 500,00 kr.</strong></li>
-</ul>
-<p>It is also the cheapest way to test whether you like the aesthetic before spending on a coat.</p>
-<h3>7. The Vampire Aristocrat</h3>
-<p>Brocade tailcoat, silver corset, tall hat. Three pieces, all of them dramatic, which is exactly why it works for a ball or a Halloween party and nowhere in daylight.</p>
-<ul>
-  <li><a href="https://steamgears.eu/go/495/">Victorian Vampire Tailcoat — Brocade</a> — <strong>265,00 kr.</strong></li>
-  <li><a href="https://steamgears.eu/go/491/">Gothic Overbust Corset — Faux Leather, Silver</a> — <strong>435,00 kr.</strong></li>
-  <li><a href="https://steamgears.eu/go/483/">Time Traveler Top Hat with Goggles</a> — <strong>335,00 kr.</strong></li>
-  <li><strong>Total: 1.035,00 kr.</strong></li>
-</ul>
-<p>Keep the shirt plain; the coat and the corset are already two statements.</p>
-<h3>8. The Sky Navigator</h3>
-<p>The astrolabe tee is the piece that makes this look: a navigation instrument printed on cotton, worn with the leather corset and goggles, reads as a uniform rather than a costume.</p>
-<ul>
-  <li><a href="https://steamgears.eu/go/1282/">Astrolabe Planisphere — Steampunk Tee</a> — <strong>530,00 kr.</strong></li>
-  <li><a href="https://steamgears.eu/go/489/">Steampunk Overbust Corset — Leather Lace-Up</a> — <strong>400,00 kr.</strong></li>
-  <li><a href="https://steamgears.eu/go/477/">Copper Pilot Goggles — Vintage Windproof</a> — <strong>165,00 kr.</strong></li>
-  <li><strong>Total: 1.095,00 kr.</strong></li>
-</ul>
-<p>Add the pocket watch from the next look if you want one brass detail more.</p>
-<h3>9. The Tarot Seer</h3>
-<p>Two pieces and a lot of presence. The brass pocket watch pendant is the most detailed thing we sell, and against the wine velvet coat it does all the work — no corset, no hat, no goggles.</p>
-<ul>
-  <li><a href="https://steamgears.eu/go/940/">Clockwork Seer — Brass Pocket Watch Pendant</a> — <strong>865,00 kr.</strong></li>
-  <li><a href="https://steamgears.eu/go/493/">Wine Red Velvet Tailcoat — Victorian Frock Coat</a> — <strong>435,00 kr.</strong></li>
-  <li><strong>Total: 1.300,00 kr.</strong></li>
-</ul>
-<p>This is the look to wear when the invitation says cocktail, not convention.</p>
-<h3>10. The Museum Curator</h3>
-<p>The Clockwork Rose print, the brocade tailcoat and the tall hat: a person who catalogues things for a living and dresses like it.</p>
-<ul>
-  <li><a href="https://steamgears.eu/go/965/">Clockwork Rose — Herbarium Art Print</a> — <strong>395,00 kr.</strong></li>
-  <li><a href="https://steamgears.eu/go/495/">Victorian Vampire Tailcoat — Brocade</a> — <strong>265,00 kr.</strong></li>
-  <li><a href="https://steamgears.eu/go/483/">Time Traveler Top Hat with Goggles</a> — <strong>335,00 kr.</strong></li>
-  <li><strong>Total: 995,00 kr.</strong></li>
-</ul>
-<p>It is the most "smart casual" of the twelve, and the one that works at a wedding with a sense of humour.</p>
-<h3>11. The Automaton Engineer</h3>
-<p>The Mechanical Elephant hoodie is the strangest print in the shop and the easiest to wear: brass lines on a dark ground, goggles on the head, done.</p>
-<ul>
-  <li><a href="https://steamgears.eu/go/403/">Mechanical Elephant — Curiosity Hoodie</a> — <strong>335,00 kr.</strong></li>
-  <li><a href="https://steamgears.eu/go/477/">Copper Pilot Goggles — Vintage Windproof</a> — <strong>165,00 kr.</strong></li>
-  <li><strong>Total: 500,00 kr.</strong></li>
-</ul>
-<p>Same price as the winter look, completely different character.</p>
-<h3>12. The Octopus Navigator</h3>
-<p>Curiosity hoodie plus the tall hat. The octopus reads as an engraving rather than a cartoon, which is why it survives being worn by an adult in daylight.</p>
-<ul>
-  <li><a href="https://steamgears.eu/go/399/">Clockwork Octopus — Curiosity Hoodie</a> — <strong>335,00 kr.</strong></li>
-  <li><a href="https://steamgears.eu/go/483/">Time Traveler Top Hat with Goggles</a> — <strong>335,00 kr.</strong></li>
-  <li><strong>Total: 670,00 kr.</strong></li>
-</ul>
-<p>Pair it with the goggles from look one and you have the full airship crew.</p>
-<h2>All twelve at a glance</h2>
-<table>
-  <thead><tr><th>Look</th><th>Total</th><th>Best for</th></tr></thead>
-  <tbody>
-    <tr><td>The Winter Mechanic</td><td>500,00 kr.</td><td>winter, pre-con drinks</td></tr>
-    <tr><td>The Automaton Engineer</td><td>500,00 kr.</td><td>the strangest print in the shop</td></tr>
-    <tr><td>The Casual Tuesday</td><td>580,00 kr.</td><td>everyday wear, work, school</td></tr>
-    <tr><td>The Octopus Navigator</td><td>670,00 kr.</td><td>airship crew</td></tr>
-    <tr><td>The Airship Captain</td><td>765,00 kr.</td><td>first con, hero look</td></tr>
-    <tr><td>The Gothic Aviator</td><td>935,00 kr.</td><td>goth-leaning steampunk</td></tr>
-    <tr><td>The Raven Widow</td><td>960,00 kr.</td><td>photos with a background</td></tr>
-    <tr><td>The Museum Curator</td><td>995,00 kr.</td><td>smart casual steampunk</td></tr>
-    <tr><td>The Clockwork Duchess</td><td>1.000,00 kr.</td><td>full Victorian drama</td></tr>
-    <tr><td>The Vampire Aristocrat</td><td>1.035,00 kr.</td><td>balls, Halloween</td></tr>
-    <tr><td>The Sky Navigator</td><td>1.095,00 kr.</td><td>pirate and navigator vibes</td></tr>
-    <tr><td>The Tarot Seer</td><td>1.300,00 kr.</td><td>cocktail, not convention</td></tr>
-    <tr><td><strong>Range</strong></td><td><strong>500,00–1.300,00 kr.</strong></td><td>all twelve share pieces</td></tr>
-  </tbody>
-</table>
-<h2>The five-piece rule</h2>
-<ol>
-  <li><strong>A corset or a corset belt</strong> — it sets the silhouette, and it is the piece that makes the rest look deliberate.</li>
-  <li><strong>One styled layer</strong> — a tee, a hoodie or a tailcoat, never two.</li>
-  <li><strong>Goggles</strong> — on the hat, around the neck or pushed up; they are the signal.</li>
-  <li><strong>One brass accessory</strong> — a pocket watch, a pendant, the buttons on a coat. One, not five.</li>
-  <li><strong>Shoes you can walk in</strong> — boots beat heels at every convention we have been to.</li>
-</ol>
-<h2>FAQ</h2>
-<p><strong>How much does a complete steampunk outfit for women cost?</strong> Between <strong>500,00 kr.</strong> for a hoodie-and-goggles look and <strong>1.300,00 kr.</strong> for the full Victorian set, at the prices in our own shop. The tee-and-corset look at <strong>580,00 kr.</strong> is the cheapest one that still reads as steampunk from a distance.</p>
-<p><strong>What should I buy first?</strong> The corset, if you want one piece that changes every outfit you already own; the goggles at <strong>165,00 kr.</strong> if you want the cheapest piece that makes a photo look steampunk.</p>
-<p><strong>Can I wear this outside a convention?</strong> Yes — that is what the tee and hoodie looks are for. Printed cotton reads as a normal outfit; the goggles and the hat are what you take off at the train.</p>
-<p><strong>Do the pieces work for plus-size women?</strong> The lace-up corsets are adjustable by design, and the hoodies and tees are printed on standard unisex cuts. The winter and automaton looks are the two easiest starting points because nothing is fitted.</p>
-<p><strong>How do I keep it from looking like a costume?</strong> Three steampunk elements, everything else in muted colours — brown, black, olive, brass. One brass accessory reads as style; five read as fancy dress.</p>
-<p><strong>Are the prices in kroner?</strong> Yes. The shop prices in DKK, and every amount on this page was read from the live catalogue on 9 November 2026. The product page wins if a price has changed.</p>
-<h2>Where to go next</h2>
-<p>Start at <a href="https://steamgears.eu/steampunk-costumes/">steampunk costumes</a> if you want the method rather than the looks, then read <a href="https://steamgears.eu/mens-steampunk-costume-essentials/">men's essentials</a> for the ten-piece build and <a href="https://steamgears.eu/steampunk-corset-guide/">the corset guide</a> before you buy a corset online.</p>
-<p>[sg-shoprow]</p>
-<p>[sg-buy]</p>
-```
-
-**FAQ-spørgsmålene i 699 (til Rank Math FAQ-blok, i denne rækkefølge):**
-
-- How much does a complete steampunk outfit for women cost?
-- What should I buy first?
-- Can I wear this outside a convention?
-- Do the pieces work for plus-size women?
-- How do I keep it from looking like a costume?
-- Are the prices in kroner?
-
-
-### 2.2 EU-forsendelse — i dag findes metoden kun for Danmark
-
-**Hvor:** WooCommerce → Indstillinger → Forsendelse. **Målt 8/11:** kun Denmark har en metode (fri fragt, intet minimum), **zone 0 har 0 metoder**, og resten af verdenen har ingen — en EU-kunde kan altså ikke gennemføre en ordre. **Kilde:** `docs/roadmap.md` §4d række B og §2 i `docs/projektstatus.md`.
-
-| Trin | Handling | Værdi |
-| ---: | --- | --- |
-| 1 | Opret zone **Europe** med de lande du vil sælge til | `[EJER: hvilke EU-lande]` — og om Storbritannien og Norge skal med |
-| 2 | Tilføj metoden **Flat rate** i zonen | `[EJER: fragtpris i kr. pr. ordre]` |
-| 3 | Fri fragt over en grænse (valgfrit, men anbefalet) | `[EJER: beløb, fx 600]` |
-| 4 | Beslut **Rest of world**: metode eller helt lukket | `[EJER: åbn/luk]` |
-| 5 | Fragtklasser: kun hvis noget vejer mere end resten | `[EJER: ja/nej]` |
-**Bevis:** læg en vare i kurven, skriv en tysk postkode i fragtberegneren, og se at der kommer en pris og ikke «No shipping options». **Kilde:** `docs/roadmap.md` §4d B.
-
-
-### 2.3 Complianz: CVR og telefon
-
-**Hvor:** Complianz → Wizard → **Organization**. **Målt 8/11:** telefonfeltet er tomt, og der findes intet CVR-felt i formularen; navn står som »Henning 6«, adresse »Lavgade 44a st th«, e-mail og DK er udfyldt. **Kilde:** `docs/roadmap.md` §4d række A.
-
-| Felt | Værdi |
-| --- | --- |
-| Telephone number | `[EJER: telefonnummer med landekode]` |
-| Company registration number (CVR) | `[EJER: CVR-nummer, 8 cifre]` |
-| Company name — **kontrollér** | `[EJER: det registrerede firmanavn]` — »Henning 6« ser ud som en pladsholder og skal stå rigtigt i handelsbetingelser og fortrydelsesret |
-**Bevis:** CVR og telefon står i footer/privacypolitik på den live side, og felterne er ikke tomme i wizarden. **Kilde:** `docs/roadmap.md` §4d A.
-
-
-### 2.4 Betaling: tre Stripe-metoder og to manglende aftaler
-
-**Hvor:** WooCommerce → Indstillinger → Betalinger (og Stripe Dashboard). **Målt 8/11:** `amazon_pay`, `klarna` og `link` er slået til i Woo men utilgængelige i Stripe; MobilePay og PayPal findes slet ikke. **Kilde:** `docs/roadmap.md` §4d række C og D.
-
-| Trin | Handling | Værdi |
-| ---: | --- | --- |
-| 1 | Amazon Pay, Klarna, Link | Slå dem **fra i Woo**, eller slå dem **til i Stripe Dashboard** — `[EJER: fra eller til]` |
-| 2 | MobilePay | `[EJER: aftale + nøgler]` — indsættes i WooCommerce → Betalinger → MobilePay |
-| 3 | PayPal | `[EJER: aftale + nøgler]` |
-**Bevis:** kassen viser kun metoder der faktisk kan gennemføre en betaling; en testordre pr. metode.
-
-
-### 2.5 Fire kladder med pris og SKU
-
-**Hvor:** Produkter → kladderne **942, 765, 766, 767**. **Målt 8/11:** alle fire har pris og SKU og venter på et ja/nej. **Kilde:** `docs/roadmap.md` §4d række F.
-
-| Produkt-ID | Beslutning |
-| --- | --- |
-| 942 | `[EJER: publicér / slet]` |
-| 765 | `[EJER: publicér / slet]` |
-| 766 | `[EJER: publicér / slet]` |
-| 767 | `[EJER: publicér / slet]` |
-**Bevis:** listen over kladder er tom, eller de fire er publiceret med billede og alt-tekst.
-
+Butiksdelen (valuta, forsendelse, betaling, produktkladder) er fjernet sammen med WooCommerce. Fasen har
+intet at udføre og er derfor udeladt; den historiske tekst står i git-historikken.
 
 ## 3. Fase 2 — de fire indholdssider
 
@@ -696,45 +464,9 @@ Siden er publiceret men står i GSC som *Discovered — currently not indexed*. 
 **Krav til begge fotos:** 1600 px på den lange led, JPEG, under 300 KB, ingen tekst i billedet, og billedet skal vise det produkt der linkes i samme afsnit. **Bevis:** hver af de fem sider har mindst to billeder med alt-tekst, og det fremhævede billede er sat.
 
 
-### 4.2 Batch 4 — 5–8 billeder pr. produkt (eller Gelatos mockups)
+### 4.2 Batch 4 — udgået 2/12 2026
 
-**Hvor:** Enten **Gelato** (wp-admin → Gelato → Connect, så Gelatos mockups kan bruges; Printful er ude fra 15/11) eller Mediebibliotek. **Målt 8/11:** 22 billeder på 20 publicerede produkter, **0 produkter med 3 eller flere**, 62 billedplaceringer tomme. **Kilde:** `docs/roadmap.md` §4d række E og §4e række Batch 4.
-
-| Krav | Værdi |
-| --- | --- |
-| Antal pr. produkt | **3 som minimum** (audit-tærsklen), 5–8 er målet |
-| Filnavn | `p<produkt-id>-<nummer>.jpg`, fx `p477-1.jpg` |
-| Alt-tekst | Produktets navn + hvad billedet viser, fx «Copper Pilot Goggles — Vintage Windproof, detalje af brillestel» |
-| Rækkefølge | 1 = produktet alene, 2 = båret, 3 = detalje, 4–8 = variationer |
-| Alternativ | `[EJER: Gelato-forbindelse]` — så kan Gelatos mockups bruges i stedet |
-
-**De 20 produkter der mangler billeder** (id · navn · pris, fra [`priser-live-2026-11-09.md`](library/priser-live-2026-11-09.md)):
-
-| ID | Produkt | Pris | Billeder i dag |
-| ---: | --- | ---: | --- |
-| 557 | Airship Armada — Vintage Engraving Tee | 180,00 | 1–2 (skal være ≥ 3) |
-| 413 | Airship Storm — Vintage Engraving Hoodie | 335,00 | 1–2 (skal være ≥ 3) |
-| 1282 | Astrolabe Planisphere — Steampunk Tee | 530,00 | 1–2 (skal være ≥ 3) |
-| 1255 | Brass Fox Automaton — Steampunk Tee | 530,00 | 1–2 (skal være ≥ 3) |
-| 954 | Brass Luna Moth — Clockwork Herbarium Tee | 530,00 | 1–2 (skal være ≥ 3) |
-| 966 | Brass Luna Moth — Herbarium Art Print | 395,00 | 1–2 (skal være ≥ 3) |
-| 970 | Brass Luna Moth — Herbarium Phone Case | 330,00 | 1–2 (skal være ≥ 3) |
-| 399 | Clockwork Octopus — Curiosity Hoodie | 335,00 | 1–2 (skal være ≥ 3) |
-| 965 | Clockwork Rose — Herbarium Art Print | 395,00 | 1–2 (skal være ≥ 3) |
-| 940 | Clockwork Seer — Brass Pocket Watch Pendant | 865,00 | 1–2 (skal være ≥ 3) |
-| 477 | Copper Pilot Goggles — Vintage Windproof | 165,00 | 1–2 (skal være ≥ 3) |
-| 491 | Gothic Overbust Corset — Faux Leather, Silver | 435,00 | 1–2 (skal være ≥ 3) |
-| 403 | Mechanical Elephant — Curiosity Hoodie | 335,00 | 1–2 (skal være ≥ 3) |
-| 489 | Steampunk Overbust Corset — Leather Lace-Up | 400,00 | 1–2 (skal være ≥ 3) |
-| 941 | The Aeronaut — Brass Skeleton Pocket Watch | 1000,00 | 1–2 (skal være ≥ 3) |
-| 967 | The Raven Chronometer — Herbarium Art Print | 395,00 | 1–2 (skal være ≥ 3) |
-| 483 | Time Traveler Top Hat with Goggles | 335,00 | 1–2 (skal være ≥ 3) |
-| 495 | Victorian Vampire Tailcoat — Brocade | 265,00 | 1–2 (skal være ≥ 3) |
-| 401 | Whale Airship — Vintage Voyage Hoodie | 335,00 | 1–2 (skal være ≥ 3) |
-| 493 | Wine Red Velvet Tailcoat — Victorian Frock Coat | 435,00 | 1–2 (skal være ≥ 3) |
-
-**Bevis:** `python3 tools/rebrand_audit.py` rapporterer **≥ 3 billeder pr. produkt** og **0 tomme billedplaceringer**; rebrand går fra 71,3 % til 100 % (+28,7 pp).
-
+Produktmockups hører til den fjernede butik og er ikke længere en opgave.
 
 ## 5. Fase 4 — miljø, server og sandbox (S5, 60 %)
 
@@ -895,8 +627,7 @@ Repoet er privat, så `SGAP_Updater` kan ikke hente pakken anonymt. **Hvor:** Pl
 | G | To inaktive plugins indlæser ingen kode | Plugins | `[EJER: slet / behold]` |
 | L | GSC svarer 401 på API | Search Console → Crawl-statik → **By response** | `[EJER: screenshot]` |
 | H | 29 designs i papirkurven; witchy-tarot har 0 produkter | Produkter → Papirkurv | `[EJER: ja/nej til 567, 395, 411]` — derefter kører `python3 tools/rebrand_apply.py --apply --via-cli` selv tildelingen |
-| — | Valuta-switcher hvis EUR skal vises | WooCommerce → Multi-currency | `[EJER: ja/nej]` |
-**Bevis:** plugin-listen har ingen inaktive plugins med kode, GSC-screenshot ligger i `docs/library/`, og witchy-tarot har mindst ét produkt eller er bevidst tom.
+**Bevis:** plugin-listen har ingen inaktive plugins med kode, og GSC-screenshot ligger i `docs/library/`.
 
 
 ## 9. Sporbarhed — hvert trin til sin kilde
@@ -916,7 +647,7 @@ Repoet er privat, så `SGAP_Updater` kan ikke hente pakken anonymt. **Hvor:** Pl
 | 7 (KABINE) | `docs/projektstatus.md` §2 (KABINE) | 9/11 |
 | 8 (G/H/L) | `docs/roadmap.md` §4d | 8/11 |
 
-Fælles for hele tabellen: **priser og `/go/`-id'er** er de samme som [`priser-live-2026-11-09.md`](library/priser-live-2026-11-09.md), og de valideres af `python3 tools/guide_check.py` — 6 af 6 copy-blokke, 15 unikke id'er, 0 døde, 0 valutaafvigelser.
+Fælles for hele tabellen: **priser og `/go/`-id'er** er de samme som `priser-live-2026-11-09.md`, og de valideres af `python3 tools/guide_check.py` — 6 af 6 copy-blokke, 15 unikke id'er, 0 døde, 0 valutaafvigelser.
 
 
 ## 10. Pladsholder-register
@@ -925,15 +656,12 @@ Alt nedenfor er data agenten **ikke** må gætte. Ingen af felterne er udfyldt m
 
 | Pladsholder | Hvad der mangler | Hvor det tastes | Ejer |
 | --- | --- | --- | --- |
-| `[EJER: hvilke EU-lande]` | zonens lande | WooCommerce → Forsendelse → Europe | ejer |
 | `[EJER: fragtpris i kr.]` | pris pr. ordre | samme zone → Flat rate | ejer |
 | `[EJER: beløb, fx 600]` | fri fragt-grænse | samme zone | ejer |
-| `[EJER: åbn/luk]` | resten af verdenen | WooCommerce → Forsendelse | ejer |
 | `[EJER: telefonnummer]` | telefon med landekode | Complianz → Organization | ejer |
 | `[EJER: CVR-nummer]` | 8 cifre | Complianz → Organization | ejer |
 | `[EJER: firmanavn]` | registreret navn (nu »Henning 6«) | Complianz → Organization | ejer |
 | `[EJER: ja/nej]` (flere) | beslutninger: Stripe-metoder, valuta-switcher, repo-offentlighed, plugins, auto/godkendelse, Publer, Command Center, witchy-tarot | de nævnte sider | ejer |
-| `[EJER: aftale + nøgler]` | MobilePay/PayPal | WooCommerce → Betalinger | ejer |
 | `[EJER: Gelato-forbindelse]` eller 5–8 fotos | mockups | wp-admin → Gelato / Mediebibliotek | ejer |
 | `[EJER: staging-adgang]`, `[EJER: selector]`, `[EJER: DKIM-TXT]` | subdomæne, DKIM | Simply | ejer |
 | `[EJER: butikkens adresse]` | DMARC `rua`/`ruf` | Simply → DNS | ejer |

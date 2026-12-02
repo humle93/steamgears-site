@@ -113,17 +113,6 @@ check "REST: app password works" "$(curl -s -o /dev/null -w '%{http_code}' -u "a
 check "REST: anonymous rejected" "$(curl -s -o /dev/null -w '%{http_code}' "$URL/wp-json/sgap/v1/stats")" "401"
 check "frontend still renders" "$(curl -s -o /dev/null -w '%{http_code}' "$URL/")" "200"
 
-if [ "${TEST_WOOCOMMERCE:-0}" = "1" ]; then
-    echo "== Gelato order flow with local WooCommerce and simulated HTTP"
-    wpc plugin install woocommerce --activate --quiet
-    # WooCommerce 11.x sets _wc_activation_redirect and, on the next admin load, redirects to its
-    # setup wizard with wp_safe_redirect() + exit. WP-CLI 3 runs `plugin` commands in the admin
-    # context, so the later `wp plugin deactivate` died there silently with exit 0 and the plugin
-    # stayed active (measured 2/12 on WP 7.1.5 + WooCommerce 11.3.1). Clear it like the wizard does.
-    wpc transient delete _wc_activation_redirect --quiet
-    run_eval "Gelato WooCommerce order flow" "$ROOT/plugins/tests/gelato-woocommerce.php"
-fi
-
 echo "== PHP notices from the plugin"
 LOG="$WP_DIR/wp-content/debug.log"
 if [ -f "$LOG" ] && grep -i 'steamgears-autopilot' "$LOG"; then

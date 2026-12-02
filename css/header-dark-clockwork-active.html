@@ -63,23 +63,22 @@
 		<!-- /wp:group -->
 		<!-- wp:group {"className":"ext-animateu002du002don","layout":{"type":"flex","flexWrap":"nowrap"}} -->
 		<div class="wp-block-group ext-animate--on">
-			<!-- wp:navigation {"icon":"menu","overlayBackgroundColor":"background","overlayTextColor":"foreground","layout":{"type":"flex","setCascadingProperties":true,"justifyContent":"right"},"metadata":{"ignoredHookedBlocks":["woocommerce/customer-account"]}} -->
+			<!-- wp:navigation {"icon":"menu","overlayBackgroundColor":"background","overlayTextColor":"foreground","layout":{"type":"flex","setCascadingProperties":true,"justifyContent":"right"}} -->
 					<!-- wp:navigation-link {"label":"Start Here","type":"page","id":1183,"url":"https://steamgears.eu/start-here/","kind":"post-type","isTopLevelLink":true} /-->
 					<!-- wp:navigation-link {"label":"Build","type":"page","id":1185,"url":"https://steamgears.eu/build/","kind":"post-type","isTopLevelLink":true} /-->
-					<!-- wp:navigation-submenu {"label":"Shop","url":"https://steamgears.eu/shop/","kind":"custom","isTopLevelLink":true} -->
-					<!-- wp:navigation-link {"label":"All Products","url":"https://steamgears.eu/shop/","kind":"custom"} /-->
-					<!-- wp:navigation-link {"label":"Herbarium","url":"https://steamgears.eu/product-category/herbarium/","kind":"custom"} /-->
-					<!-- wp:navigation-link {"label":"Posters \u0026amp; Prints","url":"https://steamgears.eu/product-category/posters-prints/","kind":"custom","type":"custom"} /-->
-					<!-- /wp:navigation-submenu -->
 			<!-- wp:navigation-link {"label":"Gallery","url":"https://steamgears.eu/steampunk-cosplay-gallery/","kind":"custom","isTopLevelLink":true} /-->
 			<!-- wp:navigation-link {"label":"Guides","url":"https://steamgears.eu/journal/","kind":"custom","isTopLevelLink":true} /-->
 			<!-- wp:navigation-link {"label":"About","url":"https://steamgears.eu/about/","kind":"custom","isTopLevelLink":true} /-->
 			<!-- wp:navigation-link {"label":"Contact","url":"https://steamgears.eu/contact/","kind":"custom","isTopLevelLink":true} /-->
 			<!-- /wp:navigation --><!-- wp:html -->
 <style id="sg-header-tools">
+
 .sg-header-tools{display:flex;align-items:center;gap:4px}
+
 .sg-header-tool{display:inline-flex;align-items:center;gap:7px;padding:8px 6px;color:var(--sg-ivory,#eee3cd);text-decoration:none;font-family:Georgia,"Times New Roman",serif;font-size:13px;letter-spacing:.06em;text-transform:uppercase;line-height:1}
+
 .sg-header-tool:hover,.sg-header-tool:focus{color:var(--sg-gold-light,#f0d27c)}
+
 .sg-header-tool svg{flex:0 0 auto}
 @media (max-width:782px){.sg-header-tool{padding:10px 4px;min-width:44px;min-height:44px;justify-content:center}.sg-header-tool__label{display:none}}
 </style>
@@ -101,6 +100,7 @@
 <!-- /wp:template-part -->
 <!-- wp:html -->
 <style>
+
 /* =========================================================
    STEAMGEARS — DARK CLOCKWORK THEATRE v3 (Henning Amundsen, 2026-10-18)
    Deployed site-wide by Juno · replaces Steampunk Skin v2
@@ -132,6 +132,8 @@
   --sg-shadow: rgba(0, 0, 0, 0.55);
 }
 
+
+
 /* =========================================================
    2. BODY OG GENEREL TYPOGRAFI
    ========================================================= */
@@ -139,6 +141,8 @@
 html {
   scroll-behavior: smooth;
 }
+
+
 
 body {
   background:
@@ -159,25 +163,35 @@ body {
   line-height: 1.7;
 }
 
+
+
 p,
 li {
   color: var(--sg-ivory);
   line-height: 1.8;
 }
 
+
+
 strong,
 b {
   color: var(--sg-gold-light);
 }
 
+
+
 small {
   color: var(--sg-muted);
 }
+
+
 
 ::selection {
   background: var(--sg-gold);
   color: var(--sg-black);
 }
+
+
 
 /* =========================================================
    3. LINKS
@@ -191,11 +205,15 @@ a {
     text-decoration-color 0.2s ease;
 }
 
+
+
 a:hover,
 a:focus {
   color: #fff3bc;
   text-decoration-color: var(--sg-gold-light);
 }
+
+
 
 /* =========================================================
    4. HEADER OG NAVIGATION
@@ -217,6 +235,8 @@ header,
   z-index: 10;
 }
 
+
+
 .site-header::after,
 header::after,
 .is-style-ext-preset--group--natural-1--header-1::after {
@@ -234,6 +254,8 @@ header::after,
   width: 100%;
 }
 
+
+
 .site-title,
 .wp-block-site-title,
 .logo,
@@ -246,11 +268,15 @@ header::after,
   text-transform: uppercase;
 }
 
+
+
 .site-title a,
 .wp-block-site-title a {
   color: var(--sg-gold-light);
   text-decoration: none;
 }
+
+
 
 .main-navigation a,
 .wp-block-navigation a,
@@ -261,11 +287,15 @@ nav a {
   text-transform: uppercase;
 }
 
+
+
 .main-navigation a:hover,
 .wp-block-navigation a:hover,
 nav a:hover {
   color: var(--sg-gold-light) !important;
 }
+
+
 
 /* =========================================================
    5. OVERSKRIFTER
@@ -285,6 +315,8 @@ h6 {
   text-shadow: 1px 2px 0 rgba(0, 0, 0, 0.5);
 }
 
+
+
 h1,
 h2 {
   border-bottom: 1px solid var(--sg-border);
@@ -292,18 +324,26 @@ h2 {
   text-transform: uppercase;
 }
 
+
+
 h1 {
   font-size: clamp(2.2rem, 5vw, 4.6rem);
 }
+
+
 
 h2 {
   font-size: clamp(1.8rem, 3vw, 3rem);
 }
 
+
+
 h3 {
   color: var(--sg-gold);
   font-size: clamp(1.35rem, 2vw, 2rem);
 }
+
+
 
 h1::after,
 h2::after {
@@ -319,6 +359,8 @@ h2::after {
   max-width: 135px;
 }
 
+
+
 /* =========================================================
    6. HERO-SEKTIONER
    ========================================================= */
@@ -331,6 +373,8 @@ h2::after {
   border-bottom: 1px solid var(--sg-border);
   position: relative;
 }
+
+
 
 .wp-block-cover::after,
 .wp-block-cover-image::after,
@@ -348,6 +392,8 @@ h2::after {
   position: absolute;
 }
 
+
+
 .wp-block-cover > *,
 .wp-block-cover-image > *,
 .hero > *,
@@ -355,6 +401,8 @@ h2::after {
   position: relative;
   z-index: 1;
 }
+
+
 
 /* =========================================================
    7. PANELER OG SEKTIONER
@@ -378,14 +426,20 @@ h2::after {
     0 18px 35px var(--sg-shadow);
 }
 
+
+
 .wp-block-group {
   padding: 1.5rem;
 }
+
+
 
 .steampunk-panel,
 .wp-block-group.is-style-steampunk-panel {
   position: relative;
 }
+
+
 
 .steampunk-panel::before,
 .wp-block-group.is-style-steampunk-panel::before {
@@ -400,6 +454,8 @@ h2::after {
   width: 18px;
 }
 
+
+
 .steampunk-panel::after,
 .wp-block-group.is-style-steampunk-panel::after {
   border-bottom: 2px solid var(--sg-gold);
@@ -413,6 +469,8 @@ h2::after {
   width: 18px;
 }
 
+
+
 /* =========================================================
    8. KNAPPER
    ========================================================= */
@@ -420,10 +478,6 @@ h2::after {
 button,
 .wp-block-button__link,
 .wp-element-button,
-.woocommerce a.button,
-.woocommerce button.button,
-.woocommerce input.button,
-.woocommerce #respond input#submit,
 input[type="submit"] {
   background:
     linear-gradient(
@@ -452,13 +506,11 @@ input[type="submit"] {
     transform 0.2s ease;
 }
 
+
+
 button:hover,
 .wp-block-button__link:hover,
 .wp-element-button:hover,
-.woocommerce a.button:hover,
-.woocommerce button.button:hover,
-.woocommerce input.button:hover,
-.woocommerce #respond input#submit:hover,
 input[type="submit"]:hover {
   background:
     linear-gradient(
@@ -470,6 +522,8 @@ input[type="submit"]:hover {
   transform: translateY(-2px);
 }
 
+
+
 .wp-block-button.is-style-outline .wp-block-button__link,
 .button-outline,
 .btn-outline {
@@ -479,6 +533,8 @@ input[type="submit"]:hover {
   color: var(--sg-gold-light) !important;
 }
 
+
+
 .wp-block-button.is-style-outline .wp-block-button__link:hover,
 .button-outline:hover,
 .btn-outline:hover {
@@ -486,111 +542,7 @@ input[type="submit"]:hover {
   color: var(--sg-black) !important;
 }
 
-/* =========================================================
-   9. WOOCOMMERCE PRODUKTKORT
-   ========================================================= */
 
-.woocommerce ul.products {
-  gap: 2rem;
-}
-
-.woocommerce ul.products li.product {
-  background:
-    linear-gradient(
-      145deg,
-      rgba(48, 30, 32, 0.96),
-      rgba(20, 14, 16, 0.98)
-    );
-  border: 1px solid var(--sg-border);
-  box-shadow:
-    0 0 0 4px rgba(198, 160, 77, 0.05),
-    0 14px 28px rgba(0, 0, 0, 0.45);
-  padding: 1rem;
-  transition:
-    transform 0.25s ease,
-    box-shadow 0.25s ease;
-}
-
-.woocommerce ul.products li.product:hover {
-  box-shadow:
-    0 0 0 4px rgba(198, 160, 77, 0.12),
-    0 20px 35px rgba(0, 0, 0, 0.6);
-  transform: translateY(-5px);
-}
-
-.woocommerce ul.products li.product img {
-  border: 1px solid var(--sg-gold);
-  filter: sepia(0.12) contrast(1.08);
-  margin-bottom: 1rem;
-  padding: 5px;
-}
-
-.woocommerce ul.products li.product .woocommerce-loop-product__title {
-  color: var(--sg-gold-light);
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 1.2rem;
-  letter-spacing: 0.03em;
-}
-
-.woocommerce ul.products li.product .price,
-.woocommerce div.product p.price,
-.woocommerce div.product span.price {
-  color: var(--sg-ivory);
-  font-weight: 700;
-}
-
-.woocommerce ul.products li.product .price ins,
-.woocommerce div.product p.price ins {
-  color: var(--sg-gold-light);
-  text-decoration-color: var(--sg-gold);
-}
-
-.woocommerce span.onsale {
-  background: var(--sg-burgundy);
-  border: 1px solid var(--sg-gold);
-  border-radius: 0;
-  color: var(--sg-gold-light);
-  font-weight: 800;
-}
-
-/* =========================================================
-   10. WOOCOMMERCE PRODUKTSIDE
-   ========================================================= */
-
-.woocommerce div.product {
-  background:
-    linear-gradient(
-      145deg,
-      rgba(48, 30, 32, 0.96),
-      rgba(20, 14, 16, 0.98)
-    );
-  border: 1px solid var(--sg-border);
-  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.42);
-  padding: 1.5rem;
-}
-
-.woocommerce div.product div.images img {
-  border: 1px solid var(--sg-gold);
-  padding: 6px;
-}
-
-.woocommerce div.product .product_title {
-  color: var(--sg-gold-light);
-  font-size: clamp(2rem, 4vw, 3.2rem);
-}
-
-.woocommerce div.product form.cart {
-  border-top: 1px solid rgba(198, 160, 77, 0.35);
-  margin-top: 1.5rem;
-  padding-top: 1.5rem;
-}
-
-.woocommerce .quantity .qty {
-  background: var(--sg-black-soft);
-  border: 1px solid var(--sg-gold-dark);
-  color: var(--sg-ivory);
-  min-height: 44px;
-}
 
 /* =========================================================
    11. INPUTS, SØGNING OG CHECKOUT
@@ -598,9 +550,7 @@ input[type="submit"]:hover {
 
 input,
 textarea,
-select,
-.woocommerce form .form-row input.input-text,
-.woocommerce form .form-row textarea {
+select{
   background: #120d0f;
   border: 1px solid #714347;
   border-radius: 0;
@@ -608,6 +558,8 @@ select,
   min-height: 42px;
   padding: 0.75em;
 }
+
+
 
 input:focus,
 textarea:focus,
@@ -617,70 +569,7 @@ select:focus {
   outline: none;
 }
 
-.woocommerce-cart-form,
-.woocommerce-checkout-review-order,
-.woocommerce-checkout form,
-.woocommerce form.login,
-.woocommerce form.register {
-  background:
-    linear-gradient(
-      145deg,
-      rgba(48, 30, 32, 0.96),
-      rgba(20, 14, 16, 0.98)
-    );
-  border: 1px solid var(--sg-border);
-  padding: 1.5rem;
-}
 
-.woocommerce table.shop_table {
-  border-color: var(--sg-border);
-  color: var(--sg-ivory);
-}
-
-.woocommerce table.shop_table th {
-  color: var(--sg-gold-light);
-  text-transform: uppercase;
-}
-
-.woocommerce-info,
-.woocommerce-message,
-.woocommerce-error {
-  background: rgba(85, 29, 37, 0.35);
-  border-top-color: var(--sg-gold);
-  color: var(--sg-ivory);
-}
-
-/* =========================================================
-   12. BREADCRUMBS OG PAGINATION
-   ========================================================= */
-
-.woocommerce .woocommerce-breadcrumb {
-  color: var(--sg-muted);
-}
-
-.woocommerce .woocommerce-breadcrumb a {
-  color: var(--sg-gold-light);
-}
-
-.woocommerce nav.woocommerce-pagination ul {
-  border-color: var(--sg-border);
-}
-
-.woocommerce nav.woocommerce-pagination ul li {
-  border-color: var(--sg-border);
-}
-
-.woocommerce nav.woocommerce-pagination ul li a,
-.woocommerce nav.woocommerce-pagination ul li span {
-  background: var(--sg-black-soft);
-  color: var(--sg-gold-light);
-}
-
-.woocommerce nav.woocommerce-pagination ul li span.current,
-.woocommerce nav.woocommerce-pagination ul li a:hover {
-  background: var(--sg-gold);
-  color: var(--sg-black);
-}
 
 /* =========================================================
    13. BLOCKQUOTES OG SEPARATORER
@@ -695,11 +584,15 @@ blockquote {
   padding: 1.25rem;
 }
 
+
+
 hr,
 .wp-block-separator {
   border-color: var(--sg-border);
   opacity: 0.8;
 }
+
+
 
 /* =========================================================
    14. FOOTER
@@ -720,6 +613,8 @@ footer,
   padding-top: 2rem;
 }
 
+
+
 .site-footer h2,
 .site-footer h3,
 footer h2,
@@ -728,15 +623,21 @@ footer h3 {
   font-size: 1.1rem;
 }
 
+
+
 .site-footer a,
 footer a {
   color: var(--sg-muted);
 }
 
+
+
 .site-footer a:hover,
 footer a:hover {
   color: var(--sg-gold-light);
 }
+
+
 
 /* =========================================================
    15. MOBIL
@@ -759,28 +660,15 @@ footer a:hover {
     padding: 1rem;
   }
 
-  .woocommerce div.product {
-    padding: 1rem;
-  }
 
-  .woocommerce ul.products {
-    gap: 1rem;
-  }
 
-  .woocommerce ul.products li.product {
-    margin-bottom: 1rem;
-  }
 
   button,
   .wp-block-button__link,
   .wp-element-button,
-  .woocommerce a.button,
-  .woocommerce button.button,
-  .woocommerce input.button {
-    padding: 0.75em 1em;
-    width: 100%;
-  }
 }
+
+
 
 /* =========================================================
    16. REDUCERET MOTION
@@ -795,103 +683,163 @@ footer a:hover {
   }
 }
 
+
+
 /* =========================================================
    17. SG-MODULE-KOMPATIBILITET (layout + theatre-farver)
    ========================================================= */
 
 /* Logo */
 .sg-logo{display:inline-flex;align-items:center;gap:12px;text-decoration:none}
+
 .sg-logo img{width:54px;height:54px;filter:drop-shadow(0 2px 8px rgba(198,160,77,.4))}
+
 .sg-logo .sg-word{font-family:Georgia,"Times New Roman",serif;font-size:24px;line-height:1;color:#eee3cd;letter-spacing:.08em}
+
 .sg-logo .sg-word b{color:#c6a04d;font-weight:700}
+
+
 
 /* Hero */
 .sg-hero{position:relative;min-height:76vh;display:flex;align-items:center;justify-content:center;text-align:center;
   background:linear-gradient(180deg,rgba(14,11,12,.5) 0%,rgba(14,11,12,.74) 55%,#0e0b0c 100%),
   url('https://steamgears.eu/wp-content/uploads/2026/11/hero.webp') center/cover no-repeat;
   border-bottom:2px solid var(--sg-gold)}
+
 .sg-hero-inner{max-width:900px;padding:110px 24px 90px;margin:0 auto}
+
 .sg-hero .sg-eyebrow{color:var(--sg-gold);letter-spacing:.35em;text-transform:uppercase;font-size:13px;font-weight:700;margin-top:18px}
+
 .sg-hero .sg-logomark{width:118px;height:118px;border:0 !important;background:none !important;box-shadow:none !important;padding:0 !important;filter:drop-shadow(0 6px 18px rgba(198,160,77,.5))}
+
 .sg-hero h1{font-size:clamp(38px,6vw,66px);margin:18px 0 12px;color:var(--sg-gold-light) !important;border-bottom:0;padding-bottom:0;text-transform:none}
+
 .sg-hero h1::after{display:none}
+
 .sg-hero .sg-sub{font-size:19px;color:var(--sg-ivory);max-width:660px;margin:0 auto 30px}
+
 .sg-btnrow{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+
 .sg-btn{display:inline-block;background:linear-gradient(180deg,var(--sg-gold),var(--sg-gold-dark)) !important;
   color:#18100b !important;font-weight:800;text-transform:uppercase;letter-spacing:.08em;
   border:1px solid var(--sg-gold-light) !important;border-radius:0 !important;cursor:pointer;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 0 #422b16,0 8px 18px rgba(0,0,0,.35);
   padding:.85em 1.35em;text-decoration:none !important;font-family:Georgia,serif}
+
 .sg-btn:hover{background:linear-gradient(180deg,var(--sg-gold-light),#a98031) !important;color:#110b09 !important;transform:translateY(-2px)}
+
 .sg-ghost{display:inline-flex;align-items:center;gap:8px;color:var(--sg-gold-light);font-weight:700;text-transform:uppercase;
   letter-spacing:.08em;font-size:14px;border:1px solid rgba(240,210,124,.45);padding:14px 24px;border-radius:0;
   background:rgba(14,11,12,.45);text-decoration:none}
+
 .sg-ghost:hover{background:var(--sg-gold);color:var(--sg-black)}
 @media (max-width:782px){.sg-btnrow .sg-btn,.sg-btnrow .sg-ghost{width:auto !important}}
 
+
+
 /* Tandhjuls-detalje (theatre-guld) */
 .sg-gears{display:flex;justify-content:center;align-items:center;gap:16px;padding:30px 0 6px}
+
 .sg-gears i{width:30px;height:30px;display:inline-block;opacity:.75;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cg fill='%23C6A04D'%3E%3Crect x='52' y='14' width='16' height='22' rx='3'/%3E%3Crect x='52' y='14' width='16' height='22' rx='3' transform='rotate(60 60 60)'/%3E%3Crect x='52' y='14' width='16' height='22' rx='3' transform='rotate(120 60 60)'/%3E%3Crect x='52' y='14' width='16' height='22' rx='3' transform='rotate(180 60 60)'/%3E%3Crect x='52' y='14' width='16' height='22' rx='3' transform='rotate(240 60 60)'/%3E%3Crect x='52' y='14' width='16' height='22' rx='3' transform='rotate(300 60 60)'/%3E%3Ccircle cx='60' cy='60' r='32'/%3E%3Ccircle cx='60' cy='60' r='14' fill='%230e0b0c'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
+
 .sg-gears i:nth-child(2){width:22px;height:22px;transform:rotate(18deg);opacity:.5}
+
 .sg-gears i:nth-child(3){width:38px;height:38px;transform:rotate(-10deg)}
+
+
 
 /* Sektioner og kort */
 .sg-section{max-width:1140px;margin:0 auto;padding:64px 24px}
+
 .sg-kicker{color:var(--sg-gold);letter-spacing:.3em;text-transform:uppercase;font-size:12px;font-weight:700;margin:0 0 8px}
+
 .sg-section h2{margin:0 0 10px;font-size:clamp(26px,3.4vw,38px)}
+
 .sg-lede{color:var(--sg-muted);max-width:640px;margin:0}
 
+
+
 .sg-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:26px;margin-top:34px}
+
 .sg-card{background:linear-gradient(145deg,rgba(48,30,32,.96),rgba(20,14,16,.98));border:1px solid var(--sg-border);border-radius:0;
   overflow:hidden;box-shadow:0 14px 30px rgba(0,0,0,.45);display:flex;flex-direction:column;
   transition:transform .2s,box-shadow .2s}
+
 .sg-card:hover{transform:translateY(-4px);box-shadow:0 20px 40px rgba(0,0,0,.55),0 0 0 1px var(--sg-gold)}
+
 .sg-card img{width:100%;height:230px;object-fit:cover;display:block;border:0 !important;box-shadow:none !important;filter:sepia(.12) contrast(1.06);
   border-bottom:2px solid var(--sg-gold) !important}
+
 .sg-card-body{padding:20px 22px 26px;display:flex;flex-direction:column;gap:10px;flex:1}
+
 .sg-card h3{margin:0;font-size:21px}
+
 .sg-card p{color:var(--sg-muted);font-size:15px;margin:0;flex:1}
+
 .sg-card .sg-btn{align-self:flex-start;margin-top:8px}
 
+
+
 .sg-guides{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:30px}
+
 .sg-guide{display:flex;justify-content:space-between;align-items:center;gap:14px;background:var(--sg-black-soft);
   border:1px solid var(--sg-border);border-left:4px solid var(--sg-gold);border-radius:0;padding:16px 18px;
   color:var(--sg-ivory) !important;text-decoration:none;font-weight:700;transition:background .15s}
+
 .sg-guide:hover{background:var(--sg-panel);color:var(--sg-gold-light) !important}
+
 .sg-guide .sg-arrow{color:var(--sg-gold);font-size:18px}
+
+
 
 /* CTA-band */
 .sg-band{background:linear-gradient(90deg,rgba(85,29,37,.35) 0%,var(--sg-black) 60%),
   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='none' stroke='%23C6A04D' stroke-opacity='.08' stroke-width='5'%3E%3Ccircle cx='60' cy='60' r='30'/%3E%3C/g%3E%3C/svg%3E");
   border-top:2px solid var(--sg-gold);border-bottom:2px solid var(--sg-gold);text-align:center;padding:58px 24px}
+
 .sg-band h2{border:0;padding-bottom:0;font-size:clamp(26px,3.5vw,40px)}
+
 .sg-band h2::after{display:none}
+
 .sg-band p{color:var(--sg-muted);max-width:560px;margin:10px auto 26px}
+
+
 
 /* Køb-boks og produktliste i guides */
 .sg-buy{background:linear-gradient(145deg,rgba(48,30,32,.96),rgba(20,14,16,.98));border:1px solid var(--sg-border);border-left:4px solid var(--sg-gold);
   padding:18px 20px;margin:26px 0;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+
 .sg-shoprow{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:26px 0}
+
 .sg-shoprow a{display:block;background:linear-gradient(145deg,rgba(48,30,32,.96),rgba(20,14,16,.98));border:1px solid var(--sg-border);
   padding:16px 18px;color:var(--sg-gold-light) !important;text-decoration:none;font-weight:700}
+
 .sg-shoprow a:hover{background:var(--sg-panel);transform:translateY(-2px)}
+
+
 
 /* Indholdsbilleder: guldramme */
 .wp-block-post-content img,.wp-block-image img,.entry-content img{
   border:2px solid var(--sg-gold);border-radius:0;
   box-shadow:0 0 0 5px rgba(198,160,77,.1),0 10px 24px rgba(0,0,0,.5)}
+
 .sg-logomark,.sg-card img,.sg-logo img{border:0 !important;box-shadow:none !important}
+
 .sg-buy img,.sg-shoprow img{border:0 !important;box-shadow:none !important}
+
+
 
 /* Tabeller */
 th{background:var(--sg-panel);color:var(--sg-gold-light)}
+
 th,td{border:1px solid rgba(198,160,77,.35) !important;padding:.6em .8em;text-align:left}
+
 tr:nth-child(even) td{background:var(--sg-black-soft)}
 
-/* Priser i guld */
-.woocommerce-Price-amount,.price{color:var(--sg-ivory) !important}
-.woocommerce ul.products li.product .price .woocommerce-Price-amount{color:var(--sg-ivory)}
+.price{color:var(--sg-ivory) !important}
+
+
 
 /* =========================================================
    18. FUNKTIONELLE FIXES (fra v2, bibeholdt)
@@ -900,15 +848,24 @@ tr:nth-child(even) td{background:var(--sg-black-soft)}
 /* Hide duplicate page title on the steampunk home page (id 42) */
 body.page-id-42 .wp-block-post-title,body.page-id-42 .wp-block-page-title{display:none}
 
+
+
 /* Full-bleed hero + band */
 body{overflow-x:hidden}
+
 .sg-hero,.sg-band{width:100vw;max-width:100vw;margin-left:calc(50% - 50vw)}
+
+
 
 /* Kill white content strip under header on all pages */
 main,.wp-site-blocks,.entry-content,.wp-block-post-content,.wp-block-post-content.is-layout-flow{background:transparent !important}
 
+
+
 /* Kill the light title-wrapper band on the home page */
 body.page-id-42 .has-tertiary-background-color{background:transparent !important;padding-top:0 !important;padding-bottom:0 !important}
+
+
 
 /* Mobile: stack footer columns */
 @media (max-width:781px){
@@ -917,6 +874,8 @@ body.page-id-42 .has-tertiary-background-color{background:transparent !important
   .sg-band h2{max-width:94%;margin-left:auto;margin-right:auto}
   .sg-band p{max-width:88%;margin-left:auto;margin-right:auto}
 }
+
+
 
 /* =========================================================
    DARK CLOCKWORK THEATRE — EXTRA CLASSES (plan §13, 24/10 2026)
@@ -934,22 +893,27 @@ body.page-id-42 .has-tertiary-background-color{background:transparent !important
   width: 100vw;
   max-width: 100vw;
 }
+
 .steampunk-hero h1,
 .steampunk-hero h2 {
   color: var(--sg-ivory) !important;
   text-shadow: 0 2px 12px var(--sg-shadow);
 }
+
 .steampunk-hero .sg-kicker,
 .steampunk-hero .dt-eyebrow {
   color: var(--sg-gold) !important;
   letter-spacing: 4px;
 }
+
 .steampunk-hero p {
   color: var(--sg-muted) !important;
   max-width: 640px;
   margin-left: auto;
   margin-right: auto;
 }
+
+
 
 .clockwork-feature,
 .wp-block-group.is-style-clockwork-feature {
@@ -960,14 +924,18 @@ body.page-id-42 .has-tertiary-background-color{background:transparent !important
   padding: 36px !important;
   margin: 32px 0 !important;
 }
+
 .clockwork-feature img {
   border: 2px solid var(--sg-border);
   border-radius: 6px;
 }
+
 .clockwork-feature h2,
 .clockwork-feature h3 {
   color: var(--sg-gold-light) !important;
 }
+
+
 
 .dark-workshop,
 .wp-block-group.is-style-dark-workshop {
@@ -980,10 +948,14 @@ body.page-id-42 .has-tertiary-background-color{background:transparent !important
   width: 100vw;
   max-width: 100vw;
 }
+
 .dark-workshop h2,
 .dark-workshop h3 {
   color: var(--sg-gold-light) !important;
 }
+
+
+
 
 
 /* =========================================================
@@ -992,6 +964,8 @@ body.page-id-42 .has-tertiary-background-color{background:transparent !important
 
 /* 1. GLOBALT FUNDAMENT */
 *, *::before, *::after { box-sizing: border-box; }
+
+
 
 :root {
   --sg-bg: #14100c;
@@ -1005,7 +979,11 @@ body.page-id-42 .has-tertiary-background-color{background:transparent !important
   --sg-border: rgba(201, 150, 63, .35);
 }
 
+
+
 html { -webkit-text-size-adjust: 100%; }
+
+
 
 body {
   background: var(--sg-bg);
@@ -1017,19 +995,30 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+
+
 /* 2. TYPOGRAFI */
 h1, h2, h3, h4 { color: var(--sg-brass-light); letter-spacing: .01em; }
+
 h1 { font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.12; }
+
 h2 { font-size: clamp(1.6rem, 4vw, 2.4rem); line-height: 1.2; }
+
 h3 { font-size: clamp(1.25rem, 3vw, 1.7rem); }
+
 p, li { color: var(--sg-text); }
+
+
 
 a {
   color: var(--sg-brass-light);
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
+
 a:hover { color: #fff2cf; }
+
+
 
 /* 3. TILGAENGELIGHED: FOKUS */
 a:focus-visible,
@@ -1043,10 +1032,11 @@ textarea:focus-visible,
   border-radius: 3px;
 }
 
+
+
 /* 4. KNAPPER */
 button,
 .wp-block-button__link,
-.woocommerce-button.button,
 input[type="submit"] {
   background: linear-gradient(180deg, var(--sg-brass-light), var(--sg-brass));
   color: #201608 !important;
@@ -1059,14 +1049,17 @@ input[type="submit"] {
   transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
 }
 
+
+
 button:hover,
 .wp-block-button__link:hover,
-.woocommerce-button.button:hover,
 input[type="submit"]:hover {
   filter: brightness(1.08);
   transform: translateY(-2px);
   box-shadow: 0 5px 0 #5e3f10, 0 10px 24px rgba(0, 0, 0, .45);
 }
+
+
 
 /* 5. HERO */
 .hero,
@@ -1074,6 +1067,8 @@ input[type="submit"]:hover {
   border-bottom: 3px solid var(--sg-brass);
   box-shadow: inset 0 -80px 120px rgba(0, 0, 0, .55);
 }
+
+
 
 /* 6. PANELER — kun i indholdet, ikke header/footer (Juno-justering) */
 .entry-content > .wp-block-group {
@@ -1087,6 +1082,8 @@ input[type="submit"]:hover {
     0 10px 30px rgba(0, 0, 0, .35);
 }
 
+
+
 .entry-content > .wp-block-group::after {
   content: "";
   position: absolute;
@@ -1096,11 +1093,12 @@ input[type="submit"]:hover {
   pointer-events: none;
 }
 
+
+
 /* 7. KORT, GUIDES OG PRODUKTER */
 .wp-block-post-template li,
 .product,
-.type-product,
-.woocommerce ul.products li.product {
+.type-product{
   background: var(--sg-panel-dark);
   border: 1px solid var(--sg-border);
   border-radius: 10px;
@@ -1108,21 +1106,27 @@ input[type="submit"]:hover {
   transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
 }
 
+
+
 .wp-block-post-template li:hover,
-.product:hover,
-.woocommerce ul.products li.product:hover {
+.product:hover{
   transform: translateY(-4px);
   border-color: var(--sg-brass);
   box-shadow: 0 14px 30px rgba(0, 0, 0, .45);
 }
 
+
+
 /* 8. BILLEDER */
 img { border-radius: 6px; max-width: 100%; height: auto; }
 
-.wp-block-image img,
-.woocommerce-product-gallery__image img {
+
+
+.wp-block-image img{
   border: 1px solid var(--sg-border);
 }
+
+
 
 /* 9. FORMULARER */
 input[type="text"],
@@ -1138,6 +1142,8 @@ select {
   font-size: 16px;
 }
 
+
+
 input:focus,
 textarea:focus,
 select:focus {
@@ -1145,32 +1151,16 @@ select:focus {
   outline-offset: 2px;
 }
 
-/* 10. WOOCOMMERCE */
-.woocommerce ul.products li.product .woocommerce-loop-product__title {
-  color: var(--sg-brass-light);
-  font-weight: 700;
-}
 
-.woocommerce ul.products li.product .price {
-  color: var(--sg-muted);
-  font-weight: 600;
-}
-
-.woocommerce-message,
-.woocommerce-info,
-.woocommerce-error {
-  border-left: 4px solid var(--sg-brass);
-  background: #221a13;
-  color: var(--sg-text);
-}
 
 /* Cart / mini-cart */
-.widget_shopping_cart,
-.woocommerce-mini-cart {
+.widget_shopping_cart{
   background: #1b1510;
   border: 1px solid var(--sg-border);
   border-radius: 8px;
 }
+
+
 
 /* 11. MENU OG HEADER */
 .site-header,
@@ -1179,6 +1169,8 @@ header.wp-block-template-part {
   padding-bottom: 10px;
 }
 
+
+
 .wp-block-navigation__responsive-container-content {
   background: #1b1510;
   border: 1px solid var(--sg-border);
@@ -1186,9 +1178,13 @@ header.wp-block-template-part {
   padding: 16px;
 }
 
+
+
 .wp-block-navigation-item__content {
   padding: 12px 8px;
 }
+
+
 
 /* 12. FOOTER */
 .site-footer,
@@ -1196,6 +1192,8 @@ footer.wp-block-template-part {
   padding: 28px 16px;
   text-align: center;
 }
+
+
 
 /* MOBIL — op til 782 px */
 @media (max-width: 782px) {
@@ -1216,47 +1214,27 @@ footer.wp-block-template-part {
   .wp-block-buttons { flex-direction: column !important; align-items: stretch !important; gap: 12px !important; }
 
   .wp-block-button__link,
-  .woocommerce-button.button.alt,
   button.single_add_to_cart_button {
     width: 100%; display: flex; justify-content: center; align-items: center;
     min-height: 48px; font-size: 1rem !important; text-align: center;
   }
 
-  .woocommerce a.button,
-  .woocommerce button.button,
   .quantity .qty { width: auto; min-width: 44px; min-height: 44px; }
   .quantity { display: inline-flex; align-items: center; gap: 8px; }
 
   .wp-block-navigation__responsive-container-open { min-width: 48px; min-height: 48px; }
   .wp-block-navigation-item__content { padding: 12px 8px !important; font-size: 1.05rem; }
 
-  .wp-block-post-template, .woocommerce ul.products { gap: 16px !important; }
+  .wp-block-post-template{ gap: 16px !important; }
   .wp-block-post-template li,
-  .woocommerce ul.products li.product,
-  .wc-block-grid__product { width: 100% !important; margin: 0 0 16px !important; padding: 14px !important; }
   .wp-block-post-template li img,
-  .woocommerce ul.products li.product img { width: 100%; height: auto; border-radius: 6px; }
-  .wp-block-post-title, .woocommerce-loop-product__title { font-size: 1.1rem !important; line-height: 1.35; }
+  .wp-block-post-title{ font-size: 1.1rem !important; line-height: 1.35; }
 
-  .woocommerce-product-gallery { margin-bottom: 20px; }
-  .woocommerce div.product .woocommerce-tabs ul.tabs li { display: block; width: 100%; }
-  .woocommerce div.product form.cart .button { width: 100%; margin-top: 10px; }
-  .woocommerce-variation-add-to-cart, .woocommerce div.product form.cart { display: block; }
 
-  .widget_shopping_cart, .woocommerce-mini-cart {
+  .widget_shopping_cart{
     max-width: 100%; max-height: 70vh; overflow-y: auto; padding: 16px;
   }
 
-  .woocommerce table.shop_table {
-    display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; white-space: nowrap;
-  }
-  .woocommerce-cart-form, .woocommerce-checkout,
-  .woocommerce-billing-fields, .woocommerce-shipping-fields { padding-left: 0; padding-right: 0; }
-  .woocommerce .cart-collaterals .cart_totals,
-  .woocommerce-page .cart-collaterals .cart_totals { width: 100% !important; float: none !important; }
-  .woocommerce-checkout .form-row input,
-  .woocommerce-checkout .form-row select,
-  .woocommerce-checkout .form-row textarea { width: 100%; }
 
   input, select, textarea { font-size: 16px !important; }
 
@@ -1267,12 +1245,14 @@ footer.wp-block-template-part {
   footer.wp-block-template-part .wp-block-navigation { flex-direction: column; gap: 8px; }
 }
 
+
+
 /* TABLET — 600-1024 px */
 @media (min-width: 600px) and (max-width: 1024px) {
-  .woocommerce ul.products li.product,
-  .wc-block-grid__product { width: calc(50% - 12px) !important; margin: 0 6px 20px !important; }
   .wp-block-post-template { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 }
+
+
 
 /* Meget sma telefoner — op til 400 px */
 @media (max-width: 400px) {
@@ -1281,27 +1261,20 @@ footer.wp-block-template-part {
   .wp-block-button__link, button, input[type="submit"] { padding: 14px 16px; }
 }
 
+
+
 /* REDUCER BEVAEGELSE */
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
 
 
+
+
+
 /* 18b. Mobil-fixes efter visuelt tjek (25/10) */
 @media (max-width: 782px) {
   /* Tving 1 kolonne i shop-gitteret (vinder over columns-3/columns-4) */
-  .woocommerce ul.products,
-  .woocommerce-page ul.products {
-    display: grid !important;
-    grid-template-columns: 1fr !important;
-    gap: 16px !important;
-  }
-  .woocommerce ul.products li.product,
-  .woocommerce-page ul.products li.product {
-    width: 100% !important;
-    float: none !important;
-    margin: 0 !important;
-  }
 
   /* Header: ingen horisontal pres af titel */
   .wp-block-site-title, .site-title {
@@ -1310,36 +1283,22 @@ footer.wp-block-template-part {
   header *, .site-header * { min-width: 0; }
 }
 
-/* 18c. Mobil-fix nr. 2 (25/10): Woo All Products-block + header-titel */
+
+
+/* 18c. Mobil-fix nr. 2 (25/10): gitter og header-titel */
 @media (max-width: 782px) {
-  .wc-block-grid__products,
-  .wc-block-all-products .wc-block-grid__products {
-    display: grid !important;
-    grid-template-columns: 1fr !important;
-    gap: 16px !important;
-  }
-  .wc-block-grid__products .wc-block-grid__product {
-    width: 100% !important;
-    margin: 0 0 16px !important;
-  }
   .wp-block-site-title {
     font-size: clamp(1.05rem, 5.5vw, 1.4rem) !important;
   }
 }
 
+
+
 /* 18d. Mobil-fix nr. 3 (25/10): Product Collection-gitter = 1 kolonne paa mobil */
 @media (max-width: 782px) {
-  ul.wc-block-product-template__responsive[class*="columns-"] {
-    display: grid !important;
-    grid-template-columns: 1fr !important;
-    gap: 16px !important;
-  }
-  ul.wc-block-product-template__responsive[class*="columns-"] > li {
-    width: 100% !important;
-    margin: 0 0 16px !important;
-    padding: 14px !important;
-  }
 }
+
+
 
 /* 18e. Mobil-fix nr. 4 (25/10): header-logo uden horisontalt pres */
 @media (max-width: 782px) {
@@ -1347,6 +1306,8 @@ footer.wp-block-template-part {
   .sg-logo .sg-word { font-size: 18px; letter-spacing: .04em; white-space: nowrap; }
   .sg-logo img { width: 40px; height: 40px; }
 }
+
+
 
 /* 18f. Mobil-fix nr. 5 (25/10): header-kompakt logo */
 @media (max-width: 782px) {
@@ -1356,16 +1317,12 @@ footer.wp-block-template-part {
   .wp-block-navigation__responsive-container-open { min-width: 44px; min-height: 44px; padding: 6px; }
 }
 
+
+
 /* 18g. Mobil-fix nr. 6 (25/10): header-ikoner kompakte */
 @media (max-width: 782px) {
   .sg-logo .sg-word { font-size: 14px !important; letter-spacing: .02em !important; }
   .sg-logo img { width: 28px !important; height: 28px !important; }
-  .wc-block-mini-cart__button,
-  .wc-block-customer-account__account-link {
-    min-width: 40px !important;
-    max-width: 44px !important;
-    padding: 6px !important;
-  }
   .wp-block-navigation__responsive-container-open svg { width: 20px; height: 20px; }
 }
 </style>

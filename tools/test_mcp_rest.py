@@ -47,14 +47,14 @@ TOOLS = [
         "annotations": {"readOnlyHint": False},
     },
     {
-        "name": "woocommerce/products-query",
-        "description": "Query products.",
+        "name": "wp/pages-query",
+        "description": "Query pages.",
         "inputSchema": {"type": "object", "properties": {"search": {"type": "string"}, "per_page": {"type": "integer"}}},
         "annotations": {"readOnlyHint": True, "idempotentHint": True},
     },
     {
-        "name": "woocommerce/product-update",
-        "description": "Update an existing product.",
+        "name": "wp/page-update",
+        "description": "Update an existing page.",
         "inputSchema": {"type": "object", "properties": {"id": {"type": "integer"}, "fields": {"type": "object"}}},
         "annotations": {"readOnlyHint": False, "destructiveHint": False},
     },
@@ -155,15 +155,15 @@ class AdapterTest(unittest.TestCase):
         self.assertFalse(mcp_rest.classify(TOOLS[1])["write"])
         self.assertFalse(mcp_rest.classify(TOOLS[3])["write"])
 
-    def test_07_classify_produkt_skrivning(self):
+    def test_07_classify_side_skrivning(self):
         row = mcp_rest.classify(TOOLS[4])
         self.assertTrue(row["write"])
-        self.assertEqual(row["target"], "product")
+        self.assertEqual(row["target"], "page")
 
     def test_08_classify_uden_annotations(self):
         row = mcp_rest.classify({"name": "mcp-adapter/execute-ability", "description": ""})
         self.assertTrue(row["write"], "navnet skal alene kunne afsløre skrivning")
-        self.assertFalse(mcp_rest.classify({"name": "woocommerce/products-query"})["write"])
+        self.assertFalse(mcp_rest.classify({"name": "wp/pages-query"})["write"])
 
     def test_09_csv_skrives(self):
         out = Path(self.tmp.name) / "live.csv"
@@ -206,22 +206,22 @@ class AdapterTest(unittest.TestCase):
             "ability,kilde,type\n"
             "mcp-adapter/execute-ability,adapter,skrive\n"
             "(REST) wp/v2/pages,core,skrive\n"
-            "woocommerce/product-delete,woo,skrive\n",
+            "wp/page-delete,core,skrive\n",
             encoding="utf-8",
         )
         self.assertEqual(mcp_rest.sheet_names(sheet), [
-            "mcp-adapter/execute-ability", "wp/v2/pages", "woocommerce/product-delete",
+            "mcp-adapter/execute-ability", "wp/v2/pages", "wp/page-delete",
         ])
         summary = mcp_rest.compare([mcp_rest.classify(tool) for tool in TOOLS], mcp_rest.sheet_names(sheet))
         self.assertEqual(summary["live"], len(TOOLS))
         self.assertIn("mcp-adapter/execute-ability", summary["live_skriver"])
-        self.assertIn("woocommerce/product-update", summary["live_skriver"])
-        self.assertNotIn("woocommerce/products-query", summary["live_skriver"])
-        self.assertEqual(summary["mangler_live"], ["wp/v2/pages", "woocommerce/product-delete"])
+        self.assertIn("wp/page-update", summary["live_skriver"])
+        self.assertNotIn("wp/pages-query", summary["live_skriver"])
+        self.assertEqual(summary["mangler_live"], ["wp/v2/pages", "wp/page-delete"])
         self.assertEqual(summary["ikke_i_arket"], ["mcp-adapter/discover-abilities",
                                                    "mcp-adapter/get-ability-info",
-                                                   "woocommerce/product-update",
-                                                   "woocommerce/products-query"])
+                                                   "wp/page-update",
+                                                   "wp/pages-query"])
 
     def test_14_diff_mod_tomt_regneark(self):
         self.assertEqual(mcp_rest.sheet_names(Path(self.tmp.name) / "findes-ikke.csv"), [])
@@ -234,13 +234,13 @@ class AdapterTest(unittest.TestCase):
             "steamgears-autopilot_status",
             "steamgears-autopilot_meta-audit",
             "wp_get_post",
-            "woocommerce_products_list",
+            "yoast_get_seo",
         ])
         self.assertEqual(split["counts"], {"vores": 2, "ai_engine": 1, "ability_bridge": 1})
         self.assertEqual(split["total"], 4)
         self.assertIn("steamgears-autopilot_meta-audit", split["vores"])
         self.assertIn("wp_get_post", split["ai_engine"])
-        self.assertEqual(split["ability_bridge"], ["woocommerce_products_list"])
+        self.assertEqual(split["ability_bridge"], ["yoast_get_seo"])
 
     def test_19_split_tomme_navne_tælles_ikke(self):
         split = mcp_rest.split_tools(["", "  ", "wp_count_posts"])

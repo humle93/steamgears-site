@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Steamgears queue hygiene
- * Description: Holder Action Scheduler-køen ren: fjerner handlinger fra plugins der ikke længere findes, rydder gamle fejl og slår dublerede WooCommerce-webhooks fra, så de ikke gentager de samme leveringer i det uendelige.
+ * Description: Holder Action Scheduler-køen ren: fjerner handlinger fra plugins der ikke længere findes og rydder gamle fejl.
  * Version: 1.0.0
  */
 
@@ -10,8 +10,8 @@ if (!defined('ABSPATH')) {
 }
 
 /**
- * Køhygiejne målt 8/11 2026: 1 084 fejlede `facebook_for_woocommerce_process_logs_batch`
- * (plugin'et er ikke installeret), 326 ventende `woocommerce_deliver_webhook_async` fordelt på
+ * Køhygiejne målt 8/11 2026: 1 084 fejlede handlinger fra et plugin der ikke er installeret, og
+ * 326 ventende leveringer fordelt på
  * 40 aktive webhooks hvor de samme emner var oprettet 2–5 gange mod samme URL.
  *
  * Reglerne her er derfor:
@@ -54,11 +54,9 @@ final class SGAP_Queue_Hygiene
     private static function orphan_map(): array
     {
         return [
-            'facebook_for_woocommerce_' => 'facebook-for-woocommerce',
             'aioseo_' => 'all-in-one-seo-pack',
             'wpforms_' => 'wpforms-lite',
             'mailpoet/' => 'mailpoet',
-            'wcpay_' => 'woocommerce-payments',
         ];
     }
 
@@ -73,10 +71,11 @@ final class SGAP_Queue_Hygiene
         return self::db()->prefix . $name;
     }
 
+    /** Antal handlinger der stadig venter i køen. */
     public static function pending_count(): int
     {
         return (int) self::db()->get_var(
-            "SELECT COUNT(*) FROM " . self::table('actionscheduler_actions') . " WHERE hook = 'woocommerce_deliver_webhook_async' AND status = 'pending'"
+            "SELECT COUNT(*) FROM " . self::table('actionscheduler_actions') . " WHERE status = 'pending'"
         );
     }
 
@@ -92,18 +91,15 @@ final class SGAP_Queue_Hygiene
             'pending_before' => self::pending_count(),
             'orphans_deleted' => 0,
             'stale_deleted' => 0,
-            'duplicates_disabled' => 0,
             'cron_events_removed' => 0,
             'drained' => 0,
             'pending_after' => 0,
             'orphan_hooks' => [],
-            'webhook_kept' => [],
         ];
 
         if (class_exists('ActionScheduler_Store')) {
             $report['orphans_deleted'] = self::purge_orphans($report['orphan_hooks']);
             $report['stale_deleted'] = self::purge_stale_failures();
-            $report['duplicates_disabled'] = self::dedupe_webhooks($report['webhook_kept']);
             $report['cron_events_removed'] = self::purge_orphan_cron_events();
             $report['drained'] = self::drain_backlog();
         }
@@ -198,48 +194,6 @@ final class SGAP_Queue_Hygiene
         }
 
         return $removed;
-    }
-
-    /**
-     * @param array<int,string> $kept
-     */
-    private static function dedupe_webhooks(array &$kept): int
-    {
-        $rows = self::db()->get_results(
-            "SELECT webhook_id, topic, delivery_url FROM " . self::table('wc_webhooks') . " WHERE status = 'active' ORDER BY webhook_id ASC",
-            ARRAY_A
-        );
-
-        $seen = [];
-        $disabled = 0;
-
-        foreach ((array) $rows as $row) {
-            $key = $row['topic'] . '|' . $row['delivery_url'];
-
-            if (!isset($seen[$key])) {
-                $seen[$key] = (int) $row['webhook_id'];
-                continue;
-            }
-
-            if (!function_exists('wc_get_webhook')) {
-                break;
-            }
-
-            $webhook = wc_get_webhook((int) $row['webhook_id']);
-            if (!$webhook) {
-                continue;
-            }
-
-            $webhook->set_status('disabled');
-            $webhook->save();
-            $disabled++;
-        }
-
-        foreach ($seen as $key => $id) {
-            $kept[] = $key . ' => #' . $id;
-        }
-
-        return $disabled;
     }
 
     /**

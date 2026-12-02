@@ -6,7 +6,7 @@ boot/spats-guiden fra 31/10 har heller ingen produkter, så de to kan ikke få d
 `docs/seo.md` §1 kræver.
 
 **Produkt-ID'er og priser er målt i den levende butik 9/11 2026** og står i
-[`priser-live-2026-11-09.md`](priser-live-2026-11-09.md). Butikken prissætter i **DKK**, og hvert
+`priser-live-2026-11-09.md`. Butikken prissætter i **DKK**, og hvert
 `/go/<id>/` nedenfor er slået op i Store API. Den tidligere version af filen var prissat i USD og länkede
 seks slettede produkter (411, 475, 481, 485, 487, 567) — de findes ikke længere, så de er erstattet.
 
@@ -208,4 +208,4 @@ The hub, [steampunk costumes](https://steamgears.eu/steampunk-costumes/), lists 
 `tools/guide_check.py` kontrollerer også denne guide: titel ≤ 62 tegn, meta 140–155, ét H1, mindst 800 ord,
 mindst to egne guides og hub, mindst fire FAQ-spørgsmål, ingen pladsholdere — og at hvert `/go/<id>/` findes i
 den levende butik og hvert `kr.`-beløb kan regnes efter fra
-[`priser-live-2026-11-09.md`](priser-live-2026-11-09.md).
+`priser-live-2026-11-09.md`.

@@ -76,29 +76,12 @@ check "MCP keep-alive"                       python3 tools/test_mcp_keepalive.py
 check "live-tilstand (MCP + profil)"         python3 tools/test_live_state.py
 check "live-kanaler (P1.5)"                python3 tools/test_live_channels.py
 check "niche-scanner"                        python3 tools/test_niche_scanner.py
-check "agent-brief (SEO)"                    python3 tools/test_agent_brief.py
-check "link-plan-selftest"                  python3 tools/link_plan_check.py --selftest
-check "link-plan"                           python3 tools/link_plan_check.py
-check "guide-copy-selftest"                  python3 tools/guide_check.py --selftest
-check "guide-copy"                           python3 tools/guide_check.py
 check "og-image-selftest"                    python3 tools/og_image_check.py --selftest
 check "samtalepunkter-selftest"              python3 tools/samtalepunkter.py --selftest
 check "designsystem-selftest"                python3 tools/design_check.py --selftest
 check "designsystem"                         python3 tools/design_check.py
 check "designsystem-loader"                  "$PHP_BIN" wordpress/tests/test-design-system.php
-check "produkt-schema"                       "$PHP_BIN" tools/schema_filter_test.php
-# §4d C: betalingsmetoderne blev lukket som en rettelse, ikke som arbejde. Klassificeringen
-# (skygge under Stripe-OCS vs. ægte uvalgbar gateway) er det der gjorde udslaget, så den holdes op.
-check "betalingsmetoder (selftest)"         python3 tools/test_payment_methods.py
-# S2.7: payload-trimmen kostede forsiden 7/11 2026, fordi is_woocommerce() blev kaldt
-# uden at WooCommerce var indlaest. Vaernet kraever at fravaeret af Woo er en no-op.
 check "payload-trim"                         "$PHP_BIN" tools/test_payload_trim.php
-# S4.12: fortrydelsesoplysningerne i ordremailen — teksten er kundens durable medium,
-# så en regression må ikke kunne snige sig ind uden at en test bliver rød.
-check "fortrydelsesmail"                     "$PHP_BIN" tools/withdrawal_email_test.php
-# S4.10: anmeldelses-anmodningen — én mail pr. ordre, 14 dage efter levering, ingen
-# incitamenter. En regression her koster kunder, ikke en fejlkode, så den skal fanges her.
-check "anmeldelsesmail"                      "$PHP_BIN" wordpress/tests/test-review-request.php
 # S5.3–S5.6: hardningen retter seks ting der alle er usynlige når de fejler — en header
 # der ikke sendes, giver ingen fejlkode. Testen kræver derfor hver regel for sig, offline.
 check "hardning (S5)"                        "$PHP_BIN" wordpress/tests/test-hardening.php
@@ -128,22 +111,12 @@ check "backup-øvelse-i-ci-selftest"          python3 tools/db_drill_ci.py --sel
 check "workflow-shell (bash -n)"             python3 tools/workflow_bash_check.py
 # Fejlsøgning som fast punkt (P3.6): konsistens på tværs af filer — version mod zip,
 # zip mod kilde, includes, biblioteksindekset, tokens og tests der ikke kan fejle.
-# Om-mærkningen (S4): titler/kollektioner/billedkrav måles udefra — selftesten er offline og fanger
-# at familiekrav eller dommen driver, uden at CI nogensinde rammer netværket.
-check "rebrand-audit-selftest"               python3 tools/rebrand_audit.py --selftest
-# Tildelingen (batch 2) er ren funktion: kortet, overlap og idempotens testes offline.
-check "rebrand-apply-selftest"               python3 tools/rebrand_apply.py --selftest
 # Pinterest-forbindelsen: autorisations-URL, kodeudtræk, PHP-escaping og de PHP-skabeloner der
 # veksler koden server-side testes offline — selve vekslingen kræver ejerens app-id.
 check "pinterest-forbindelse-selftest"       python3 tools/pinterest_connect.py --selftest
-check "poster-attach-selftest"            python3 tools/poster_attach.py --selftest
 check "fejlscan-selftest"                    python3 tools/fejlscan.py --selftest
 check "Patch notes" python3 tools/patch_notes.py --check
 check "fejlscan"                             python3 tools/fejlscan.py
-# De fire niche-payloads: økonomien regnes efter på ny, ejerfelterne tælles, og
-# "ads: true" på en vare under 120 kr i break-even-CPA afvises. Driftstjekket fanger
-# en håndredigeret payload, som ellers ville blive importeret som den var.
-check "niche-payloads"                       python3 tools/deploy/niche_preflight.py --check
 
 # Rendereren fejlede 2/11 på to måder der ikke gav en fejlkode: et sidebrud midt i et afsnit
 # skrev resten af dokumentet uden for papiret (niche-vurderingen blev 20 sider), og glyffer
@@ -153,7 +126,7 @@ render_pdf() {
   PYTHONPATH=tools/_deps python3 - "$out" <<'PY'
 import re, subprocess, sys, pathlib
 out = pathlib.Path(sys.argv[1])
-cases = {"niche-vurdering-2026-11-01": 6, "navigation-spec-2026-11-02": 5, "mcp-vaerktoejer-2026-11-02": 9}
+cases = {"sikkerhed-plugin-versioner-2026-11-01": 5, "navigation-spec-2026-11-02": 5, "mcp-vaerktoejer-2026-11-02": 9}
 fejl = []
 for name, maks in cases.items():
     pdf = out / f"{name}.pdf"

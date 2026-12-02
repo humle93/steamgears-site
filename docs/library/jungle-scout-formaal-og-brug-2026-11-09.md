@@ -6,7 +6,7 @@ Jungle Scout er et **Amazon-værktøj**. Det bliver ofte nævnt i samme åndedra
 Pinterest Trends, men det besvarer et andet spørgsmål: *hvor meget sælger der på Amazon-markedet, og til
 hvilken pris?* — ikke *hvor mange søger efter det på Google?* Den forskel er hele grunden til at dokumentet
 findes: vores efterspørgselsgates i
-[niche-scan-procedure-2026-11-02.md](niche-scan-procedure-2026-11-02.md) bygger på Google og Pinterest, og
+niche-scan-procedure-2026-11-02.md bygger på Google og Pinterest, og
 Jungle Scout kan hverken bekræfte eller afvise dem.
 
 ## 1. Hvad programmet er
@@ -55,7 +55,7 @@ benchmarks indberettet af sælgere. Tre konsekvenser, som man skal kende før ma
 
 Opportunity Finder's **Demand**- og **Competition**-scorer har offentliggjorte input, men **ikke
 offentliggjorte vægte**. De kan derfor ikke efterprøves, og de må ikke være det eneste argument — samme
-konklusion som [niche-scan-proceduren](niche-scan-procedure-2026-11-02.md) §6.
+konklusion som niche-scan-proceduren §6.
 
 ## 4. Sådan bruges det — opskrift i syv trin
 
@@ -133,4 +133,4 @@ forfiltrering; abonnementet køber hastighed og historik, ikke en anden sandhed.
 - Priser (tredjepart, sept.–okt. 2026): [frontdeskreview.com](https://frontdeskreview.com/software/amazon-seller-tools/jungle-scout),
   [smb-seo.com](https://www.smb-seo.com/tools/jungle-scout/pricing)
 - Nøjagtighed (uafhængig test, 2026): [revenuegeeks.com — Sales Estimator ~90 %, variant-forskellen forklaret](https://revenuegeeks.com/software/jungle-scout/accurate)
-- Vores eget skema: [niche-scan-procedure-2026-11-02.md](niche-scan-procedure-2026-11-02.md) §2–§4
+- Vores eget skema: niche-scan-procedure-2026-11-02.md §2–§4

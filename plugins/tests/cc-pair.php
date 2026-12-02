@@ -52,8 +52,8 @@ $p20_ok = SGAP_CC_Pair::pair(strtolower(str_replace('-', ' ', $p20_made['code'])
 check('7.95 pair: the right code (any case, any spacing) gives an application password for the admin who made it',
     is_array($p20_ok) && $p20_ok['app_password'] !== '' && $p20_ok['user'] === 'henning' && ($GLOBALS['p20_app_made'][0] ?? null) === [7, 'Command Center']
     && $p20_ok['site'] === home_url('/'));
-check('7.95 pair: the answer names the site (domain without www, name, locale, shop) and nothing secret of the site',
-    ['domain', 'name', 'locale', 'woocommerce'] === array_keys($p20_ok['info'] ?? []) && $p20_ok['info']['domain'] === 'steamgears.eu');
+check('7.95 pair: the answer names the site (domain without www, name, locale) and nothing secret of the site',
+    ['domain', 'name', 'locale'] === array_keys($p20_ok['info'] ?? []) && $p20_ok['info']['domain'] === 'steamgears.eu');
 check('7.95 pair: the Command Center address is saved', get_option('sgap_command_center_url') === 'https://cc.example.dk');
 $GLOBALS['p20_app_made'] = [];
 $p20_again = SGAP_CC_Pair::pair($p20_made['code'], '', '', 1003);

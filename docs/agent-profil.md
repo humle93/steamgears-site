@@ -16,9 +16,8 @@ typisk en voksen, der skal til cosplay, halloween, marked eller et temafest — 
 
 | Led | Fakta |
 | --- | --- |
-| Platform | WordPress 7.1.4 + WooCommerce, PHP 8.5.12, hostet hos **Simply** |
+| Platform | WordPress 7.1.4, PHP 8.5.12, hostet hos **Simply**. WooCommerce er fjernet 2/12 2026 |
 | Repo | Dokumentation, assets, plugin-kilde og status — **ikke** live-koden. Sitet ændres over MCP |
-| Katalog | **24 produkter** målt 8/11 om aftenen: **20 publicerede, 4 kladder, 92 i papirkurven**, **22 billeder i alt** (højst 2 pr. produkt, 0 uden alt-tekst). Printvejen er **Gelato** — det officielle *Gelato Integration for WooCommerce* (v1.3.3) er installeret og aktiveret 13/11, men **ikke forbundet** endnu; ved målingen 8/11 var der ingen POD-connector installeret. Butikken kører **DKK** |
 | Indhold | **29 sider** + 18 guides i guide-stakken; seneste roadmap måler sitemap og live-siderne |
 | Sprog | Engelsk på sitet, **dansk i commits og dokumentation** (tekniske termer på engelsk) |
 | Design | "Dark Clockwork Theatre v3" + **sæsonlag**: `css/sg-season.css` (tokens, header, menu, mobil) printes af `mu-plugins/sga-season.php`, der sætter `data-season` efter måneden. Template part til headeren ligger i [`css/`](../css/) |
@@ -78,7 +77,7 @@ Dette kort er afstemt mod målinger og status pr. **8/11 2026**. Nyere live-tal 
 - Kataloget blev målt 8/11 om aftenen til **24 produkter (20 publiceret, 4 kladder)**, med **92** produkt-id'er i
   papirkurven. Alle 20 publicerede har færre end 3 billeder (**22** i alt), og **0** billeder mangler alt-tekst.
 - Alle **33 af 33 publicerede indlæg** har mindst ét `/go/`-link; de 22 unikke id'er er målt 302 → produkt → 200,
-  og ingen peger på en kladde. Se [`library/s15-produktlink-daekning-2026-11-08.md`](library/s15-produktlink-daekning-2026-11-08.md).
+  og ingen peger på en kladde. Se `library/s15-produktlink-daekning-2026-11-08.md`.
 - `/start-here/`, `/build/`, `/inspiration/`, `/shipping/` og `/returns/` er live; shop-H1, mobilheader,
   designsystem og payload-loft er målt og lukket i [`docs/roadmap.md`](roadmap.md) §4.
 - `/shop/` målte 263 070 bytes og 2,93–3,16 s 8/11 (mod tidligere 470 KB / 5,8 s). Butikken kører **DKK**
@@ -104,8 +103,8 @@ Dette kort er afstemt mod målinger og status pr. **8/11 2026**. Nyere live-tal 
   (`channel-health`-abilityen + `tools/live_channels.py`). Ældre
   historik: 7.58.2 blev lagt på 7/11 med `wp plugin install` fra
   repoets zip og `wp plugin activate` gennem Novamira; `/wp-json/sgap/v1` svarer 200 med 19 ruter, inkl. de tre
-  `/facebook/*`). Vejen dertil kostede en runde: 7.58.0 lå på disken men var **inaktiv**, WooCommerce var også
-  inaktiv, og `mu-plugins/sga-payload-trim.php:134` kaldte `is_woocommerce()` → **500 på hver side**. Efter
+  `/facebook/*`). Vejen dertil kostede en runde: 7.58.0 lå på disken men var **inaktiv**, og et mu-plugin kaldte
+  `is_woocommerce()` → **500 på hver side**. Kaldet er fjernet sammen med WooCommerce 2/12 2026. Efter
   aktiveringen blev 500 ved med at komme fra **W3 Total Caches cachede fatale side**, indtil `w3tc_flush_all()`.
   Plugin-listen er ryddet (18 slettet, 5 beholdt inaktive fordi de har data): se
   [library/genaktivering-og-oprydning-2026-11-07.md](library/genaktivering-og-oprydning-2026-11-07.md). 7.58.1 retter de fire referencer til
@@ -136,15 +135,14 @@ direkte publicering som opt-in. **1 192 smoke-checks, alle grønne** (målt 9/11
   produktkladder (1517–1524) med `_price`/`_regular_price`/SKU/`_sgap_niche`, en sideskits (1525) og en
   `wp_navigation` (1526) med 8 links — og rollback via admin-knappen slettede alle 15 rækker og gav en
   tilstand identisk med før-kørslen. 1,0 af 1,0 d, 100 %. Kilde:
-  [`library/niche-butik-2026-11-08.md`](library/niche-butik-2026-11-08.md).
+  `library/niche-butik-2026-11-08.md`.
 - Kæden virker: generér → godkend → publicér (RSS eller Publer API) → mål.
 - Self-updateren virker: zip i repoet er **byte-identisk** med kilden; 20 versioner på fire dage.
 - 9 AJAX- og 5 admin_post-handlere har capability + nonce; **kun ét `wp_mail`** i hele pluginnet (ugerapport).
 - **Mangler (målt 8/11):** kun den **live-verifikation** der kræver ejerens tokens. Alle seks kanaler er bygget
   (P1.5a–c) og kanalstatus skelner `ready`/`needs_refresh`/`missing_token`/`refused`/`needs_scope`.
-  Pinterest har nu et token — det ligger i **Pinterest for WooCommerce**, og 7.64.6 læser det gennem
-  integrationens egen dekryptering, men appen mangler `boards:read`, så `/pins` afvises; de fem andre kanaler
-  har intet token. P3.1 er lukket: `labor_rate` læses (7.59.0). Alt det andet er bygget:
+  Pinterest har intet brugbart eget token: appen mangler `boards:read`, så `/pins` afvises; de fem andre
+  kanaler har intet token. P3.1 er lukket: `labor_rate` læses (7.59.0). Alt det andet er bygget:
   fejl-alarmering, kø-udtørrings-alarm, backoff og auditlog (P0.1–P0.5), P1.4 evergreen-recycling (7.41.0),
   Etsy skjult med manuel import (7.33.4), og den døde metode plus de ni usynlige indstillinger er væk.
 - `uninstall.php` rydder 9 tabeller, alle `sgap_%` options/transients og 12 cron-hooks plus `sgap`-gruppen i Action Scheduler.

@@ -113,7 +113,7 @@ check(
 	substr( $html, 0, 120 )
 );
 check( 'stilblokken indeholder tokens', false !== strpos( $html, '--sg-ink:' ) );
-check( 'stilblokken indeholder regler', false !== strpos( $html, '.woocommerce ul.products' ) );
+check( 'stilblokken indeholder regler', false !== strpos( $html, '.wp-block-button__link' ) );
 check( 'stilblokken er ikke tom eller afkortet', strlen( $html ) > 20000, 'fik ' . strlen( $html ) . ' tegn' );
 check(
 	'ingen </style> eller <? inde i CSS\'en',

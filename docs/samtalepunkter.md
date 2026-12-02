@@ -73,6 +73,25 @@ _Opdateret 2026-11-29 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 
 ## Beslutninger og fund (nyeste først)
 
+### 2/12 — WooCommerce er fjernet fra repoet, og butikken skal fjernes fra sitet
+
+- **Beslutning (ejeren):** WooCommerce og hele butiksdelen skal væk — både fra det levende site og fra
+  dokumentationen. Butikken har svaret tomt udefra siden 29/11, og ejeren har afvist at vente på en
+  gendannelse.
+- **Repo, kode:** `includes/mcp-woo.php`, `includes/niche-shop.php` og `includes/gelato.php` er slettet sammen
+  med deres værktøjer, evner, indstillinger, menu-punkter, tests og shop-mu-plugins. Detaljerne står i
+  commit-beskeden.
+- **Repo, dokumentation:** 59 butiksrettede dokumenter i `docs/library/` er slettet med deres PDF'er, og
+  indekset er ryddet. WooCommerce-omtaler i de øvrige, aktuelle dokumenter er fjernet; daterede
+  historikfiler (daily-briefs, `projektstatus.md`, changelogs) står urørt, fordi de er målinger.
+- **Status:** `projektstatus.json` er **ikke** skrevet om. De historiske procenter og `blocked_by`-tekster
+  bliver stående, fordi de er den målte historik; butikkens projekter er ikke længere arbejde, der kan
+  fortsættes.
+- **Live:** sitet kan ikke ændres herfra — der er ingen MCP-credential i sandkassen. Ejeren skal fjerne
+  WooCommerce under *Plugins*, slette siderne Shop/Kurv/Kasse/Min konto og fjerne butikspunkterne fra menuen.
+- **Fælde:** AUTO-blokkene længere oppe genereres fortsat fra `projektstatus.json` og citerer derfor stadig
+  butikkens tal og næste handling. Det er statuskilden, ikke en ny beslutning; rettelsen hører i JSON-filen.
+
 ### 15/11 — øvelsen kører nu af sig selv, uden om MCP
 
 **Beslutningen:** frist-værnet fra 9/11 målte, at øvelsen var forfalden — men udførte den ikke. Nu gør
@@ -292,7 +311,7 @@ kræver `$wpdb->next` sat, ellers måler den tom-tilstand. Dokument:
 - **Målt 10/11:** `guide_check.py` → **6 af 6 copyblokke består**, **18 unikke `/go/`-id'er, 0 døde**,
   0 valutaafvigelser, `unclassified()` tom. `dkk`-modulet i `projektstatus.json` går fra 5/5 til **6/6**
   (procenten bliver 100 %, fordi siden allerede var talt med som »copy« — nu er den også målbar).
-- **PDF:** `reports/steampunk-outfit-ideas-for-women.pdf` (5 sider) renderet igen og set efter; `####`
+- **PDF:** `reports/` (PDF udgår) (5 sider) renderet igen og set efter; `####`
   renderer ikke i husets renderer og blev rettet til `###`. `guide-vaern-daekning-2026-11-09.md` har fået
   et »Lukket 10/11«-afsnit, og dens PDF er renderet igen.
 - **Stadig ejerens:** at indsætte copyen i 699 (ingen skriveadgang), og Pinterest-appens client id.
@@ -948,7 +967,7 @@ statusser, ellers ser en papirkurv ud som et tomt svar.
   `/cart/` og `/checkout/` 200 med varer. Alt som anonym besøgende.
 - **Rollback står i dokumentet:** backup af `master.php` ligger i `uploads/w3tc-master-foer-minify-2026-11-08.php`
   (32 346 bytes, md5 `7e05b002…`), og de gamle USD-priser står i tabellen i
-  [library/w3tc-og-valuta-2026-11-08.md](../docs/library/w3tc-og-valuta-2026-11-08.md).
+  library/w3tc-og-valuta-2026-11-08.md.
 - **EUR kan stadig ikke vises:** der er ingen currency-switcher på sitet (0 aktive plugins med »currenc«).
   Det er en ejerhandling, ikke en agent-opgave.
 
@@ -1701,7 +1720,7 @@ deaktivering, aktivering, opdatering, admin-login, fatale fejl — med bruger, I
 `do_action('deactivated_plugin', …)`, og `/`, `/shop/`, en produkt-URL og `/wp-login.php` svarer
 stadig 200. Filen ligger også i repoet som `library/hjalpefiler/steamgears-site-events.php`.
 
-Dokument: [`library/hvorfor-butikken-faldt-2026-11-06.md`](library/hvorfor-butikken-faldt-2026-11-06.md).
+Dokument: `library/hvorfor-butikken-faldt-2026-11-06.md`.
 
 ### 6/11 — butikken var nede i 1 t 38 min (den vigtigste hændelse i dag)
 
@@ -1715,7 +1734,7 @@ URL'er). Årsagen er **ikke fastslået** — `recently_activated` giver sekundet
 `rank_math/sitemap/index`-filter, altså en kodeændring), butikken har 20 publicerede produkter mod 39 målt
 2/11, og indlæg 898 står som `test` med tre hub-links der lover “10 couple costumes”.
 
-Dokument: [`library/butik-nede-og-genoprettet-2026-11-06.md`](library/butik-nede-og-genoprettet-2026-11-06.md).
+Dokument: `library/butik-nede-og-genoprettet-2026-11-06.md`.
 
 To opsætningsrettelser blev lavet i samme pas, begge målt: `/shipping/` og `/returns/` står nu i footerens
 Support-kolonne (1 forekomst på `/`, `/shop/`, `/faq/`), og corset-guiden (1394) er kommet ind i hubbens

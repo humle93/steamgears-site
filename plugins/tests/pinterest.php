@@ -166,47 +166,22 @@ SGAP_Pinterest::forget_refusal('same', 'same');
 check('pinterest: saving an unchanged token keeps the refusal', (SGAP_Pinterest::refused()['code'] ?? 0) === 401);
 unset($GLOBALS['opts']['sgap_pinterest_refused']);
 
-// --- the token the Pinterest for WooCommerce integration already holds --------------
-if (!class_exists('Pinterest_For_Woocommerce')) {
-    class Pinterest_For_Woocommerce {
-        public static $token = '';
-        public static function get_access_token() { return ['access_token' => self::$token]; }
-    }
-}
+// --- our own token is the only credential ------------------------------------------
 unset($GLOBALS['opts']['sgap_pinterest_refused'], $GLOBALS['opts']['sgap_pinterest_scope']);
-Pinterest_For_Woocommerce::$token = 'pina_from_woocommerce';
 $GLOBALS['opts']['sgap_pinterest_access_token'] = 'pina_ours';
-$source_field = SGAP_Setup::field('pinterest_token_source');
-check('pinterest source: settings offer automatic and own connection', str_contains($source_field, 'value="auto"') && str_contains($source_field, 'value="own"'));
-check('pinterest: the renewed integration token wins over a pasted one',
-    SGAP_Pinterest::token_source() === 'woocommerce' && SGAP_Pinterest::token() === 'pina_from_woocommerce');
-$GLOBALS['opts']['sgap_pinterest_token_source'] = 'own';
 $GLOBALS['opts']['sgap_pinterest_access_expires'] = 0;
-check('pinterest source: an explicitly selected Steamgears token wins while WooCommerce stays connected',
-    SGAP_Pinterest::token_source() === 'settings' && SGAP_Pinterest::token() === 'pina_ours');
+check('pinterest source: a pasted token is the credential',
+    SGAP_Pinterest::token_source() === 'settings' && SGAP_Pinterest::token() === 'pina_ours' && SGAP_Pinterest::configured());
 $GLOBALS['opts']['sgap_pinterest_access_token'] = '';
-unset($GLOBALS['opts']['sgap_pinterest_refresh_token'], $GLOBALS['opts']['sgap_pinterest_client_secret']);
-check('pinterest source: missing own credentials do not silently fall back to WooCommerce',
+unset($GLOBALS['opts']['sgap_pinterest_refresh_token'], $GLOBALS['opts']['sgap_pinterest_client_secret'], $GLOBALS['opts']['sgap_pinterest_client_id']);
+check('pinterest source: nothing saved means no credential',
     SGAP_Pinterest::token_source() === '' && SGAP_Pinterest::token() === '' && !SGAP_Pinterest::configured() && !SGAP_Pinterest::refreshable());
 $own_status = SGAP_Pinterest::status();
-check('pinterest source: an unrelated WooCommerce token is not reported as the selected token',
+check('pinterest source: status reports no token',
     !$own_status['access_token_saved'] && !$own_status['token_valid'] && $own_status['token_source'] === '');
-$GLOBALS['opts']['sgap_pinterest_access_token'] = 'pina_ours';
-$GLOBALS['opts']['sgap_pinterest_token_source'] = 'auto';
-check('pinterest source: automatic mode restores the integration-first behavior',
-    SGAP_Pinterest::token_source() === 'woocommerce' && SGAP_Pinterest::token() === 'pina_from_woocommerce');
-unset($GLOBALS['opts']['sgap_pinterest_token_source']);
-$GLOBALS['opts']['sgap_pinterest_refused'] = ['at' => '2026-11-08 16:56:41', 'code' => 401];
-check('pinterest: the choice does not depend on the refusal flag',
-    SGAP_Pinterest::token_source() === 'woocommerce' && SGAP_Pinterest::token() === 'pina_from_woocommerce')
-    && (get_option('sgap_pinterest_refused') !== null);
-$GLOBALS['opts']['sgap_pinterest_access_token'] = '';
-unset($GLOBALS['opts']['sgap_pinterest_refused']);
-check('pinterest: with nothing of our own the integration token is the credential',
-    SGAP_Pinterest::configured() && SGAP_Pinterest::token() === 'pina_from_woocommerce');
 
 // --- "the token works, the call does not": a scope answer is not a dead token --------
-$GLOBALS['opts']['sgap_pinterest_access_token'] = 'pina_from_woocommerce';
+$GLOBALS['opts']['sgap_pinterest_access_token'] = 'pina_ours';
 SGAP_Pinterest::$transport = fn($method, $url, $args) => sgap_http(401, ['message' => 'Your token does not have sufficient permissions to perform this operation. Please ensure your token is authorized with the correct set of scopes. Missing: [\'boards:read\']']);
 $scoped = SGAP_Pinterest::scan(1);
 check('pinterest: a scope answer is its own error, not a dead token',
@@ -218,49 +193,7 @@ check('pinterest: a scope answer does not mark the token as refused', SGAP_Pinte
 SGAP_Pinterest::$transport = fn($method, $url, $args) => sgap_http(200, ['items' => [], 'bookmark' => '']);
 SGAP_Pinterest::scan(1);
 check('pinterest: a working call clears the scope verdict', SGAP_Pinterest::scope_problem() === []);
-Pinterest_For_Woocommerce::$token = '';
-unset($GLOBALS['opts']['sgap_pinterest_refused'], $GLOBALS['opts']['sgap_pinterest_scope']);
-check('pinterest: without the integration a pasted token is still the credential',
-    SGAP_Pinterest::token_source() === 'settings' && SGAP_Pinterest::token() === 'pina_from_woocommerce');
-
-// --- the token source decides who may renew it, and what a 401 means ----------------
-// Own credentials are saved while the integration is connected: a 401 on the integration's
-// token must not be "fixed" by rotating our own, because that token is never the one sent.
-$GLOBALS['opts']['sgap_pinterest_client_id'] = 'app-id';
-$GLOBALS['opts']['sgap_pinterest_client_secret'] = 'app-secret';
-$GLOBALS['opts']['sgap_pinterest_refresh_token'] = 'refresh-own';
-$GLOBALS['opts']['sgap_pinterest_access_token'] = 'pina_ours';
-$GLOBALS['opts']['pinterest_for_woocommerce_data'] = ['token_data' => ['refresh_time' => time() - 60, 'expires_in' => 2592000]];
-Pinterest_For_Woocommerce::$token = 'pina_woo_live';
-$GLOBALS['http_calls'] = [];
-SGAP_Pinterest::$transport = function ($method, $url, $args) {
-    $GLOBALS['http_calls'][] = [$method, $url, $args];
-    return sgap_http(401, ['message' => 'Authentication failed']);
-};
-$denied = SGAP_Pinterest::analytics('77', '2026-11-01', '2026-11-07');
-check('pinterest: a 401 on the integration token is never renewed with our own credentials',
-    is_wp_error($denied) && $denied->code === 'sgap_pinterest_401' && count($GLOBALS['http_calls']) === 1
-    && !str_contains((string) $GLOBALS['http_calls'][0][1], '/oauth/token'));
-check('pinterest: the refusal is attributed to the integration, not to our token',
-    (SGAP_Pinterest::refused()['source'] ?? '') === 'woocommerce');
-$status = SGAP_Pinterest::status();
-check('pinterest: status names the integration as the source and reads its expiry',
-    $status['token_source'] === 'woocommerce' && $status['refreshable'] === true
-    && $status['access_token_saved'] === true && ($status['expires_at'] ?? null) !== null
-    && $status['token_valid'] === false);
-check('pinterest: the refusal is explained with the integration as the fix',
-    str_contains((string) $status['problem'], 'refused the woocommerce access token')
-    && str_contains((string) $status['problem'], 'Reconnect the Pinterest for WooCommerce integration'));
-check('pinterest: the status never carries the integration token', !str_contains(json_encode($status), 'pina_woo_live'));
-Pinterest_For_Woocommerce::$token = 'pina_woo_rotated';
-check('pinterest: a rotated integration token is not covered by the old refusal', SGAP_Pinterest::refused() === []);
-$GLOBALS['opts']['pinterest_for_woocommerce_data'] = ['token_data' => ['refresh_time' => time() - 40 * DAY_IN_SECONDS, 'expires_in' => 30 * DAY_IN_SECONDS]];
-check('pinterest: an expired integration token is named as expired, not as missing',
-    str_contains((string) SGAP_Pinterest::status()['problem'], 'has expired')
-    && str_contains((string) SGAP_Pinterest::status()['problem'], 'reconnect that integration'));
-
 // --- a scope verdict belongs to the endpoint that was denied ------------------------
-$GLOBALS['opts']['pinterest_for_woocommerce_data'] = ['token_data' => ['refresh_time' => time(), 'expires_in' => 2592000]];
 $scope_answer = "Your token does not have sufficient permissions. Missing: ['boards:read']";
 SGAP_Pinterest::$transport = function ($method, $url, $args) use ($scope_answer) {
     $GLOBALS['http_calls'][] = [$method, $url, $args];
@@ -281,8 +214,26 @@ SGAP_Pinterest::$transport = fn($method, $url, $args) => str_contains($url, '/pi
     : sgap_http(200, []);
 SGAP_Pinterest::scan(1);
 check('pinterest: the endpoint that was denied clears the verdict once it works', SGAP_Pinterest::scope_problem() === []);
-Pinterest_For_Woocommerce::$token = '';
-unset($GLOBALS['opts']['pinterest_for_woocommerce_data'], $GLOBALS['opts']['sgap_pinterest_scope'], $GLOBALS['opts']['sgap_pinterest_refused']);
+// --- a 401 is recorded against our own token and never renewed without credentials ----
+unset($GLOBALS['opts']['sgap_pinterest_refused'], $GLOBALS['opts']['sgap_pinterest_scope']);
+$GLOBALS['opts']['sgap_pinterest_access_token'] = 'pina_ours';
+$GLOBALS['opts']['sgap_pinterest_access_expires'] = time() + DAY_IN_SECONDS;
+unset($GLOBALS['opts']['sgap_pinterest_client_id'], $GLOBALS['opts']['sgap_pinterest_client_secret'], $GLOBALS['opts']['sgap_pinterest_refresh_token']);
+$GLOBALS['http_calls'] = [];
+SGAP_Pinterest::$transport = function ($method, $url, $args) {
+    $GLOBALS['http_calls'][] = [$method, $url, $args];
+    return sgap_http(401, ['message' => 'Authentication failed']);
+};
+$denied = SGAP_Pinterest::analytics('77', '2026-11-01', '2026-11-07');
+check('pinterest: a 401 is attributed to the saved token',
+    is_wp_error($denied) && $denied->code === 'sgap_pinterest_401' && (SGAP_Pinterest::refused()['source'] ?? '') === 'settings');
+$status = SGAP_Pinterest::status();
+check('pinterest: status names the saved token and reports the refusal',
+    $status['token_source'] === 'settings' && $status['access_token_saved'] === true && $status['token_valid'] === false);
+check('pinterest: the refusal explains the fix',
+    str_contains((string) $status['problem'], 'refused the settings access token')
+    && str_contains((string) $status['problem'], 'Paste a fresh token'));
+unset($GLOBALS['opts']['sgap_pinterest_refused'], $GLOBALS['opts']['sgap_pinterest_scope']);
 
 // --- pin listing: bookmark paging, mapping kept across runs -------------------------
 $GLOBALS['opts']['sgap_pinterest_pins'] = [];

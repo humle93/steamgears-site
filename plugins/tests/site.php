@@ -22,7 +22,7 @@ check('7.96 site: the locale gives the language (da_DK = Danish, nb_NO = Norwegi
     SGAP_Site::language_of_locale('da_DK') === 'Danish' && SGAP_Site::language_of_locale('nb_NO') === 'Norwegian'
     && SGAP_Site::language_of_locale('xx') === 'English');
 
-// brygguiden.dk: a Danish coffee site without WooCommerce and without the owner's own texts.
+// brygguiden.dk: a Danish coffee site without the owner's own texts.
 $GLOBALS['test_home_host'] = 'www.brygguiden.dk';
 $GLOBALS['test_bloginfo'] = ['name' => 'Kaffeguiden', 'description' => 'Find det rigtige kaffegrej'];
 $GLOBALS['test_locale'] = 'da_DK';
@@ -44,8 +44,8 @@ $GLOBALS['opts']['sgap_content_language'] = 'English';
 check('7.96 site: the owner\'s texts and language setting win over the defaults',
     SGAP_Site::about() === 'a Danish guide to coffee at home' && SGAP_Site::voice() === 'friendly and practical' && SGAP_Site::language() === 'English'
     && str_contains(SGAP_AI::system(), 'friendly and practical'));
-check('7.96 site: info() has domain, language and shop for /snapshot',
-    ['domain', 'name', 'about', 'voice', 'language', 'shop', 'home'] === array_keys(SGAP_Site::info()) && SGAP_Site::info()['domain'] === 'brygguiden.dk');
+check('7.96 site: info() has domain, language and home for /snapshot',
+    ['domain', 'name', 'about', 'voice', 'language', 'home'] === array_keys(SGAP_Site::info()) && SGAP_Site::info()['domain'] === 'brygguiden.dk');
 unset($GLOBALS['test_home_host'], $GLOBALS['test_bloginfo'], $GLOBALS['test_locale']);
 
 $p25_src = '';

@@ -8,7 +8,7 @@ design/CSS, backup-data, dokumentation og status.
 | Dokument | Hvad det er |
 | --- | --- |
 | [`docs/library/README.md`](docs/library/README.md) | **Dokumentindeks** — indgangen til hvert audit-, research- og driftsdokument. Start her. |
-| [`docs/library/sitewide-audit-2026-11-03.md`](docs/library/sitewide-audit-2026-11-03.md) | Sitewide audit: prioriterede P0–P2-risici og anbefalede funktioner til WooCommerce-butikken |
+| [`docs/library/sitewide-audit-2026-11-03.md`](docs/library/sitewide-audit-2026-11-03.md) | Sitewide audit: prioriterede P0–P2-risici og anbefalede funktioner |
 | [`docs/library/deploy-roadmap-2026-11-03.md`](docs/library/deploy-roadmap-2026-11-03.md) | Deployment-roadmap: faser, estimater, porte for backup/rollback og testliste før og efter live |
 | [`docs/library/deploy-playbook-2026-11-08.md`](docs/library/deploy-playbook-2026-11-08.md) | **Deploy-playbook for den næste side** — syv faser, kontrolscript, 15-punkts Definition of Done, fældekatalog og rollback pr. flade (PDF i `reports/`) |
 | [`docs/library/website-guide-2026-11-08.md`](docs/library/website-guide-2026-11-08.md) | **Guide til nye WordPress-sites** — Git/staging sammenlignet med vores metode, produktbrief, kritisk brugerrejse, server- og sandbox-forhold, målbare release-gates og 30-dages opfølgning (PDF i `reports/`) |
@@ -38,12 +38,11 @@ så de ikke bliver forældreløse (`AGENTS.md` §5).
 | `docs/daily-briefs/` | Én brief pr. dag (`AUTO:PROJEKTSTATUS` skrives af CI) |
 | `docs/site-checks/` | Rutine-tjek af den live side: PageSpeed, GSC, meta, alt-tekster |
 | `reports/` | PDF-projektrapport pr. projekt: status med regnestykket, roadmap-indeks, udviklingsvej og hvad der virker/ikke virker |
-| `wordpress/mu-plugins/` | Deploybare mu-plugins til sitet — i dag `sgap-product-schema.php` (brand, returret, leveringstid) og `sgap-mcp-schema-fix.php` + `aimlapi-tool-schema-sanitizer.php` (folder oneOf/anyOf/allOf ud af ability-skemaer) |
+| `wordpress/mu-plugins/` | Deploybare mu-plugins til sitet — i dag `sgap-mcp-schema-fix.php` + `aimlapi-tool-schema-sanitizer.php` (folder oneOf/anyOf/allOf ud af ability-skemaer) |
 | `plugins/steamgears-autopilot/` | Autopilot-pluginnet, dets egen `ROADMAP.md` og release-zip i `plugins/` |
 | `css/` | Live template part `extendable//header` (Dark Clockwork Theatre v3) |
 | `knowledge_base/` | Høstede Google-kilder; læses af `seo_agent.py` sammen med `docs/seo.md` |
 | `backup-2026-10-23/` | Fuld WP REST-backup taget lige før genopbygningen |
-| `posters-seo/` | Produktbeskrivelser (HTML) til poster-serien |
 
 ## Værktøjer
 
@@ -53,8 +52,7 @@ så de ikke bliver forældreløse (`AGENTS.md` §5).
 | `tools/roadmap_pdf.py` | Én samlet PDF med status, tid til 100 %, alle roadmaps og Command Centers dokumentation |
 | `tools/md_to_pdf.py` | Renderer en Markdown-fil fra `docs/library` som A4-PDF i husstilen |
 | `tools/mcp_project_profile.py` | Lokal MCP-server (stdio) der serverer profilen, status og roadmap'erne — registreret som `steamgears-profil` |
-| `tools/niche_scanner.py` | Niche-produkt-scanner: Pinterest Trends + TikTok Creative Center-eksport × vores katalog |
-| `tools/agent_brief.py` | Måler butikkens offentlige katalog og skriver `docs/agent-brief.md`, som den ugentlige SEO-agent læser |
+
 | `tools/waf_check.sh` | WAF/UA-check: neutral klient skal give 200; spoofede bot-UA'er giver 455 (forventet) |
 | `tools/setup-agent-tools.sh` | Genskaber PHP og PDF-bibliotekerne i `tools/_deps` (gitignored) — ingen root nødvendig |
 
@@ -66,10 +64,8 @@ frisk miljø.
 - `.github/workflows/projektstatus.yml` — dagligt: selftest → check → update → efterkontrol, committer kun ved ændring.
 - `.github/workflows/natlig-push.yml` — natligt kl. 02 dansk tid: opdaterer daglig status + brief, committer alt i
   træet, pusher til `main` og kører derefter alle værn via `tools/natlige-vaern.sh`.
-- `.github/workflows/seo_audit.yml` — ugentligt: måler butikken (`tools/agent_brief.py`), høster kilder, kører `seo_agent.py`, committer planen. Kræver
+- `.github/workflows/seo_audit.yml` — ugentligt: høster kilder, kører `seo_agent.py`, committer planen. Kræver
   `GEMINI_API_KEY`, `WP_USER` og `WP_APP_PASS` som repo-secrets.
-- `.github/workflows/niche-scan.yml` — natligt kl. 02:30: scanner de 11 søgeord mod Pinterest Trends. Kræver
-  `PINTEREST_ACCESS_TOKEN`; mangler det, springes scanningen over med en `::notice`.
 - `.github/workflows/plugin-ci.yml` — lint + smoke/integration for pluginnet.
 
 Workflowstatus og de tilhørende secrets skal verificeres i GitHub Actions; et dokumenteret workflow er ikke i sig

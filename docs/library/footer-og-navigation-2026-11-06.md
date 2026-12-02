@@ -69,5 +69,5 @@ delt i de to halvdele spec'en selv beskriver.
 - Navigationens spec og oprindelige måling: [`navigation-spec-2026-11-02.md`](navigation-spec-2026-11-02.md).
 - Header-runden 2/11: [`navigation-og-meta-2026-11-02.md`](navigation-og-meta-2026-11-02.md).
 - Round 31, hvor linkene blev sat, og butikken blev genoprettet:
-  [`butik-nede-og-genoprettet-2026-11-06.md`](butik-nede-og-genoprettet-2026-11-06.md).
+  `butik-nede-og-genoprettet-2026-11-06.md`.
 - De øvrige målinger samme dag: [`site-maalinger-2026-11-06.md`](site-maalinger-2026-11-06.md).

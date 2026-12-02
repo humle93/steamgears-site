@@ -44,7 +44,7 @@ class SGAP_Engagement {
 
     public static function init(): void {
         add_action(self::CRON, [__CLASS__, 'refresh']);
-        // Action Scheduler when WooCommerce supplies it, WP-Cron otherwise.
+        // Action Scheduler when another plugin supplies it, WP-Cron otherwise.
         SGAP_Scheduler::recurring(self::CRON, DAY_IN_SECONDS);
     }
 

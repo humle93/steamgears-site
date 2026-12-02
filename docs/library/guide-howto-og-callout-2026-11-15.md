@@ -126,12 +126,12 @@ Efter målingen svarede ejeren: **»vi kører kun posters«**. Det ændrede to t
 
 **Målt efter:** **0 døde `/go/`-mål** i alle publicerede indlæg og sider (var 94 forekomster fordelt på 17
 poster, deriblandt de 16 i de syv guides). Senere samme dag blev de elleve ikke-plakater også sat på kladde,
-og de sidste 61 links afkoblet — se [posters-only i hele butikken](posters-only-butik-2026-11-15.md).
+og de sidste 61 links afkoblet — se posters-only i hele butikken.
 
 **Afsluttet samme dag:** ejeren gav ordre til at butikken kun skal være plakater, så de elleve
 ikke-plakater (T-shirts 557, 954, 1255, 1282; hoodies 399, 401, 403, 413; phone case 970; lommeure 940, 941)
 blev sat på kladde, og de resterende links blev afkoblet. Butikken har nu tre publicerede varer og 0 døde
-`/go/`-mål — detaljerne står i [posters-only i hele butikken](posters-only-butik-2026-11-15.md).
+`/go/`-mål — detaljerne står i posters-only i hele butikken.
 
 ## 7. Filer
 

@@ -170,8 +170,7 @@ function sgap_hardening_should_block_author_scan( bool $has_author_param, bool $
 /**
  * De headers der skal stå på hver offentlig side.
  *
- * Konto-siden havde allerede `SAMEORIGIN` og `frame-ancestors 'self'` (sat af
- * WooCommerce), mens forside, butik, kurv og kasse ikke havde nogen af dem.
+ * Siden havde ingen af dem.
  * Funktionen er ren og returnerer de linjer der mangler, så den kan prøves uden
  * en webserver — og så en eksisterende CSP ikke bliver overskrevet.
  *

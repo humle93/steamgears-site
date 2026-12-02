@@ -2,7 +2,7 @@
 
 Workflow: [`.github/workflows/niche-scan.yml`](../../.github/workflows/niche-scan.yml) ·
 værktøj: [`tools/niche_scanner.py`](../../tools/niche_scanner.py) · forgænger:
-[`niche-scan-ci-2026-11-03.md`](niche-scan-ci-2026-11-03.md)
+`niche-scan-ci-2026-11-03.md`
 
 Pinterest access-token holder **30 dage** (`expires_in` 2.592.000 s), og indtil nu var fornyelse
 en manuel opgave hver måned. Fra 3/11 2026 fornyer den natlige kørsel det selv: svarer Pinterest

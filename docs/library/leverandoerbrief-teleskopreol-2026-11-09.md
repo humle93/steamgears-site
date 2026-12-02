@@ -1,7 +1,7 @@
 # Leverandørbrief: teleskopreol til lejebolig (9/11 2026)
 
 Tilbudsforespørgsel til 3–5 leverandører på det eneste produkt i
-[niche 2](niche-2-lejebolig-opbevaring-2026-11-09.md), der kunne bære betalt trafik: teleskopreolen
+niche 2, der kunne bære betalt trafik: teleskopreolen
 til 749 kr. Dokumentet er bygget så **tilbuddene kan sammenlignes uden at ringe til nogen**, og så
 GPSR-pakken er et krav i første mail i stedet for en overraskelse i uge tre.
 

@@ -203,7 +203,7 @@ Derfor:
   (`/skill:projektstatus`). Den indlæses kun når et pas skal melde procenter eller røre statusfilerne —
   denne fil gælder stadig altid, og ved uenighed vinder den.
 
-## 7. WordPress- og WooCommerce-pluginregler
+## 7. WordPress- og pluginregler
 
 Gælder alt arbejde i `plugins/`.
 

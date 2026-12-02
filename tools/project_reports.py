@@ -267,7 +267,7 @@ PROJECTS = [
             "Hele kæden virker: generér → godkend → publicér (RSS eller Publer API) → mål.",
             "20 af 21 subsystemer er live og nået fra cron, REST, admin, ability eller AJAX.",
             "Self-updateren virker: 7.25.0-zippen er byte-identisk med kilden (22 filer, 0 afvigelser).",
-            "Klik-tracking via /go/<id>/ med cookie og WooCommerce-attribution.",
+            "Klik-tracking via /go/<id>/ med cookie.",
             "1.217 linjer tests i 6 filer; CI grøn på PHP 8.0–8.5 og WP 6.4/7.1/latest.",
             "9 AJAX- og 5 admin_post-handlere har capability + nonce.",
             "uninstall.php fjerner 8 tabeller, alle sgap_% options/transients og 9 cron-hooks.",

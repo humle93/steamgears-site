@@ -53,7 +53,7 @@ class SGAP_Chat {
 
     /**
      * Every registered ability, normalised — the chat's own catalogue, this plugin's MCP
-     * tools, and whatever WordPress core, WooCommerce or another plugin registered.
+     * tools, and whatever WordPress core or another plugin registered.
      * @return array<int, array{name: string, short: string, category: string, description: string, readonly: bool, ability: object}>
      */
     public static function available(): array {

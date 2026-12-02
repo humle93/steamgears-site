@@ -195,7 +195,7 @@ billede på et kø-element.
 
 ### 6.3 Hvad AIMLAPI **ikke** bruges til
 
-SerpApi (søgeord/SERP), Publer (publicering), Bluesky/Mastodon/Telegram (direkte kanaler) og WooCommerce
+SerpApi (søgeord/SERP), Publer (publicering) og Bluesky/Mastodon/Telegram (direkte kanaler)
 har deres egne nøgler. AIMLAPI-nøglen må ikke genbruges til dem.
 
 ---

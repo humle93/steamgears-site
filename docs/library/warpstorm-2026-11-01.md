@@ -1,6 +1,6 @@
 # Warpstorm — hvad der er live, hvad der blokerer, og hvad næste produkt skal være
 
-Statusmåling og beslutningsgrundlag for **warpstorm.online**, testdeployet af den 26/10 2026. Supplerer [niche-research-2026-11-01.md](niche-research-2026-11-01.md), som handlede om en anden niche; denne fil erstatter den som aktiv linje.
+Statusmåling og beslutningsgrundlag for **warpstorm.online**, testdeployet af den 26/10 2026. Supplerer niche-research-2026-11-01.md, som handlede om en anden niche; denne fil erstatter den som aktiv linje.
 
 ---
 

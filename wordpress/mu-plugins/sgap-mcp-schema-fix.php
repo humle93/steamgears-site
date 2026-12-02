@@ -12,7 +12,7 @@
  * Why here: the site's tools are WordPress abilities turned into MCP tools by
  * the MCP adapter. Every ability passes through the `wp_register_ability_args`
  * filter on its way in, so sanitising there covers this plugin, WordPress core,
- * WooCommerce, Rank Math, AI Engine and anything else that registers an ability
+ * Rank Math, AI Engine and anything else that registers an ability
  * — no plugin files have to be edited, and plugin updates cannot undo it.
  *
  * Where to see what it did (no database needed):

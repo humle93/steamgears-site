@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Steamgears — OpenGraph-billedstørrelse og deduplikering
- * Description: Sikrer at Rank Math vælger en billedvariant med bredde >= 600 px på stående covers og fjerner Pinterest for WooCommerces dublerede og:image-tag på artikler.
+ * Description: Sikrer at Rank Math vælger en billedvariant med bredde >= 600 px på stående covers.
  * Version: 1.0.4
  * Author: Steamgears.eu
  * License: GPL-2.0-or-later
@@ -13,13 +13,6 @@
  *     600 px-grænsen for store link-kort på Facebook/LinkedIn. Ved at indsætte '1536x1536' foran
  *     'full' får stående covers 864 × 1536 px og brede covers som 1920 × 1440 px (indlæg 806)
  *     1536 × 1152 px.
- *  2. Pinterest for WooCommerce udskriver sine egne OpenGraph-tags på både 'product' og 'post'.
- *     Rank Math udskriver allerede fuld OpenGraph + Article/Product-JSON-LD, så på indlæg gav
- *     Pinterest-plugin'et et ekstra og:image med en anden størrelse (576 × 1024). 8/11 blev det
- *     målt: `pinterest_for_woocommerce_richpins_args` med `posts.enabled = false` fjernede det
- *     ikke, fordi plugin'et stadig genererer tags når produkter er slået til. Den dokumenterede
- *     opt-out er `pinterest_for_woocommerce_disable_rich_pins`, og den bruges nu — kun på 'post',
- *     så produktsider beholder deres Rich Pins.
  */
 
 if (!defined('ABSPATH')) {
@@ -48,19 +41,6 @@ function sgap_og_image_sizes(array $sizes): array
     return $sizes;
 }
 
-/**
- * Slår Pinterest for WooCommerces Rich Pins helt fra på almindelige indlæg ('post'), så Rank
- * Math alene styrer og:image dér. Produktsider røres ikke, hvor Rich Pins har en funktion.
- *
- * @param bool $disabled
- * @return bool
- */
-function sgap_og_disable_pinterest_rich_pins(bool $disabled): bool
-{
-    return is_singular('post') ? true : $disabled;
-}
-
 if (function_exists('add_filter')) {
     add_filter('rank_math/opengraph/image_sizes', 'sgap_og_image_sizes', 10, 1);
-    add_filter('pinterest_for_woocommerce_disable_rich_pins', 'sgap_og_disable_pinterest_rich_pins', 20, 1);
 }

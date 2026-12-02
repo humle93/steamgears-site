@@ -45,7 +45,7 @@ def tool(name: str, **annotations) -> dict:
 
 
 class FixtureTests(unittest.TestCase):
-    """Hele den kendte værktøjsflade på én gang — 137 navne fra kilden, ikke fra hukommelsen."""
+    """Hele den kendte værktøjsflade på én gang — 135 navne fra kilden, ikke fra hukommelsen."""
 
     @classmethod
     def setUpClass(cls):
@@ -54,9 +54,9 @@ class FixtureTests(unittest.TestCase):
         cls.tools, cls.meta = mk.load_tools(cls.payload)
         cls.summary = mk.summarise(mk.rows_for(cls.tools), cls.meta)
 
-    def test_01_alle_137_er_klassificeret(self):
-        self.assertEqual(len(self.rows), 137)
-        self.assertEqual(self.summary["vaerktoejer"], 137)
+    def test_01_alle_135_er_klassificeret(self):
+        self.assertEqual(len(self.rows), 135)
+        self.assertEqual(self.summary["vaerktoejer"], 135)
         self.assertEqual(self.summary["ukendte"], [])
 
     def test_02_alle_otte_kategorier_er_i_brug(self):
@@ -93,7 +93,7 @@ class FixtureTests(unittest.TestCase):
         expected = {
             "wp_get_post": "content", "wp_edit_blocks": "content",
             "wp_get_media": "media", "wp_upload_media": "media", "wp_set_featured_image": "media",
-            "steamgears-tools_list-products": "commerce", "woocommerce_products_list": "commerce",
+            "steamgears-tools_list-products": "commerce",
             "wp_get_redirects": "seo", "wp_update_seo": "seo", "steamgears-tools_indexnow-submit": "seo",
             "steamgears-autopilot_queue-post": "social", "steamgears-autopilot_publish": "social",
             "mwai_vision": "ai", "mwai_image": "ai",
@@ -133,7 +133,7 @@ class FixtureTests(unittest.TestCase):
             mk.write_csv(mk.rows_for(self.tools), None)
         lines = list(csv.reader(io.StringIO(buffer.getvalue())))
         self.assertEqual(lines[0], ["navn", "kategori", "risiko", "grundlag", "notat"])
-        self.assertEqual(len(lines) - 1, 137)
+        self.assertEqual(len(lines) - 1, 135)
         self.assertTrue(all(row[1] in mk.CATEGORIES for row in lines[1:]))
 
     def test_14_raekkefoelgen_er_kategori_og_navn(self):
@@ -238,7 +238,7 @@ class ExportFormTests(unittest.TestCase):
             self.assertEqual(code, 0)
             with target.open(encoding="utf-8", newline="") as handle:
                 rows = list(csv.DictReader(handle))
-            self.assertEqual(len(rows), 137)
+            self.assertEqual(len(rows), 135)
             self.assertEqual({row["kategori"] for row in rows}, set(mk.CATEGORIES))
 
     def test_45_tom_input_og_bad_json_giver_exit_2(self):

@@ -8,8 +8,7 @@ Two APIs, on purpose:
                            POST /wp-json/wp/v2/plugins is core since WP 5.5 and
                            needs nothing but an administrator + application password.
   MCP  (Royal MCP)       — JSON-RPC over /wp-json/royal-mcp/v1/mcp, used for the
-                           things REST cannot do: menus, options, WooCommerce
-                           products, site status.
+                           things REST cannot do: menus, options, site status.
 
 Royal MCP cannot install plugins ("no plugin installs or upgrades"), so the plugin
 step must go through REST. Everything else prefers MCP where a tool exists.
@@ -320,7 +319,7 @@ def step_plugin(creds: Credentials, step: dict, apply: bool, offline: bool = Fal
 
 
 def page_content(step: dict) -> str:
-    """Inline content, or a payload file built by build_payloads.py."""
+    """Inline content, or a payload file built by the page-payload step."""
     if step.get("content"):
         return step["content"]
     ref = step.get("content_file")

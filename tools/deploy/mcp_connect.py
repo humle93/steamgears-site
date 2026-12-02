@@ -31,12 +31,6 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 # what the manifests in deploy/ need, and what happens when it is missing
 WANTED = [
-    (["wc_create_product"], "required", "deploy/steamgears: the six product drafts"),
-    (["wc_create_product_category", "wc_create_product_cat", "wc_create_category",
-      "wc_create_term"], "required", "deploy/steamgears: the three punk collections"),
-    (["wc_get_product"], "useful", "build_punk.py --fetch-blocks: the five copy blocks"),
-    (["wc_update_product"], "useful", "prices, GPSR block and the second pass after creation"),
-    (["wc_get_products"], "useful", "catalogue checks without the public Store API"),
     (["wp_get_plugins"], "useful", "plugin inventory for the hygiene band"),
     (["wp_get_site_status", "wp_get_site_info"], "useful", "runtime facts for the audit trail"),
 ]

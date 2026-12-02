@@ -153,7 +153,7 @@ Sitet kører **Novamira 1.12.15** ved siden af AI Engine (læst fra `/.well-know
 | Authorization server | `https://steamgears.eu/.well-known/oauth-authorization-server` (issuer `https://steamgears.eu`) |
 | Endpoints | authorize `admin.php?page=novamira-oauth-authorize`, token/register/revoke/introspect/device under `/wp-json/novamira/v1/oauth/` |
 | Scope | `full_access` (eneste understøttede) |
-| Flera | **3 meta-værktøjer** — `discover-abilities`, `get-ability-info`, `execute-ability` — over **207 abilities**, heraf 60 fra plugin'et og resten fra WordPress, WooCommerce, Rank Math m.fl. |
+| Flera | **3 meta-værktøjer** — `discover-abilities`, `get-ability-info`, `execute-ability` — over **207 abilities**, heraf 60 fra plugin'et og resten fra WordPress, Rank Math m.fl. |
 
 **Tre ting der koster en runde, hvis man ikke ved dem:**
 

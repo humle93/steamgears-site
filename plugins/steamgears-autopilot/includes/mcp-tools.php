@@ -3,7 +3,7 @@
  * The MCP tool catalogue: every WordPress action the autopilot has needed in
  * practice (options, posts, media, plugins, cron, caches, IndexNow, sitemaps)
  * plus a bridge that exposes *every* ability registered on the site — core,
- * WooCommerce, Rank Math, AI Engine, other plugins — as tools.
+ * Rank Math, AI Engine, other plugins — as tools.
  *
  * Everything here is registered as a WordPress ability (WordPress 6.9+), which
  * is what the site's MCP server turns into tools. Two rules hold for all of it:
@@ -32,10 +32,6 @@ class SGAP_MCP_Tools {
         'date_format', 'time_format', 'start_of_week', 'posts_per_page', 'default_category',
         'show_on_front', 'page_on_front', 'page_for_posts',
         'default_ping_status', 'default_comment_status',
-        'woocommerce_currency', 'woocommerce_price_num_decimals', 'woocommerce_weight_unit',
-        'woocommerce_dimension_unit', 'woocommerce_default_country', 'woocommerce_calc_taxes',
-        'woocommerce_enable_reviews', 'woocommerce_shop_page_id', 'woocommerce_cart_page_id',
-        'woocommerce_checkout_page_id', 'woocommerce_myaccount_page_id', 'woocommerce_terms_page_id',
     ];
 
     /** Post meta readable/writable through the post tools. Nothing else is touched. */
@@ -43,7 +39,6 @@ class SGAP_MCP_Tools {
         'rank_math_title', 'rank_math_description', 'rank_math_focus_keyword',
         'rank_math_robots', 'rank_math_canonical_url', 'rank_math_facebook_title',
         'rank_math_facebook_description', 'rank_math_twitter_title', 'rank_math_twitter_description',
-        '_sku', '_price', '_regular_price', '_sale_price', '_stock', '_stock_status',
         '_thumbnail_id', '_yoast_wpseo_title', '_yoast_wpseo_metadesc'
     ];
 
@@ -56,7 +51,7 @@ class SGAP_MCP_Tools {
         if (function_exists('wp_register_ability_category')) {
             wp_register_ability_category(self::CATEGORY, [
                 'label' => 'Steamgears tools',
-                'description' => 'General WordPress and WooCommerce tools for MCP clients: options, posts, media, plugins, cron, caches, IndexNow, sitemaps, and a bridge that runs any registered ability.'
+                'description' => 'General WordPress tools for MCP clients: options, posts, media, plugins, cron, caches, IndexNow, sitemaps, and a bridge that runs any registered ability.'
             ]);
         }
     }
@@ -74,7 +69,7 @@ class SGAP_MCP_Tools {
      * name => [label, description, properties, required, execute, readonly, idempotent, destructive]
      */
     private static function definitions(): array {
-        $post_type = ['type' => 'string', 'description' => 'Post type, e.g. post, page, product, attachment.'];
+        $post_type = ['type' => 'string', 'description' => 'Post type, e.g. post, page, attachment.'];
         $post_status = ['type' => 'string', 'enum' => ['publish', 'draft', 'pending', 'private', 'future', 'any', 'trash']];
         return [
             /* ---- site ---- */
@@ -92,7 +87,7 @@ class SGAP_MCP_Tools {
             ],
             'update-option' => [
                 'Write an option',
-                'Changes one option from a fixed allowlist (site title, tagline, permalinks, timezone, reading and WooCommerce page settings). Dry run by default: nothing is written until dry_run is false and confirm is true. Returns an undo token valid for 72 hours.',
+                'Changes one option from a fixed allowlist (site title, tagline, permalinks, timezone, reading settings). Dry run by default: nothing is written until dry_run is false and confirm is true. Returns an undo token valid for 72 hours.',
                 [
                     'name' => ['type' => 'string', 'minLength' => 1],
                     'value' => ['description' => 'New value (string, number, boolean or null).'],
@@ -152,7 +147,7 @@ class SGAP_MCP_Tools {
             /* ---- content ---- */
             'list-posts' => [
                 'List posts',
-                'Lists content of any post type with id, title, status, date, URL and (for products) price and stock.',
+                'Lists content of any post type with id, title, status, date and URL.',
                 [
                     'post_type' => $post_type + ['default' => 'post'],
                     'status' => $post_status + ['default' => 'any'],
@@ -164,13 +159,13 @@ class SGAP_MCP_Tools {
             ],
             'get-post' => [
                 'Read a post',
-                'Full content of one post plus its SEO meta and the product fields that exist (SKU, price, stock).',
+                'Full content of one post plus its SEO meta.',
                 ['id' => ['type' => 'integer', 'minimum' => 1]],
                 ['id'], [__CLASS__, 'get_post_tool'], true, true
             ],
             'create-post' => [
                 'Create a post',
-                'Creates a post, page or product with title, content and status, plus SEO meta. Draft by default so nothing goes live by accident.',
+                'Creates a post or page with title, content and status, plus SEO meta. Draft by default so nothing goes live by accident.',
                 [
                     'title' => ['type' => 'string', 'minLength' => 1],
                     'content' => ['type' => 'string'],
@@ -237,40 +232,6 @@ class SGAP_MCP_Tools {
                 [], [__CLASS__, 'upload_media'], false, false
             ],
 
-            /* ---- shop ---- */
-            'list-products' => [
-                'List products',
-                'WooCommerce products with id, name, status, price, stock status and stock quantity.',
-                [
-                    'status' => ['type' => 'string', 'enum' => ['publish', 'draft', 'pending', 'private', 'any'], 'default' => 'publish'],
-                    'search' => ['type' => 'string'],
-                    'limit' => ['type' => 'integer', 'minimum' => 1, 'maximum' => 100, 'default' => 20],
-                    'page' => ['type' => 'integer', 'minimum' => 1, 'default' => 1]
-                ],
-                [], [__CLASS__, 'list_products'], true, true
-            ],
-            'get-product' => [
-                'Read a product',
-                'One WooCommerce product: prices, stock, SKU, categories, tags and the first gallery images.',
-                ['id' => ['type' => 'integer', 'minimum' => 1]],
-                ['id'], [__CLASS__, 'get_product'], true, true
-            ],
-            'update-product' => [
-                'Update a product',
-                'Changes price, sale price, stock status, stock quantity, name, description or status of one product. Only the fields you send are touched.',
-                [
-                    'id' => ['type' => 'integer', 'minimum' => 1],
-                    'name' => ['type' => 'string'],
-                    'description' => ['type' => 'string'],
-                    'regular_price' => ['type' => 'string'],
-                    'sale_price' => ['type' => 'string'],
-                    'stock_status' => ['type' => 'string', 'enum' => ['instock', 'outofstock', 'onbackorder']],
-                    'stock_quantity' => ['type' => 'integer'],
-                    'status' => ['type' => 'string', 'enum' => ['publish', 'draft', 'pending', 'private']]
-                ],
-                ['id'], [__CLASS__, 'update_product'], false, true
-            ],
-
             /* ---- indexing ---- */
             'indexnow-submit' => [
                 'Submit URLs to IndexNow',
@@ -293,7 +254,7 @@ class SGAP_MCP_Tools {
             /* ---- everything else ---- */
             'list-abilities' => [
                 'List every ability on the site',
-                'Lists every ability registered through the WordPress Abilities API — this plugin, WordPress core, WooCommerce, Rank Math, AI Engine and any other plugin — with name, label, description and input schema.',
+                'Lists every ability registered through the WordPress Abilities API — this plugin, WordPress core, Rank Math, AI Engine and any other plugin — with name, label, description and input schema.',
                 ['category' => ['type' => 'string', 'description' => 'Only abilities in this category.']],
                 [], [__CLASS__, 'list_abilities'], true, true
             ],
@@ -335,17 +296,9 @@ class SGAP_MCP_Tools {
         ];
     }
 
-    /**
-     * The full catalogue: the rows above plus the shop tools, which keep their own
-     * class because they talk to WooCommerce. One registry, one
-     * capability callback, one set of ability metadata.
-     */
+    /** The full catalogue. One registry, one capability callback, one set of ability metadata. */
     private static function all_definitions(): array {
-        $definitions = self::definitions();
-        if (class_exists('SGAP_MCP_Woo')) {
-            $definitions += SGAP_MCP_Woo::definitions();
-        }
-        return $definitions;
+        return self::definitions();
     }
 
     public static function register(): void {
@@ -537,19 +490,16 @@ class SGAP_MCP_Tools {
             'front_page' => ['show_on_front' => get_option('show_on_front'), 'page_on_front' => (int) get_option('page_on_front')],
             'sitemaps' => [
                 'index' => home_url('/sitemap_index.xml'),
-                'products' => home_url('/product-sitemap.xml'),
                 'pages' => home_url('/page-sitemap.xml'),
                 'posts' => home_url('/post-sitemap.xml'),
                 'robots' => home_url('/robots.txt')
             ],
             'versions' => [
-                'woocommerce' => defined('WC_VERSION') ? WC_VERSION : null,
                 'rank_math' => defined('RANK_MATH_VERSION') ? RANK_MATH_VERSION : null,
                 'abilities_api' => function_exists('wp_register_ability') ? 'yes' : 'no'
             ],
             'counts' => [
                 'abilities' => count(self::all_abilities()),
-                'products' => post_type_exists('product') ? (int) wp_count_posts('product')->publish : null,
                 'posts' => (int) wp_count_posts('post')->publish,
                 'pages' => (int) wp_count_posts('page')->publish
             ]
@@ -785,13 +735,6 @@ class SGAP_MCP_Tools {
                 'url' => get_permalink($post),
                 'slug' => $post->post_name
             ];
-            if ($post->post_type === 'product' && function_exists('wc_get_product')) {
-                $product = wc_get_product($post->ID);
-                if ($product) {
-                    $row['price'] = $product->get_price();
-                    $row['stock_status'] = $product->get_stock_status();
-                }
-            }
             $out[] = $row;
         }
         return ['count' => count($out), 'posts' => $out];
@@ -1003,120 +946,6 @@ class SGAP_MCP_Tools {
             'attached_to' => $attach_to ?: null,
             'featured_image_set' => !empty($input['set_featured']) && $attach_to
         ];
-    }
-
-    /* ------------------------------------------------------------------ *
-     * Shop
-     * ------------------------------------------------------------------ */
-
-    public static function list_products($input = null) {
-        if (!function_exists('wc_get_products')) {
-            return new WP_Error('sgap_mcp_no_woocommerce', 'WooCommerce is not active.');
-        }
-        $input = (array) $input;
-        $args = [
-            'limit' => min(100, max(1, (int) (($input['limit'] ?? 20) ?: 20))),
-            'page' => max(1, (int) ($input['page'] ?? 1)),
-            'status' => (string) (($input['status'] ?? 'publish') ?: 'publish'),
-            'orderby' => 'date',
-            'order' => 'DESC',
-            'paginate' => true
-        ];
-        if (!empty($input['search'])) {
-            $args['s'] = (string) $input['search'];
-        }
-        $result = wc_get_products($args);
-        $products = is_object($result) ? $result->products : (array) $result;
-        $out = [];
-        foreach ($products as $product) {
-            $out[] = [
-                'id' => $product->get_id(),
-                'name' => $product->get_name(),
-                'status' => $product->get_status(),
-                'price' => $product->get_price(),
-                'regular_price' => $product->get_regular_price(),
-                'stock_status' => $product->get_stock_status(),
-                'stock_quantity' => $product->get_stock_quantity(),
-                'sku' => $product->get_sku(),
-                'url' => get_permalink($product->get_id())
-            ];
-        }
-        return [
-            'count' => count($out),
-            'total' => is_object($result) ? (int) $result->total : count($out),
-            'products' => $out
-        ];
-    }
-
-    public static function get_product($input = null) {
-        $id = (int) (($input['id'] ?? 0) ?: 0);
-        if (!function_exists('wc_get_product')) {
-            return new WP_Error('sgap_mcp_no_woocommerce', 'WooCommerce is not active.');
-        }
-        $product = $id ? wc_get_product($id) : null;
-        if (!$product) {
-            return new WP_Error('sgap_mcp_not_found', 'No product with that id.');
-        }
-        return [
-            'id' => $product->get_id(),
-            'name' => $product->get_name(),
-            'type' => $product->get_type(),
-            'status' => $product->get_status(),
-            'url' => get_permalink($id),
-            'description' => $product->get_description(),
-            'short_description' => $product->get_short_description(),
-            'regular_price' => $product->get_regular_price(),
-            'sale_price' => $product->get_sale_price(),
-            'price' => $product->get_price(),
-            'sku' => $product->get_sku(),
-            'stock_status' => $product->get_stock_status(),
-            'stock_quantity' => $product->get_stock_quantity(),
-            'categories' => wp_get_post_terms($id, 'product_cat', ['fields' => 'names']),
-            'tags' => wp_get_post_terms($id, 'product_tag', ['fields' => 'names']),
-            'image' => wp_get_attachment_url($product->get_image_id()) ?: null,
-            'gallery' => array_values(array_filter(array_map('wp_get_attachment_url', $product->get_gallery_image_ids()))),
-            'seo' => [
-                'title' => get_post_meta($id, 'rank_math_title', true),
-                'description' => get_post_meta($id, 'rank_math_description', true),
-                'focus_keyword' => get_post_meta($id, 'rank_math_focus_keyword', true)
-            ]
-        ];
-    }
-
-    public static function update_product($input = null) {
-        $input = (array) $input;
-        $id = (int) (($input['id'] ?? 0) ?: 0);
-        if (!function_exists('wc_get_product')) {
-            return new WP_Error('sgap_mcp_no_woocommerce', 'WooCommerce is not active.');
-        }
-        $product = $id ? wc_get_product($id) : null;
-        if (!$product) {
-            return new WP_Error('sgap_mcp_not_found', 'No product with that id.');
-        }
-        if (isset($input['name'])) {
-            $product->set_name((string) $input['name']);
-        }
-        if (isset($input['description'])) {
-            $product->set_description((string) $input['description']);
-        }
-        if (isset($input['regular_price'])) {
-            $product->set_regular_price((string) $input['regular_price']);
-        }
-        if (isset($input['sale_price'])) {
-            $product->set_sale_price((string) $input['sale_price']);
-        }
-        if (isset($input['stock_status']) && in_array($input['stock_status'], ['instock', 'outofstock', 'onbackorder'], true)) {
-            $product->set_stock_status($input['stock_status']);
-        }
-        if (isset($input['stock_quantity'])) {
-            $product->set_manage_stock(true);
-            $product->set_stock_quantity((int) $input['stock_quantity']);
-        }
-        if (isset($input['status']) && in_array($input['status'], ['publish', 'draft', 'pending', 'private'], true)) {
-            $product->set_status($input['status']);
-        }
-        $product->save();
-        return self::get_product(['id' => $id]);
     }
 
     /* ------------------------------------------------------------------ *

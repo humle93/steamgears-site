@@ -81,7 +81,6 @@ class SGAP_Install {
         'sgap_evergreen_max_shares' => 3,
         'sgap_evergreen_batch' => 1,
         'sgap_mcp_client_id' => '',
-        'sgap_woo_min_margin' => 45,
         'sgap_forum_enabled' => 'yes',
         'sgap_forum_slug' => 'forum',
         'sgap_forum_topics_per_page' => 20,
@@ -133,8 +132,8 @@ class SGAP_Install {
     public static function maybe_upgrade(): void {
         if (get_option('sgap_version') !== SGAP_VERSION) {
             self::install();
-            // 7.88.0: Printful is out (Gelato is the print route), so its token, store id and the
-            // price cache of the removed cost import are not kept on the site any longer.
+            // 7.88.0: Printful is out, so its token, store id and the price cache of the
+            // removed cost import are not kept on the site any longer.
             foreach (self::RETIRED_OPTIONS as $option) {
                 delete_option($option);
             }
@@ -173,7 +172,7 @@ class SGAP_Install {
         post_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
         channel VARCHAR(40) NOT NULL,
         angle VARCHAR(20) NOT NULL DEFAULT 'angle_a',
-        content_type VARCHAR(40) NOT NULL DEFAULT 'product',
+        content_type VARCHAR(40) NOT NULL DEFAULT 'post',
         format VARCHAR(40) NOT NULL DEFAULT 'pin',
         remind TINYINT(1) NOT NULL DEFAULT 0,
         locale VARCHAR(10) NOT NULL DEFAULT '',
@@ -250,7 +249,7 @@ class SGAP_Install {
         post_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
         channel VARCHAR(40) NOT NULL,
         angle VARCHAR(20) NOT NULL DEFAULT 'angle_a',
-        content_type VARCHAR(40) NOT NULL DEFAULT 'product',
+        content_type VARCHAR(40) NOT NULL DEFAULT 'post',
         format VARCHAR(40) NOT NULL DEFAULT 'pin',
         title TEXT NOT NULL,
         body LONGTEXT NULL,
@@ -394,13 +393,13 @@ class SGAP_Settings {
         'daily_cap','batch_size','labor_rate','monthly_budget','target_roi',
         'winner_min_clicks','loser_min_clicks','repost_cooldown_days','repost_max','posts_per_day','articles_per_week','alert_dry_days','audit_keep_days','dupe_days','mastodon_limit',
         'evergreen_after_days','evergreen_max_shares','evergreen_batch',
-        'woo_min_margin','forum_topics_per_page','reddit_daily_cap','reddit_min_words','reddit_min_interval','cirla_daily_calls'
+        'forum_topics_per_page','reddit_daily_cap','reddit_min_words','reddit_min_interval','cirla_daily_calls'
     ];
     /** Never echoed back to the browser; can be overridden by SGAP_<KEY> constants in wp-config.php. */
     const SECRET_KEYS = [
         'publer_api_key','mwapi_api_key','serpapi_key',
         'telegram_bot_token',
-        'merchant_feed_secret','bluesky_app_password','mastodon_token',
+        'bluesky_app_password','mastodon_token',
         'mcp_refresh_token',
         'pinterest_access_token','pinterest_refresh_token','pinterest_client_secret',
         'instagram_access_token',
@@ -429,7 +428,6 @@ class SGAP_Settings {
         'facebook_direct' => ['no' => 'No — keep publishing through Publer, read the page only', 'yes' => 'Yes — publish to the page directly with the Graph API'],
         'instagram_direct' => ['no' => 'No — keep publishing through Publer, read the account only', 'yes' => 'Yes — publish to Instagram directly (content publishing)'],
         'pinterest_direct' => ['no' => 'No — keep publishing through Publer, read pins only', 'yes' => 'Yes — create pins directly with the Pinterest API'],
-        'pinterest_token_source' => ['auto' => 'Automatic — use the WooCommerce connection when available', 'own' => 'Steamgears token — use the token saved under Keys'],
         'alert_mode' => ['immediate' => 'Immediate — one mail per failed post, plus one when the queue runs dry', 'daily' => 'Daily digest — one mail a day from the self-check', 'off' => 'Off — the dashboard still shows the problems'],
         'ai_profile' => ['assistant' => 'Autopilot assistant — drafts, queue and results', 'site_admin' => 'Site administration — full access, everything on the site', 'wp_seo_expert' => 'WordPress SEO expert — content and SEO, no ops']
     ];
@@ -442,7 +440,6 @@ class SGAP_Settings {
         'Economics' => ['labor_rate','monthly_budget','target_roi','winner_min_clicks','loser_min_clicks','repost_cooldown_days','repost_max'],
         'Evergreen' => ['evergreen_enabled','evergreen_after_days','evergreen_max_shares','evergreen_batch'],
         'Alerts and log' => ['alert_mode','alert_email','alert_dry_days','channel_caps','audit_keep_days'],
-        'Shop & feeds' => ['merchant_feed_secret','woo_min_margin'],
         'Cirla' => ['cirla_enabled','cirla_actions','cirla_daily_calls','cirla_log_level'],
         'MCP access' => ['mcp_client_id','mcp_refresh_token'],
         'Forum & Reddit' => ['forum_enabled','forum_slug','forum_topics_per_page','forum_intro',
@@ -469,7 +466,7 @@ class SGAP_Settings {
         'evergreen_max_shares' => 'Default budget per page: how many recycled posts it may produce. A page can override it in the editor, and 0 there means this number.',
         'evergreen_batch' => 'How many evergreen pages may be recycled per day, each on its own channel in rotation. 1 keeps the queue balanced; the button on the Evergreen page can recycle more at once.',
         'command_center_url' => 'Address of your Steamgears Command Center dashboard, e.g. https://cc.example.com. Adds a Log ind button to the dashboard. Empty = no button.',
-        'ai_profile' => 'Who the AI Chat is and what it may touch. Autopilot assistant: drafts, queue and results, with the site-changing tools withheld. Site administration: every tool the site has, and AI Engine full REST access is switched on when the profile is chosen. WordPress SEO expert: content, SEO fields, products and media, with no plugin or settings work. Switching away from site administration does not turn full REST access off — that is the switch below it.',
+        'ai_profile' => 'Who the AI Chat is and what it may touch. Autopilot assistant: drafts, queue and results, with the site-changing tools withheld. Site administration: every tool the site has, and AI Engine full REST access is switched on when the profile is chosen. WordPress SEO expert: content, SEO fields and media, with no plugin or settings work. Switching away from site administration does not turn full REST access off — that is the switch below it.',
         'dupe_days' => 'How far back an identical post blocks a new one: same channel, destination and title. 30 days by default, 0 = the whole history. A post that is still queued always blocks, however old it is.',
         'locale_source' => 'The language the source posts are written in. Every other language in the list gets its own translated caption. Since 7.96 this follows the AI language (Article language, or the site language) when that is a known language; this field only counts otherwise.',
         'locales' => 'Comma-separated languages, e.g. da,sv,de. A queued post also queues one translated caption per language, linking to that language\'s version of the page (WPML or Polylang). Languages without a translated page are reported, not posted. Needs an AI API key.',
@@ -479,7 +476,7 @@ class SGAP_Settings {
         'publer_api_key' => 'API mode only. Publer → Settings → Access & Login → API Keys (Business plan). Scopes: posts, media, accounts.',
         'publer_workspace_id' => 'Shown by "Test Publer" on the dashboard once the API key is saved.',
         'publer_pinterest_board' => 'API mode: Pinterest board ID the pins go to. RSS mode: set a default board in Publer instead.',
-        'posts_per_day' => 'How many site posts/products the AI writes social posts for each day.',
+        'posts_per_day' => 'How many site posts the AI writes social posts for each day.',
         'content_language' => 'Language of AI posts, articles and guides. Empty = the WordPress site language (da_DK = Danish).',
         'site_about' => 'One line on what this site is, used in every AI prompt, e.g. "a Danish guide to coffee at home: brewing methods, equipment and troubleshooting". Empty: the site tagline (on steamgears.eu the old steampunk text).',
         'site_voice' => 'The tone of voice for AI text, e.g. "friendly, knowledgeable and practical". Empty: a neutral default (on steamgears.eu the old Victorian voice).',
@@ -501,7 +498,6 @@ class SGAP_Settings {
         'instagram_direct' => 'Off by default, like Facebook: connecting the account to read its numbers must not move publishing out of Publer by itself. On: queue posts on the instagram channel are published directly. The token needs instagram_business_content_publish, and the image must be a public JPEG.',
         'pinterest_direct' => 'Off by default. On (with a board id): queue posts on the pinterest channel become pins created directly. The token needs pins:write, boards:read and boards:write.',
         'pinterest_board_id' => 'The numeric id of the Pinterest board pins are created on (GET /v5/boards lists them). Not the same as Publer\'s board setting.',
-        'pinterest_token_source' => 'Automatic keeps the existing WooCommerce connection first. Choose Steamgears token after saving a Pinterest token with publishing permissions under Keys. A token set in wp-config.php always takes precedence.',
         'facebook_direct' => 'Off by default on purpose: the page can be connected just to be read, and a key must not move publishing out of Publer on its own. On: queue posts on the facebook channel go straight to the page.',
         'pinterest_client_id' => 'The App ID of your Pinterest developer app (developers.pinterest.com → My apps). Not a secret — it is sent with the secret to renew the access token. Analytics need the boards:read and pins:read scopes, and only work for pins the token account owns.',
         'mastodon_limit' => 'Characters the instance accepts in one post. 500 is what every server allows; raise it only when the instance documents a higher limit. The tracking link is always kept whole.',
@@ -515,7 +511,7 @@ class SGAP_Settings {
         'quality_gate' => 'Checked before a post joins the queue: banned words, dead links, a photo without alt text, and a caption that already went out on the same channel. Block: the post is refused with the reason, and you can queue it anyway from the tool that refused it. Warn: it joins the queue and the problems are reported.',
         'banned_words' => 'Words that keep a post out of the queue, one per line or comma-separated. Whole words only, so “sale” does not catch “wholesale”; hashtags count.',
         'repost_cooldown_days' => 'A page is not promoted again within this many days.',
-        'auto_seo' => 'New posts and products without a Rank Math description get a focus keyword, meta title and description from the AI when published.',
+        'auto_seo' => 'New posts without a Rank Math description get a focus keyword, meta title and description from the AI when published.',
         'articles_per_week' => 'The AI picks topics the site does not cover yet and writes this many SEO articles a week. 0 = off.',
         'auto_publish_articles' => 'Off: weekly articles wait as drafts for you. On: they are published straight away.',
         'weekly_report' => 'A short e-mail every week: posts, clicks, orders per channel and anything that needs you.',
@@ -528,7 +524,6 @@ class SGAP_Settings {
         'utm_campaign' => 'The campaign name every link from this site carries as utm_campaign: set it once per campaign (e.g. clockwork_punk_2026_11) and GA4 can tell campaigns apart. A single post can override it with its own campaign. Letters, digits, -            and _ only; empty = steamgears_premium_evergreen. Posts queued before the change keep the value they were queued with.',
         'mcp_client_id' => 'The public client ID from the one-time MCP approval (tools/mcp_oauth.py --start prints it). It is not a secret.',
         'mcp_refresh_token' => 'The refresh token from that approval (tools/mcp_oauth.py --finish saves it in ~/.config/steamgears-mcp/tokens.json). The plugin renews the access token every 30 minutes and writes the rotated refresh token back here, so it must live in the database — a wp-config.php constant cannot be updated by the server. Never shown again after saving; an empty field keeps the stored value.',
-        'woo_min_margin' => 'The margin a price must keep above the cost price, in percent. The shop tools never propose or apply a price below cost × (1 + this), rounded up to .95. 45 % on a cost of 100 refuses anything under 145.95.',
         'forum_enabled' => 'Open or close the forum. Closing it hides the shortcode and stops new threads; existing threads stay readable, because a dead link is worse than a closed door.',
         'forum_slug' => 'The address of the forum, e.g. forum gives /forum/. Change it and visit Settings → Permalinks once, or the archive answers 404 until WordPress rebuilds its rules.',
         'forum_topics_per_page' => 'How many threads the forum index shows before it pages.',
@@ -677,7 +672,7 @@ class SGAP_UTM {
         $args = wp_parse_args($args, [
             'channel' => '',
             'angle' => 'angle_a',
-            'content_type' => 'product',
+            'content_type' => 'post',
             'format' => 'pin',
             'campaign' => '',
             'destination_url' => home_url('/')
@@ -768,11 +763,6 @@ class SGAP_Tracking {
         add_action('init', [__CLASS__, 'add_rewrite_rule']);
         add_filter('query_vars', fn(array $vars) => array_merge($vars, [self::QUERY_VAR]));
         add_action('template_redirect', [__CLASS__, 'redirect'], 1);
-
-        // Order attribution; these hooks only ever fire when WooCommerce is active.
-        add_action('woocommerce_checkout_create_order', [__CLASS__, 'tag_order']);
-        add_action('woocommerce_store_api_checkout_update_order_meta', [__CLASS__, 'tag_order']);
-        add_action('woocommerce_order_status_changed', [__CLASS__, 'attribute_order'], 10, 4);
     }
 
     public static function add_rewrite_rule(): void {
@@ -801,23 +791,6 @@ class SGAP_Tracking {
         return $host !== '' && in_array($host, $allowed, true) ? $url : home_url('/');
     }
 
-    /**
-     * A /go/<id>/ that is not a queue item is a product short link (guides, print, campaigns).
-     * It resolves to the product permalink; anything unresolvable still lands on the front page.
-     */
-    public static function product_target(int $id): string {
-        if ($id > 0 && function_exists('wc_get_product')) {
-            $product = wc_get_product($id);
-            if ($product && method_exists($product, 'get_permalink')) {
-                $url = (string) $product->get_permalink();
-                if ($url !== '') {
-                    return $url;
-                }
-            }
-        }
-        return home_url('/');
-    }
-
     public static function redirect(): void {
         $id = absint(get_query_var(self::QUERY_VAR));
         if (!$id) {
@@ -830,8 +803,8 @@ class SGAP_Tracking {
         ));
         nocache_headers();
         if (!$row) {
-            // No queue row with this id: treat it as a product short link instead of the front page.
-            wp_redirect(self::product_target($id), 302, 'Steamgears');
+            // No queue row with this id: nothing to redirect to, so the front page.
+            wp_redirect(home_url('/'), 302, 'Steamgears');
             exit;
         }
 
@@ -861,52 +834,6 @@ class SGAP_Tracking {
         exit;
     }
 
-    private static function cookie_click_id(): string {
-        $value = isset($_COOKIE[self::COOKIE]) ? (string) $_COOKIE[self::COOKIE] : '';
-        return preg_match('/^[A-Za-z0-9]{20}$/', $value) ? $value : '';
-    }
-
-    /** @param WC_Order $order */
-    public static function tag_order($order): void {
-        $click_id = self::cookie_click_id();
-        if ($click_id && is_object($order)) {
-            $order->update_meta_data('_sgap_click_id', $click_id);
-        }
-    }
-
-    /** Credit the click once, when the order is actually paid. */
-    public static function attribute_order($order_id, $from, $to, $order = null): void {
-        if (!in_array($to, ['processing', 'completed'], true)) {
-            return;
-        }
-        $order = $order ?: (function_exists('wc_get_order') ? wc_get_order($order_id) : null);
-        if (!$order || $order->get_meta('_sgap_attributed')) {
-            return;
-        }
-        $click_id = (string) $order->get_meta('_sgap_click_id');
-        if ($click_id === '') {
-            return;
-        }
-        global $wpdb;
-        $click = $wpdb->get_row($wpdb->prepare(
-            "SELECT c.id, c.queue_id, c.angle, q.channel FROM {$wpdb->prefix}sgap_cro c
-             LEFT JOIN {$wpdb->prefix}sgap_queue q ON q.id = c.queue_id
-             WHERE c.click_id = %s ORDER BY c.id DESC LIMIT 1",
-            $click_id
-        ));
-        if (!$click) {
-            return;
-        }
-        $revenue = (float) $order->get_total();
-        $wpdb->update($wpdb->prefix . 'sgap_cro', [
-            'order_id' => (int) $order->get_id(),
-            'revenue' => $revenue,
-            'converted_at' => current_time('mysql')
-        ], ['id' => (int) $click->id]);
-        SGAP_ROI::record_event((int) $click->queue_id, (string) $click->channel, (string) $click->angle, 'order', $revenue);
-        $order->update_meta_data('_sgap_attributed', 1);
-        $order->save();
-    }
 }
 
 /* ---------------- QUEUE ---------------- */
@@ -945,7 +872,7 @@ class SGAP_Queue {
             return new WP_Error('sgap_invalid', 'channel, title and destination_url are required.', ['status' => 400]);
         }
         $angle = self::key($item['angle'] ?? '', 'angle_a', 20);
-        $content_type = self::key($item['content_type'] ?? '', 'product', 40);
+        $content_type = self::key($item['content_type'] ?? '', 'post', 40);
         $format = self::key($item['format'] ?? '', 'pin', 40);
         // Per-post campaign: a twelve-post campaign can be told apart from the
         // evergreen stream in GA4 without changing the setting for everything else.
@@ -1390,9 +1317,6 @@ class SGAP_REST {
         register_rest_route(self::NS, '/etsy/orders', [
             'methods' => 'POST', 'callback' => [__CLASS__, 'import_etsy_order'], 'permission_callback' => $auth
         ]);
-        register_rest_route(self::NS, '/feed', [
-            'methods' => 'GET', 'callback' => [__CLASS__, 'merchant_feed'], 'permission_callback' => '__return_true'
-        ]);
         register_rest_route(self::NS, '/stats', [
             'methods' => 'GET', 'callback' => [__CLASS__, 'stats'], 'permission_callback' => $auth
         ]);
@@ -1515,7 +1439,7 @@ class SGAP_REST {
             'post_id' => absint($r->get_param('post_id')),
             'channel' => $channel,
             'angle' => self::key($r, 'angle', 'angle_a', 20),
-            'content_type' => self::key($r, 'content_type', 'product', 40),
+            'content_type' => self::key($r, 'content_type', 'post', 40),
             'format' => self::key($r, 'format', 'pin', 40),
             'title' => $title,
             'status' => 'pending',
@@ -1742,7 +1666,7 @@ class SGAP_REST {
         global $wpdb;
         $channel = self::key($r, 'channel', '', 40);
         $angle = self::key($r, 'angle', 'angle_a', 20);
-        $content_type = self::key($r, 'content_type', 'product', 40);
+        $content_type = self::key($r, 'content_type', 'post', 40);
         $format = self::key($r, 'format', 'pin', 40);
         $level = in_array($r->get_param('level'), ['reduced', 'blocked', 'active'], true) ? $r->get_param('level') : 'reduced';
         $reason = self::text($r->get_param('reason'));
@@ -1818,43 +1742,6 @@ class SGAP_REST {
         return ['etsy_order_id' => $order_id, 'profit' => $profit];
     }
 
-    public static function merchant_feed(WP_REST_Request $r) {
-        $secret = (string) SGAP_Settings::get('merchant_feed_secret', '');
-        $provided = (string) $r->get_param('key');
-        if ($secret === '' || !hash_equals($secret, $provided)) {
-            return new WP_Error('sgap_forbidden', 'Invalid feed secret.', ['status' => 403]);
-        }
-        if (!function_exists('wc_get_products')) {
-            return new WP_Error('sgap_no_wc', 'WooCommerce is not active.', ['status' => 501]);
-        }
-        $products = wc_get_products(['status' => 'publish', 'limit' => 500]);
-        $currency = function_exists('get_woocommerce_currency') ? get_woocommerce_currency() : 'EUR';
-        $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
-        $xml .= '<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel>' . "\n";
-        $xml .= '<title>' . esc_xml(get_bloginfo('name')) . '</title>' . "\n";
-        $xml .= '<link>' . esc_url(home_url('/')) . '</link>' . "\n";
-        foreach ((array) $products as $p) {
-            $img = wp_get_attachment_url($p->get_image_id());
-            $price = $p->get_price();
-            if (!$price || !$img) continue;
-            $xml .= "<item>\n";
-            $xml .= '  <g:id>' . esc_xml((string) ($p->get_sku() ?: $p->get_id())) . "</g:id>\n";
-            $xml .= '  <g:title>' . esc_xml($p->get_name()) . "</g:title>\n";
-            $xml .= '  <g:description>' . esc_xml(wp_strip_all_tags($p->get_short_description() ?: $p->get_description())) . "</g:description>\n";
-            $xml .= '  <g:link>' . esc_url($p->get_permalink()) . "</g:link>\n";
-            $xml .= '  <g:image_link>' . esc_url($img) . "</g:image_link>\n";
-            $xml .= '  <g:availability>' . ($p->is_in_stock() ? 'in_stock' : 'out_of_stock') . "</g:availability>\n";
-            $xml .= '  <g:price>' . esc_xml(number_format((float) $price, 2, '.', '') . ' ' . $currency) . "</g:price>\n";
-            $xml .= '  <g:condition>new</g:condition>' . "\n";
-            $xml .= "</item>\n";
-        }
-        $xml .= '</channel></rss>';
-        // Returned instead of echoed: the old version printed the body and called exit, so
-        // the feed could not be tested at all, and a header() after that output was already
-        // too late to matter. WordPress sends the string and the content type from here.
-        return new WP_HTTP_Response($xml, 200, ['Content-Type' => 'application/xml; charset=utf-8']);
-    }
-
 }
 
 /* ---------------- MAINTENANCE ---------------- */
@@ -1904,8 +1791,7 @@ class SGAP_Admin {
         ['Etsy', 'sgap-etsy', 'etsy'],
         ['Reports', 'sgap-reports', 'reports'],
         ['Evergreen', 'sgap-evergreen', 'evergreen'],
-        ['Full Auto', 'sgap-fullauto', 'fullauto'],
-        ['Shop & feeds', 'sgap-merchant', 'merchant']
+        ['Full Auto', 'sgap-fullauto', 'fullauto']
     ];
 
     public static function init(): void {
@@ -2792,19 +2678,6 @@ class SGAP_Admin {
             $message = "Suppression #{$id} removed.";
         }
         self::done($message, 'sgap-fullauto');
-    }
-
-    public static function merchant(): void {
-        self::open('Google Merchant & Pinterest Catalog Feed');
-        $secret = (string) SGAP_Settings::get('merchant_feed_secret', '');
-        if ($secret === '') {
-            echo '<div class="notice notice-warning"><p>Please set a <strong>Merchant feed secret</strong> under <a href="' . esc_url(admin_url('admin.php?page=sgap-settings')) . '">Settings &rarr; Shop &amp; feeds</a> to enable your XML product feed.</p></div>';
-        } else {
-            $feed_url = add_query_arg('key', rawurlencode($secret), rest_url(SGAP_REST::NS . '/feed'));
-            echo '<p>Use this XML feed URL in <strong>Pinterest Catalogs</strong> and <strong>Google Merchant Center</strong>:</p>';
-            echo '<p><input type="text" readonly class="large-text code" value="' . esc_attr($feed_url) . '" onclick="this.select();"></p>';
-        }
-        self::close();
     }
 
     private static function render_rows(array $rows, array $cols): void {

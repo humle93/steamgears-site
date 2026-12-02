@@ -138,7 +138,7 @@ meget, for en vare der ikke må sælges endnu. Det er den anden grund til, at B 
 
 - **Prisen under 749 kr.** Ved 699 kr falder loftet til 171 kr ved CPA 281 og 258 kr ved CPA 200. B's
   240 kr holder stadig ved CPA 200 med 18 kr til overs, men casen bliver skrøbelig, og prisankeret i
-  [niche 2](niche-2-lejebolig-opbevaring-2026-11-09.md) er 749 kr mod IKEA's 585. At gå under 699 kr for
+  niche 2 er 749 kr mod IKEA's 585. At gå under 699 kr for
   at matche IKEA er at sælge med underskud.
 - **Kartonnen.** 115 cm er ikke en præference. 132 cm koster 15 kr pr. ordre, og det er 6 % af
   dækningsbidraget.

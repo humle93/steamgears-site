@@ -19,7 +19,7 @@ Tre grunde fra målinger, ikke fra mavefornemmelse:
    guide (gastrogrej.dk). Det er netop den slags huller, en god guide kan tage.
 3. **Købene er store, og køberne er entusiaster.** En espressomaskine eller kværn koster tusindvis af kroner,
    og kaffefolk køber tilbehør igen og igen. Kaffe var også runner-up i butiksresearchen 1/11
-   ([`niche-research-2026-11-01.md`](niche-research-2026-11-01.md)). Her bruges den bare uden lager.
+   (`niche-research-2026-11-01.md`). Her bruges den bare uden lager.
 
 ## 2. Målingen (OpenSEO / DataForSEO, Danmark, dansk, 12/11 2026)
 

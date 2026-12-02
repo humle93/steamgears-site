@@ -1,6 +1,6 @@
 # AI Engine-opdatering på steamgears.eu — tjekliste før og efter
 
-3/11 2026. Søstertjekliste til [WooCommerce-tjeklisten](woo-opdaterings-tjekliste-2026-11-03.md), men med et
+3/11 2026. Søstertjekliste til WooCommerce-tjeklisten, men med et
 andet fokus: **Woo-opdateringen kan fjerne værktøjer, AI Engine-opdateringen kan flytte dem alle på én gang.**
 AI Engine er ikke bare endnu et plugin her — den **er** MCP-serveren på `/wp-json/mcp/v1/http`, den ejer
 OAuth-fladen, og dens abilities-bro bestemmer hvilke abilities fra alle andre plugins der overhovedet bliver
@@ -134,7 +134,7 @@ får et gyldigt token til at se dødt ud.
    ([triage](plugin-opdateringer-triage-2026-11-02.md)). A5 afgør det: `resource_metadata` peger på
    `mcp/v1`, og `mwai`-namespacet er AI Engines.
 3. **Ikke midt i en kampagne.** Clockwork Punk-køen kører 3.–14/11
-   ([kampagneplanen](clockwork-punk-kampagne-2026-11-02.md)); falder MCP-værktøjerne væk, kan køen ikke
+   (kampagneplanen); falder MCP-værktøjerne væk, kan køen ikke
    læses eller tjekkes imens.
 4. **Forvent at nogle navne er væk.** Omdøbte indbyggede værktøjer er normal udvikling, ikke en fejl — men
    et fast prompt eller en dokumenteret opskrift der peger på det gamle navn skal rettes.

@@ -43,17 +43,12 @@ TIMEOUT = 30
 # Klasse 1 = tekst, 2 = lister, 3 = transaktion (se beslutningsdokumentet §4).
 TEMPLATES = [
     ("forside", "/", 1),
-    ("arkiv shop", "/shop/", 2),
-    ("produkt", "/product/astrolabe-planisphere-tee/", 3),
     ("indlæg", "/steampunk-corset-guide/", 1),
     ("side", "/faq/", 1),
-    ("kategori", "/product-category/atelier/", 2),
     ("søgning", "/?s=steampunk", 1),
-    ("kurv", "/cart/", 3),
 ]
 
-# Loft pr. klasse: HTML-bytes og antal <script>-tags. Kurven har sit eget script-loft,
-# fordi en blok-kurv kræver React og Woo's kurv-scripts; det er aftalt, ikke glemt.
+# Loft pr. klasse: HTML-bytes og antal <script>-tags.
 CLASS_LOFTS = {
     1: {"label": "1 — tekst", "html_bytes": 130 * 1024, "scripts": 31},
     2: {"label": "2 — lister", "html_bytes": 270 * 1024, "scripts": 46},

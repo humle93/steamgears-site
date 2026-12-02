@@ -15,7 +15,7 @@ Den seneste dokumenterede SEO-audit (2026-11-02) målte 121/121 sitemap-URL'er m
 Gennemgangen bygger på de nyeste tilgængelige repo-dokumenter pr. 2026-11-03:
 
 - [`seo-audit-2026-11-02.md`](seo-audit-2026-11-02.md): scorecard, sitemap-crawl og SEO-fund.
-- [`butiksaudit-2026-11-01.md`](butiksaudit-2026-11-01.md): købsklarhed, checkout, betaling, fragt og compliance.
+- `butiksaudit-2026-11-01.md`: købsklarhed, checkout, betaling, fragt og compliance.
 - [`roadmap-status-2026-11-02.md`](roadmap-status-2026-11-02.md) og [`../roadmap.md`](../roadmap.md): status og kendte afhængigheder.
 - [`../seo.md`](../seo.md): gældende SEO- og indholdspraksis.
 - [`agent-profil.md`](../agent-profil.md): platform, adgang og begrænsninger.

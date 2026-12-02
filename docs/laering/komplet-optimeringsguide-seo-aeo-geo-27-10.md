@@ -1,5 +1,5 @@
 ﻿Den Komplette Optimeringsguide: Fra Klassisk SEO til AI, Svar- og Visuel Søgning
-Denne master-guide samler alle de centrale optimeringsdiscipliner inden for moderne digital synlighed, e-handel og indholdsstrategi – med konkrete, tekniske tjeklister og implementeringseksempler (skræddersyet til bl.a. WooCommerce, Rank Math, JSON-LD Schema og visuel trafik som Pinterest).
+Denne master-guide samler alle de centrale optimeringsdiscipliner inden for moderne digital synlighed, e-handel og indholdsstrategi – med konkrete, tekniske tjeklister og implementeringseksempler (skræddersyet til bl.a. Rank Math, JSON-LD Schema og visuel trafik som Pinterest).
 ________________
 Overblik: De 11 Discipliner
 Forkortelse
@@ -101,7 +101,7 @@ Sådan optimerer du i praksis:
 * Beskrivende Filnavne: Upload aldrig en fil med navnet IMG_8492.png. Navngiv filen præcist med bindestreger før upload: iron-track-warden-steampunk-train-poster-30x40.webp.
 * Præcise Alt-tekster: Beskriv motivet konkret til både skærmlæsere og billed-AI: "Iron Track Warden steampunk train poster with brass armor and steam locomotive wall art".
 * Høj Kontrast & Tydelige Motiver: Vis både rene close-ups af produktet (så algoritmen kan aflæse detaljer) og interiør-mockups (så algoritmen forstår brugsscenariet, f.eks. en plakat i ramme over et skrivebord).
-* Kobl Billeder til Product Schema: Sørg for at dine højopløselige produktbilleder ligger i image-feltet i dit WooCommerce Product JSON-LD schema, så Google Billeder viser et "Produkt"-badge med pris og lagerstatus direkte på billedet.
+* Kobl billeder til struktureret data: sørg for at højopløselige produktbilleder ligger i `image`-feltet i sidens Product JSON-LD, så Google Billeder viser et "Produkt"-badge med pris og lagerstatus direkte på billedet.
 ________________
 8. VSO (Voice Search Optimization) – Optimering til Stemmesøgning
 Hvad det er: Tilpasning af indhold til den måde, folk taler på, når de bruger Siri, Google Assistant eller Alexa.
@@ -121,7 +121,7 @@ Hvad det er: Optimering af dit website, så en højere procentdel af den trafik,
 Sådan optimerer du i praksis:
 * Fjern Tvivl på Produktsiden: Besvar de 4 klassiske købsbarrierer lige ved "Læg i kurv"-knappen: 1) Størrelse/specifikationer (f.eks. "Passer til standard europæiske rammer: 30×40 og 50×70 cm"), 2) Materialekvalitet ("250g syrefrit museumspapir"), 3) Levering & indpakning ("Sendes i kraftigt beskyttelsesrør"), 4) Sikker betaling.
 * Tydelige Call-to-Actions (CTA): Knapper som "Læg i kurv" skal have en kontrastfarve (f.eks. varm kobber/messing mod mørk baggrund), der skiller sig markant ud fra resten af siden.
-* Friktionsfri Checkout: Minimer antallet af felter i WooCommerce checkout, tilbyd hurtige betalingsmetoder (Apple Pay, Google Pay, kort) og undgå tvungen kontooprettelse.
+* Friktionsfri Checkout: Minimer antallet af felter i checkout, tilbyd hurtige betalingsmetoder (Apple Pay, Google Pay, kort) og undgå tvungen kontooprettelse.
 ________________
 11. ASO (App Store Optimization) – Synlighed i App- og Plugin-økosystemer
 Hvad det er: Søgeoptimering i lukkede markedspladser som Apple App Store, Google Play, WordPress Plugin Directory eller Chrome Web Store.

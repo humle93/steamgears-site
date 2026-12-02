@@ -8,13 +8,12 @@ testene er selvstændige PHP- og Python-scripts med stubbet WordPress._
 | Lag | Fil(er) | Dækker |
 | --- | --- | --- |
 | Plugin-smoke | `plugins/tests/smoke.php` | Hele pluginnet mod en stubbet WordPress; senest dokumenteret **1 566 PASS / 0 FAIL** (7.88.2, 16/11) |
-| Gelato-order | `plugins/tests/gelato-order.php` | Ordresikkerhed med simuleret WooCommerce og HTTP |
 | Integration | `plugins/tests/integration.sh` | Rigtig WordPress + MySQL: install, activate, exercise, uninstall |
 | Plugin-enheder | `plugins/tests/*.php` (34 filer) | Forum, Reddit, Pinterest, Instagram, MCP, updater, kø, ROI, Cirla m.fl. |
 | Statusværn | `projektstatus.py --selftest` | 22 fixtures: skema, fald, `verified`, scope_change, AUTO-drift |
 | Commit-værn | `tools/commit_check.py --selftest` | 29 fixtures: form, Δ-regnestykke, historik-krydstjek |
-| Øvrige Python-tests | `tools/test_*.py` (11 filer) | MCP REST/OAuth/keepalive, live-tilstand, live-kanaler, niche-scanner, release, betalinger, agent-brief, Cirla-watch |
-| PHP-værn | `tools/test_*.php` (4 filer) | Payload-trim, robots mu-plugin, withdrawal-mail, schema-filter |
+| Øvrige Python-tests | `tools/test_*.py` | MCP REST/OAuth/keepalive, live-tilstand, live-kanaler, release, agent-brief, Cirla-watch |
+| PHP-værn | `tools/test_*.php` | Payload-trim, robots mu-plugin og de øvrige mu-plugin-værn |
 
 ## Kommandoer
 
@@ -24,7 +23,6 @@ bash tools/natlige-vaern.sh
 
 # Enkeltdele
 php plugins/tests/smoke.php
-php plugins/tests/gelato-order.php
 bash plugins/tests/integration.sh
 python3 projektstatus.py --selftest
 python3 tools/commit_check.py --selftest
@@ -50,4 +48,3 @@ også i `phases/01-onboarding/SUMMARY.md`; påstanden "tests er grønne" må ikk
 | Release/zip | `python3 tools/release.py --check --guards` + `patch_notes.py --check` |
 | Status/JSON | `python3 projektstatus.py --check` (+ `--update` hvis tallene er rettet) |
 | Dokument/PDF | `tools/md_to_pdf.py` + PDF-render-værnet |
-| Copy/priser | `python3 tools/guide_check.py` |

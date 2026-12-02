@@ -7,7 +7,7 @@
  * owns (P1.5b). Instagram is the third channel where the platform knows something we
  * cannot see from our own /go/ clicks: how many accounts saw the post, and what they did
  * with it. Those numbers are stored as Instagram's own event types so they never mix with
- * our clicks (sgap_cro), orders (WooCommerce) or the other platforms' snapshots.
+ * our clicks (sgap_cro), orders or the other platforms' snapshots.
  *
  * Facts that shape the design (official Instagram Platform documentation, read 7/11 2026):
  *   - `GET /<IG_MEDIA_ID>/insights?metric=views,likes,comments,shares,saved` returns
@@ -102,7 +102,7 @@ class SGAP_Instagram {
 
     public static function init(): void {
         add_action(self::CRON, [__CLASS__, 'run']);
-        // Action Scheduler when WooCommerce supplies it, WP-Cron otherwise.
+        // Action Scheduler when another plugin supplies it, WP-Cron otherwise.
         SGAP_Scheduler::recurring(self::CRON, DAY_IN_SECONDS);
     }
 

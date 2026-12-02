@@ -1,6 +1,6 @@
 # Om-mærkning mod dark academia — de 39 designs — 1/11 2026
 
-Konkret kortlægning af hvordan det eksisterende katalog kan flyttes fra "steampunk butik" til "victoriansk alt-fashion butik med steampunk som designsprog", jf. [niche-vurdering-2026-11-01.md](niche-vurdering-2026-11-01.md).
+Konkret kortlægning af hvordan det eksisterende katalog kan flyttes fra "steampunk butik" til "victoriansk alt-fashion butik med steampunk som designsprog", jf. niche-vurdering-2026-11-01.md.
 
 **Grundprincip:** designs ændres ikke — kun den ramme de sælges i. Hver produkt ny titel, primært søgeord og mockup-plan. Steampunk bevares som søgeord i metadata og som egen Halloween-kapsel, så den lette rangering (fx "steampunk goggles", 9.900 søgninger / 3.175 listings / 22-100 sværhedsgrad) ikke mistes.
 
@@ -9,7 +9,7 @@ Konkret kortlægning af hvordan det eksisterende katalog kan flyttes fra "steamp
 1. **Slugs ændres ikke.** 39 produkter har allerede 39 indgående links fra 15 artikler, og vi har 24 døde link-mål i forvejen. Nye titler + gamle slugs er acceptabelt; nye slugs uden redirects ville skabe 39 nye 404'ere.
 2. **Printful overskriver WooCommerce-tekst ved næste sync.** Titler og beskrivelser skal derfor rettes i Printful, ikke (kun) i butikken. Dette er den vigtigste praktiske detalje i hele planen.
 3. **Mockups kan ikke laves via MCP.** De skal genereres i Printful (deres mockup-værktøj) eller uploades — det er ejerarbejde eller kræver adgang til Printful-kontoen.
-4. **Priser røres ikke her.** Valutabeslutningen (USD → EUR/DKK) er en separat opgave og skal køres først, så priserne kun genberegnes én gang. **Udført 8/11:** butikken kører nu DKK. Alle **38 rækker** i DKK-tabellen er afregnet: de **11** der har et produkt i butikken står med **tabellens tal ordret** (335/165/400/435/265/180 kr, verificeret på produktsiden og i DB), og de **27** der kun har et produkt i **papirkurven** (offentligt 404) er dokumenteret som rækker uden produkt med id og status. De 13 produkter uden række har beholdt deres pris og står med id og målt beløb — se [`w3tc-og-valuta-2026-11-08.md`](w3tc-og-valuta-2026-11-08.md). Kortet herunder er stadig design- og metadata-planen; priskolonnerne i det er ikke længere gældende.
+4. **Priser røres ikke her.** Valutabeslutningen (USD → EUR/DKK) er en separat opgave og skal køres først, så priserne kun genberegnes én gang. **Udført 8/11:** butikken kører nu DKK. Alle **38 rækker** i DKK-tabellen er afregnet: de **11** der har et produkt i butikken står med **tabellens tal ordret** (335/165/400/435/265/180 kr, verificeret på produktsiden og i DB), og de **27** der kun har et produkt i **papirkurven** (offentligt 404) er dokumenteret som rækker uden produkt med id og status. De 13 produkter uden række har beholdt deres pris og står med id og målt beløb — se `w3tc-og-valuta-2026-11-08.md`. Kortet herunder er stadig design- og metadata-planen; priskolonnerne i det er ikke længere gældende.
 
 ## Søgeord der bærer om-mærkningen
 
@@ -254,15 +254,15 @@ Omdøbning uden mockups er spildt: en dark academia-titel på et produkt med ét
 
 Seks produkter fra 2/11-planen for produktlinks stod ikke i kortlægningen ovenfor. De er lagt ind her med den
 kilde i repoet der nævner dem, så et `/go/<id>/` kan slås op uden at gætte. **Priser:** de seks havde ingen
-række i [`valuta-og-priser-2026-11-02.md`](valuta-og-priser-2026-11-02.md), så priserne blev målt i den levende
+række i `valuta-og-priser-2026-11-02.md`, så priserne blev målt i den levende
 butik 3/11 2026 gennem Store API — målingen står i
-[`priser-fra-store-api-2026-11-03.md`](priser-fra-store-api-2026-11-03.md).
+`priser-fra-store-api-2026-11-03.md`.
 
 | ID | Navn | Pris (målt 3/11) | Kilde |
 |---|---|---:|---|
-| 766 | Steampunk Leather Utility Belt & Holster | $24.90 | [`drafts-udgivet-2026-11-02.md`](drafts-udgivet-2026-11-02.md) (justerbar vidde 71–112 cm) + [`meta-fixes-og-produktlinks-2026-11-02.md`](meta-fixes-og-produktlinks-2026-11-02.md) §3 |
+| 766 | Steampunk Leather Utility Belt & Holster | $24.90 | `drafts-udgivet-2026-11-02.md` (justerbar vidde 71–112 cm) + `meta-fixes-og-produktlinks-2026-11-02.md` §3 |
 | 767 | Digital Blueprint: Victorian Corset & Vest PDF | $6.90 | samme to dokumenter |
-| 940 | Clockwork Seer pendant | $89.00 | [`meta-fixes-og-produktlinks-2026-11-02.md`](meta-fixes-og-produktlinks-2026-11-02.md) §3 (gaveguide) |
+| 940 | Clockwork Seer pendant | $89.00 | `meta-fixes-og-produktlinks-2026-11-02.md` §3 (gaveguide) |
 | 941 | The Aeronaut pocket watch | $149.00 | samme §3 |
 | 942 | Ink and Steam bracelet | $69.00 | samme §3 |
-| 968 | Nightshade Apothecary art print | $29.95 | samme §3 + [`butik-fund-2026-11-02.md`](butik-fund-2026-11-02.md) (Herbarium 965–968) |
+| 968 | Nightshade Apothecary art print | $29.95 | samme §3 + `butik-fund-2026-11-02.md` (Herbarium 965–968) |

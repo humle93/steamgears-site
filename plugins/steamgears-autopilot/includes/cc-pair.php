@@ -95,8 +95,7 @@ class SGAP_CC_Pair {
         return [
             'domain' => (string) preg_replace('/^www\./', '', strtolower((string) wp_parse_url(home_url('/'), PHP_URL_HOST))),
             'name' => (string) get_bloginfo('name'),
-            'locale' => $locale,
-            'woocommerce' => class_exists('WooCommerce')
+            'locale' => $locale
         ];
     }
 

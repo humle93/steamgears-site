@@ -15,7 +15,7 @@
  * Rækkefølgen er hele pointen. Header-template-parten printer temaets <style> i <head>, og
  * blok-temaet printer sine globale styles efter den. Alt der står i footeren kommer efter
  * begge, så en regel her slår igennem uden !important — og undtagelserne i filen er kun de
- * steder hvor tredjepart (Woo, browseren) har samme specificitet.
+ * steder hvor tredjepart (temaet, browseren) har samme specificitet.
  *
  * Filen findes i denne rækkefølge:
  *   1. konstanten SGA_DESIGN_CSS (absolut sti, fx sat i wp-config.php)

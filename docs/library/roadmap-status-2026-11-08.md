@@ -53,7 +53,7 @@ Grupperet efter **hvad ejeren skal levere**, fordi flere roadmap-rækker deler s
 | B | Zone 0 har 0 fragtmetoder; kun DK har fri fragt | **S4.6** | Beslut tre tal: **hvilke lande**, **pris pr. zone**, **fri fragt-grænse** — agenten konfigurerer og måler bagefter |
 | C | `stripe_amazon_pay`, `stripe_klarna`, `stripe_link` er slået til men **utilgængelige** i kassen | **S4.5** | Slå dem til i **Stripe Dashboard → Payment methods**, eller slå dem fra i WooCommerce så kassen ikke lover mere end den holder |
 | D | MobilePay og PayPal findes ikke som gateway | **S4.5** | Opret aftalen og læg nøglerne ind som secret |
-| E | 22 billeder på 20 produkter, **0 har 3+**; intet Printful-token (`keycheck`: »No Printful token saved.«) | **S4.7 · Rebrand batch 4** | Sæt **Printful-token** i Settings → Keys, **eller** upload 5–8 fotos pr. produkt efter [batch-4-arbejdsordre](batch-4-arbejdsordre-2026-11-08.md) |
+| E | 22 billeder på 20 produkter, **0 har 3+**; intet Printful-token (`keycheck`: »No Printful token saved.«) | **S4.7 · Rebrand batch 4** | Sæt **Printful-token** i Settings → Keys, **eller** upload 5–8 fotos pr. produkt efter batch-4-arbejdsordre |
 | F | Fire kladder med pris og SKU: 942, 765, 766, 767 | **S1.2** | Svar **ja/nej** pr. produkt — agenten publicerer eller lader dem ligge |
 | G | To inaktive plugins indlæser ingen kode | **S3.4b** | **Plugins → Inaktive → Slet** på begge, eller skriv »behold« |
 | H | 29 af om-mærkningens 45 designs står i papirkurven; witchy-tarot har 0 produkter | **Rebrand — trash'ede designs · witchy-tarot** | Beslut om de **29** skal genoplives, og om **567/395/411** skal tilbage i witchy-tarot |

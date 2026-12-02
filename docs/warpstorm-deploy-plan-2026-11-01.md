@@ -2,7 +2,7 @@
 
 Plan for at gøre warpstorm.online **maskinelt deployerbar**: plugins, sider, butik og social — så meget som muligt uden at nogen klikker i wp-admin.
 
-Skrevet 1/11 2026. Bygger på [warpstorm-2026-11-01.md](library/warpstorm-2026-11-01.md) (niche og butiksmodel) og [butiksaudit-2026-11-01.md](library/butiksaudit-2026-11-01.md) (hvad der ellers mangler før et salg).
+Skrevet 1/11 2026. Bygger på [warpstorm-2026-11-01.md](library/warpstorm-2026-11-01.md) (niche og butiksmodel) og butiksaudit-2026-11-01.md (hvad der ellers mangler før et salg).
 
 ---
 
@@ -11,7 +11,7 @@ Skrevet 1/11 2026. Bygger på [warpstorm-2026-11-01.md](library/warpstorm-2026-1
 **Sitet kan deployes automatisk — men kun hvis man accepterer, at der er _to_ API'er, ikke ét.**
 
 - **Plugins og sider** går over WordPress' egen REST: `POST /wp-json/wp/v2/plugins`. Det er kernefunktionalitet siden WP 5.5, kræver kun en administrator og en applikationsadgangskode, og virker i dag på warpstorm (WP 7.1.3).
-- **Menuer, indstillinger og WooCommerce-produkter** går over Royal MCP (`/wp-json/royal-mcp/v1/mcp`, JSON-RPC), fordi REST ikke har nogen menu-endpoint.
+- **Menuer og indstillinger** går over Royal MCP (`/wp-json/royal-mcp/v1/mcp`, JSON-RPC), fordi REST ikke har nogen menu-endpoint.
 - **Royal MCP kan _ikke_ installere plugins.** Det står i deres egen scope-beskrivelse: *«No plugin installs or upgrades. It can list plugins, not install, activate or update them.»* Derfor er plugin-trinnet nødt til at gå over REST.
 
 **Tre ting kan ikke automatiseres, uanset hvor meget API man har:** Complianz-wizarden, betalingsaftalen med indløser og produktfotografiet. Det er dem, der sætter kalendertiden, ikke koden.
@@ -45,7 +45,7 @@ Skrevet 1/11 2026. Bygger på [warpstorm-2026-11-01.md](library/warpstorm-2026-1
 
 ### 2.1 Plugin-installation via REST (verificeret)
 
-`POST /wp-json/wp/v2/plugins` med `{"slug": "woocommerce", "status": "active"}`. Endpointet slår selv slug'en op hos wordpress.org via `plugins_api()`, kører `Plugin_Upgrader` og aktiverer bagefter. Kræver `install_plugins` + `activate_plugins` — dvs. almindelig administrator.
+`POST /wp-json/wp/v2/plugins` med en plugin-slug. Endpointet slår selv slug'en op hos wordpress.org via `plugins_api()`, kører `Plugin_Upgrader` og aktiverer bagefter. Kræver `install_plugins` + `activate_plugins` — dvs. almindelig administrator.
 
 Begrænsninger, som planen skal tage højde for:
 
@@ -69,7 +69,7 @@ Den kan til gengæld **ikke** bruges til at logge ind i wp-admin. Den er kun til
 
 ### 2.3 Royal MCP (verificeret)
 
-Gratis plugin på wordpress.org (`royal-mcp`), ~113 kerneværktøjer plus integrationsværktøjer, der først indlæses når det matchende plugin er aktivt (WooCommerce: 29, Rank Math: 5, Complianz, Redirection, ACF …). Auth: OAuth 2.1 med PKCE **eller** API-nøgle som `Authorization: Bearer <key>`. Endpoint: `/wp-json/royal-mcp/v1/mcp`, Streamable HTTP.
+Gratis plugin på wordpress.org (`royal-mcp`), ~113 kerneværktøjer plus integrationsværktøjer, der først indlæses når det matchende plugin er aktivt (Rank Math: 5, Complianz, Redirection, ACF …). Auth: OAuth 2.1 med PKCE **eller** API-nøgle som `Authorization: Bearer <key>`. Endpoint: `/wp-json/royal-mcp/v1/mcp`, Streamable HTTP.
 
 Relevant for os: Woo-værktøjerne dukker først op, når Woo er aktivt — manifestets `wc_*`-trin kan derfor ikke verificeres før fase 3.
 
@@ -100,11 +100,9 @@ Rækkefølgen er den, manifestet kører i — sikre og uafhængige først.
 
 | # | Plugin | Slug | Hvorfor | Kan MCP'en styre den? | Konfiguration der stadig er manuel |
 |---|---|---|---|---|---|
-| 1 | WooCommerce | `woocommerce` | Butikken findes ikke uden | Ja (29 værktøjer) | Land, valuta, fragtzoner |
 | 2 | Complianz | `complianz-gdpr` | EU opt-in; nuværende installation på søstersitet kører US opt-out | Delvist | **Hele wizarden** — 1,5–2 t |
 | 3 | EU Withdrawal Compliance | `eu-withdrawal-compliance` | To-trins fortrydelse med bekræftelse på varigt medium; lovpligtigt for EU-forbrugere fra 19/6 2026 | Nej | Knap-tekst på dansk, modelformular |
 | 4 | Lodestone Product Compliance (GPSR) | `lodestone-product-compliance` | Art. 19-felter på hver produkt­side; auto-afgør om EU-ansvarlig kræves | Nej | Operatørposter + bulk-tildeling |
-| 5 | Stripe | `woocommerce-gateway-stripe` | Kort, Apple/Google Pay | Ja | API-nøgler, webhook |
 | 6 | Vipps MobilePay | `woo-vipps` | Dansk betalingsvane; **14-dages capture-vindue i DK** | Ja | Merchant-aftale |
 | 7 | Redirection | `redirection` | `/shop/` svarer 404 i dag; også 301 for prototype-links | Ja (8 værktøjer) | Ingen |
 | 8 | WP Mail SMTP | `wp-mail-smtp` | Ordre- og fortrydelsesmails skal faktisk frem | Delvist | SMTP-udbyder |
@@ -113,8 +111,6 @@ Rækkefølgen er den, manifestet kører i — sikre og uafhængige først.
 | 11 | W3 Total Cache | `w3-total-cache` | Kører allerede; **skal undtage kurv/checkout** | Ja | Cache-undtagelser |
 | 12 | Royal MCP | `royal-mcp` | Kører allerede — det er vores kontrolflade | — | Ingen |
 | 13 | **Steamgears Autopilot** | egen zip | Social- og indholdsmotoren | Ja, via abilities | **Manuel upload** — ikke på wordpress.org |
-| — | Pris­historik (Omnibus) | `woocommerce` officiel udvidelse (betalt) | Kræves hvis der køres udsalg | Nej | Køb + indstilling |
-| — | Anmeldelser | **ikke besluttet** | Judge.me lukkede WooCommerce 31/10 2025; Loox er Shopify-only | — | Vælg Woo-native plugin — se §9 |
 
 **Bemærk to fælder i tabellen:** Judge.me er ikke en mulighed længere (sunset 31/10 2025, data slettes), og Woo's egen «IOSS»-udvidelse er til **ikke-EU-sælgere** — en dansk butik skal bruge OSS, ikke IOSS.
 
@@ -141,12 +137,12 @@ Manifestet aktiverer ét plugin ad gangen. Efter hver aktivering kaldes `GET /wp
 
 | Trin | Tid |
 |---|---|
-| `deploy.py run --only plugin-woocommerce --apply` — derefter indlæs forsiden | 10 min |
+| `deploy.py run --apply` — derefter indlæs forsiden | 10 min |
 | Resten af plugin-trinnene, grupperet 3 ad gangen med sideindlæsning imellem | 15 min |
 | Verificér Woo-dashboard, Rank Math-sitemap, at `/shop/` stadig 404'er (endnu) | 20 min |
 | Autopilot-zip uploades manuelt og aktiveres | 10 min |
 
-**Gate:** forsiden svarer 200, wp-admin kan åbnes, WooCommerce → Status viser grøn på database og server.
+**Gate:** forsiden svarer 200, og wp-admin kan åbnes.
 
 ### P2 — Compliance · 5 timer · **kan ikke automatiseres**
 
@@ -165,7 +161,7 @@ Det er her, de fleste butikker fejler, og det er ren håndarbejde.
 
 | Trin | Tid |
 |---|---|
-| `python3 tools/deploy/build_payloads.py` (bygger siderne fra prototypen) | 1 min |
+| `python3 tools/deploy/build_payloads.py` (bygger siderne fra prototypen; fjernet 2/12 2026) | 1 min |
 | `deploy.py run --only page-shop page-sector-ruins --apply` — opretter dem som **kladder** | 5 min |
 | Gennemlæs i browser, ret layout, publicér | 1–2 t |
 | 8 SKU med titel, pris, GPSR-felter, fragtklasse — **data ligger klar i `deploy/warpstorm/catalogue.json`**, genereres til manifestet med `build_catalogue.py` | 1–2 t (gennemlæsning, ikke indtastning) |
@@ -234,7 +230,7 @@ Fysisk arbejde kommer oveni og er ikke medregnet: terræn skal printes (9 timer 
 | Fil | Hvad den gør |
 |---|---|
 | [`tools/deploy/deploy.py`](../tools/deploy/deploy.py) | Runner til begge API'er. `tools`, `plugins`, `run [--apply] [--only] [--offline]`. Idempotent: plugins sammenlignes på status, sider matches på slug. Dry run som standard. |
-| [`tools/deploy/build_payloads.py`](../tools/deploy/build_payloads.py) | Bygger WordPress-sider ud fra prototypen: trækker `<main>` ud, inliner CSS, omskriver links, wrapper i `wp:html`. |
+| `tools/deploy/build_payloads.py` | Bygger WordPress-sider ud fra prototypen: trækker `<main>` ud, inliner CSS, omskriver links, wrapper i `wp:html`. |
 | [`deploy/warpstorm/manifest.json`](../deploy/warpstorm/manifest.json) | 22 ordnede trin: 12 plugins, 5 sider, 3 MCP-kald, 1 manuelt. |
 | [`deploy/warpstorm/payloads/`](../deploy/warpstorm/payloads/) | De to genererede sider (27 KB hver), kladder. |
 
@@ -250,7 +246,7 @@ export WP_APP_PASSWORD='xxxx xxxx xxxx xxxx xxxx xxxx'
 python3 tools/deploy/deploy.py plugins        # læseadgang
 python3 tools/deploy/deploy.py tools          # hvilke MCP-værktøjer findes
 python3 tools/deploy/deploy.py run --offline  # plan
-python3 tools/deploy/deploy.py run --apply --only plugin-woocommerce
+python3 tools/deploy/deploy.py run --apply
 ```
 
 ---
@@ -283,7 +279,7 @@ python3 tools/deploy/deploy.py run --apply --only plugin-woocommerce
 
 Testdeployet kastes væk, når sitet flyttes. Det meste følger med automatisk; det her gør ikke, og rækkefølgen betyder noget.
 
-**Følger med af sig selv:** indhold, sider, produkter, plugin-konfiguration, tema, medier, WooCommerce-ordrer (hvis nogen), Autopilot-indstillinger.
+**Følger med af sig selv:** indhold, sider, plugin-konfiguration, tema, medier og Autopilot-indstillinger.
 
 **Skal sættes op igen efter flytningen — i denne rækkefølge:**
 

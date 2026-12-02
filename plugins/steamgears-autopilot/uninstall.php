@@ -23,7 +23,7 @@ $wpdb->query(
 );
 
 // Every post meta key the plugin owns starts with _sgap_ (evergreen marks, AI
-// images, studio data, niche markers and Reddit links). One LIKE removes them all,
+// images, studio data and Reddit links). One LIKE removes them all,
 // including keys added by a later version.
 $wpdb->query($wpdb->prepare(
     "DELETE FROM {$wpdb->postmeta} WHERE meta_key LIKE %s",

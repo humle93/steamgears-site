@@ -6,8 +6,8 @@
  * counts as a public read. Pinterest instead reports impressions, saves and outbound
  * clicks through the official v5 API, and only for the account that owns the pins.
  * Those three numbers are the only ones in this plugin that answer "was the pin seen",
- * as opposed to "did anybody click our tracking link" (sgap_cro) or "did it sell"
- * (WooCommerce). They are stored as their own event types so the two never mix.
+ * as opposed to "did anybody click our tracking link" (sgap_cro). They are stored as
+ * their own event types so the two never mix.
  *
  * Facts that shape the design (official v5 documentation):
  *   - `GET /v5/pins/{pin_id}/analytics` takes start_date/end_date, cannot look more
@@ -61,8 +61,6 @@ class SGAP_Pinterest {
     const REFUSED = 'sgap_pinterest_refused';
     /** When Pinterest accepted the token but not the request (missing boards:read, say). */
     const SCOPE = 'sgap_pinterest_scope';
-    /** The Pinterest for WooCommerce plugin's own credentials store (encrypted token + scopes). */
-    const WC_DATA = 'pinterest_for_woocommerce_data';
     /** The field a token was pasted into before 7.33.3 unregistered it. */
     const LEGACY = 'sgap_pinterest_token';
 
@@ -90,7 +88,7 @@ class SGAP_Pinterest {
         add_action('init', [__CLASS__, 'migrate_legacy']);
         // A fresh token deserves a fresh verdict: the old refusal was about the old token.
         add_action('update_option_sgap_pinterest_access_token', [__CLASS__, 'forget_refusal'], 10, 2);
-        // Action Scheduler when WooCommerce supplies it, WP-Cron otherwise.
+        // Action Scheduler when another plugin supplies it, WP-Cron otherwise.
         SGAP_Scheduler::recurring(self::CRON, DAY_IN_SECONDS);
     }
 
@@ -146,68 +144,33 @@ class SGAP_Pinterest {
         return self::client_id() !== '' && self::client_secret() !== '' && self::refresh_token() !== '';
     }
 
-    /** True when either this plugin or the connected WooCommerce integration can refresh. */
+    /** True when this plugin can renew its own token. */
     public static function refreshable(): bool {
-        if (SGAP_Settings::get('pinterest_token_source', 'auto') === 'own') {
-            return self::own_refreshable();
-        }
-        return self::woocommerce_token() !== '' || self::own_refreshable();
+        return self::own_refreshable();
     }
 
     public static function configured(): bool {
-        if (SGAP_Settings::get('pinterest_token_source', 'auto') === 'own') {
-            return self::saved_token() !== '' || self::own_refreshable();
-        }
-        return self::saved_token() !== '' || self::woocommerce_token() !== '' || self::own_refreshable();
+        return self::saved_token() !== '' || self::own_refreshable();
     }
 
     /**
      * A short, non-reversible fingerprint of the token in use, so a verdict can be tied to
-     * one credential. Two tokens can share a source: the integration rotates its token by
-     * itself, and a refusal recorded before the rotation must not follow the new one.
+     * one credential: a refusal recorded before a rotation must not follow the new one.
      *
      * The same prefix scheme SGAP_Keys logs a key change with is used here. Eight hex
      * characters of a SHA-256 say which token it was without being one.
      */
     private static function fingerprint(): string {
-        $token = self::token_source() === 'woocommerce' ? self::woocommerce_token() : self::saved_token();
+        $token = self::saved_token();
         return $token === '' ? '' : substr(hash('sha256', $token), 0, 8);
     }
 
-    /**
-     * The OAuth token the *Pinterest for WooCommerce* plugin already holds.
-     *
-     * The value in `pinterest_for_woocommerce_data` is encrypted, so reading the option
-     * directly returns ciphertext that answers 401 — the plugin's own accessor decrypts it.
-     * That token is renewed by the integration itself, which is exactly the token a site
-     * owner who connected Pinterest under WooCommerce already has.
-     */
-    public static function woocommerce_token(): string {
-        if (!class_exists('Pinterest_For_Woocommerce') || !method_exists('Pinterest_For_Woocommerce', 'get_access_token')) {
-            return '';
-        }
-        $token = Pinterest_For_Woocommerce::get_access_token();
-        $value = is_array($token) ? (string) ($token['access_token'] ?? '') : '';
-        return trim($value);
-    }
-
-    /**
-     * Where token() takes its token from — a name, never a value.
-     *
-     * Automatic mode keeps the integration first; an explicit choice lets an independently
-     * authorised Steamgears app supply the publishing permissions WooCommerce does not have.
-     */
+    /** Where token() takes its token from — a name, never a value. */
     public static function token_source(): string {
         if (self::access_constant() !== '') {
             return 'constant';
         }
-        if (SGAP_Settings::get('pinterest_token_source', 'auto') === 'own') {
-            return self::saved_token() !== '' || self::own_refreshable() ? 'settings' : '';
-        }
-        if (self::woocommerce_token() !== '') {
-            return 'woocommerce';
-        }
-        return self::saved_token() !== '' ? 'settings' : '';
+        return self::saved_token() !== '' || self::own_refreshable() ? 'settings' : '';
     }
 
     /**
@@ -242,11 +205,6 @@ class SGAP_Pinterest {
     public static function token(): string {
         if (self::access_constant() !== '') {
             return self::saved_token(); // Constant wins over anything stored; it cannot be rotated.
-        }
-        // In automatic mode WooCommerce renews its own token; in explicit own mode never
-        // silently fall back to a different account or a token with different permissions.
-        if (self::token_source() === 'woocommerce') {
-            return self::woocommerce_token();
         }
         $cached = self::saved_token();
         $expires = (int) get_option(self::EXPIRES, 0);
@@ -774,18 +732,9 @@ class SGAP_Pinterest {
     public static function status(): array {
         $state = self::state();
         $settings_token = self::saved_token();
-        $integration_token = self::woocommerce_token();
         $source = self::token_source();
-        $selected_access = $source === 'woocommerce' ? $integration_token : ($source === 'settings' || $source === 'constant' ? $settings_token : '');
+        $selected_access = $source === 'settings' || $source === 'constant' ? $settings_token : '';
         $expires = (int) get_option(self::EXPIRES, 0);
-        if ($source === 'woocommerce') {
-            // Read only the integration's non-secret expiry metadata. Never return or log its ciphertext.
-            $integration_data = get_option(self::WC_DATA, []);
-            $token_data = is_array($integration_data) ? (array) ($integration_data['token_data'] ?? []) : [];
-            $refresh_time = (int) ($token_data['refresh_time'] ?? 0);
-            $expires_in = (int) ($token_data['expires_in'] ?? 0);
-            $expires = $refresh_time > 0 && $expires_in > 0 ? $refresh_time + $expires_in : 0;
-        }
         $refresh_expires = (int) get_option(self::REFRESH_EXPIRES, 0);
         $mapping = self::mapping();
         $refused = self::refused();
@@ -799,16 +748,12 @@ class SGAP_Pinterest {
         } elseif ($scope_problem) {
             $problem = 'Pinterest accepted the token but needs the ' . $scope_problem['scope'] . ' scope for this request.';
         } elseif ($refused) {
-            $problem = 'Pinterest refused the ' . $source . ' access token (HTTP 401). ' . ($source === 'woocommerce'
-                ? 'Reconnect the Pinterest for WooCommerce integration.'
-                : 'Paste a fresh token, or save app credentials and a refresh token.');
+            $problem = 'Pinterest refused the ' . $source . ' access token (HTTP 401). Paste a fresh token, or save app credentials and a refresh token.';
         } elseif ($missing) {
             $problem = 'Missing ' . implode(' and ', $missing) . ', so Pinterest analytics cannot run.';
         } elseif ($source === 'settings' && !self::own_refreshable()) {
-            $problem = 'The saved access token cannot renew itself; add app credentials and a refresh token, or choose the WooCommerce connection in automatic mode.';
-        } elseif ($source === 'woocommerce' && $expires > 0 && $expires < time()) {
-            $problem = 'The Pinterest for WooCommerce access token has expired; reconnect that integration.';
-        } elseif ($source !== 'woocommerce' && $refresh_expires > 0 && $refresh_expires < time()) {
+            $problem = 'The saved access token cannot renew itself; add app credentials and a refresh token.';
+        } elseif ($refresh_expires > 0 && $refresh_expires < time()) {
             $problem = 'The Pinterest refresh token expired on ' . wp_date('Y-m-d', $refresh_expires) . '; the account has to authorise the app again.';
         } elseif (!$state['ok'] && $state['error'] !== '') {
             $problem = 'The last Pinterest run failed: ' . $state['error'];
@@ -821,7 +766,7 @@ class SGAP_Pinterest {
             'client_id_saved' => self::client_id() !== '',
             'access_token_saved' => $selected_access !== '',
             'token_source' => $source,
-            'refresh_token_saved' => self::refresh_token() !== '' || $source === 'woocommerce',
+            'refresh_token_saved' => self::refresh_token() !== '',
             'token_from_constant' => self::constant_locked() !== '' ? self::constant_locked() : null,
             'token_valid' => $selected_access !== ''
                 && ($expires === 0 || $expires > time()) && !$refused,
@@ -927,7 +872,6 @@ class SGAP_Pinterest {
         // and the integration's own token is renewed by the integration, never by our keys.
         if ((int) wp_remote_retrieve_response_code($response) === 401
             && self::scope_denial($response) === ''
-            && self::token_source() !== 'woocommerce'
             && self::own_refreshable()
             && self::constant_locked() === '') {
             $renewed = self::refresh();
@@ -1087,7 +1031,7 @@ class SGAP_Pinterest {
                     'sgap_pinterest_scope',
                     'Pinterest accepted the token but not the request: ' . $raw
                     . ' Reconnect the Pinterest integration with ' . ($scope !== '' ? $scope : 'the missing scope')
-                    . ' (the WooCommerce integration does not request boards:read), or paste a token that has it.',
+                    . ', or paste a token that has it.',
                     ['status' => 401]
                 );
             }
@@ -1110,9 +1054,6 @@ class SGAP_Pinterest {
     public static function token_problem(): string {
         if (self::constant_locked() !== '') {
             return 'The Pinterest refresh token is set in wp-config.php (' . self::constant_locked() . ') and cannot be rotated there; save it under Settings → Keys.';
-        }
-        if (self::token_source() === 'woocommerce') {
-            return 'The Pinterest for WooCommerce integration holds the token but it is not usable; reconnect that integration.';
         }
         if (self::refreshable()) {
             return 'The Pinterest access token could not be renewed; see the status on the dashboard for the reason.';
