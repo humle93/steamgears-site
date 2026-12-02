@@ -163,13 +163,25 @@ class SGAP_Updater {
 
                     $zip = sprintf(self::ZIP, $tag);
                     $found = '';
+                    $has_sum = false;
                     foreach (is_array($data['assets'] ?? null) ? $data['assets'] : [] as $asset) {
-                        if (!is_array($asset) || (string) ($asset['name'] ?? '') !== $zip) {
-                            continue;
+                        $name = is_array($asset) ? (string) ($asset['name'] ?? '') : '';
+                        if ($name === $zip . '.sha256') {
+                            $has_sum = true;
+                        } elseif ($name === $zip) {
+                            $found = (string) ($asset['browser_download_url'] ?? '');
                         }
-                        $found = (string) ($asset['browser_download_url'] ?? '');
                     }
-                    if ($found !== '') {
+                    if ($found !== '' && !$has_sum) {
+                        // A half-uploaded release: the zip is there, the checksum is not.
+                        // Advertising it would offer an update the installer must refuse.
+                        $release['error'] = sprintf(
+                            'udgivelsen %s mangler sin checksum (%s.sha256) — pakken installeres ikke uden. '
+                            . 'Læg checksum-filen på releasen.',
+                            $tag,
+                            $zip
+                        );
+                    } elseif ($found !== '') {
                         $release['package'] = $found;
                     } else {
                         // The release exists but has no package: installing it is impossible,

@@ -113,6 +113,13 @@ $release = SGAP_Updater::release(true);
 t('udgivelse uden pakke giver en fejl', str_contains($release['error'], 'ingen pakke'), $release['error']);
 t('fejlen navngiver den manglende fil', str_contains($release['error'], 'steamgears-autopilot-v7.105.0.zip'), $release['error']);
 
+// 2b. Zip uden .sha256-asset (halvt uploadet): fejl, ingen opdatering annonceres (Codex P2 på #54).
+sgu_forget();
+$GLOBALS['http'][SGAP_Updater::API] = ['code' => 200, 'body' => sgu_release('7.105.1', [['name' => 'steamgears-autopilot-v7.105.1.zip', 'browser_download_url' => 'https://example.test/steamgears-autopilot-v7.105.1.zip']])];
+$release = SGAP_Updater::release(true);
+t('udgivelse uden checksum-asset giver en fejl', str_contains($release['error'], 'mangler sin checksum'), $release['error']);
+t('fejlen navngiver checksum-filen', str_contains($release['error'], 'steamgears-autopilot-v7.105.1.zip.sha256'), $release['error']);
+
 // 3. Kilden kan ikke læses: netværk, HTTP og ugyldig JSON.
 sgu_forget();
 $release = SGAP_Updater::release(true);

@@ -22,11 +22,6 @@ on:
         description: 'Skriv TAG for at bekræfte, at et menneske står bag'
         required: true
         type: string
-      write_release:
-        description: 'Opret også en GitHub-release med noterne'
-        required: false
-        type: boolean
-        default: true
 
 permissions:
   contents: write
@@ -81,6 +76,8 @@ jobs:
           git tag --annotate "$TAG" --file /tmp/tag-message.txt
           git push origin "$TAG"
 
+      # Releasen er obligatorisk: pluginnet ser kun opdateringer via releases/latest, og
+      # preflight afviser et eksisterende tag, så et tag uden release kunne aldrig repareres.
       # Pakken bygges af den kode der netop blev tagget, og lægges på releasen sammen med
       # sin SHA-256. Pluginnets opdateringsvej læser kun releasen — aldrig main's arbejdstræ —
       # så en zip i git er hverken nødvendig eller ønsket (plugin-ci afviser den).
@@ -99,7 +96,6 @@ jobs:
           cat "${zip}.sha256" >> "$GITHUB_STEP_SUMMARY"
 
       - name: GitHub-release med pakke og checksum
-        if: ${{ inputs.write_release }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ inputs.version }}
@@ -116,7 +112,6 @@ jobs:
       # Bevis på at pluginnet faktisk kan opdatere fra releasen: samme svar som
       # SGAP_Updater::release() læser, og begge assets til stede.
       - name: Kontrollér at releasen kan læses af pluginnet
-        if: ${{ inputs.write_release }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ inputs.version }}
