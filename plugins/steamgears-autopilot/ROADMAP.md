@@ -32,6 +32,23 @@ and how long each missing piece takes.
 
 ---
 
+## P31 — stop ved første kreditafvisning (bygget 28/11, flettet som 7.102.3 2/12/2026)
+
+**Mål:** fundet live 28/11: én kørsel sendte 4 kald, som alle blev afvist for manglende kredit (623 tokens; dengang OpenRouter, nu MWAPI). Kørslen stopper nu ved første kreditafvisning og siger, hvor mange sider der venter. Formatet *can only afford N* læses ét sted (`SGAP_AI::afforded()`), som også P19's genforsøg bruger.
+
+**Plan: 0,15 developer-dage**, fordelt på:
+
+| Trin | Andel | Kumuleret |
+| --- | --- | --- |
+| `out_of_credit()` + `write_pages()` i `includes/generator.php`, `write_for()` svarer stop/fortsæt; dashboardets *Generate now* (`ajax_one()` + `dashboard.js`) stopper også | 35 % | 35 % |
+| 12 smoke-checks (`plugins/tests/credit-stop.php`) | 20 % | 55 % |
+| Versionsbump, CHANGELOG, README, zip, projektstatus | 12 % | 67 % |
+| Live-verifikation: installeret og en kørsel med for lidt kredit | 33 % | 100 % |
+
+**Bevidst ikke med:** `promote_new()` (nyt indhold) stopper ikke; den har højst 5 sider og ingen nedkøling at bevare.
+
+**Status:** 0,1 af 0,15 d (67 %): kode og test færdige; 0,05 d live-verifikation (installation og en kørsel med for lidt kredit) udestår.
+
 ## P25 — AI-teksterne følger sitet (28/11/2026, 7.96.0)
 
 **Mål:** pluginnet kører på tre sites (steamgears.eu, brygguiden.dk, warpstorm.online). Alle AI-prompter sagde "steamgears.eu, a steampunk shop" og "Write in English", så Kaffeguiden ville få engelske steampunk-opslag. `SGAP_Site` læser sitet i stedet.
