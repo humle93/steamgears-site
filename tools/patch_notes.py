@@ -144,8 +144,8 @@ def current_version() -> tuple[str | None, list[str]]:
         problems.append("SGAP_VERSION er ikke defineret i plugin-filen")
     if not header:
         problems.append("plugin-headeren har ingen Version:-linje")
-    if len(zips) != 1:
-        problems.append(f"{len(zips)} zips i plugins/ (forventet præcis 1)")
+    if len(zips) > 1:
+        problems.append(f"{len(zips)} zips i plugins/ (højst 1; udgivelser bygges af release-workflowen)")
     if constant and header and constant.group(1) != header.group(1):
         problems.append(f"SGAP_VERSION {constant.group(1)} mod header {header.group(1)}")
     if constant and packed and packed[0] != constant.group(1):

@@ -232,16 +232,19 @@ Gælder alt arbejde i `plugins/`.
   `https://dl.static-php.dev/static-php-cli/common/php-8.3.14-cli-linux-x86_64.tar.gz` og pakket ud, så binæren
   ligger som `.tools/php`; `.tools/` er ikke i git — og kør samme kommando med `./.tools/php -l`.
 - Melder `php -l` fejl, rettes fejlen med det samme, før der gås videre.
-- Ved 100 %: pak pluginnet i en installationsklar `.zip` i `plugins/` (uden `.git`, `AGENTS.md`, `node_modules`
-  og `.tools`), så den kan uploades direkte under *Plugins → Tilføj nyt*.
-- Der ligger **præcis én** zip i `plugins/` — den aktuelle versions. [`plugin-ci.yml`](.github/workflows/plugin-ci.yml)
-  fejler hvis der er flere, så den gamle zip slettes i samme commit som den nye version er lagt ind.
-- Zip-filen **skal** ligge i `plugins/` på `main` og hedde `steamgears-autopilot-v<version>.zip`. Selvopdateringen
-  henter præcis `https://raw.githubusercontent.com/humle93/steamgears-site/main/plugins/steamgears-autopilot-v<version>.zip`
-  (`SGAP_Updater::package_url()`), så en zip i rodmappen eller på en sidegren bliver aldrig fundet.
-  **Forbehold (8/11 2026):** repoet er nu **privat**, og `SGAP_Updater` henter anonymt — zip-linket svarer
-  derfor ikke længere stabilt for sitet (målt 9/11: `404`). Reglen om placering og navn gælder stadig.
-  **Opdatering kan gøres af agenten over MCP (målt 9/11, 7.65.5 → 7.67.0):** læg zip'en på serveren med
+- Ved 100 %: byg den installationsklare pakke med `python3 tools/release.py --build-zip --out dist` (uden
+  `.git`, `AGENTS.md`, `node_modules` og `.tools`), så den kan uploades direkte under *Plugins → Tilføj nyt*.
+  Kommandoen skriver også `<zip>.sha256`. Begge filer hører på GitHub-releasen, ikke i git.
+- Der ligger **ingen** zip i `plugins/`. [`release.yml`](.github/workflows/release.yml) bygger pakken af den
+  taggede kilde og lægger zip + `.sha256` på releasen, og [`plugin-ci.yml`](.github/workflows/plugin-ci.yml)
+  afviser et commit med en zip i `plugins/` (det gør `tools/release.py --check` også, før et tag).
+- Selvopdateringen læser `releases/latest` (`SGAP_Updater::release()`) og installerer kun en pakke, hvis
+  SHA-256 matcher den publicerede checksum; ellers afbrydes installationen med en `WP_Error`, og intet røres.
+  Kan kilden ikke læses, siger dashboardkortet, en admin-notice, opdateringsrapporten og Claude-evnen det —
+  den falder aldrig tilbage til »up to date«.
+  **Forbehold (målt 1/12 2026):** repoet kan læses anonymt, så release-assets kan hentes uden token. Ændres
+  det, fejler opdateringen med en synlig fejl i stedet for et dødt link.
+  **Opdatering kan også gøres af agenten over MCP (målt 9/11, 7.65.5 → 7.67.0):** læg zip'en på serveren med
   `novamira_create-upload-link` + `PUT`, og installer den med
   `novamira_run-wp-cli` og `{"args":["plugin","install","<sti>","--force","--activate"]}` — `args` **skal**
   være et array, ellers svarer WP-CLI med hjælpetekst og `exit_code: 0`. `manage-plugin` duer ikke (kun
@@ -249,8 +252,7 @@ Gælder alt arbejde i `plugins/`.
   installationen kan dø i `dbDelta` på W3TC's DB-cache og give 500 i hele REST-laget, indtil `install()` går
   igennem ved næste request — se
   [`docs/library/plugin-installation-via-mcp-2026-11-09.md`](docs/library/plugin-installation-via-mcp-2026-11-09.md)
-  (den manuelle vej under *Plugins → Tilføj nyt → Upload* virker stadig og står i
-  [`repo-privat-2026-11-08.md`](docs/library/repo-privat-2026-11-08.md)).
+  (den manuelle vej under *Plugins → Tilføj nyt → Upload* virker stadig).
 
 ### 7.4 Patch notes ved hver version (obligatorisk)
 
@@ -259,8 +261,8 @@ Gælder alt arbejde i `plugins/`.
   rettelser«. Noten skrives i samme commit som versionsbumpet, så den aldrig kommer bagefter.
 - Noten skal **også med i svaret til ejeren**: versionsnummeret plus de vigtigste punkter, ikke et link
   alene. `python3 tools/patch_notes.py --latest` printer den nyeste note klar til at klippe ind.
-- `python3 tools/patch_notes.py --check` kræver at nyeste note matcher `SGAP_VERSION`, header og
-  zip-navn, at versionerne står i faldende rækkefølge uden dubletter, at hver note har mindst ét punkt og
+- `python3 tools/patch_notes.py --check` kræver at nyeste note matcher `SGAP_VERSION` og header, at
+  versionerne står i faldende rækkefølge uden dubletter, at hver note har mindst ét punkt og
   en gyldig dato, og at der ikke mangler en note for en version der findes i git-historikken efter
   baseline. Den kører i [`tools/natlige-vaern.sh`](tools/natlige-vaern.sh) og i
   `tools/release.py --check --guards`, så en udgivelse uden patch note bliver rød — også når det er den

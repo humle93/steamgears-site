@@ -12,7 +12,9 @@ værn skal afvises — også når alt andet ser rigtigt ud.
 from __future__ import annotations
 
 import sys
+import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -22,7 +24,7 @@ import release as rel  # noqa: E402
 def state(**kwargs) -> rel.State:
     base = dict(
         header_version="7.65.1",
-        zip_versions=["7.65.1"],
+        zip_versions=[],
         tags=[],
         dirty=False,
         branch="main",
@@ -74,17 +76,18 @@ class PreflightTests(unittest.TestCase):
         report = rel.check_state(state(branch="main"), require_main=True)
         self.assertTrue(report.ok, report.problems)
 
-    def test_missing_zip_is_refused(self):
+    def test_no_zip_is_the_normal_state(self):
+        """Pakken hører på GitHub-releasen; fraværet af en zip i git er ikke en fejl."""
         report = rel.check_state(state(zip_versions=[]))
-        self.assertTrue(any("ingen plugin-zip" in p for p in report.problems))
+        self.assertTrue(report.ok, report.problems)
 
-    def test_two_zips_are_refused(self):
-        report = rel.check_state(state(zip_versions=["7.65.1", "7.64.9"]))
-        self.assertTrue(any("2 zips" in p for p in report.problems))
+    def test_a_committed_zip_is_refused(self):
+        report = rel.check_state(state(zip_versions=["7.65.1"]))
+        self.assertTrue(any("zip i plugins" in p for p in report.problems))
 
-    def test_zip_must_match_header(self):
-        report = rel.check_state(state(header_version="7.65.1", zip_versions=["7.64.9"]))
-        self.assertTrue(any("matcher ikke" in p for p in report.problems))
+    def test_any_committed_zip_is_refused(self):
+        report = rel.check_state(state(zip_versions=["7.64.9", "7.65.1"]))
+        self.assertTrue(any("zip i plugins" in p for p in report.problems))
 
     def test_existing_tag_is_refused(self):
         report = rel.check_state(state(tags=["v7.65.1"]))
@@ -145,6 +148,63 @@ class ProtectionTests(unittest.TestCase):
     def test_branch_protection_is_named(self):
         _, mangler = rel.protection_report(can_enable=False)
         self.assertTrue(any("Branch protection" in m for m in mangler))
+
+
+class BuildZipTests(unittest.TestCase):
+    """Pakken bygges af kilden og skal give samme SHA-256 hver gang."""
+
+    def fixture(self, root: Path, version: str = "7.65.1") -> None:
+        plugin = root / "plugins" / rel.SLUG
+        (plugin / "includes").mkdir(parents=True)
+        (plugin / f"{rel.SLUG}.php").write_text(
+            f"<?php\n/**\n * Plugin Name: X\n * Version: {version}\n */\n"
+            f"define('SGAP_VERSION', '{version}');\n",
+            encoding="utf-8",
+        )
+        (plugin / "includes" / "alpha.php").write_text("<?php\nclass SGAP_Alpha {}\n", encoding="utf-8")
+
+    def test_build_zip_is_named_after_the_header(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "repo"
+            self.fixture(root)
+            archive, digest = rel.build_zip(Path(tmp) / "dist", root=root)
+            self.assertEqual(archive.name, "steamgears-autopilot-v7.65.1.zip")
+            self.assertEqual(len(digest), 64)
+
+    def test_build_zip_is_byte_stable(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "repo"
+            self.fixture(root)
+            first, first_digest = rel.build_zip(Path(tmp) / "a", root=root)
+            second, second_digest = rel.build_zip(Path(tmp) / "b", root=root)
+            self.assertEqual(first_digest, second_digest)
+            self.assertEqual(first.read_bytes(), second.read_bytes())
+
+    def test_build_zip_has_one_root_and_matches_source(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "repo"
+            self.fixture(root)
+            archive, _ = rel.build_zip(Path(tmp) / "dist", root=root)
+            with zipfile.ZipFile(archive) as zipped:
+                names = sorted(name for name in zipped.namelist() if not name.endswith("/"))
+                self.assertEqual(names[0], "steamgears-autopilot/includes/alpha.php")
+                self.assertEqual(names[1], "steamgears-autopilot/steamgears-autopilot.php")
+                self.assertEqual(
+                    zipped.read("steamgears-autopilot/steamgears-autopilot.php"),
+                    (root / "plugins" / rel.SLUG / f"{rel.SLUG}.php").read_bytes(),
+                )
+
+    def test_checksum_file_names_the_archive(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "repo"
+            self.fixture(root)
+            archive, digest = rel.build_zip(Path(tmp) / "dist", root=root)
+            checksum = rel.write_checksum(archive)
+            self.assertEqual(checksum.name, "steamgears-autopilot-v7.65.1.zip.sha256")
+            self.assertEqual(
+                checksum.read_text(encoding="utf-8"),
+                f"{digest}  steamgears-autopilot-v7.65.1.zip\n",
+            )
 
 
 if __name__ == "__main__":

@@ -295,7 +295,7 @@ check('rss: newlines become a literal \\n for Publer', SGAP_RSS::description("Li
 check('bot: Publer link scraper is not a click', SGAP_Tracking::is_bot('facebookplatform/1.0 (+http://developers.facebook.com)'));
 check('updater: reads Version from a plugin header', SGAP_Updater::parse_version("<?php\n/**\n* Plugin Name: X\n* Version: 7.6.2\n*/")==='7.6.2');
 check('updater: no version in junk', SGAP_Updater::parse_version('404: Not Found')==='');
-check('updater: package url points at the versioned zip on main', SGAP_Updater::package_url('7.6.2')==='https://raw.githubusercontent.com/humle93/steamgears-site/main/plugins/steamgears-autopilot-v7.6.2.zip');
+check('updater: package url points at the versioned asset on the release', SGAP_Updater::package_url('7.6.2')==='https://github.com/humle93/steamgears-site/releases/download/v7.6.2/steamgears-autopilot-v7.6.2.zip');
 // Release notes i update-modalen (P3.4): parses fra roadmapens changelog, nyeste først.
 $notes_md="| Date | Plugin | Change |\n| --- | --- | --- |\n| 2026-11-06 | 7.34.0 | **Ny** note med `code` og <script>alert(1)</script> |\n| 2026-11-05 | 7.33.4 | Ældre note |\n";
 $notes=SGAP_Updater::changelog_notes($notes_md, 2);

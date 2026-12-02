@@ -38,8 +38,8 @@ så de ikke bliver forældreløse (`AGENTS.md` §5).
 | `docs/daily-briefs/` | Én brief pr. dag (`AUTO:PROJEKTSTATUS` skrives af CI) |
 | `docs/site-checks/` | Rutine-tjek af den live side: PageSpeed, GSC, meta, alt-tekster |
 | `reports/` | PDF-projektrapport pr. projekt: status med regnestykket, roadmap-indeks, udviklingsvej og hvad der virker/ikke virker |
-| `wordpress/mu-plugins/` | Deploybare mu-plugins til sitet — i dag `sgap-mcp-schema-fix.php` + `aimlapi-tool-schema-sanitizer.php` (folder oneOf/anyOf/allOf ud af ability-skemaer) |
-| `plugins/steamgears-autopilot/` | Autopilot-pluginnet, dets egen `ROADMAP.md` og release-zip i `plugins/` |
+| `wordpress/mu-plugins/` | Deploybare mu-plugins til sitet — i dag `sgap-product-schema.php` (brand, returret, leveringstid) og `sgap-mcp-schema-fix.php` + `aimlapi-tool-schema-sanitizer.php` (folder oneOf/anyOf/allOf ud af ability-skemaer) |
+| `plugins/steamgears-autopilot/` | Autopilot-pluginnet og dets egen `ROADMAP.md` — kilden til release-pakken, der ligger på GitHub-releasen (ikke i git) |
 | `css/` | Live template part `extendable//header` (Dark Clockwork Theatre v3) |
 | `knowledge_base/` | Høstede Google-kilder; læses af `seo_agent.py` sammen med `docs/seo.md` |
 | `backup-2026-10-23/` | Fuld WP REST-backup taget lige før genopbygningen |

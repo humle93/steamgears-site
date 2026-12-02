@@ -81,17 +81,62 @@ jobs:
           git tag --annotate "$TAG" --file /tmp/tag-message.txt
           git push origin "$TAG"
 
-      - name: GitHub-release
+      # Pakken bygges af den kode der netop blev tagget, og lægges på releasen sammen med
+      # sin SHA-256. Pluginnets opdateringsvej læser kun releasen — aldrig main's arbejdstræ —
+      # så en zip i git er hverken nødvendig eller ønsket (plugin-ci afviser den).
+      - name: Byg pakke og checksum af den taggede kild
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          python3 tools/release.py --build-zip --out dist
+          zip="dist/steamgears-autopilot-v${VERSION}.zip"
+          [ -f "$zip" ] || { echo "::error title=Ingen pakke::Bygningen gav ingen $zip"; exit 1; }
+          tmp="$(mktemp -d)"
+          unzip -q "$zip" -d "$tmp"
+          diff -r "$tmp/steamgears-autopilot" plugins/steamgears-autopilot
+          ( cd dist && sha256sum "steamgears-autopilot-v${VERSION}.zip" > "steamgears-autopilot-v${VERSION}.zip.sha256" )
+          cat "${zip}.sha256" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: GitHub-release med pakke og checksum
         if: ${{ inputs.write_release }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ inputs.version }}
         run: |
+          set -euo pipefail
           TAG="v${VERSION}"
           gh release create "$TAG" \
             --title "Release ${VERSION}" \
             --notes-file /tmp/release-notes.md \
-            --verify-tag
+            --verify-tag \
+            "dist/steamgears-autopilot-v${VERSION}.zip" \
+            "dist/steamgears-autopilot-v${VERSION}.zip.sha256"
+
+      # Bevis på at pluginnet faktisk kan opdatere fra releasen: samme svar som
+      # SGAP_Updater::release() læser, og begge assets til stede.
+      - name: Kontrollér at releasen kan læses af pluginnet
+        if: ${{ inputs.write_release }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          curl -fsSL -H 'Accept: application/vnd.github+json' \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/releases/latest" -o /tmp/latest.json
+          python3 - "$VERSION" <<'PY'
+          import json, sys
+          version = sys.argv[1]
+          with open('/tmp/latest.json', encoding='utf-8') as handle:
+              data = json.load(handle)
+          names = {asset.get('name') for asset in data.get('assets', [])}
+          want = {'steamgears-autopilot-v%s.zip' % version, 'steamgears-autopilot-v%s.zip.sha256' % version}
+          missing = want - names
+          if data.get('tag_name') != 'v' + version or missing:
+              sys.exit('release not readable by the plugin: tag=%r missing=%s' % (data.get('tag_name'), sorted(missing)))
+          print('release %s carries the package and its checksum' % version)
+          PY
 
       - name: Skriv job-summary
         if: always()

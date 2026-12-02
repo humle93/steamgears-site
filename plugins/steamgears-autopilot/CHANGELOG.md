@@ -2,7 +2,7 @@
 
 Nyeste version øverst. Hver note siger hvad der blev **tilføjet, ændret eller rettet**, hvordan det er
 målt, og hvilket versionsnummer den hører til. Versionsnummeret i den øverste overskrift skal matche
-`SGAP_VERSION`, plugin-headerens `Version:` og navnet på zip'en i `plugins/` — det tjekkes af
+`SGAP_VERSION`, plugin-headerens `Version:` og navnet på den zip, release-workflowen bygger — det tjekkes af
 `python3 tools/patch_notes.py --check`.
 
 Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hver version. Versioner før
@@ -10,6 +10,23 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.104.1 — 2026-12-02
+
+**Ændret: selvopdateringen læser nu en GitHub-udgivelse med SHA-256 i stedet for en zip i gits arbejdstræ — og en kilde, der ikke kan læses, er en synlig fejl i stedet for »no update«. Pakken bygges af release-workflowen, ikke af en zip i git.**
+
+Oven på 7.104.0 (WooCommerce-fjernelsen) er dette den eneste ændring: selvopdateringen og
+release-vejen. Butiksmodulerne er væk, og zippen `main` genindlagde som `v7.104.0.zip` er fjernet igen.
+
+### Ændret
+- `SGAP_Updater` henter `releases/latest` fra GitHub API. `Version:`-headeren, `ROADMAP.md` og zip'en på `main` er ikke længere kilden, så en commit der bumper versionen uden at udgive kan ikke længere pege på en pakke, der ikke findes.
+- `upgrader_pre_download` henter pakken selv, sammenligner SHA-256 med `<zip>.sha256` fra udgivelsen og giver først derefter WordPress filen. Mangler checksummen, eller passer den ikke, afbrydes installationen med en `WP_Error`, og intet på sitet røres. Det gælder også WordPress' egen auto-opdatering.
+- Kildefejl (netværk, HTTP-fejl, ugyldigt JSON, udgivelse uden pakke) vises på dashboardkortet, som admin-notice, i opdateringsrapporten og i Claude/MCP-evnen. WordPress får hverken »up to date« eller et tomt pakkelink at vide.
+- `plugins/steamgears-autopilot-v<version>.zip` ligger ikke længere i git. `.github/workflows/release.yml` bygger pakken af den taggede kilde, lægger zip og `.sha256` på releasen, og `plugin-ci` afviser et commit med en zip i `plugins/`.
+- `python3 tools/release.py --build-zip` bygger samme pakke lokalt, byte-stabilt (faste tidsstempler, sorteret rækkefølge), og skriver SHA-256 — så en pakke kan genskabes og sammenlignes uden at hente den.
+
+### Målt
+- `php plugins/tests/updater_release.php`: udgivelses-JSON, manglende pakke, HTTP 403/500, netværksfejl, ugyldig JSON, checksum-match, checksum-afvigelse og fremmed pakke.
+- `php plugins/tests/updater_cache.php`: dashboardkortet henter frisk og rydder `update_plugins`, også når kilden svarer.
 ## 7.104.0 — 2026-12-02
 
 **WooCommerce er ude af pluginnet: butiksmodulerne, shop-værktøjerne, shop-indstillingerne og shop-menuen er fjernet.**
