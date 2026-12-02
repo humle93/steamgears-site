@@ -138,6 +138,13 @@ check "setup: coach cron exists" "$(wpc cron event list --hook=sgap_coach_learn 
 wpc plugin deactivate steamgears-autopilot --quiet
 check "deactivate clears cleanup cron" "$(wpc cron event list --hook=sgap_daily_cleanup --format=count)" "0"
 check "deactivate clears evergreen cron" "$(wpc cron event list --hook=sgap_evergreen --format=count)" "0"
+if [ "$(wpc cron event list --hook=sgap_daily_cleanup --format=count)" != "0" ]; then
+    # Diagnose instead of guessing: which events survived, who is active, and which cron filters are hooked.
+    wpc cron event list --fields=hook,next_run_gmt,recurrence 2>&1 | grep -E 'sgap_|hook' || true
+    wpc plugin list --status=active --fields=name,version 2>&1 || true
+    wpc eval 'foreach (["pre_schedule_event","pre_clear_scheduled_hook","pre_unschedule_hook","pre_unschedule_event","pre_get_ready_cron_jobs","pre_option_cron"] as $f) { global $wp_filter; echo $f, ": ", isset($wp_filter[$f]) ? implode(",", array_map(fn($cbs) => implode("|", array_map(fn($c) => is_array($c["function"]) ? (is_object($c["function"][0]) ? get_class($c["function"][0]) : $c["function"][0]) . "::" . $c["function"][1] : (is_string($c["function"]) ? $c["function"] : "closure"), $cbs)), $wp_filter[$f]->callbacks)) : "-", "\n"; }' 2>&1 || true
+    wpc eval 'var_dump(wp_clear_scheduled_hook("sgap_daily_cleanup")); var_dump(wp_next_scheduled("sgap_daily_cleanup"));' 2>&1 || true
+fi
 wpc plugin uninstall steamgears-autopilot --quiet
 check "uninstall drops tables" "$(sql "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name LIKE '{\$wpdb->prefix}sgap\\\\_%'")" "0"
 check "uninstall removes options" "$(sql "SELECT COUNT(*) FROM {\$wpdb->options} WHERE option_name LIKE 'sgap\\\\_%'")" "0"
