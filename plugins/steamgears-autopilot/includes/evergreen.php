@@ -393,6 +393,9 @@ class SGAP_Evergreen {
     }
 
     private static function image(int $post_id): string {
+        if (class_exists('SGAP_Auto')) {
+            return SGAP_Auto::photo_for_post($post_id);
+        }
         if (function_exists('get_the_post_thumbnail_url')) {
             return (string) (get_the_post_thumbnail_url($post_id, 'large') ?: '');
         }

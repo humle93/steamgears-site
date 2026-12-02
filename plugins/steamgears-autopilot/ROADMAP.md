@@ -32,6 +32,27 @@ and how long each missing piece takes.
 
 ---
 
+## P31 — billede til Instagram/Pinterest uden fremhævet billede (2/12/2026, 7.103.0)
+
+**Mål:** opslag til kanaler der kræver et billede fejler ikke længere, når siden har billeder i teksten men intet
+fremhævet billede. Målt live 2/12: 22 fejlede Pinterest-opslag på brygguiden.dk og ventende Instagram/Pinterest-fejl på
+steamgears.eu, alle med »needs a photo«.
+
+**Plan: 0,2 developer-dage**, fordelt på:
+
+| Trin | Andel | Kumuleret |
+| --- | --- | --- |
+| `SGAP_Auto::photo_for_post()` (fremhævet → Rank Math social → WooCommerce-galleri → `wp-image-<id>` → eget `<img>`) | 40 % | 40 % |
+| Brugt i køfilteret, AI-kladder og evergreen | 15 % | 55 % |
+| 9 smoke-checks (`plugins/tests/photo.php`) | 25 % | 80 % |
+| Versionsbump, CHANGELOG, ROADMAP, zip, projektstatus | 20 % | 100 % |
+
+**Bevidst ikke med:** billeder fra andre servere (de kan forsvinde) og AI-genererede billeder (kræver billedmodel og
+kredit). De 22 allerede fejlede opslag genstartes ikke automatisk.
+
+**Status:** 0,15 af 0,2 d (75 %): kode og test færdige; 0,05 d live-verifikation (installeret + et rigtigt opslag)
+udestår. Ikke verificeret live.
+
 ## P25 — AI-teksterne følger sitet (28/11/2026, 7.96.0)
 
 **Mål:** pluginnet kører på tre sites (steamgears.eu, brygguiden.dk, warpstorm.online). Alle AI-prompter sagde "steamgears.eu, a steampunk shop" og "Write in English", så Kaffeguiden ville få engelske steampunk-opslag. `SGAP_Site` læser sitet i stedet.
