@@ -784,7 +784,10 @@ add_filter('pre_http_request', function ($pre, $args, $url) use ($sgci_package, 
             'tag_name' => 'v9.9.9',
             'html_url' => 'https://github.com/humle93/steamgears-site/releases/tag/v9.9.9',
             'body' => 'Test release: the package is this plugin relabelled 9.9.9.',
-            'assets' => [['name' => 'steamgears-autopilot-v9.9.9.zip', 'browser_download_url' => $sgci_package]],
+            'assets' => [
+                ['name' => 'steamgears-autopilot-v9.9.9.zip', 'browser_download_url' => $sgci_package],
+                ['name' => 'steamgears-autopilot-v9.9.9.zip.sha256', 'browser_download_url' => $sgci_package . '.sha256'],
+            ],
         ]);
         return ['headers' => [], 'body' => $body, 'response' => ['code' => 200, 'message' => 'OK'], 'cookies' => [], 'filename' => null];
     }
