@@ -1,6 +1,6 @@
 <?php
 /**
- * P31 (7.103.0): Instagram and Pinterest get a photo the page already has when it has no
+ * P32 (7.103.0): Instagram and Pinterest get a photo the page already has when it has no
  * featured image. Required from smoke.php, so the stubs and check() are there.
  */
 if (!function_exists('wp_get_attachment_image_url')) {
@@ -12,35 +12,35 @@ $p28_post = fn(int $id, string $html) => $GLOBALS['post_by_id'][$id] = (object) 
 
 $GLOBALS['thumb'][9101] = 'https://brygguiden.dk/wp-content/uploads/featured.jpg';
 $GLOBALS['postmeta'][9101]['rank_math_facebook_image'] = 'https://brygguiden.dk/wp-content/uploads/og.jpg';
-check('P31 photo: the featured image still comes first', SGAP_Auto::photo_for_post(9101) === 'https://brygguiden.dk/wp-content/uploads/featured.jpg');
+check('P32 photo: the featured image still comes first', SGAP_Auto::photo_for_post(9101) === 'https://brygguiden.dk/wp-content/uploads/featured.jpg');
 
 $p28_post(9102, '<p>Tekst</p>');
 $GLOBALS['postmeta'][9102]['rank_math_facebook_image'] = 'https://www.brygguiden.dk/wp-content/uploads/og.webp';
-check('P31 photo: without a featured image the Rank Math social image is used (www or not)', SGAP_Auto::photo_for_post(9102) === 'https://www.brygguiden.dk/wp-content/uploads/og.webp');
+check('P32 photo: without a featured image the Rank Math social image is used (www or not)', SGAP_Auto::photo_for_post(9102) === 'https://www.brygguiden.dk/wp-content/uploads/og.webp');
 
 $p28_post(9103, '<p>x</p>');
 $GLOBALS['postmeta'][9103]['_product_image_gallery'] = '0,77,78';
 $GLOBALS['attachment_url'][77] = 'https://brygguiden.dk/wp-content/uploads/gallery-1.jpg';
-check('P31 photo: a product without a featured image uses its first gallery image', SGAP_Auto::photo_for_post(9103) === 'https://brygguiden.dk/wp-content/uploads/gallery-1.jpg');
+check('P32 photo: a product without a featured image uses its first gallery image', SGAP_Auto::photo_for_post(9103) === 'https://brygguiden.dk/wp-content/uploads/gallery-1.jpg');
 
 $p28_post(9104, '<!-- wp:image {"id":55} --><figure><img src="https://cdn.other.test/x.jpg" class="wp-image-55"/></figure><!-- /wp:image -->');
 $GLOBALS['attachment_url'][55] = 'https://brygguiden.dk/wp-content/uploads/2026/11/v60-large.jpg';
-check('P31 photo: an image block in the text gives its media-library file (large size)', SGAP_Auto::photo_for_post(9104) === 'https://brygguiden.dk/wp-content/uploads/2026/11/v60-large.jpg');
+check('P32 photo: an image block in the text gives its media-library file (large size)', SGAP_Auto::photo_for_post(9104) === 'https://brygguiden.dk/wp-content/uploads/2026/11/v60-large.jpg');
 
 $p28_post(9105, '<p><img alt="" src="https://cdn.other.test/hot.jpg"></p><p><img src="https://brygguiden.dk/wp-content/uploads/aeropress.png?ver=2&amp;x=1" alt=""></p>');
-check('P31 photo: the first <img> on the site\'s own domain is used, another server is skipped',
+check('P32 photo: the first <img> on the site\'s own domain is used, another server is skipped',
     SGAP_Auto::photo_for_post(9105) === 'https://brygguiden.dk/wp-content/uploads/aeropress.png?ver=2&x=1');
 
 $p28_post(9106, '<p><img src="https://cdn.other.test/only.jpg"></p><p><img src="https://brygguiden.dk/feed/"></p>');
 $GLOBALS['postmeta'][9106]['rank_math_facebook_image'] = 'https://evil.test/og.jpg';
-check('P31 photo: nothing usable → empty, so the queue still names the fix', SGAP_Auto::photo_for_post(9106) === '' && SGAP_Auto::photo_for_post(0) === '');
-check('P31 photo: own_image wants http(s), the site\'s host and an image file',
+check('P32 photo: nothing usable → empty, so the queue still names the fix', SGAP_Auto::photo_for_post(9106) === '' && SGAP_Auto::photo_for_post(0) === '');
+check('P32 photo: own_image wants http(s), the site\'s host and an image file',
     SGAP_Auto::own_image('https://brygguiden.dk/a.JPEG') && !SGAP_Auto::own_image('javascript:alert(1).jpg')
     && !SGAP_Auto::own_image('https://brygguiden.dk.evil.test/a.jpg') && !SGAP_Auto::own_image('https://brygguiden.dk/a.php'));
-check('P31 photo: the queue filter fills a row from its post, and keeps a photo the row already has',
+check('P32 photo: the queue filter fills a row from its post, and keeps a photo the row already has',
     SGAP_Auto::photo_for_queue_item('', ['post_id' => 9105]) === 'https://brygguiden.dk/wp-content/uploads/aeropress.png?ver=2&x=1'
     && SGAP_Auto::photo_for_queue_item('https://brygguiden.dk/own.jpg', ['post_id' => 9105]) === 'https://brygguiden.dk/own.jpg');
 $p28_src = file_get_contents(__DIR__ . '/../steamgears-autopilot/includes/core.php') . file_get_contents(__DIR__ . '/../steamgears-autopilot/includes/evergreen.php');
-check('P31 photo: an AI draft and an evergreen repost use the same photo search', substr_count($p28_src, 'SGAP_Auto::photo_for_post(') === 2);
+check('P32 photo: an AI draft and an evergreen repost use the same photo search', substr_count($p28_src, 'SGAP_Auto::photo_for_post(') === 2);
 
 if ($p28_host === null) { unset($GLOBALS['test_home_host']); } else { $GLOBALS['test_home_host'] = $p28_host; }

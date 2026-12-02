@@ -321,7 +321,7 @@ class SGAP_Auto {
     }
 
     /**
-     * P31 (7.103.0): the best photo a page already has, for Instagram and Pinterest.
+     * P32 (7.103.0): the best photo a page already has, for Instagram and Pinterest.
      * In order: the featured image, the social image the owner set in Rank Math, the first
      * WooCommerce gallery image, the first media-library image in the text, and the first
      * <img> in the text on the site's own domain. Nothing is generated or downloaded, and an

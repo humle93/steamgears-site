@@ -13,7 +13,7 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 ## 7.103.0 — 2026-12-02
 
 **Tilføjet: Instagram og Pinterest finder selv et billede, sitet allerede har, når opslaget mangler et fremhævet
-billede (P31).**
+billede (P32).**
 
 ### Tilføjet
 - `SGAP_Auto::photo_for_post()` leder i rækkefølge: fremhævet billede → Rank Maths sociale billede
@@ -39,6 +39,20 @@ billede (P31).**
 - `php -l` rent; 9 nye smoke-checks i `plugins/tests/photo.php` (fejler på 7.102.2: metoden findes ikke), hele
   smoke-suiten grøn. IKKE målt: et rigtigt Pinterest/Instagram-opslag med et billede fundet i teksten, og om de
   allerede fejlede opslag skal genstartes (de bliver stående som fejlet; *Retry* i køen sender dem igen).
+
+## 7.102.3 — 2026-12-02
+
+**Rettet: en AI-kørsel stopper ved første kreditafvisning fra MWAPI i stedet for at sende det samme afviste kald for hver side.**
+
+### Rettet
+- Målt live 28/11 på steamgears.eu: én kørsel valgte 4 sider, og hver bad om 3 600 tokens, når nøglen kun havde råd til 623 (under P19's genforsøgsgrænse på 1 000). Alle fire kald blev afvist. Nu stopper `SGAP_Generator::run()` (gennem den nye `write_pages()`) efter første kreditafvisning (`out_of_credit()`).
+- Dashboardets **Generate now** (side for side via `sgap_gen_one`) stopper på samme måde: svaret har `stop` og en tekst med `{n}`, og `dashboard.js` afslutter rækken.
+- Rapporten får `credit_stop` og én linje om, hvor mange sider der venter, og at MWAPI-nøglen skal have mere kredit. Siderne får ikke nedkøling, så næste kørsel tager dem igen.
+- *can only afford N* læses nu ét sted, `SGAP_AI::afforded()`, som både `affordable_tokens()` (P19) og kreditstoppet bruger.
+- Andre fejl (5xx, ugyldigt svar) prøver stadig næste side som før.
+
+### Målt
+- 12 nye smoke-checks i `plugins/tests/credit-stop.php` (fejler på 7.102.2: `out_of_credit()` findes ikke); smoke 1 758 PASS / 0 FAIL. Ikke målt live: pluginnet er ikke installeret på nogen site.
 
 ## 7.102.2 — 2026-11-29
 
