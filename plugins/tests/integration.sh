@@ -135,8 +135,10 @@ wpc eval "update_post_meta($META_POST, '_sgap_evergreen', '1'); update_post_meta
 META_BEFORE="$(sql "SELECT COUNT(*) FROM {\$wpdb->postmeta} WHERE meta_key LIKE '_sgap\\_%'")"
 check "setup: plugin meta exists" "$([ "$META_BEFORE" -ge 2 ] && echo yes)" "yes"
 check "setup: coach cron exists" "$(wpc cron event list --hook=sgap_coach_learn --format=count)" "1"
-DEACT_OUT="$(wpc plugin deactivate steamgears-autopilot 2>&1)" || true
-echo "$DEACT_OUT" | tail -5
+set +e
+DEACT_OUT="$(wpc plugin deactivate steamgears-autopilot --debug 2>&1)"; DEACT_RC=$?
+set -e
+echo "deactivate exit=$DEACT_RC"; echo "$DEACT_OUT" | grep -v "^Debug (bootstrap)" | tail -25
 check "deactivate succeeds" "$(wpc plugin is-active steamgears-autopilot && echo active || echo inactive)" "inactive"
 check "deactivate clears cleanup cron" "$(wpc cron event list --hook=sgap_daily_cleanup --format=count)" "0"
 check "deactivate clears evergreen cron" "$(wpc cron event list --hook=sgap_evergreen --format=count)" "0"
