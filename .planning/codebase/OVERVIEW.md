@@ -1,0 +1,50 @@
+# Codebase overview
+
+_Målt 2026-12-02 ved GSD-onboarding._
+
+## Form i én sætning
+
+Repoet er en **dokumentations- og driftsbase** med én stor PHP-kodebase (WordPress-pluginnet) og en
+samling Python-værktøjer, der måler, genererer og beskytter indhold — ikke en app med build eller
+server.
+
+## Tre lag
+
+| Lag | Hvad det er | Hvor |
+| --- | --- | --- |
+| **Viden** | Roadmaps, audits, driftslogger, briefs og PDF-eksporter | `docs/`, `docs/library/`, `reports/` |
+| **Kode** | WordPress-pluginnet + mu-plugins + CSS/template-part | `plugins/`, `mu-plugins/`, `css/`, `wordpress/` |
+| **Værn** | Python-/bash-værktøjer, CI-workflows og statusberegning | `tools/`, `projektstatus.py`, `.github/workflows/` |
+
+## Den vigtigste egenskab
+
+**Status er beregnet, ikke skrevet.** `projektstatus.json` er sandheden om procenter; `projektstatus.py`
+skriver `docs/projektstatus.md`, dagens brief og historikken. Alle andre dokumenter må gerne fortælle
+hvorfor, men ikke opfinde tal. Det er derfor, en agent kan læse én JSON-fil og et kort og vide, hvor
+projektet står.
+
+## Grænser
+
+- **Ind:** filer i repoet, målte data fra det levende site over REST/MCP, git-historik.
+- **Ud:** commits/push til GitHub (via `cloud_git`), PDF'er i `reports/`, release-zip i `plugins/`.
+- **Uden for:** WordPress-kernen og databasen (ligger hos Simply), selve site-ændringerne (MCP/admin),
+  ejerens konti og tokens.
+
+## Størrelse (målt)
+
+| Måling | Antal |
+| --- | --- |
+| Filer i `docs/` | 373 (heraf 304 i `docs/library/`) |
+| PDF'er/rapporter i `reports/` | 282 |
+| Filer i `tools/` | 88 |
+| PHP-filer i `plugins/` | 97 (64 i pluginnet) |
+| Workflows | 14 |
+| Projekter i `projektstatus.json` | 11 |
+
+## Nuværende tilstand, der former alt arbejde
+
+1. **Butikken svarer tomt udefra** (målt 29/11): `x-wp-total: 0`, `/cart/` 404, intet
+   produkt-sitemap. Katalogtal fra 8.–15/11 er dermed historik.
+2. **Pluginnet i repoet (7.102.2) er nyere end det installerede (7.88.2, målt 16/11).**
+3. **Næsten alt åbent arbejde er ejer-blokeret** — det står med `blocked_by` pr. projekt i
+   `projektstatus.json`. Agentens opgaver er at måle, dokumentere og forberede, ikke at gætte.
