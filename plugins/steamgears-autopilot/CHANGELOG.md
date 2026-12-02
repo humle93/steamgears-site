@@ -22,6 +22,7 @@ release-vejen. Butiksmodulerne er væk, og zippen `main` genindlagde som `v7.104
 - `upgrader_pre_download` henter pakken selv, sammenligner SHA-256 med `<zip>.sha256` fra udgivelsen og giver først derefter WordPress filen. Mangler checksummen, eller passer den ikke, afbrydes installationen med en `WP_Error`, og intet på sitet røres. Det gælder også WordPress' egen auto-opdatering.
 - Kildefejl (netværk, HTTP-fejl, ugyldigt JSON, udgivelse uden pakke) vises på dashboardkortet, som admin-notice, i opdateringsrapporten og i Claude/MCP-evnen. WordPress får hverken »up to date« eller et tomt pakkelink at vide.
 - `plugins/steamgears-autopilot-v<version>.zip` ligger ikke længere i git. `.github/workflows/release.yml` bygger pakken af den taggede kilde, lægger zip og `.sha256` på releasen, og `plugin-ci` afviser et commit med en zip i `plugins/`.
+- Codex på #54 (rettet): en udgivelse med zip men uden `.sha256`-asset (halvt uploadet) er nu en synlig kildefejl, så WordPress ikke får tilbudt en opdatering, som installationen alligevel må afvise; og release-workflowen opretter altid releasen (valget `write_release` er fjernet), fordi pluginnet kun ser `releases/latest`, og et tag uden release ikke kan genbruges.
 - `python3 tools/release.py --build-zip` bygger samme pakke lokalt, byte-stabilt (faste tidsstempler, sorteret rækkefølge), og skriver SHA-256 — så en pakke kan genskabes og sammenlignes uden at hente den.
 
 ### Målt
