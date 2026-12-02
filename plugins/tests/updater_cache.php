@@ -125,6 +125,7 @@ t('refresh_for_admin er ajour uden at rydde', SGAP_Updater::refresh_for_admin() 
 $src = (string) file_get_contents(__DIR__.'/../steamgears-autopilot/includes/updater.php');
 preg_match('/public static function panel\(\): void \{(.*?)\n    \}/s', $src, $panel);
 t('panel() bruger refresh_for_admin, ikke den cachede læsning', isset($panel[1]) && str_contains($panel[1], 'refresh_for_admin') && !str_contains($panel[1], 'self::remote_version()'));
+t('panel() tilbyder ikke »Update available« når udgivelsen har en fejl (Codex P2 på #56)', isset($panel[1]) && (bool) preg_match('/\$newer = !\$blocked &&/', $panel[1]));
 
 echo $fail === 0 ? "\nOK: {$n} checks\n" : "\n{$fail} af {$n} checks fejlede\n";
 exit($fail === 0 ? 0 : 1);

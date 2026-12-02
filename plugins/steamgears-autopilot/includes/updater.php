@@ -478,11 +478,14 @@ class SGAP_Updater {
     public static function panel(): void {
         $remote = self::refresh_for_admin();
         $release = self::release();
-        $newer = $remote !== '' && version_compare($remote, SGAP_VERSION, '>');
+        // A newer tag whose release is unusable (no zip or no checksum) is not an update:
+        // offering "Update now" would only lead to a refused install.
+        $blocked = $release['error'] !== '';
+        $newer = !$blocked && $remote !== '' && version_compare($remote, SGAP_VERSION, '>');
         SGAP_UI::card_open('Plugin update', 'update');
         echo '<p>' . SGAP_UI::pill('Installed ' . SGAP_VERSION) . ' '
-            . SGAP_UI::pill('Release ' . ($remote !== '' ? $remote : 'unreadable'), $remote === '' ? 'warn' : ($newer ? 'warn' : 'ok'))
-            . ' ' . ($newer ? '<strong>Update available</strong>' : ($remote === '' ? '<strong>Source unavailable</strong>' : '<span class="description">Up to date</span>')) . '</p>';
+            . SGAP_UI::pill('Release ' . ($remote !== '' ? $remote : 'unreadable'), $remote === '' ? 'warn' : ($newer || $blocked ? 'warn' : 'ok'))
+            . ' ' . ($newer ? '<strong>Update available</strong>' : ($remote === '' || $blocked ? '<strong>Source unavailable</strong>' : '<span class="description">Up to date</span>')) . '</p>';
         if ($release['error'] !== '') {
             echo '<p><strong>The update source could not be read:</strong> ' . esc_html($release['error']) . '</p>'
                 . '<p class="description">Nothing is installed while the source is unreadable. Check that the release has a zip and a checksum, then try again.</p>';
