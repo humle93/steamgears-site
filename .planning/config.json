@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "language": "da",
+  "tdd_mode": false,
+  "commit_convention": "AGENTS.md §1 — Modul/Før/Efter/Δ/Grundlag",
+  "guards": "python3 projektstatus.py --check && bash tools/natlige-vaern.sh",
+  "docs_index": "docs/library/README.md",
+  "status_source": "projektstatus.json"
+}

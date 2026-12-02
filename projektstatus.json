@@ -516,6 +516,15 @@
           "note": "7.96.0: SGAP_Site (includes/site.php), porteret fra p18-flere-sites. Alle AI-prompter (generator, locales, editor, evergreen, studio, site-seo, automation, chat, profiles) bruger sitets domæne, navn, tagline, sprog (WordPress-locale, da_DK = Danish) og butik i stedet for fast steamgears.eu/English; steamgears.eu beholder den gamle tekst. Nye indstillinger site_about og site_voice; content_language tom = sitets sprog; status.site i /snapshot. 17 nye smoke-checks (plugins/tests/site.php), 1 699 PASS; Codex P2: locale_source følger AI-sproget / 0 FAIL. Rest 0,05 d = live-verifikation. IKKE målt: installeret på brygguiden.dk/warpstorm.online og en rigtig generering dér. Målt 29/11 på samme installation med site »Brygguiden«, domæne 127.0.0.1 og locale da_DK: 18/18 kontroller — label `Brygguiden (127.0.0.1)`, kind=website, is_home=false, `language()`=Danish, og prompt, `system()` og den **afsendte** MWAPI-krop bærer sitets navn og sprog med 0 forekomster af steamgears.eu; `content_language` overstyrer stadig, og `generate()` gav et parset opslag. Fælde: `get_locale()` følger sprogpakken, så WPLANG alene giver en_US. AI-svaret kom fra en stub, som i C6-røgtesten. Bevis: docs/library/cc-parring-og-site-sprog-2026-11-29.md."
         },
         {
+          "id": "p31",
+          "name": "P31 — stop ved første kreditafvisning",
+          "done": 0.1,
+          "total": 0.15,
+          "unit": "d",
+          "verified": false,
+          "note": "7.102.3 (bygget 28/11 som 7.97.0 i PR #36, flettet oven på MWAPI-main 2/12): SGAP_Generator::write_pages() stopper en AI-kørsel ved første kreditafvisning (out_of_credit(): MWAPI's can only afford N via SGAP_AI::afforded(), eller requires more credits / insufficient credits), også dashboardets Generate now (ajax_one() svarer stop, dashboard.js afslutter rækken). Målt live 28/11: 4 kald, 623 tokens til rådighed. Rapporten får credit_stop og én linje; siderne får ikke nedkøling. 12 smoke-checks (plugins/tests/credit-stop.php), 1 758 PASS / 0 FAIL. Rest 0,05 d = live-verifikation. IKKE målt live."
+        },
+        {
           "id": "p26",
           "name": "P26 — MWAPI (api.mwapi.dev) som anden AI-udbyder (tekst + billeder)",
           "done": 0.3,
@@ -561,8 +570,8 @@
           "note": "7.102.0: SGAP_IGImage (includes/ig-image.php) laver navn-ig.jpg ved siden af et WebP/PNG/GIF i sitets uploads-mappe og bytter opslagets image_url til den, ved kø-tilføjelse (SGAP_Queue::add), RSS-frigivelse og før direkte afsendelse (instagram.php, publer.php); originalen røres ikke, en eksisterende kopi genbruges, og et fejlet forsøg efterlader URL'en uændret. Opdaget 28/11, da to Instagram-opslag i køen havde WebP-billeder. 6 nye smoke-checks (1 743 PASS / 0 FAIL) og en integrationstest i rigtig WordPress. IKKE målt: et rigtigt Instagram-opslag med den konverterede JPEG. 7.102.1: kopien hedder navn-<endelse>-ig.jpg (ingen kollision mellem .png/.webp eller med egne uploads), og preflight læser billedmål fra filen, når metadata mangler (Codex-fund på PR #45)."
         },
         {
-          "id": "p31",
-          "name": "P31 — billede til Instagram/Pinterest fra sidens egne billeder",
+          "id": "p32",
+          "name": "P32 — billede til Instagram/Pinterest fra sidens egne billeder",
           "done": 0.15,
           "total": 0.2,
           "unit": "d",
@@ -570,7 +579,7 @@
           "note": "7.103.0: SGAP_Auto::photo_for_post() finder et billede siden allerede har (fremhævet, Rank Math social, WooCommerce-galleri, wp-image-<id> i teksten, første <img> på eget domæne) til Instagram/Pinterest; bruges af køens sgap_missing_photo-filter, AI-kladder og evergreen. Målt live 2/12 (kun læsning): 22 fejlede Pinterest-opslag på brygguiden.dk og ventende Instagram/Pinterest-fejl på steamgears.eu med 'needs a photo'. 9 nye smoke-checks (plugins/tests/photo.php), fejler på 7.102.2. IKKE målt: installeret på et site og et rigtigt opslag. Rest 0,05 d = live-verifikation."
         }
       ],
-      "total": 41.85,
+      "total": 41.65,
       "verified": true
     },
     {
@@ -4759,12 +4768,11 @@
     {
       "date": "2026-12-02",
       "project": "Steamgears Autopilot — plugin",
-      "module": "P31 tilføjet 2/12 (0,2 d: billede til Instagram/Pinterest fra sidens egne billeder, 0,15 d bygget, 0,05 d live-verifikation udestår)",
+      "module": "ingen ændring",
       "before": 99.7,
-      "after": 99.6,
-      "delta": -0.1,
-      "basis": "46 af 46,2 d (P0 4,65/4,65 · P1 14,45/14,45 · P2 4,75/4,75 · P3 2/2 · P0.7 1/1 · P0.7c 0,25/0,25 · P1.19 0,25/0,25 · P1.20 0,25/0,25 · P1.21 0,25/0,25 · P1.22 0,5/0,5 · P2.6 1,5/1,5 · P3.7 0,6/0,6 · P3.8 0,3/0,3 · P3.9 0,25/0,25 · P1.25 0,15/0,15 · P1.24 0,35/0,35 · P1.23 0,25/0,25 · P6 0,9/0,9 · P7 0,3/0,3 · P8 0,8/0,8 · P9 0,35/0,35 · P9.1 0,3/0,3 · P9.2 0,2/0,2 · P9.3 0,25/0,25 · P9.4 0,2/0,2 · P10 0,5/0,5 · P9.5 0,25/0,25 · P9.6 0,25/0,25 · P9.7 0,15/0,15 · P9.8 0,35/0,4 · P9.9 0,3/0,3 · P11 0,5/0,6 · P12 4/4 · P13 0,25/0,25 · P14 0,2/0,2 · P15 0,6/0,6 · P16 0,15/0,15 · P17 0,3/0,3 · P18 0,4/0,4 · P19 0,15/0,15 · P22 0,15/0,15 · P23 0,5/0,5 · P24 0,3/0,3 · P25 0,3/0,3 · P26 0,3/0,3 · P27 0,3/0,3 · P28 0,25/0,25 · P29 0,15/0,15 · P30 0,2/0,2 · P31 0,15/0,2)",
-      "scope_change": true
+      "after": 99.7,
+      "delta": 0,
+      "basis": "45,85 af 46 d (P0 4,65/4,65 · P1 14,45/14,45 · P2 4,75/4,75 · P3 2/2 · P0.7 1/1 · P0.7c 0,25/0,25 · P1.19 0,25/0,25 · P1.20 0,25/0,25 · P1.21 0,25/0,25 · P1.22 0,5/0,5 · P2.6 1,5/1,5 · P3.7 0,6/0,6 · P3.8 0,3/0,3 · P3.9 0,25/0,25 · P1.25 0,15/0,15 · P1.24 0,35/0,35 · P1.23 0,25/0,25 · P6 0,9/0,9 · P7 0,3/0,3 · P8 0,8/0,8 · P9 0,35/0,35 · P9.1 0,3/0,3 · P9.2 0,2/0,2 · P9.3 0,25/0,25 · P9.4 0,2/0,2 · P10 0,5/0,5 · P9.5 0,25/0,25 · P9.6 0,25/0,25 · P9.7 0,15/0,15 · P9.8 0,35/0,4 · P9.9 0,3/0,3 · P11 0,5/0,6 · P12 4/4 · P13 0,25/0,25 · P14 0,2/0,2 · P15 0,6/0,6 · P16 0,15/0,15 · P17 0,3/0,3 · P18 0,4/0,4 · P19 0,15/0,15 · P22 0,15/0,15 · P23 0,5/0,5 · P24 0,3/0,3 · P25 0,3/0,3 · P26 0,3/0,3 · P27 0,3/0,3 · P28 0,25/0,25 · P29 0,15/0,15 · P30 0,2/0,2)"
     },
     {
       "date": "2026-12-02",
@@ -4828,6 +4836,26 @@
       "after": 100.0,
       "delta": 0,
       "basis": "0,5 af 0,5 d"
+    },
+    {
+      "date": "2026-12-02",
+      "project": "Steamgears Autopilot — plugin",
+      "module": "P31 (7.102.3) stop ved første kreditafvisning tilføjet med 0,15 d, hvoraf 0,05 d live-verifikation endnu ikke er lavet",
+      "before": 99.7,
+      "after": 99.6,
+      "delta": -0.1,
+      "basis": "45,95 af 46,15 d (P0 4,65/4,65 · P1 14,45/14,45 · P2 4,75/4,75 · P3 2/2 · P0.7 1/1 · P0.7c 0,25/0,25 · P1.19 0,25/0,25 · P1.20 0,25/0,25 · P1.21 0,25/0,25 · P1.22 0,5/0,5 · P2.6 1,5/1,5 · P3.7 0,6/0,6 · P3.8 0,3/0,3 · P3.9 0,25/0,25 · P1.25 0,15/0,15 · P1.24 0,35/0,35 · P1.23 0,25/0,25 · P6 0,9/0,9 · P7 0,3/0,3 · P8 0,8/0,8 · P9 0,35/0,35 · P9.1 0,3/0,3 · P9.2 0,2/0,2 · P9.3 0,25/0,25 · P9.4 0,2/0,2 · P10 0,5/0,5 · P9.5 0,25/0,25 · P9.6 0,25/0,25 · P9.7 0,15/0,15 · P9.8 0,35/0,4 · P9.9 0,3/0,3 · P11 0,5/0,6 · P12 4/4 · P13 0,25/0,25 · P14 0,2/0,2 · P15 0,6/0,6 · P16 0,15/0,15 · P17 0,3/0,3 · P18 0,4/0,4 · P19 0,15/0,15 · P22 0,15/0,15 · P23 0,5/0,5 · P24 0,3/0,3 · P25 0,3/0,3 · P31 0,1/0,15 · P26 0,3/0,3 · P27 0,3/0,3 · P28 0,25/0,25 · P29 0,15/0,15 · P30 0,2/0,2)",
+      "scope_change": true
+    },
+    {
+      "date": "2026-12-02",
+      "project": "Steamgears Autopilot — plugin",
+      "module": "P32 (7.103.0) billede til Instagram/Pinterest fra sidens egne billeder tilføjet med 0,2 d, hvoraf 0,05 d live-verifikation endnu ikke er lavet",
+      "before": 99.6,
+      "after": 99.5,
+      "delta": -0.1,
+      "basis": "46,1 af 46,35 d (P0 4,65/4,65 · P1 14,45/14,45 · P2 4,75/4,75 · P3 2/2 · P0.7 1/1 · P0.7c 0,25/0,25 · P1.19 0,25/0,25 · P1.20 0,25/0,25 · P1.21 0,25/0,25 · P1.22 0,5/0,5 · P2.6 1,5/1,5 · P3.7 0,6/0,6 · P3.8 0,3/0,3 · P3.9 0,25/0,25 · P1.25 0,15/0,15 · P1.24 0,35/0,35 · P1.23 0,25/0,25 · P6 0,9/0,9 · P7 0,3/0,3 · P8 0,8/0,8 · P9 0,35/0,35 · P9.1 0,3/0,3 · P9.2 0,2/0,2 · P9.3 0,25/0,25 · P9.4 0,2/0,2 · P10 0,5/0,5 · P9.5 0,25/0,25 · P9.6 0,25/0,25 · P9.7 0,15/0,15 · P9.8 0,35/0,4 · P9.9 0,3/0,3 · P11 0,5/0,6 · P12 4/4 · P13 0,25/0,25 · P14 0,2/0,2 · P15 0,6/0,6 · P16 0,15/0,15 · P17 0,3/0,3 · P18 0,4/0,4 · P19 0,15/0,15 · P22 0,15/0,15 · P23 0,5/0,5 · P24 0,3/0,3 · P25 0,3/0,3 · P31 0,1/0,15 · P26 0,3/0,3 · P27 0,3/0,3 · P28 0,25/0,25 · P29 0,15/0,15 · P30 0,2/0,2 · P32 0,15/0,2)",
+      "scope_change": true
     }
   ]
 }

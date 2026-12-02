@@ -116,6 +116,11 @@ check "frontend still renders" "$(curl -s -o /dev/null -w '%{http_code}' "$URL/"
 if [ "${TEST_WOOCOMMERCE:-0}" = "1" ]; then
     echo "== Gelato order flow with local WooCommerce and simulated HTTP"
     wpc plugin install woocommerce --activate --quiet
+    # WooCommerce 11.x sets _wc_activation_redirect and, on the next admin load, redirects to its
+    # setup wizard with wp_safe_redirect() + exit. WP-CLI 3 runs `plugin` commands in the admin
+    # context, so the later `wp plugin deactivate` died there silently with exit 0 and the plugin
+    # stayed active (measured 2/12 on WP 7.1.5 + WooCommerce 11.3.1). Clear it like the wizard does.
+    wpc transient delete _wc_activation_redirect --quiet
     run_eval "Gelato WooCommerce order flow" "$ROOT/plugins/tests/gelato-woocommerce.php"
 fi
 
@@ -135,11 +140,9 @@ wpc eval "update_post_meta($META_POST, '_sgap_evergreen', '1'); update_post_meta
 META_BEFORE="$(sql "SELECT COUNT(*) FROM {\$wpdb->postmeta} WHERE meta_key LIKE '_sgap\\_%'")"
 check "setup: plugin meta exists" "$([ "$META_BEFORE" -ge 2 ] && echo yes)" "yes"
 check "setup: coach cron exists" "$(wpc cron event list --hook=sgap_coach_learn --format=count)" "1"
-set +e
-DEACT_OUT="$(wpc plugin deactivate steamgears-autopilot --debug 2>&1)"; DEACT_RC=$?
-set -e
-echo "deactivate exit=$DEACT_RC"; echo "$DEACT_OUT" | grep -v "^Debug (bootstrap)" | tail -25
-check "deactivate succeeds" "$(wpc plugin is-active steamgears-autopilot && echo active || echo inactive)" "inactive"
+wpc plugin deactivate steamgears-autopilot --quiet
+# A deactivate that never ran must fail here, not two checks later as a cron count.
+check "deactivate leaves the plugin inactive" "$(wpc plugin get steamgears-autopilot --field=status)" "inactive"
 check "deactivate clears cleanup cron" "$(wpc cron event list --hook=sgap_daily_cleanup --format=count)" "0"
 check "deactivate clears evergreen cron" "$(wpc cron event list --hook=sgap_evergreen --format=count)" "0"
 if [ "$(wpc cron event list --hook=sgap_daily_cleanup --format=count)" != "0" ]; then
