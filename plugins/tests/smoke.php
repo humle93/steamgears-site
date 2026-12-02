@@ -1506,7 +1506,7 @@ if (!function_exists('as_schedule_recurring_action')) {
     function as_schedule_recurring_action($ts,$interval,$hook,$args=[],$group=''){ $GLOBALS['as']['recurring'][]=[$ts,$interval,$hook,$group]; return 77; }
     function as_schedule_single_action($ts,$hook,$args=[],$group=''){ $GLOBALS['as']['single'][]=[$ts,$hook,$group]; return 78; }
     function as_next_scheduled_action($hook,$args=[],$group=''){ return $GLOBALS['as']['next']; }
-    function as_unschedule_all_actions($hook,$args=[],$group=''){ $GLOBALS['as']['unschedule'][]=[$hook,$group]; return 1; }
+    function as_unschedule_all_actions($hook,$args=[],$group=''){ if(!empty($GLOBALS['as_throw'])) throw new RuntimeException('store not ready'); $GLOBALS['as']['unschedule'][]=[$hook,$group]; return 1; }
 }
 $GLOBALS['as']=['recurring'=>[],'single'=>[],'unschedule'=>[],'next'=>false];
 check('scheduler: Action Scheduler is detected from its functions', SGAP_Scheduler::available() && SGAP_Scheduler::backend()==='action-scheduler');
@@ -1539,6 +1539,10 @@ check('scheduler: the daily self-check goes through the adapter too', ($health[0
 $GLOBALS['cleared']=[]; $GLOBALS['as']['unschedule']=[];
 SGAP_Scheduler::unschedule('sgap_both_hook');
 check('scheduler: unschedule clears AS and WP-Cron, so a switch cannot leave a twin', ($GLOBALS['as']['unschedule'][0]??null)===['sgap_both_hook','sgap'] && in_array('sgap_both_hook',$GLOBALS['cleared'],true));
+$GLOBALS['cleared']=[]; $GLOBALS['as_throw']=true;
+$p31_thrown=null; try { SGAP_Scheduler::unschedule('sgap_throw_hook'); } catch (\Throwable $e) { $p31_thrown=$e; }
+unset($GLOBALS['as_throw']);
+check('7.103 scheduler: an Action Scheduler exception neither escapes nor stops the WP-Cron clear', $p31_thrown===null && in_array('sgap_throw_hook',$GLOBALS['cleared'],true));
 
 $GLOBALS['as']['next']=time()-45*MINUTE_IN_SECONDS;
 $lag=SGAP_Auto::cron_lag();
@@ -1780,6 +1784,8 @@ require __DIR__.'/cirla-admin.php';
 require __DIR__.'/cc-login.php';
 require __DIR__.'/cc-pair.php';
 require __DIR__.'/site.php';
+require __DIR__.'/credit-stop.php';
+require __DIR__.'/photo.php';
 // --- 7.80.0: slukkede kanaler venter, token-loft pr. kanal, selvtjek ved tom AI-kørsel ---
 $GLOBALS['opts']['sgap_channels']='facebook,bluesky'; update_option('sgap_channel_caps',''); $GLOBALS['rows']=[]; $wpdb->log=[];
 SGAP_Queue::claim(5); $q=implode("\n",$wpdb->log);

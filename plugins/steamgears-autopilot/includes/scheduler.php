@@ -98,10 +98,19 @@ class SGAP_Scheduler {
      * next to its AS twin.
      */
     public static function unschedule(string $hook, array $args = []): void {
-        if (self::available()) {
-            as_unschedule_all_actions($hook, $args, self::GROUP);
-        }
+        // WP-Cron first, and an Action Scheduler error never stops it: deactivation runs this
+        // for every job, and one exception from AS used to leave every WP-Cron event behind
+        // (and abort the deactivation itself — measured in CI 2/12 2026 with WooCommerce 11.3.1).
         wp_clear_scheduled_hook($hook, $args);
+        if (self::available()) {
+            try {
+                as_unschedule_all_actions($hook, $args, self::GROUP);
+            } catch (\Throwable $e) {
+                if (function_exists('error_log')) {
+                    error_log('Steamgears Autopilot: could not unschedule ' . $hook . ' in Action Scheduler: ' . $e->getMessage());
+                }
+            }
+        }
     }
 
     /**

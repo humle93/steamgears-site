@@ -116,6 +116,11 @@ check "frontend still renders" "$(curl -s -o /dev/null -w '%{http_code}' "$URL/"
 if [ "${TEST_WOOCOMMERCE:-0}" = "1" ]; then
     echo "== Gelato order flow with local WooCommerce and simulated HTTP"
     wpc plugin install woocommerce --activate --quiet
+    # WooCommerce 11.x sets _wc_activation_redirect and, on the next admin load, redirects to its
+    # setup wizard with wp_safe_redirect() + exit. WP-CLI 3 runs `plugin` commands in the admin
+    # context, so the later `wp plugin deactivate` died there silently with exit 0 and the plugin
+    # stayed active (measured 2/12 on WP 7.1.5 + WooCommerce 11.3.1). Clear it like the wizard does.
+    wpc transient delete _wc_activation_redirect --quiet
     run_eval "Gelato WooCommerce order flow" "$ROOT/plugins/tests/gelato-woocommerce.php"
 fi
 
@@ -136,8 +141,17 @@ META_BEFORE="$(sql "SELECT COUNT(*) FROM {\$wpdb->postmeta} WHERE meta_key LIKE 
 check "setup: plugin meta exists" "$([ "$META_BEFORE" -ge 2 ] && echo yes)" "yes"
 check "setup: coach cron exists" "$(wpc cron event list --hook=sgap_coach_learn --format=count)" "1"
 wpc plugin deactivate steamgears-autopilot --quiet
+# A deactivate that never ran must fail here, not two checks later as a cron count.
+check "deactivate leaves the plugin inactive" "$(wpc plugin get steamgears-autopilot --field=status)" "inactive"
 check "deactivate clears cleanup cron" "$(wpc cron event list --hook=sgap_daily_cleanup --format=count)" "0"
 check "deactivate clears evergreen cron" "$(wpc cron event list --hook=sgap_evergreen --format=count)" "0"
+if [ "$(wpc cron event list --hook=sgap_daily_cleanup --format=count)" != "0" ]; then
+    # Diagnose instead of guessing: which events survived, who is active, and which cron filters are hooked.
+    wpc cron event list --fields=hook,next_run_gmt,recurrence 2>&1 | grep -E 'sgap_|hook' || true
+    wpc plugin list --status=active --fields=name,version 2>&1 || true
+    wpc eval 'foreach (["pre_schedule_event","pre_clear_scheduled_hook","pre_unschedule_hook","pre_unschedule_event","pre_get_ready_cron_jobs","pre_option_cron"] as $f) { global $wp_filter; echo $f, ": ", isset($wp_filter[$f]) ? implode(",", array_map(fn($cbs) => implode("|", array_map(fn($c) => is_array($c["function"]) ? (is_object($c["function"][0]) ? get_class($c["function"][0]) : $c["function"][0]) . "::" . $c["function"][1] : (is_string($c["function"]) ? $c["function"] : "closure"), $cbs)), $wp_filter[$f]->callbacks)) : "-", "\n"; }' 2>&1 || true
+    wpc eval 'var_dump(wp_clear_scheduled_hook("sgap_daily_cleanup")); var_dump(wp_next_scheduled("sgap_daily_cleanup"));' 2>&1 || true
+fi
 wpc plugin uninstall steamgears-autopilot --quiet
 check "uninstall drops tables" "$(sql "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name LIKE '{\$wpdb->prefix}sgap\\\\_%'")" "0"
 check "uninstall removes options" "$(sql "SELECT COUNT(*) FROM {\$wpdb->options} WHERE option_name LIKE 'sgap\\\\_%'")" "0"
