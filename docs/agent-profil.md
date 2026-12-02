@@ -11,8 +11,11 @@ Arbejdsreglerne (procenter, daglig status, AUTO-blokke) står i [`../AGENTS.md`]
 
 ## 1. Hvad projektet er
 
-**steamgears.eu** er en lille dansk webshop med print-on-demand i steampunk/dark academia-stil. Kunden er
-typisk en voksen, der skal til cosplay, halloween, marked eller et temafest — ikke en børneforælder.
+**steamgears.eu** er et dansk **passive income-site** i steampunk/dark academia-stil: guides, DIY og gratis
+ressourcer, der tjener på annoncer og affiliate. **Webshoppen er lukket bevidst (ejerens beslutning 2/12 2026)** —
+de 20 tidligere varer og siderne Cart/Checkout står som kladde med vilje og skal ikke genpubliceres, og
+butiksposter (fragt, betaling, CVR, Gelato, produktbilleder) er bortfaldet. Butikstallene nedenfor er historik.
+Læseren er typisk en voksen, der skal til cosplay, halloween, marked eller et temafest — ikke en børneforælder.
 
 | Led | Fakta |
 | --- | --- |

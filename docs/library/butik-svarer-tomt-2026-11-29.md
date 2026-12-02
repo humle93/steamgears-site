@@ -156,3 +156,17 @@ igen, er det præcis:
 
 Var det et bevidst valg at lukke butikken (fx for AdSense-sporet), skal det i stedet skrives ind i
 `projektstatus.json` som scope-ændring for `site` og `rebrand`, så næste pas ikke prøver at genåbne den.
+
+## 8. Afgjort 2/12 — lukningen er bevidst
+
+Ejeren har bekræftet 2/12 2026: **butikken er lukket med vilje**, og alle sider på steamgears.eu skal være
+*passive income* (guides, annoncer, affiliate). Det afgør spørgsmålet i §7:
+
+- De 20 varer og siderne Cart (23) og Checkout (24) bliver stående som **kladde**. Den rettede handling i §7
+  skal **ikke** udføres, og en tom Store API er nu forventet, ikke en fejl.
+- Butiksposterne fra 8/11 er bortfaldet: CVR/telefon, MobilePay/PayPal, fragtzoner til EU/UK/RoW, Gelato,
+  5–8 billeder pr. produkt og ja/nej for 942/765/766/767.
+- `rebrand` lukker på 100 %: Batch 4-mockups (5 t) er taget ud af scope med `scope_change` (71,3 → 100 %,
+  12,4 af 12,4 t), fordi produktbilleder ikke har en modtager. `site` står uændret på 100 %.
+- `tools/rebrand_audit.py` vil fortsat svare exit 2 (»kunne ikke måle«) på det tomme katalog — det er den
+  korrekte dom og ikke en regression.

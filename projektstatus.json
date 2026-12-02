@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-01",
+  "updated": "2026-12-02",
   "projects": [
     {
       "id": "forum",
@@ -63,8 +63,8 @@
       "id": "site",
       "name": "steamgears.eu — site-optimering",
       "note": "roadmap S0–S4",
-      "next": "**Næste handling (målt 1/12):** butikken er ikke slettet — de 20 varer fra 8/11 og siderne Cart (23) og Checkout (24) står som **kladde** (0 publiceret, 93 kladder, 49 i papirkurven). Hvis butikken skal åbne igen: publicér side 23 og 24 og præcis de 20 id'er i docs/library/butik-svarer-tomt-2026-11-29.md §7 — **markér ikke alle**, for det publicerer også 69 plakatkladder uden trykvej. Var lukningen bevidst, skal den skrives ind som scope-ændring. Følg docs/publiceringskoersel-2026-11-09.md §2 og §6 (butik, S5-punkterne er i miljø-projektet). Intet agent-arbejde tilbage i S0–S4: alle fem bands er færdige og målt, og de resterende poster er ejerens og navngivet i §4c og blocked_by. Målt 8/11: 24 produkter (20 publicerede, 4 kladder) i **DKK**. DKK-tabellen fra 2/11 er afregnet **række for række**: af de **38 rækker** (linje 32–69) har **11** et produkt i butikken og står med **tabellens tal ordret** (335/165/400/435/265/180 kr) — målt 11/11 på produktsiden, i JSON-LD, i Store API og i DB med 0 afvigelser — og de **27** øvrige har kun et produkt i **papirkurven** (offentligt 404), så de er dokumenteret som rækker uden produkt med id og status; 0 rækker er uafklarede, og de 13 produkter uden række har uændret pris med id og målt beløb dokumenteret. W3TC kører med **minify, lazy load og database-cache slået til** (192 minificerede filer, 8,08 MB) efter tre gennemførte testordrer (1528/1529/1530, alle annulleret med note); kurv og kasse svarer 200; fri fragt i DK og ingen forsendelse til EU/UK/RoW; Stripe + bankoverførsel; Complianz på EU opt-in. Alle resterende poster er ejerens og står nu samlet i §4d (A–M) med den målte mangel og én konkret handling; målt 8/11 om aftenen er der **ingen** poster tilbage som agenten kan udføre.",
-      "blocked_by": "Ejerens oplysninger og aftaler, målt 8/11: CVR-nummer og telefon (Complianz har navn »Henning 6«, adresse »Lavgade 44a st th«, e-mail og DK — men telefon er tom og CVR findes ikke i formularen); aftaler med MobilePay/PayPal (kun Stripe og bankoverførsel er aktive); zonerne til EU/UK/RoW (kun Denmark har en metode — fri fragt uden minimum — og resten af verdenen har ingen, så EU-kunder ikke kan gennemføre en ordre), fragtklasser og fri fragt-grænse; en currency-switcher hvis EUR skal vises som sekundærvaluta (der er ingen aktiv); Gelato-forbindelsen (det officielle Gelato-plugin v1.3.3 er installeret og aktiveret 13/11, men Connect kræver ejerens login) og 5–8 færdige billeder pr. produkt (målt: 20 publicerede produkter, 22 billeder, alle under 3; plakat-råbillederne er 848–896 px brede og kræver 5,6–6,8× opskalering); ja/nej pr. produkt for 942/765/766/767 (alle fire kladder med pris og SKU); GSC-svarrapport (S0.6); og beslutning om de to inaktive plugins. **Målt 29/11:** butikken svarer tomt udefra — Store API `x-wp-total: 0`, `/cart/` 404, `/product-sitemap.xml` 404, `/?p=489` 404 og 0 produktlinks på forsiden, mens 46 indlæg og 29 sider er i live; ejeren skal tjekke kladde/»Coming soon«/W3TC-cache, før nogen butiksmåling kan gentages (docs/library/butik-svarer-tomt-2026-11-29.md).",
+      "next": "**Butikken er lukket bevidst (ejerens beslutning 2/12):** steamgears.eu er et passive income-site — guides, annoncer og affiliate. De 20 varer og siderne Cart (23) og Checkout (24) står som kladde med vilje og skal **ikke** genpubliceres; de 69 plakatkladder heller ikke. Alle butiksposter fra 8/11 (CVR/telefon, MobilePay/PayPal, fragtzoner EU/UK/RoW, Gelato, produktbilleder, ja/nej for 942/765/766/767) er bortfaldet. S0–S4 er færdige og målt; intet agent-arbejde tilbage. Butikkens historik: docs/library/butik-svarer-tomt-2026-11-29.md §7–§8.",
+      "blocked_by": "Ingen butiksposter — webshoppen er lukket bevidst 2/12. Tilbage som ejerpunkt: GSC Crawl stats → By response (S0.6) og beslutning om de to inaktive plugins.",
       "modules": [
         {
           "id": "s0",
@@ -567,8 +567,8 @@
     {
       "id": "rebrand",
       "name": "Dark academia-rebrand",
-      "next": "**Næste handling (målt 1/12):** samme som site-projektet — publicér de 20 navngivne varer (ikke alle 93 kladder) jf. docs/library/butik-svarer-tomt-2026-11-29.md §7; derefter kan kollektionerne måles med tools/rebrand_audit.py. Følg docs/publiceringskoersel-2026-11-09.md §4.2 og §8. Kun to ting står tilbage: (1) **witchy-tarot** kan først få indhold når ejeren siger ja til at gendanne 567 (Tarot Witchy Tee) — og eventuelt 395/411 — fra papirkurven; derefter fylder `python3 tools/rebrand_apply.py --apply --via-cli` termen automatisk, fordi kortet allerede indeholder dem; (2) **Batch 4-mockups** (5 t) kræver Gelato-forbindelsen og 5–8 færdige billeder pr. produkt. Plakatserien har sin egen plan: 5 første designs (SG-AIR-001, 002 med navigator som hoved og celestial som galleri, 003, 005, 008) og 45 kladder i docs/library/sky-armada-drop-1-2026-11-13.md; råbillederne er 848–896 px brede og skal op 5,6–6,8× før tryk.",
-      "blocked_by": "To led kræver ejerhandling, målt 8/11: (1) **de 29 trash'ede designs** — herunder de tre produkter der er witchy-tarots eneste kandidater (567, 395, 411); et ja/nej til genoplivning er nok, og tildelingen kører selv bagefter; (2) **Batch 4-mockups (5 t)** — Gelato-forbindelsen (plugin aktiveret 13/11, Connect ikke gennemført) og 5–8 færdige billeder pr. produkt; målt 20 publicerede med 22 billeder, 0 med 3 eller flere, 62 billedplaceringer mangler, og repoet har 0 trykfiler og 0 tøj-skabeloner. Plakat-originalerne er målt 13/11 til 848–896 × 1200–1264 px, altså 7,2–7,6 cm ved 300 dpi mod 5906×8268 px for 50×70 cm — de skal op 5,6–6,8× og efterbearbejdes, før de kan trykkes. Kollektionstildelingen er ikke længere blokeret: den blev udført 8/11 gennem Novamira-MCP og målt stabil. **Målt 29/11:** butikken svarer tomt udefra — Store API `x-wp-total: 0`, `/cart/` 404, `/product-sitemap.xml` 404, `/?p=489` 404 og 0 produktlinks på forsiden, mens 46 indlæg og 29 sider er i live — så kollektionerne kan ikke måles igen og Batch 4-tallene fra 8.–13/11 er daterede (docs/library/butik-svarer-tomt-2026-11-29.md).",
+      "next": "Lukket 2/12 efter ejerens beslutning: webshoppen er bevidst lukket, og steamgears.eu er et passive income-site (guides, annoncer, affiliate). Batch 1–3, gentildelingen og mobil-/sæson-CSS'en er udført og målt; Batch 4-mockups er taget ud af scope. Mobil-CSS og sæsonlaget gælder hele sitet og er stadig i brug.",
+      "blocked_by": "ingen — Batch 4 (Gelato og mockups) er ude af scope, fordi butikken er lukket bevidst 2/12.",
       "modules": [
         {
           "id": "tekster",
@@ -577,14 +577,6 @@
           "total": 8.5,
           "unit": "t",
           "note": "batch 1–3 udført og verificeret 1/11: 32/39 omdøbt med titel/description/fokusord og 39 produkttekster skrevet. Målt 8/11 via Store API: titlerne er i effekt på de 20 publicerede (fx 413, 401, 399, 403, 557), men kollektionstildelingen er ikke — alle seks nye kollektioner har 0 produkter, så den del er flyttet til modulet `gentildeling`."
-        },
-        {
-          "id": "mockups",
-          "name": "Batch 4: mockups",
-          "done": 0,
-          "total": 5,
-          "unit": "t",
-          "note": "ejer-blokeret: kræver Gelato-forbindelsen (officielt plugin v1.3.3 installeret og aktiveret 13/11, Connect kræver ejerens login) samt 5–8 mockups eller fotos pr. produkt. Målt 8/11: 24 produkter (20 publiceret + 4 kladde), 26 billeder i alt, 24 af 24 har under 3 billeder, 0 mangler alt-tekst, 8 er under 1000 px. Plakat-råbillederne er målt 13/11 til 848–896 × 1200–1264 px = 7,2–7,6 cm ved 300 dpi, mens 50×70 cm kræver 5906×8268 px; de skal op 5,6–6,8× og efterbearbejdes. Repoet har 0 trykfiler og 0 tøj-skabeloner. Plan og koblingsværktøj: docs/library/sky-armada-drop-1-2026-11-13.md og tools/poster_attach.py."
         },
         {
           "id": "batch4",
@@ -610,7 +602,8 @@
           "unit": "t",
           "note": "udført og verificeret 8/11 i cloud-browseren på 320 px: header 337 → 73 px, indholdskolonne 198 → 278 px, forsiden 11 120 → 8 574 px, 0 elementer uden for viewport, fuldskærmsmenu med 44 px lukkeknap og tre rystekilder fjernet (10 s AI-løkke, backdrop-filter, transition: all). Årstidspaletter (winter/spring/summer/autumn) i css/sg-season.css, data-season sat af mu-plugins/sga-season.php. 8/11 sent +0,6 t: desktop målt ved 1280 px i en same-origin-iframe og syv regressioner rettet som @media (min-width: 783px) — header 171 → 95 px, »Close menu«-krydset skjult, underpunkt-pilen gjort synlig, produktsiden fra grid med 66 px købskolonne til 1178/553/553 (docH 6 154 → 4 899), galleriet fra 4:5 til 4:3 (551×551), kolonnerne fra 2 905 px stræk til flex-start, og /shop/ målt til fire kolonner à 285,5 px. Mobilen er uændret. 9/11 (+0,5 t): mellembruddene målt ved 320/768/800/1 024/1 280 px — seks layoutfejl rettet og målt: header 171 → 73 px ved 768 (burger nu < 1 024 px, inline links ≥ 1 024), 210 px vandret scroll ved 800 → 0, forsidens varegrid 7 111 → 1 588 px (3 pr. række), butikken 18 343 → 6 767 px (2 kolonner, krævede [class*=\"columns-\"] for at slå temaets specificitet), pris/CTA-overlap → knap i fuld bredde, og produkttitlen på 320 px 54 → 186 px bred. 320 og 1 280 uændrede. Mobilgalleriet blev forsøgt ændret og rullet tilbage: aspect-ratio auto på et flex-barn gav 1 502 px slide. 9/11 (+0,4 t): 1 024 px-brudpunktet målt (1 023 burger/73 px · 1 024 syv links/95 px · 1 025 uændret, 0 overflow) og produkttitlens 202 px tab fundet og rettet: 223 → 367 px bred ved 1 024 (234 → 154 px høj), 137 → 257 px ved 782, 351 × 168 px uændret ved 1 280. 320 og 768 målt uændrede."
         }
-      ]
+      ],
+      "verified": true
     },
     {
       "id": "seo",
@@ -4713,6 +4706,106 @@
     },
     {
       "date": "2026-12-01",
+      "project": "Steamgears.eu — GSC SEO-strategi",
+      "module": "ingen ændring",
+      "before": 100.0,
+      "after": 100.0,
+      "delta": 0,
+      "basis": "0,5 af 0,5 d"
+    },
+    {
+      "date": "2026-12-02",
+      "project": "Forum + Reddit — trafikaccelerator (P5)",
+      "module": "ingen ændring",
+      "before": 96.7,
+      "after": 96.7,
+      "delta": 0,
+      "basis": "2,9 af 3 d (F1 1,2/1,2 · F2 0,8/0,8 · F3 0,3/0,3 · F4 0,3/0,3 · F5 0,3/0,3 · F6 0/0,1)"
+    },
+    {
+      "date": "2026-12-02",
+      "project": "steamgears.eu — site-optimering",
+      "module": "ingen ændring",
+      "before": 100.0,
+      "after": 100.0,
+      "delta": 0,
+      "basis": "20,95 af 20,95 d (S0 2,35/2,35 · S1 3,6/3,6 · S2 6,9/6,9 · S3 4,05/4,05 · S4 4,05/4,05)"
+    },
+    {
+      "date": "2026-12-02",
+      "project": "steamgears.eu — miljø, server og sandbox (S5)",
+      "module": "ingen ændring",
+      "before": 60.3,
+      "after": 60.3,
+      "delta": 0,
+      "basis": "1,9 af 3,15 d"
+    },
+    {
+      "date": "2026-12-02",
+      "project": "Steamgears Autopilot — plugin",
+      "module": "ingen ændring",
+      "before": 99.7,
+      "after": 99.7,
+      "delta": 0,
+      "basis": "45,85 af 46 d (P0 4,65/4,65 · P1 14,45/14,45 · P2 4,75/4,75 · P3 2/2 · P0.7 1/1 · P0.7c 0,25/0,25 · P1.19 0,25/0,25 · P1.20 0,25/0,25 · P1.21 0,25/0,25 · P1.22 0,5/0,5 · P2.6 1,5/1,5 · P3.7 0,6/0,6 · P3.8 0,3/0,3 · P3.9 0,25/0,25 · P1.25 0,15/0,15 · P1.24 0,35/0,35 · P1.23 0,25/0,25 · P6 0,9/0,9 · P7 0,3/0,3 · P8 0,8/0,8 · P9 0,35/0,35 · P9.1 0,3/0,3 · P9.2 0,2/0,2 · P9.3 0,25/0,25 · P9.4 0,2/0,2 · P10 0,5/0,5 · P9.5 0,25/0,25 · P9.6 0,25/0,25 · P9.7 0,15/0,15 · P9.8 0,35/0,4 · P9.9 0,3/0,3 · P11 0,5/0,6 · P12 4/4 · P13 0,25/0,25 · P14 0,2/0,2 · P15 0,6/0,6 · P16 0,15/0,15 · P17 0,3/0,3 · P18 0,4/0,4 · P19 0,15/0,15 · P22 0,15/0,15 · P23 0,5/0,5 · P24 0,3/0,3 · P25 0,3/0,3 · P26 0,3/0,3 · P27 0,3/0,3 · P28 0,25/0,25 · P29 0,15/0,15 · P30 0,2/0,2)"
+    },
+    {
+      "date": "2026-12-02",
+      "project": "Dark academia-rebrand",
+      "module": "Batch 4: mockups (5 t) taget ud af scope 2/12: ejeren har bevidst lukket webshoppen — steamgears.eu er et passive income-site uden salg, så produktmockups og Gelato-tryk har ingen modtager.",
+      "before": 71.3,
+      "after": 100.0,
+      "delta": 28.7,
+      "basis": "12,4 af 12,4 t (Batch 1–3: kortlægning, titler/SEO/kollektioner, 39 produkttekster 8,5/8,5 · Batch 4-forberedelse: arbejdsordre, filnavne, alt-tekster, rækkefølge 0,5/0,5 · Batch 2-gentildeling: de seks kollektioner skal tildeles igen 0,4/0,4 · Mobil-CSS, menu og årstidsfarver 3/3)",
+      "scope_change": true
+    },
+    {
+      "date": "2026-12-02",
+      "project": "SEO-indholdsproduktion",
+      "module": "ingen ændring",
+      "before": 100.0,
+      "after": 100.0,
+      "delta": 0,
+      "basis": "14 af 14 guides (Publicerede guides (1357, 1361, 1359) 3/3 · Guide-copy klar til publicering (1357, 1361, 1359 + corset) 4/4 · Corset-guiden publiceret (/steampunk-corset-guide/, 1394) 1/1 · Guide-copy i DKK mod den levende butik (292, 296, 295, 1394, 550, 699) 6/6)"
+    },
+    {
+      "date": "2026-12-02",
+      "project": "Døde internlinks",
+      "module": "ingen ændring",
+      "before": 100.0,
+      "after": 100.0,
+      "delta": 0,
+      "basis": "39 af 39 links"
+    },
+    {
+      "date": "2026-12-02",
+      "project": "Niche-butik — plugin P4",
+      "module": "ingen ændring",
+      "before": 100.0,
+      "after": 100.0,
+      "delta": 0,
+      "basis": "1 af 1 d (Plan-motor: arketyper, priser, sider 0,3/0,3 · Kladde-udrulning og rollback 0,25/0,25 · Admin-side, REST og fire evner 0,2/0,2 · Tests, zip og dokumentation 0,1/0,1 · Kørsel mod rigtig WooCommerce 0,15/0,15)"
+    },
+    {
+      "date": "2026-12-02",
+      "project": "KABINE — bil-interiør som ny butik",
+      "module": "ingen ændring",
+      "before": 57.4,
+      "after": 57.4,
+      "delta": 0,
+      "basis": "19,5 af 34 t (Niche-valg, brand og produktstige 2/2 · ROI-model og enhedsøkonomi 2/2 · 30-dages plan og KPI-gates 2/2 · Kreativt: ti hooks som manuskript 2/2 · Kravliste: butik, betaling, tracking og jura 1,5/1,5 · Butiksopsætning: Shopify, MobilePay, CAPI, sider 0/6 · Leverandørvalg, GPSR-dokumentation og prøver 0/4 · Juridiske sider: handelsbetingelser, retur, privatliv 2/2,5 · Første annoncerunde uge 1-2 0/4 · Niche-portefølje: roadmap og færdig butikstekst 6/6 · Jura og måltabel: de tre øvrige butikker 1/1 · Flademåling: annoncer, mails, kontakter og værn 1/1)"
+    },
+    {
+      "date": "2026-12-02",
+      "project": "Cirla — AI-indholdsmodul",
+      "module": "ingen ændring",
+      "before": 98.3,
+      "after": 98.3,
+      "delta": 0,
+      "basis": "2,95 af 3 d (C1 0,35/0,35 · C2 0,2/0,2 · C3 0,4/0,4 · C4 0,25/0,25 · C5 0,2/0,2 · C6 0,8/0,8 · C7 0,55/0,6 · C8 0,2/0,2)"
+    },
+    {
+      "date": "2026-12-02",
       "project": "Steamgears.eu — GSC SEO-strategi",
       "module": "ingen ændring",
       "before": 100.0,
