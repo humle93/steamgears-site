@@ -347,14 +347,14 @@ $wpdb->delete($wpdb->prefix . 'sgap_queue', ['id' => $no_photo['id']]);
 update_option('sgap_autopilot_enabled', 'no');
 remove_all_filters('pre_http_request');
 
-/* --- v7.4 features: suppression, Etsy orders, product feed --- */
-$res = sgci_rest('POST', '/suppression', ['channel' => 'pinterest', 'angle' => 'angle_a', 'content_type' => 'product', 'format' => 'pin', 'level' => 'blocked', 'reason' => 'CI']);
+/* --- v7.4 features: suppression, Etsy orders --- */
+$res = sgci_rest('POST', '/suppression', ['channel' => 'pinterest', 'angle' => 'angle_a', 'content_type' => 'post', 'format' => 'pin', 'level' => 'blocked', 'reason' => 'CI']);
 sgci_check('suppression: saved', $res->get_status() === 200 && ($res->get_data()['level'] ?? '') === 'blocked', $res->get_data());
 update_option('sgap_full_auto_enabled', 'yes');
-$blocked = SGAP_Queue::add(['channel' => 'pinterest', 'title' => 'CI suppressed', 'destination_url' => home_url('/s/')]);
+$blocked = SGAP_Queue::add(['channel' => 'pinterest', 'content_type' => 'post', 'title' => 'CI suppressed', 'destination_url' => home_url('/s/')]);
 sgci_check('suppression: full auto refuses a blocked combination', is_wp_error($blocked) && $blocked->get_error_code() === 'sgap_suppressed');
 update_option('sgap_full_auto_enabled', 'no');
-$allowed = SGAP_Queue::add(['channel' => 'pinterest', 'title' => 'CI suppressed', 'destination_url' => home_url('/s/')]);
+$allowed = SGAP_Queue::add(['channel' => 'pinterest', 'content_type' => 'post', 'title' => 'CI suppressed', 'destination_url' => home_url('/s/')]);
 sgci_check('suppression: manual mode still allows it', is_array($allowed));
 if (is_array($allowed)) {
     $wpdb->delete($wpdb->prefix . 'sgap_queue', ['id' => $allowed['id']]);
@@ -362,9 +362,8 @@ if (is_array($allowed)) {
 $wpdb->query("DELETE FROM {$wpdb->prefix}sgap_suppression WHERE reason = 'CI'");
 $res = sgci_rest('POST', '/etsy/orders', ['etsy_order_id' => 123456, 'revenue' => 50, 'fees' => 5, 'shipping' => 7.5]);
 sgci_check('etsy: order imported with profit', $res->get_status() === 200 && (float) ($res->get_data()['profit'] ?? 0) === 37.5, $res->get_data());
-wp_set_current_user(0);
-sgci_check('feed: refused without the secret', sgci_rest('GET', '/feed')->get_status() === 403);
-wp_set_current_user((int) $admin[0]);
+// The WooCommerce merchant feed (GET /sgap/v1/feed) and merchant_feed_secret went with the shop in
+// 7.104.0, so the route answers 404 and there is no secret gate left to assert.
 
 /* --- Claude / MCP abilities (WordPress 6.9+ only) --- */
 if (function_exists('wp_get_ability')) {
