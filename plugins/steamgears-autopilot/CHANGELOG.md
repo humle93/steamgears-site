@@ -22,9 +22,10 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 ### Valg
 - Højst 5 åbne anmodninger, og samme søgeord kan ikke vente to gange. `rejected`, `failed` og `live` tilbydes ikke længere Command Center, og søgeordet kan derefter bestilles igen. De 50 nyeste gemmes (option `sgap_deploy_requests`, ikke autoload).
 - `woocommerce` kan ikke vælges, selv om Command Center kender typen: WooCommerce forlod pluginnet i 7.104.0, og beslutningen 29/11 er AdSense på alle sites.
+- Codex på #59 (rettet): oprydningen til 50 fjerner kun afsluttede anmodninger, aldrig en åben; og formularen og Command Centers status-POST skriver én ad gangen (lås-række via `add_option`, 3 s ventetid, 503 hvis den stadig er optaget, en lås ældre end 30 s overtages).
 
 ### Målt
-- 16 nye smoke-checks (`plugins/tests/deploy-requests.php`); de fejler på 7.104.1 (klassen findes ikke). `php plugins/tests/smoke.php` grøn.
+- 20 nye smoke-checks (`plugins/tests/deploy-requests.php`); de fejler på 7.104.1 (klassen findes ikke). `php plugins/tests/smoke.php` grøn.
 - **Ikke målt:** et rigtigt kald fra Command Center mod et site med 7.105.0.
 
 ## 7.104.1 — 2026-12-02

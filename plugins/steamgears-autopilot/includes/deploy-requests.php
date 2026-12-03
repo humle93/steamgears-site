@@ -64,11 +64,59 @@ class SGAP_Deploy_Requests {
         return array_values(array_filter($stored, fn($r) => is_array($r) && isset($r['id'], $r['keyword'])));
     }
 
+    /**
+     * Keeps every open request and the newest finished ones up to KEEP in all. An open request is
+     * never dropped by age (Codex P2 on #59): Command Center would stop seeing it.
+     */
     private static function store(array $items): void {
-        if (count($items) > self::KEEP) {
-            $items = array_slice($items, -self::KEEP);
+        $items = array_values($items);
+        $drop = count($items) - self::KEEP;
+        if ($drop > 0) {
+            $kept = [];
+            foreach ($items as $r) {
+                if ($drop > 0 && !self::is_open($r)) {
+                    $drop--;
+                    continue;
+                }
+                $kept[] = $r;
+            }
+            $items = $kept;
         }
-        update_option(self::OPTION, array_values($items), false);
+        update_option(self::OPTION, $items, false);
+    }
+
+    /** How long a write waits for another one (microseconds). Tests set 0. */
+    public static $lock_wait_us = 3000000;
+
+    /**
+     * Runs one read-modify-write of the option at a time (Codex P2 on #59): the dashboard form and a
+     * Command Center status POST can arrive together. add_option() is an INSERT on a unique key, so
+     * only one request gets the lock row. A lock older than 30 s is left over from a crash and is taken.
+     * @return mixed what $fn returns, or WP_Error 503 when the lock stays busy
+     */
+    private static function locked(callable $fn) {
+        $key = self::OPTION . '_lock';
+        $waited = 0;
+        while (!add_option($key, time(), '', false)) {
+            $held = (int) get_option($key);
+            if ($held > 0 && $held < time() - 30) {
+                delete_option($key);
+                continue;
+            }
+            if ($waited >= self::$lock_wait_us) {
+                return new WP_Error('sgap_deploy_request', 'Prøv igen om lidt: en anden ændring af anmodningerne er i gang.', ['status' => 503]);
+            }
+            usleep(100000);
+            $waited += 100000;
+        }
+        try {
+            if (function_exists('wp_cache_delete')) {
+                wp_cache_delete(self::OPTION, 'options'); // read what the other request just wrote
+            }
+            return $fn();
+        } finally {
+            delete_option($key);
+        }
     }
 
     private static function is_open(array $r): bool {
@@ -85,6 +133,10 @@ class SGAP_Deploy_Requests {
      * @return array|WP_Error the stored request
      */
     public static function add(string $keyword, string $language = 'da', string $monetization = 'informational', ?int $now = null) {
+        return self::locked(fn() => self::add_unlocked($keyword, $language, $monetization, $now));
+    }
+
+    private static function add_unlocked(string $keyword, string $language, string $monetization, ?int $now) {
         $keyword = self::clean_keyword($keyword);
         if (mb_strlen($keyword) < 2) {
             return new WP_Error('sgap_deploy_request', 'Skriv et søgeord på mindst 2 tegn.', ['status' => 400]);
@@ -146,6 +198,10 @@ class SGAP_Deploy_Requests {
      * @return array|WP_Error the updated request
      */
     public static function report(string $id, string $status, string $message = '', $deployment_id = null, ?int $now = null) {
+        return self::locked(fn() => self::report_unlocked($id, $status, $message, $deployment_id, $now));
+    }
+
+    private static function report_unlocked(string $id, string $status, string $message, $deployment_id, ?int $now) {
         if (!preg_match(self::ID_PATTERN, $id)) {
             return new WP_Error('sgap_deploy_request', 'Unknown request.', ['status' => 404]);
         }

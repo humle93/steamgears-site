@@ -40,4 +40,19 @@ $GLOBALS['deny_caps'] = ['manage_options'];
 check('7.105 deploy-requests: no form for someone who is not an administrator', SGAP_Deploy_Requests::dashboard_form() === '');
 unset($GLOBALS['deny_caps']);
 check('7.105 deploy-requests: the form is in the Command Center card', str_contains(file_get_contents(__DIR__.'/../steamgears-autopilot/includes/core.php'), 'SGAP_Deploy_Requests::dashboard_form()'));
+// Codex P2 on #59: trimming never drops an open request, and writes are serialized.
+$keep = [['id' => 'r_old', 'keyword' => 'gammel', 'status' => 'deploying']];
+for ($i = 0; $i < 60; $i++) { $keep[] = ['id' => 'r_f' . $i, 'keyword' => 'f' . $i, 'status' => 'live']; }
+update_option('sgap_deploy_requests', $keep);
+SGAP_Deploy_Requests::report('r_f59', 'live', 'igen');
+$after = SGAP_Deploy_Requests::all();
+check('7.105 deploy-requests: trimming to 50 drops the oldest finished requests, never an open one', count($after) === 50 && $after[0]['id'] === 'r_old' && array_column(SGAP_Deploy_Requests::for_cc(), 'id') === ['r_old'] && end($after)['id'] === 'r_f59');
+check('7.105 deploy-requests: the lock row is gone after a write', !isset($GLOBALS['opts']['sgap_deploy_requests_lock']));
+SGAP_Deploy_Requests::$lock_wait_us = 0;
+update_option('sgap_deploy_requests_lock', time());
+$busy = SGAP_Deploy_Requests::add('travl lås');
+check('7.105 deploy-requests: a write while another holds the lock answers 503 and changes nothing', is_wp_error($busy) && $busy->get_error_data()['status'] === 503 && count(SGAP_Deploy_Requests::all()) === 50);
+update_option('sgap_deploy_requests_lock', time() - 60);
+check('7.105 deploy-requests: a lock left over from a crash (older than 30 s) is taken', is_array(SGAP_Deploy_Requests::add('efter nedbrud')) && !isset($GLOBALS['opts']['sgap_deploy_requests_lock']));
+SGAP_Deploy_Requests::$lock_wait_us = 3000000;
 $GLOBALS['opts'] = $p33_saved;
