@@ -1711,6 +1711,7 @@ require __DIR__.'/cirla.php';
 require __DIR__.'/cirla-admin.php';
 require __DIR__.'/cc-login.php';
 require __DIR__.'/cc-pair.php';
+require __DIR__.'/deploy-requests.php';
 require __DIR__.'/site.php';
 require __DIR__.'/credit-stop.php';
 require __DIR__.'/photo.php';

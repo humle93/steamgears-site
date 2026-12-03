@@ -32,6 +32,27 @@ and how long each missing piece takes.
 
 ---
 
+## P33 — søgeord fra pluginnet til Command Center (3/12/2026, 7.105.0)
+
+**Mål:** ejeren skriver et søgeord i pluginnet, og Command Center (v7.88.0, `plugin_requests.py`) henter det og
+udruller et niche-site som kladder. CC-delen blev flettet 2/12 (CC #117); pluginnets ruter manglede, så CC sprang
+alle sites over som »plugin uden deploy-requests«.
+
+**Plan: 0,2 developer-dage**, fordelt på:
+
+| Trin | Andel | Kumuleret |
+| --- | --- | --- |
+| `SGAP_Deploy_Requests`: lager, validering, `GET /deploy-requests`, `POST /deploy-requests/{id}` | 40 % | 40 % |
+| Formular og statusliste i Command Center-kortet | 15 % | 55 % |
+| 16 smoke-checks (`plugins/tests/deploy-requests.php`) | 20 % | 75 % |
+| Versionsbump, CHANGELOG, README, ROADMAP, projektstatus | 0 % → indregnet ovenfor | 75 % |
+| Live: installeret + én rigtig anmodning gennem CC | 25 % | 100 % |
+
+**Bevidst ikke med:** `woocommerce` som valg (WooCommerce er ude siden 7.104.0), annullering af en anmodning, og
+et kald fra pluginnet til CC (broen er envejs).
+
+**Status:** 0,15 af 0,2 d (75 %): kode og test færdige; 0,05 d live-verifikation udestår. Ikke verificeret live.
+
 ## P32 — billede til Instagram/Pinterest uden fremhævet billede (2/12/2026, 7.103.0)
 
 **Mål:** opslag til kanaler der kræver et billede fejler ikke længere, når siden har billeder i teksten men intet

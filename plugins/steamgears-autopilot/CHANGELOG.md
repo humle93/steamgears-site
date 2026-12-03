@@ -10,6 +10,23 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.105.0 — 2026-12-03
+
+**Tilføjet: et søgeord skrevet i pluginnet bliver til et niche-site i Command Center (P33). Pluginnets halvdel af kontrakten fra Command Center v7.88.0.**
+
+### Tilføjet
+- `includes/deploy-requests.php` (`SGAP_Deploy_Requests`): `GET /sgap/v1/deploy-requests` svarer `{"requests": [{id, keyword, language, monetization, created_at, status}]}` med de åbne anmodninger, og `POST /sgap/v1/deploy-requests/{id}` tager `{status, message, deployment_id}` fra Command Center (`accepted`, `rejected`, `deploying`, `drafts`, `live`, `failed`) og svarer `{"ok": true}`; ukendt id → 404, ukendt status → 400. Begge ruter kræver administrator-login som de øvrige sgap-ruter.
+- Formular under System → Command Center: søgeord, sprog (da/en/de/sv/no) og indtjening (*AdSense / annoncer* som standard eller *Affiliate*), plus de 5 seneste anmodninger med den status og besked, Command Center har meldt.
+- Broen er stadig envejs: pluginnet kalder ikke Command Center. Domæne og plugins vælges af Command Center; anmodningen bærer kun søgeord, sprog og indtjeningstype. Command Center laver kun kladder.
+
+### Valg
+- Højst 5 åbne anmodninger, og samme søgeord kan ikke vente to gange. `rejected`, `failed` og `live` tilbydes ikke længere Command Center, og søgeordet kan derefter bestilles igen. De 50 nyeste gemmes (option `sgap_deploy_requests`, ikke autoload).
+- `woocommerce` kan ikke vælges, selv om Command Center kender typen: WooCommerce forlod pluginnet i 7.104.0, og beslutningen 29/11 er AdSense på alle sites.
+
+### Målt
+- 16 nye smoke-checks (`plugins/tests/deploy-requests.php`); de fejler på 7.104.1 (klassen findes ikke). `php plugins/tests/smoke.php` grøn.
+- **Ikke målt:** et rigtigt kald fra Command Center mod et site med 7.105.0.
+
 ## 7.104.1 — 2026-12-02
 
 **Ændret: selvopdateringen læser nu en GitHub-udgivelse med SHA-256 i stedet for en zip i gits arbejdstræ — og en kilde, der ikke kan læses, er en synlig fejl i stedet for »no update«. Pakken bygges af release-workflowen, ikke af en zip i git.**
