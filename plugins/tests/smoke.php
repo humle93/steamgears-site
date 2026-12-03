@@ -681,7 +681,25 @@ class SGAP_Fake_Ability { function __construct(public string $n, public array $a
 do_action('wp_abilities_api_categories_init'); do_action('wp_abilities_api_init');
 $tools=array_filter($GLOBALS['abilities'],fn($k)=>str_starts_with($k,'steamgears-tools/'),ARRAY_FILTER_USE_KEY);
 check('tools: category registered', isset($GLOBALS['ability_categories']['steamgears-tools']));
-check('tools: full catalogue registered', count($tools)===27);
+check('tools: full catalogue registered', count($tools)===29);
+
+check('tools: blog homepage metadata requires Rank Math', is_wp_error(SGAP_MCP_Tools::get_blog_home_meta()));
+define('RANK_MATH_VERSION', 'test');
+$opts['rank-math-options-titles'] = ['homepage_title' => '%sitename%', 'homepage_description' => '', 'keep' => 'other setting'];
+$opts['show_on_front'] = 'posts';
+$read_home = SGAP_MCP_Tools::get_blog_home_meta();
+check('tools: blog homepage read exposes only the intended metadata', $read_home === ['title' => '%sitename%', 'description' => '']);
+$home = SGAP_MCP_Tools::update_blog_home_meta(['expected_title' => '%sitename%', 'expected_description' => '', 'description' => 'New text']);
+check('tools: blog homepage write preserves unrelated Rank Math options', ($home['description'] ?? null) === 'New text'
+    && $opts['rank-math-options-titles']['keep'] === 'other setting');
+$stale = SGAP_MCP_Tools::update_blog_home_meta(['expected_title' => '%sitename%', 'expected_description' => '', 'description' => 'Replace']);
+check('tools: blog homepage write rejects stale metadata', is_wp_error($stale) && $opts['rank-math-options-titles']['homepage_description'] === 'New text');
+$undo_home = SGAP_MCP_Tools::update_blog_home_meta(['expected_title' => '%sitename%', 'expected_description' => 'New text', 'description' => '']);
+check('tools: blog homepage can restore an empty description', ($undo_home['description'] ?? null) === '');
+$opts['show_on_front'] = 'page';
+check('tools: blog homepage metadata is unavailable for a static front page', is_wp_error(SGAP_MCP_Tools::get_blog_home_meta()));
+unset($opts['show_on_front'], $opts['rank-math-options-titles']);
+
 check('tools: the actions we kept needing are there', !array_diff([
     'steamgears-tools/get-option','steamgears-tools/update-option','steamgears-tools/undo','steamgears-tools/set-plugin-state',
     'steamgears-tools/flush-rewrites','steamgears-tools/flush-caches','steamgears-tools/list-posts','steamgears-tools/update-post',

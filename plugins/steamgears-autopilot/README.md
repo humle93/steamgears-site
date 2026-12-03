@@ -262,6 +262,8 @@ run end to end from an MCP client instead of a browser tab. All administrator-on
 | Tool | What it does |
 |---|---|
 | `steamgears-tools/site-info` | WordPress, PHP, theme, permalinks, timezone, plugin versions, sitemap URLs, content and ability counts |
+| `steamgears-tools/get-blog-home-meta` | Read the two Rank Math fields for a homepage showing latest posts |
+| `steamgears-tools/update-blog-home-meta` | Update those fields with expected-value checks, including restoring empty fields |
 | `steamgears-tools/get-option` | Read one option — refused for any name that looks like a credential |
 | `steamgears-tools/update-option` | Write one option from an allowlist; dry run by default, needs `confirm`, returns a 72-hour undo token |
 | `steamgears-tools/undo` | Put back the previous value using that token |

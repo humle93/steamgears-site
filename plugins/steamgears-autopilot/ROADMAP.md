@@ -34,6 +34,10 @@ and how long each missing piece takes.
 
 ---
 
+## Rank Math på forsider med seneste indlæg (7.109.0)
+
+- 6 af 6 lokale kontrakttjek bestod. Verifikation på et WordPress-site med Rank Math udestår.
+
 ## P36 — PHP-fatale fejl i selvtjekket (3/12/2026, 7.108.0)
 
 **Mål:** en fatal fejl fra et andet plugin, et mu-plugin eller temaet står i det daglige selvtjek i stedet for kun i

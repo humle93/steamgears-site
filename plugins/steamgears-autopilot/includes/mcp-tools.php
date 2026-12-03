@@ -79,6 +79,22 @@ class SGAP_MCP_Tools {
                 ['include_plugins' => ['type' => 'boolean', 'default' => true]],
                 [], [__CLASS__, 'site_info'], true, true
             ],
+            'get-blog-home-meta' => [
+                'Read Rank Math blog homepage metadata',
+                'Reads the title and description configured in Rank Math for a homepage showing latest posts.',
+                [], [], [__CLASS__, 'get_blog_home_meta'], true, true
+            ],
+            'update-blog-home-meta' => [
+                'Update Rank Math blog homepage metadata',
+                'Updates only the Rank Math title and description for a homepage showing latest posts. Refuses stale expected values.',
+                [
+                    'title' => ['type' => 'string'],
+                    'description' => ['type' => 'string'],
+                    'expected_title' => ['type' => 'string'],
+                    'expected_description' => ['type' => 'string'],
+                ],
+                ['expected_title', 'expected_description'], [__CLASS__, 'update_blog_home_meta'], false, true
+            ],
             'get-option' => [
                 'Read an option',
                 'Reads one WordPress option. Refused for anything that looks like a credential (keys, tokens, passwords, licences).',
@@ -508,6 +524,68 @@ class SGAP_MCP_Tools {
             $info['plugins'] = self::list_plugins()['plugins'];
         }
         return $info;
+    }
+
+    private const BLOG_HOME_OPTION = 'rank-math-options-titles';
+    private const BLOG_HOME_FIELDS = ['title' => 'homepage_title', 'description' => 'homepage_description'];
+
+    private static function blog_home_settings() {
+        if (!defined('RANK_MATH_VERSION') || get_option('show_on_front', 'posts') !== 'posts') {
+            return new WP_Error('sgap_blog_home_unavailable', 'Rank Math must be active and the homepage must show latest posts.', ['status' => 409]);
+        }
+        $settings = get_option(self::BLOG_HOME_OPTION);
+        foreach (self::BLOG_HOME_FIELDS as $key) {
+            if (!is_array($settings) || !is_string($settings[$key] ?? null)) {
+                return new WP_Error('sgap_blog_home_missing', 'The existing homepage metadata could not be read.', ['status' => 409]);
+            }
+        }
+        return $settings;
+    }
+
+    public static function get_blog_home_meta() {
+        $settings = self::blog_home_settings();
+        if (is_wp_error($settings)) {
+            return $settings;
+        }
+        return [
+            'title' => $settings[self::BLOG_HOME_FIELDS['title']],
+            'description' => $settings[self::BLOG_HOME_FIELDS['description']],
+        ];
+    }
+
+    public static function update_blog_home_meta($input = null) {
+        $settings = self::blog_home_settings();
+        if (is_wp_error($settings)) {
+            return $settings;
+        }
+        $input = (array) $input;
+        $changes = [];
+        foreach (self::BLOG_HOME_FIELDS as $field => $key) {
+            if (($input['expected_' . $field] ?? null) !== $settings[$key]) {
+                return new WP_Error('sgap_blog_home_changed', 'Homepage metadata has changed since it was read.', ['status' => 409]);
+            }
+            if (array_key_exists($field, $input)) {
+                $value = $input[$field];
+                if (!is_string($value) || sanitize_text_field($value) !== $value) {
+                    return new WP_Error('sgap_blog_home_invalid', 'Homepage metadata must be plain text.', ['status' => 400]);
+                }
+                $changes[$key] = $value;
+            }
+        }
+        if (!$changes) {
+            return new WP_Error('sgap_blog_home_empty', 'Provide a title or a description.', ['status' => 400]);
+        }
+        $updated = array_replace($settings, $changes);
+        if ($updated !== $settings) {
+            update_option(self::BLOG_HOME_OPTION, $updated);
+        }
+        $saved = self::get_blog_home_meta();
+        foreach (self::BLOG_HOME_FIELDS as $field => $key) {
+            if (!is_array($saved) || $saved[$field] !== $updated[$key]) {
+                return new WP_Error('sgap_blog_home_write_failed', 'Could not verify the saved homepage metadata.', ['status' => 500]);
+            }
+        }
+        return $saved;
     }
 
     public static function get_option_tool($input = null) {
