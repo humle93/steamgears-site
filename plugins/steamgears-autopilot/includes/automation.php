@@ -712,6 +712,10 @@ class SGAP_Auto {
         if (class_exists('SGAP_Diagnostics') && ($logged = SGAP_Diagnostics::problem()) !== '') {
             $problems[] = $logged;
         }
+        // P36: a fatal from any plugin, mu-plugin or theme breaks pages without telling anyone.
+        if (class_exists('SGAP_PhpFatals') && ($fatal = SGAP_PhpFatals::problem()) !== '') {
+            $problems[] = $fatal;
+        }
         $rescue = SGAP_Rescue::status();
         if ($rescue['given_up'] > 0) {
             $problems[] = "{$rescue['given_up']} images on another server could not be copied.";
