@@ -34,6 +34,24 @@ and how long each missing piece takes.
 
 ---
 
+## P36 — PHP-fatale fejl i selvtjekket (3/12/2026, 7.108.0)
+
+**Mål:** en fatal fejl fra et andet plugin, et mu-plugin eller temaet står i det daglige selvtjek i stedet for kun i
+`debug.log`. Målt live 2.–3/12: `mu-plugins/sga-payload-trim.php` (gammel kopi, `is_woocommerce()`) og Google Site Kit.
+
+**Plan: 0,1 developer-dage**, fordelt på:
+
+| Trin | Andel | Kumuleret |
+| --- | --- | --- |
+| `SGAP_PhpFatals` (log-sti, hale, fortolkning, gruppering) + linje i `health()` | 40 % | 40 % |
+| 16 smoke-checks i `plugins/tests/php-fatals.php` med rigtige loglinjer | 30 % | 70 % |
+| Versionsbump, CHANGELOG, README, ROADMAP, projektstatus | 10 % | 80 % |
+| Live: installeret og linjen set i selvtjekket på steamgears.eu | 20 % | 100 % |
+
+**Bevidst ikke med:** at slå den skyldige kode fra eller rydde loggen, og advarsler/notices (kun fatale fejl).
+
+**Status:** 0,08 af 0,1 d (80 %): kode og test færdige; live-verifikation udestår. Ikke verificeret live.
+
 ## P35 — Instagram får et billede i rette format (3/12/2026, 7.107.0)
 
 **Mål:** Instagram-opslag fejler ikke på billedets størrelse eller form (under 320 px, uden for 4:5–1.91:1), når siden

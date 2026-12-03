@@ -389,6 +389,13 @@ whether a shop plugin is active. Only a hash of the code is stored, five wrong c
 needs https (localhost excepted). The site never calls Command Center. Revoke the access under
 Users → Profile → Application Passwords.
 
+### PHP fatal errors in the self-check (7.108)
+
+The daily self-check reads the end of the PHP error log (`WP_DEBUG_LOG` or `error_log`, at most 256 KB)
+and reports the fatal errors of the last 24 hours, grouped by the plugin, mu-plugin or theme they came
+from, with the count, the latest time (UTC) and the message. It only reads: nothing is switched off or
+cleared. Without a readable log there is no line. Code: `includes/php-fatals.php` (`SGAP_PhpFatals`).
+
 ### Instagram gets a photo it accepts (7.107)
 
 Instagram refuses photos narrower than 320 px and photos outside 4:5–1.91:1, so a tall 2:3 pin image or a wide

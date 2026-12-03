@@ -10,6 +10,26 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.108.0 — 2026-12-03
+
+**Tilføjet: PHP-fatale fejl fra hele sitet står i det daglige selvtjek (P36).**
+
+### Tilføjet
+- `includes/php-fatals.php` (`SGAP_PhpFatals`): læser de sidste 256 KB af PHP-fejlloggen (`WP_DEBUG_LOG` eller `error_log`), finder `PHP Fatal error`-linjer fra de sidste 24 timer og samler dem pr. kilde (`mu-plugins/<fil>`, `plugins/<mappe>`, `themes/<mappe>`, WordPress core). Filen ved en uncaught exception tages fra `thrown in`-linjen.
+- `SGAP_Auto::health()` tilføjer én linje: antal, op til tre kilder med antal, seneste tidspunkt (UTC) og fejlbesked, og at en side, der rammer fejlen, svarer med en fejl.
+
+### Baggrund
+- Målt 2.–3/12 2026 på steamgears.eu: en gammel kopi af mu-pluginnet `sga-payload-trim.php` (kalder `is_woocommerce()`) og Google Site Kit (`getPublicationId()` on array) gav fatale fejl, som kun stod i `debug.log`. Selvtjekket sagde intet.
+
+### Valg
+- Kun læsning: intet slås fra, slettes eller ryddes. Ejeren vælger, hvad der skal ske med koden.
+- Uden en læsbar log er der ingen linje og ingen fejl.
+- Den aktive `error_log` læses først; `debug.log` kun som reserve, når `WP_DEBUG` er slået til (Codex #62). Beskeden afkortes efter tegn, ikke bytes, så `esc_html()` ikke smider linjen væk.
+
+### Test
+- 16 smoke-checks i `plugins/tests/php-fatals.php` med kopier af de rigtige loglinjer; de fejler på 7.107.0 (klassen findes ikke).
+- Ikke verificeret live: installeret på et site og linjen set i selvtjekket.
+
 ## 7.107.0 — 2026-12-03
 
 **Rettet: Instagram får et billede i et format, Instagram tager imod, når siden har et (P35).**
