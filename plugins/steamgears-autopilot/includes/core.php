@@ -2026,7 +2026,9 @@ class SGAP_Admin {
         $button = SGAP_CC::dashboard_button();
         // 7.95: the link-code button is always there, so a fresh site can be connected.
         $pair = class_exists('SGAP_CC_Pair') ? SGAP_CC_Pair::dashboard_button() : '';
-        if ($line === '' && $button === '' && $pair === '') {
+        // 7.105: a keyword typed here becomes a niche site in Command Center (drafts only).
+        $deploy = class_exists('SGAP_Deploy_Requests') ? SGAP_Deploy_Requests::dashboard_form() : '';
+        if ($line === '' && $button === '' && $pair === '' && $deploy === '') {
             return; // not an administrator: no card, no noise
         }
         SGAP_UI::card_open('Command Center', 'admin-site-alt3');
@@ -2036,6 +2038,7 @@ class SGAP_Admin {
         }
         echo $button;
         echo $pair;
+        echo $deploy;
         SGAP_UI::card_close();
     }
 

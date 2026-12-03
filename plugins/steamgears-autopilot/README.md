@@ -389,6 +389,16 @@ whether a shop plugin is active. Only a hash of the code is stored, five wrong c
 needs https (localhost excepted). The site never calls Command Center. Revoke the access under
 Users → Profile → Application Passwords.
 
+### A keyword becomes a niche site in Command Center (7.105)
+
+Under Steamgears → System → Command Center, type a keyword, a language and how the site should earn
+(*AdSense / annoncer* or *Affiliate*) and press **Send til Command Center**. Command Center (v7.88+) asks every
+connected site every 5 minutes with `GET /sgap/v1/deploy-requests`, builds the plan and the articles as
+**drafts** and reports back with `POST /sgap/v1/deploy-requests/{id}` (accepted, rejected, deploying, drafts,
+live or failed, with a Danish message). The card shows the five newest requests and their status. At most five
+can wait, the same keyword only once. The site never calls Command Center, and the request cannot choose a
+domain or a plugin: Command Center decides both.
+
 ### AI access for ChatGPT (7.94)
 
 *Steamgears Autopilot → AI access* gives an AI client its own login instead of yours. Pick the AI (ChatGPT, Claude,
