@@ -26,6 +26,8 @@ had nothing to install. The release then sat on disk **inactive** while WooComme
 `/?nocache=1` answered **HTTP 500**. All of it was resolved 7/11: WooCommerce 11.2.2 and the plugin active,
 18 unused plugins deleted, and the cached fatal page flushed with `w3tc_flush_all()`.
 
+**GSD-arbejdsplan:** [prioriteret plan for drift, sociale kanaler, SEO og navigation](../../docs/gsd-arbejdsplan-autopilot.md).
+
 This is the working roadmap for `plugins/steamgears-autopilot`. It answers three questions: does every
 function in the plugin actually do something, what is missing before the plugin can truly run unattended,
 and how long each missing piece takes.
