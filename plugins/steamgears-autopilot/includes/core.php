@@ -1267,7 +1267,7 @@ class SGAP_Queue {
             // campaign from the evergreen stream. An ordinary AI draft has an empty name.
             'campaign' => (string) ($draft->campaign ?? ''),
             // P32: the featured image, or another photo the page already has.
-            'image_url' => $post_id ? (class_exists('SGAP_Auto') ? SGAP_Auto::photo_for_post($post_id) : (string) get_the_post_thumbnail_url($post_id, 'large')) : ''
+            'image_url' => $post_id ? (class_exists('SGAP_Auto') ? SGAP_Auto::photo_for_post($post_id, (string) $draft->channel) : (string) get_the_post_thumbnail_url($post_id, 'large')) : ''
         ]);
         if (!is_wp_error($result)) {
             $wpdb->update($wpdb->prefix . 'sgap_ai_drafts', ['status' => 'used'], ['id' => $draft_id]);

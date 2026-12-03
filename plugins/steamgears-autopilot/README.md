@@ -389,6 +389,15 @@ whether a shop plugin is active. Only a hash of the code is stored, five wrong c
 needs https (localhost excepted). The site never calls Command Center. Revoke the access under
 Users → Profile → Application Passwords.
 
+### Instagram gets a photo it accepts (7.107)
+
+Instagram refuses photos narrower than 320 px and photos outside 4:5–1.91:1, so a tall 2:3 pin image or a wide
+banner failed there even when the page had other photos. When a post for Instagram needs a photo, the plugin now
+takes the first photo on the page that fits (in the 7.103 order: featured image, Rank Math social image, images in
+the text). Pinterest and the other channels keep the first photo as before. A photo whose size cannot be read is
+used as it is, and when no photo fits, the first one is kept so the queue still names the fix. Instagram posts that
+failed on size or shape come back by themselves once a fitting photo is found.
+
 ### Failed photo-less posts come back by themselves (7.106)
 
 An Instagram or Pinterest post that failed with *needs a photo* is put back in the queue by the daily health

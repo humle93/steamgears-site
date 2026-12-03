@@ -595,6 +595,15 @@
           "unit": "d",
           "verified": false,
           "note": "7.106.0: SGAP_Auto::revive_photo_failures() sætter fejlede 'needs a photo:'-poster tilbage i køen fra det daglige helbredstjek, når photo_for_post() finder et billede; højst én gang pr. post, ikke ved dublet; billedet skrives på posten og en markør går videre til ældre fejl (Codex #60). 11 smoke-checks (plugins/tests/photo.php), fejler på 7.105.0. IKKE målt: installeret og et rigtigt genoptaget opslag."
+        },
+        {
+          "id": "p35",
+          "name": "P35 — Instagram får et billede i rette format",
+          "done": 0.08,
+          "total": 0.1,
+          "unit": "d",
+          "verified": false,
+          "note": "7.107.0: SGAP_Auto::photo_for_post(post, channel) vælger til Instagram det første billede på siden, der er mindst 320 px bredt og mellem 4:5 og 1.91:1 (photo_candidates() + fits_instagram()); ukendt størrelse tæller som passende. revive_photo_failures() genoptager også Instagram-fejl om størrelse/format, når et andet billede passer. 10 smoke-checks (plugins/tests/photo.php), fejler på 7.106.0. IKKE målt: installeret og et rigtigt Instagram-opslag."
         }
       ],
       "total": 41.85,

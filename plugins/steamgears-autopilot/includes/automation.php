@@ -312,12 +312,13 @@ class SGAP_Auto {
     /**
      * Filter: a queued post that has no photo of its own gets the page's featured image.
      * '' when the page has none either — nothing is generated, so the queue reports it instead.
+     * P35: the row's channel is passed on, so Instagram gets a photo it accepts.
      */
     public static function photo_for_queue_item(string $url, array $row): string {
         if ($url !== '') {
             return $url;
         }
-        return self::photo_for_post((int) ($row['post_id'] ?? 0));
+        return self::photo_for_post((int) ($row['post_id'] ?? 0), (string) ($row['channel'] ?? ''));
     }
 
     /**
@@ -328,43 +329,88 @@ class SGAP_Auto {
      * image on another server is skipped (it can vanish; Images → Rescue copies it home).
      * Measured 2/12 2026: 22 Pinterest posts on brygguiden.dk failed with "needs a photo"
      * because the guides carry their photos in the text, not as a featured image.
+     *
+     * P35 (7.107.0): for Instagram the first candidate Instagram accepts wins — at least
+     * 320 px wide and between 4:5 and 1.91:1. A tall 2:3 pin image or a wide banner is passed
+     * over for the next photo on the page. A photo whose size is unknown counts as fitting
+     * (never refused on a guess), and when none fits the first one is returned so pre-flight
+     * still names the fix.
      */
-    public static function photo_for_post(int $post_id): string {
-        if ($post_id <= 0) {
+    public static function photo_for_post(int $post_id, string $channel = ''): string {
+        $candidates = self::photo_candidates($post_id);
+        if (!$candidates) {
             return '';
         }
+        if ($channel === 'instagram') {
+            foreach ($candidates as $candidate) {
+                if (self::fits_instagram($candidate)) {
+                    return $candidate;
+                }
+            }
+        }
+        return $candidates[0];
+    }
+
+    /**
+     * Every usable photo the page has, best first (see photo_for_post()), without duplicates.
+     * @return string[]
+     */
+    public static function photo_candidates(int $post_id): array {
+        if ($post_id <= 0) {
+            return [];
+        }
+        $out = [];
         $thumb = (string) (get_the_post_thumbnail_url($post_id, 'large') ?: '');
         if ($thumb !== '') {
-            return $thumb;
+            $out[] = $thumb;
         }
         foreach (['rank_math_facebook_image', 'rank_math_twitter_image'] as $key) {
             $social = trim((string) get_post_meta($post_id, $key, true));
             if (self::own_image($social)) {
-                return $social;
+                $out[] = $social;
             }
         }
         $post = get_post($post_id);
         $html = is_object($post) ? (string) ($post->post_content ?? '') : '';
-        if ($html === '') {
-            return '';
-        }
-        if (preg_match_all('/wp-image-(\d+)/', $html, $ids)) {
+        if ($html !== '' && preg_match_all('/wp-image-(\d+)/', $html, $ids)) {
             foreach ($ids[1] as $attachment) {
                 $src = self::attachment_url((int) $attachment);
                 if ($src !== '') {
-                    return $src;
+                    $out[] = $src;
                 }
             }
         }
-        if (preg_match_all('/<img\b[^>]*?\ssrc=["\']([^"\']+)["\']/i', $html, $srcs)) {
+        if ($html !== '' && preg_match_all('/<img\b[^>]*?\ssrc=["\']([^"\']+)["\']/i', $html, $srcs)) {
             foreach ($srcs[1] as $src) {
                 $src = html_entity_decode((string) $src, ENT_QUOTES);
                 if (self::own_image($src)) {
-                    return $src;
+                    $out[] = $src;
                 }
             }
         }
-        return '';
+        return array_values(array_unique($out));
+    }
+
+    /**
+     * P35: true when Instagram's size and shape rules allow this photo, or when its size cannot
+     * be read. The format is not judged here: a WebP/PNG is converted to JPEG on the way out
+     * (SGAP_IGImage), so only width and ratio can still make Instagram refuse it.
+     */
+    public static function fits_instagram(string $url): bool {
+        if (!class_exists('SGAP_Preflight')) {
+            return true;
+        }
+        $info = SGAP_Preflight::image_info($url);
+        $w = (int) ($info['width'] ?? 0);
+        $h = (int) ($info['height'] ?? 0);
+        if ($w > 0 && $w < SGAP_Preflight::IG_MIN_WIDTH) {
+            return false;
+        }
+        if ($w > 0 && $h > 0) {
+            $ratio = $w / $h;
+            return $ratio >= SGAP_Preflight::IG_MIN_RATIO && $ratio <= SGAP_Preflight::IG_MAX_RATIO;
+        }
+        return true;
     }
 
     const PHOTO_REVIVED = 'sgap_photo_revived';
@@ -388,12 +434,14 @@ class SGAP_Auto {
         // Codex #60: a scan cursor walks back through older failures, so rows that keep being
         // skipped (still no photo, a twin) cannot hide older ones; it wraps to the newest at the end.
         $cursor = (int) get_option(self::PHOTO_CURSOR, 0);
-        $where = "status = 'failed' AND error LIKE %s" . ($cursor > 0 ? ' AND id < %d' : '');
+        // P35: Instagram's size/shape refusals are revived too, once the page has a photo that fits.
+        $where = "status = 'failed' AND (error LIKE %s OR error LIKE %s OR error LIKE %s)" . ($cursor > 0 ? ' AND id < %d' : '');
         if ($done) {
             $where .= ' AND id NOT IN (' . implode(',', array_map('intval', $done)) . ')';
         }
-        $args = $cursor > 0 ? ['%needs a photo:%', $cursor, $limit] : ['%needs a photo:%', $limit];
-        $rows = (array) $wpdb->get_results($wpdb->prepare("SELECT id, post_id, fingerprint FROM {$q} WHERE {$where} ORDER BY id DESC LIMIT %d", $args));
+        $errors = ['%needs a photo:%', '%Instagram needs a photo between%', '%Instagram needs an image at least%'];
+        $args = $cursor > 0 ? array_merge($errors, [$cursor, $limit]) : array_merge($errors, [$limit]);
+        $rows = (array) $wpdb->get_results($wpdb->prepare("SELECT id, post_id, fingerprint, channel, image_url FROM {$q} WHERE {$where} ORDER BY id DESC LIMIT %d", $args));
         $lowest = 0;
         foreach ($rows as $row) {
             $id = (int) ($row->id ?? 0);
@@ -405,8 +453,11 @@ class SGAP_Auto {
                 $out['already']++;
                 continue;
             }
-            $photo = self::photo_for_post((int) ($row->post_id ?? 0));
-            if ($photo === '') {
+            $channel = (string) ($row->channel ?? '');
+            $photo = self::photo_for_post((int) ($row->post_id ?? 0), $channel);
+            // P35: the same photo again, or one Instagram still refuses, would only fail again.
+            if ($photo === '' || $photo === (string) ($row->image_url ?? '')
+                || ($channel === 'instagram' && !self::fits_instagram($photo))) {
                 $out['no_photo']++;
                 continue;
             }
