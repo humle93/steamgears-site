@@ -10,6 +10,24 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.106.0 — 2026-12-03
+
+**Tilføjet: Instagram/Pinterest-opslag, der fejlede for mangel på billede, kommer i køen igen, når siden har et billede (P34).**
+
+### Tilføjet
+- `SGAP_Auto::revive_photo_failures()` i `includes/automation.php`: fejlede køposter med fejlen »… needs a photo:« sættes tilbage til `queued` (med nye forsøg via `SGAP_Queue::retry()`), når `photo_for_post()` (P32) nu finder et billede på siden. Kører fra det daglige helbredstjek, højst 50 pr. kørsel, og helbredsrapporten siger, hvor mange der blev genoptaget.
+- Intet sendes herfra: posten står bare i køen igen, så stille timer, dagligt loft og kvalitetsgaten gælder som før.
+
+### Valg
+- Hver post genoptages højst én gang (option `sgap_photo_revived`, de 500 seneste id'er), så et opslag der fejler igen ikke går i ring.
+- En post springes over, hvis samme opslag (samme fingerprint) allerede står i køen eller er udgivet, og hvis siden stadig ikke har noget billede.
+- Instagram-fejlen om billedformat (»needs a photo between 4:5 and 1.91:1«) er ikke med: den rettes ikke af et andet billede-opslag.
+
+### Målt
+- Live 3/12 (kun læsning): 27 fejlede opslag på brygguiden.dk og ventende Instagram/Pinterest-fejl på steamgears.eu, alle »needs a photo«. P32 (7.103.0) genstartede dem ikke.
+- 7 nye smoke-checks i `plugins/tests/photo.php`; de fejler på 7.105.0 (metoden findes ikke). `php plugins/tests/smoke.php` grøn.
+- **Ikke målt:** installeret på et site og et rigtigt genoptaget opslag.
+
 ## 7.105.0 — 2026-12-03
 
 **Tilføjet: et søgeord skrevet i pluginnet bliver til et niche-site i Command Center (P33). Pluginnets halvdel af kontrakten fra Command Center v7.88.0.**

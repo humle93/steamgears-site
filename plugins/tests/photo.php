@@ -38,4 +38,37 @@ check('P32 photo: the queue filter fills a row from its post, and keeps a photo 
 $p28_src = file_get_contents(__DIR__ . '/../steamgears-autopilot/includes/core.php') . file_get_contents(__DIR__ . '/../steamgears-autopilot/includes/evergreen.php');
 check('P32 photo: an AI draft and an evergreen repost use the same photo search', substr_count($p28_src, 'SGAP_Auto::photo_for_post(') === 2);
 
+// P34 (7.106.0): failed photo-less posts are queued again once the page has a photo.
+global $wpdb;
+$p34_rows = $GLOBALS['rows'] ?? null;
+$p34_next = $wpdb->next ?? null;
+unset($GLOBALS['opts'][SGAP_Auto::PHOTO_REVIVED]);
+$GLOBALS['rows'] = [
+    (object) ['id' => 301, 'post_id' => 9105, 'fingerprint' => 'fp-a'],
+    (object) ['id' => 302, 'post_id' => 9106, 'fingerprint' => 'fp-b'],
+    (object) ['id' => 303, 'post_id' => 9105, 'fingerprint' => 'fp-c'],
+];
+$wpdb->log = [];
+$wpdb->next = [0, 301, 1]; // 301: no twin, row exists · 303: a twin is queued
+$p34 = SGAP_Auto::revive_photo_failures();
+$p34_log = implode("\n", $wpdb->log);
+check('P34 revive: only failed rows with the "needs a photo:" error are read',
+    str_contains($p34_log, "status = 'failed' AND error LIKE '%needs a photo:%'"));
+check('P34 revive: a row whose page now has a photo is queued again with fresh attempts',
+    $p34['revived'] === [301] && str_contains($p34_log, '"status":"queued","attempts":0'));
+check('P34 revive: a page still without a photo stays failed', $p34['no_photo'] === 1);
+check('P34 revive: a row whose post is queued again under the same fingerprint is left alone',
+    $p34['duplicate'] === 1 && str_contains($p34_log, "fingerprint = 'fp-c'"));
+check('P34 revive: revived ids are remembered', ($GLOBALS['opts'][SGAP_Auto::PHOTO_REVIVED] ?? []) === [301]);
+$wpdb->log = [];
+$wpdb->next = [1];
+$p34b = SGAP_Auto::revive_photo_failures();
+check('P34 revive: a row is revived at most once, so a post that fails again does not loop',
+    $p34b['revived'] === [] && $p34b['already'] === 1 && !str_contains(implode("\n", $wpdb->log), 'UPDATE'));
+$p34_src = file_get_contents(__DIR__ . '/../steamgears-autopilot/includes/automation.php');
+check('P34 revive: the daily health check runs it', preg_match('/function health\(\): array \{.*?self::revive_photo_failures\(\)/s', $p34_src) === 1);
+unset($GLOBALS['opts'][SGAP_Auto::PHOTO_REVIVED]);
+if ($p34_rows === null) { unset($GLOBALS['rows']); } else { $GLOBALS['rows'] = $p34_rows; }
+$wpdb->next = $p34_next;
+
 if ($p28_host === null) { unset($GLOBALS['test_home_host']); } else { $GLOBALS['test_home_host'] = $p28_host; }
