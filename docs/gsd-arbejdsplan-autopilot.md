@@ -12,3 +12,11 @@ Status 3. december 2026. Grundlag: pluginets roadmap og `projektstatus.json`. GS
 For hver fase: afgræns mål og acceptkriterier, undersøg eksisterende kode og data, lav små ændringer, kør relevante tests og verificér resultatet. GSD-skills kan bruges i en ny Codex-session; repoets `AGENTS.md` gælder fortsat. Ingen live-funktion regnes som verificeret uden faktisk måling.
 
 Kilder: [pluginets roadmap](../plugins/steamgears-autopilot/ROADMAP.md), [projektstatus](projektstatus.md), [agentprofil](agent-profil.md) og [GSD Core](https://github.com/open-gsd/gsd-core).
+
+## Driftsmåling 3. december 2026
+
+- Steamgears.eu: aktiv pluginversion 7.101.0; kildekoden på main har 7.108.0. Novamira doctor og de læsende plugin-kald virker. Opdatering og efterfølgende live-verifikation er ikke udført.
+- Autopilot og Full Auto er aktive i RSS-tilstand med Publer. Status oplyser 66 i kø og dagsloft 5 nået; RSS-feeds for Facebook, Instagram og Pinterest indeholder opslag. Feed-udgivelse er ikke bevis for, at et opslag er publiceret på den sociale platform.
+- Direkte kanaler: 0 af 6 klar ifølge kanalstatus. Pinterest har gemt token, som udbyderen afviste 2/12 (HTTP 401), og ingen fornyelse er konfigureret; Instagram, Bluesky, Mastodon, Telegram og Facebook mangler tokens. Nye godkendelser skal til før direkte publicering kan verificeres.
+- Command Center blev ifølge pluginet sidst set 1/12 kl. 11:11 og står som stale. WordPress' `sgap_cron_tick` er planlagt hvert femte minut. Verifikation af CC og andre sites udestår.
+- P32–P36 og P31 kræver fortsat deres dokumenterede live-tests. Repoet oplyser, at udgivelsespakken bygges til GitHub Releases; der ligger ingen zip under `plugins/` i den kontrollerede kildekode. Undersøg aktuel release og rollback før installation.
