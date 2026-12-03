@@ -10,6 +10,26 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.107.0 — 2026-12-03
+
+**Rettet: Instagram får et billede i et format, Instagram tager imod, når siden har et (P35).**
+
+### Ændret
+- `SGAP_Auto::photo_for_post($post_id, $channel = '')` i `includes/automation.php`: til Instagram vælges det første billede på siden, der er mindst 320 px bredt og mellem 4:5 og 1.91:1 (Metas regler, de samme som `SGAP_Preflight`). Et højt 2:3-pinbillede eller et bredt banner springes over til fordel for næste billede i P32-rækkefølgen. Pinterest og de øvrige kanaler får det første billede som før.
+- Nye `SGAP_Auto::photo_candidates()` (alle brugbare billeder, bedste først, uden dubletter) og `SGAP_Auto::fits_instagram()`.
+- Køfilteret (`sgap_missing_photo`), AI-kladder (`SGAP_Core`) og evergreen-genbrug sender nu deres kanal med.
+- `revive_photo_failures()` (P34) genoptager også Instagram-fejlene »needs a photo between 4:5 and 1.91:1« og »needs an image at least 320 px«, når siden har et andet billede, der passer; samme billede igen eller et, der stadig ikke passer, lader posten stå som fejlet.
+
+### Valg
+- Et billede, hvis størrelse ikke kan aflæses, tæller som passende — der afvises aldrig på et gæt.
+- Passer intet billede, bruges det første stadig, så pre-flight fortsat skriver, hvad der skal rettes.
+- Formatet (WebP/PNG) vurderes ikke her: det konverteres allerede til JPEG på vej ud (`SGAP_IGImage`, 7.102.0).
+- Der beskæres ikke automatisk (det ville ændre motivet uden ejerens øje).
+
+### Målt
+- 10 nye smoke-checks i `plugins/tests/photo.php` (1 684 PASS / 0 FAIL); de fejler på 7.106.0 (`photo_candidates()` findes ikke, og Instagram fik pinbilledet). `php -l` på de tre ændrede filer.
+- Ikke målt live: pluginnet er ikke installeret på noget site, og intet rigtigt Instagram-opslag er sendt.
+
 ## 7.106.0 — 2026-12-03
 
 **Tilføjet: Instagram/Pinterest-opslag, der fejlede for mangel på billede, kommer i køen igen, når siden har et billede (P34).**

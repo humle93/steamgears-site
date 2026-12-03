@@ -34,6 +34,25 @@ and how long each missing piece takes.
 
 ---
 
+## P35 — Instagram får et billede i rette format (3/12/2026, 7.107.0)
+
+**Mål:** Instagram-opslag fejler ikke på billedets størrelse eller form (under 320 px, uden for 4:5–1.91:1), når siden
+har et andet billede, der passer. P34 lod netop den fejl stå (»Bevidst ikke med«).
+
+**Plan: 0,1 developer-dage**, fordelt på:
+
+| Trin | Andel | Kumuleret |
+| --- | --- | --- |
+| `photo_candidates()` + `fits_instagram()` og kanal i `photo_for_post()`; kanal fra kø, AI-kladder og evergreen | 40 % | 40 % |
+| `revive_photo_failures()` genoptager også Instagrams størrelses-/formfejl | 10 % | 50 % |
+| 10 smoke-checks i `plugins/tests/photo.php` | 20 % | 70 % |
+| Versionsbump, CHANGELOG, README, ROADMAP, projektstatus | 10 % | 80 % |
+| Live: installeret og et Instagram-opslag med et passende billede udgivet | 20 % | 100 % |
+
+**Bevidst ikke med:** automatisk beskæring (ændrer motivet) og billeder fra andre servere.
+
+**Status:** 0,08 af 0,1 d (80 %): kode og test færdige; live-verifikation udestår. Ikke verificeret live.
+
 ## P34 — fejlede opslag uden billede kommer i køen igen (3/12/2026, 7.106.0)
 
 **Mål:** de opslag, P32 ikke genstartede (målt live 3/12: 27 fejlede på brygguiden.dk, alle »needs a photo«), sendes

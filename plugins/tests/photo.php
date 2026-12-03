@@ -53,7 +53,10 @@ $wpdb->next = [0, 301, 1]; // 301: no twin, row exists · 303: a twin is queued
 $p34 = SGAP_Auto::revive_photo_failures();
 $p34_log = implode("\n", $wpdb->log);
 check('P34 revive: only failed rows with the "needs a photo:" error are read',
-    str_contains($p34_log, "status = 'failed' AND error LIKE '%needs a photo:%'"));
+    str_contains($p34_log, "status = 'failed' AND (error LIKE '%needs a photo:%'"));
+check('P35 revive: Instagram size/shape refusals are read too, with the channel and the old photo',
+    str_contains($p34_log, "OR error LIKE '%Instagram needs a photo between%' OR error LIKE '%Instagram needs an image at least%')")
+    && str_contains($p34_log, 'SELECT id, post_id, fingerprint, channel, image_url FROM'));
 check('P34 revive: a row whose page now has a photo is queued again with fresh attempts',
     $p34['revived'] === [301] && str_contains($p34_log, '"status":"queued","attempts":0'));
 check('P34 revive: the photo found is written on the row first, so direct/Publer publishing sees it (Codex #60)',
@@ -85,5 +88,49 @@ check('P34 revive: the daily health check runs it', preg_match('/function health
 unset($GLOBALS['opts'][SGAP_Auto::PHOTO_REVIVED]);
 if ($p34_rows === null) { unset($GLOBALS['rows']); } else { $GLOBALS['rows'] = $p34_rows; }
 $wpdb->next = $p34_next;
+
+// P35 (7.107.0): Instagram gets the first photo on the page that it accepts (≥ 320 px, 4:5–1.91:1).
+$p35_img = function (string $url, int $id, int $w, int $h) {
+    $GLOBALS['attachment_for'][$url] = $id;
+    $GLOBALS['attachment_meta'][$id] = ['width' => $w, 'height' => $h, 'mime_type' => 'image/jpeg'];
+};
+$p35_pin = 'https://brygguiden.dk/wp-content/uploads/pin-1000x1500.jpg';
+$p35_wide = 'https://brygguiden.dk/wp-content/uploads/banner-2400x800.jpg';
+$p35_ok = 'https://brygguiden.dk/wp-content/uploads/kaffe-1200x800.jpg';
+$p35_tiny = 'https://brygguiden.dk/wp-content/uploads/ikon-200x200.jpg';
+$p35_img($p35_pin, 7701, 1000, 1500);
+$p35_img($p35_wide, 7702, 2400, 800);
+$p35_img($p35_ok, 7703, 1200, 800);
+$p35_img($p35_tiny, 7704, 200, 200);
+$GLOBALS['thumb'][9201] = $p35_pin;
+$p28_post(9201, '<p><img src="' . $p35_wide . '"></p><p><img src="' . $p35_tiny . '"></p><p><img src="' . $p35_ok . '"></p>');
+check('P35 photo: Pinterest keeps the featured image, also a tall 2:3 pin', SGAP_Auto::photo_for_post(9201, 'pinterest') === $p35_pin && SGAP_Auto::photo_for_post(9201) === $p35_pin);
+check('P35 photo: Instagram skips a 2:3 pin, a 3:1 banner and a 200 px icon for the first photo that fits',
+    SGAP_Auto::photo_for_post(9201, 'instagram') === $p35_ok);
+check('P35 photo: the queue filter passes the row\'s channel on', SGAP_Auto::photo_for_queue_item('', ['post_id' => 9201, 'channel' => 'instagram']) === $p35_ok);
+check('P35 photo: candidates come best first without duplicates', SGAP_Auto::photo_candidates(9201) === [$p35_pin, $p35_wide, $p35_tiny, $p35_ok]);
+$GLOBALS['thumb'][9202] = $p35_pin;
+$p28_post(9202, '<p><img src="' . $p35_wide . '"></p>');
+check('P35 photo: when nothing fits, Instagram still gets the first photo so pre-flight names the fix', SGAP_Auto::photo_for_post(9202, 'instagram') === $p35_pin);
+check('P35 photo: a photo whose size cannot be read counts as fitting (never refused on a guess)',
+    SGAP_Auto::fits_instagram('https://brygguiden.dk/wp-content/uploads/ukendt.jpg') && !SGAP_Auto::fits_instagram($p35_tiny)
+    && SGAP_Auto::fits_instagram($p35_ok) && !SGAP_Auto::fits_instagram($p35_pin) && !SGAP_Auto::fits_instagram($p35_wide));
+$p35_src = file_get_contents(__DIR__ . '/../steamgears-autopilot/includes/core.php') . file_get_contents(__DIR__ . '/../steamgears-autopilot/includes/evergreen.php');
+check('P35 photo: AI drafts and evergreen reposts ask for their own channel',
+    str_contains($p35_src, 'photo_for_post($post_id, (string) $draft->channel)') && str_contains($p35_src, 'self::image($post_id, $channel)'));
+// A failed Instagram post with a pin image comes back with the photo that fits; one with no better photo stays failed.
+unset($GLOBALS['opts'][SGAP_Auto::PHOTO_REVIVED], $GLOBALS['opts'][SGAP_Auto::PHOTO_CURSOR]);
+$GLOBALS['rows'] = [
+    (object) ['id' => 401, 'post_id' => 9201, 'fingerprint' => 'fp-ig1', 'channel' => 'instagram', 'image_url' => $p35_pin],
+    (object) ['id' => 402, 'post_id' => 9202, 'fingerprint' => 'fp-ig2', 'channel' => 'instagram', 'image_url' => $p35_pin],
+];
+$wpdb->log = [];
+$wpdb->next = [0, 401]; // 401: no twin, row exists
+$p35 = SGAP_Auto::revive_photo_failures();
+$p35_log = implode("\n", $wpdb->log);
+check('P35 revive: an Instagram post refused for its pin image is queued again with a photo that fits',
+    $p35['revived'] === [401] && str_contains($p35_log, 'kaffe-1200x800.jpg'));
+check('P35 revive: no better photo on the page → the post stays failed', $p35['no_photo'] === 1 && !str_contains($p35_log, '{"id":402}'));
+unset($GLOBALS['opts'][SGAP_Auto::PHOTO_REVIVED], $GLOBALS['opts'][SGAP_Auto::PHOTO_CURSOR]);
 
 if ($p28_host === null) { unset($GLOBALS['test_home_host']); } else { $GLOBALS['test_home_host'] = $p28_host; }

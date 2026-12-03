@@ -245,7 +245,7 @@ class SGAP_Evergreen {
             'destination_url' => (string) get_permalink($post_id),
             'title' => trim((string) $variation['title']) ?: get_the_title($post_id),
             'body' => $body,
-            'image_url' => self::image($post_id),
+            'image_url' => self::image($post_id, $channel),
             'scheduled_at' => current_time('mysql')
         ]);
         if (is_wp_error($queued)) {
@@ -392,9 +392,9 @@ class SGAP_Evergreen {
         ];
     }
 
-    private static function image(int $post_id): string {
+    private static function image(int $post_id, string $channel = ''): string {
         if (class_exists('SGAP_Auto')) {
-            return SGAP_Auto::photo_for_post($post_id);
+            return SGAP_Auto::photo_for_post($post_id, $channel);
         }
         if (function_exists('get_the_post_thumbnail_url')) {
             return (string) (get_the_post_thumbnail_url($post_id, 'large') ?: '');
