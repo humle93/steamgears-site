@@ -52,6 +52,21 @@ check('php-fatals: tail() reads at most TAIL_BYTES and starts on a whole line', 
 @unlink($tmp);
 check('php-fatals: no readable log means no problem and no error', SGAP_PhpFatals::tail('/nonexistent/debug.log') === '');
 
+
+// Codex #62: a long message with multibyte characters stays valid UTF-8.
+$long = SGAP_PhpFatals::parse('[03-Dec-2026 07:00:00 UTC] PHP Fatal error:  Uncaught Exception: ' . str_repeat('ø', 200) . ' in /wp-content/plugins/x/x.php:1', 0);
+check('php-fatals: a long message with "ø" is cut by characters and stays valid UTF-8', preg_match('//u', $long[0]['message']) === 1 && str_ends_with($long[0]['message'], '…') && mb_strlen($long[0]['message']) === SGAP_PhpFatals::MESSAGE_MAX);
+
+// Codex #62: the active error_log comes first.
+$active = tempnam(sys_get_temp_dir(), 'sgaplog');
+$oldlog = ini_get('error_log');
+ini_set('error_log', $active);
+check('php-fatals: the active PHP error_log is the log that is read', SGAP_PhpFatals::log_path() === $active);
+ini_set('error_log', '/nonexistent/php.log');
+check('php-fatals: an unreadable error_log and no WP_DEBUG means no log', (defined('WP_DEBUG') && WP_DEBUG) || SGAP_PhpFatals::log_path() === '');
+ini_set('error_log', (string) $oldlog);
+@unlink($active);
+
 // health() carries the line (source check: the call sits in the daily self-check).
 $src = file_get_contents(__DIR__ . '/../steamgears-autopilot/includes/automation.php');
 check('php-fatals: health() asks SGAP_PhpFatals::problem()', str_contains($src, 'SGAP_PhpFatals::problem()'));

@@ -24,9 +24,10 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 ### Valg
 - Kun læsning: intet slås fra, slettes eller ryddes. Ejeren vælger, hvad der skal ske med koden.
 - Uden en læsbar log er der ingen linje og ingen fejl.
+- Den aktive `error_log` læses først; `debug.log` kun som reserve, når `WP_DEBUG` er slået til (Codex #62). Beskeden afkortes efter tegn, ikke bytes, så `esc_html()` ikke smider linjen væk.
 
 ### Test
-- 13 smoke-checks i `plugins/tests/php-fatals.php` med kopier af de rigtige loglinjer; de fejler på 7.107.0 (klassen findes ikke).
+- 16 smoke-checks i `plugins/tests/php-fatals.php` med kopier af de rigtige loglinjer; de fejler på 7.107.0 (klassen findes ikke).
 - Ikke verificeret live: installeret på et site og linjen set i selvtjekket.
 
 ## 7.107.0 — 2026-12-03

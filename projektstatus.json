@@ -612,7 +612,7 @@
           "total": 0.1,
           "unit": "d",
           "verified": false,
-          "note": "7.108.0: SGAP_PhpFatals læser de sidste 256 KB af PHP-fejlloggen og sætter fatale fejl fra de sidste 24 t i det daglige selvtjek, grupperet pr. plugin/mu-plugin/tema (målt live 2.–3/12: sga-payload-trim.php og Google Site Kit). Kun læsning. 13 smoke-checks (plugins/tests/php-fatals.php), fejler på 7.107.0. IKKE målt: installeret og linjen set i selvtjekket."
+          "note": "7.108.0: SGAP_PhpFatals læser de sidste 256 KB af PHP-fejlloggen og sætter fatale fejl fra de sidste 24 t i det daglige selvtjek, grupperet pr. plugin/mu-plugin/tema (målt live 2.–3/12: sga-payload-trim.php og Google Site Kit). Kun læsning. 16 smoke-checks (plugins/tests/php-fatals.php; Codex #62: aktiv error_log først, UTF-8-sikker afkortning), fejler på 7.107.0. IKKE målt: installeret og linjen set i selvtjekket."
         }
       ],
       "total": 41.85,
