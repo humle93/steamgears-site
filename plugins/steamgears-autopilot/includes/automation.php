@@ -367,6 +367,73 @@ class SGAP_Auto {
         return '';
     }
 
+    const PHOTO_REVIVED = 'sgap_photo_revived';
+    const PHOTO_CURSOR = 'sgap_photo_revive_cursor';
+
+    /**
+     * P34 (7.106.0): failed Instagram/Pinterest posts whose only fault was a missing photo go
+     * back in the queue once photo_for_post() finds one (P32 did not restart them; measured
+     * 3/12 2026: 27 failed on brygguiden.dk). Runs from the daily health check.
+     * Each row is revived at most once (option PHOTO_REVIVED), a row whose post is
+     * queued or published again under the same fingerprint is left alone, and nothing is sent here:
+     * the row is only queued, so quiet hours, the daily cap and the quality gate still apply.
+     * @return array{revived: int[], no_photo: int, duplicate: int, already: int}
+     */
+    public static function revive_photo_failures(int $limit = 50): array {
+        global $wpdb;
+        $out = ['revived' => [], 'no_photo' => 0, 'duplicate' => 0, 'already' => 0];
+        $q = $wpdb->prefix . 'sgap_queue';
+        $limit = max(1, min(200, $limit));
+        $done = array_map('intval', (array) get_option(self::PHOTO_REVIVED, []));
+        // Codex #60: a scan cursor walks back through older failures, so rows that keep being
+        // skipped (still no photo, a twin) cannot hide older ones; it wraps to the newest at the end.
+        $cursor = (int) get_option(self::PHOTO_CURSOR, 0);
+        $where = "status = 'failed' AND error LIKE %s" . ($cursor > 0 ? ' AND id < %d' : '');
+        if ($done) {
+            $where .= ' AND id NOT IN (' . implode(',', array_map('intval', $done)) . ')';
+        }
+        $args = $cursor > 0 ? ['%needs a photo:%', $cursor, $limit] : ['%needs a photo:%', $limit];
+        $rows = (array) $wpdb->get_results($wpdb->prepare("SELECT id, post_id, fingerprint FROM {$q} WHERE {$where} ORDER BY id DESC LIMIT %d", $args));
+        $lowest = 0;
+        foreach ($rows as $row) {
+            $id = (int) ($row->id ?? 0);
+            if ($id <= 0) {
+                continue;
+            }
+            $lowest = $lowest === 0 ? $id : min($lowest, $id);
+            if (in_array($id, $done, true)) {
+                $out['already']++;
+                continue;
+            }
+            $photo = self::photo_for_post((int) ($row->post_id ?? 0));
+            if ($photo === '') {
+                $out['no_photo']++;
+                continue;
+            }
+            $fingerprint = (string) ($row->fingerprint ?? '');
+            if ($fingerprint !== '' && (int) $wpdb->get_var($wpdb->prepare(
+                "SELECT COUNT(*) FROM {$q} WHERE fingerprint = %s AND id <> %d AND status <> 'failed'", $fingerprint, $id
+            )) > 0) {
+                $out['duplicate']++;
+                continue;
+            }
+            // Codex #60: the direct and Publer API publishers read image_url as stored, without the
+            // sgap_missing_photo filter RSS uses, so the photo is written on the row first.
+            if ($wpdb->update($q, ['image_url' => esc_url_raw($photo)], ['id' => $id]) === false) {
+                continue;
+            }
+            if (SGAP_Queue::retry($id)) {
+                $out['revived'][] = $id;
+                $done[] = $id;
+            }
+        }
+        update_option(self::PHOTO_CURSOR, count($rows) < $limit ? 0 : $lowest, false);
+        if ($out['revived']) {
+            update_option(self::PHOTO_REVIVED, array_slice($done, -500), false);
+        }
+        return $out;
+    }
+
     /** A media-library image's large size, '' when it is not an image. */
     private static function attachment_url(int $attachment): string {
         if ($attachment <= 0 || !function_exists('wp_get_attachment_image_url')) {
@@ -527,6 +594,10 @@ class SGAP_Auto {
         global $wpdb;
         $problems = [];
         $q = $wpdb->prefix . 'sgap_queue';
+        $revived = self::revive_photo_failures();
+        if ($revived['revived']) {
+            $problems[] = count($revived['revived']) . ' posts that failed for want of a photo now have one and are queued again.';
+        }
         $failed = (int) $wpdb->get_var("SELECT COUNT(*) FROM {$q} WHERE status = 'failed'");
         if ($failed > 0) {
             $problems[] = "{$failed} posts failed – see the Queue page for the reason.";

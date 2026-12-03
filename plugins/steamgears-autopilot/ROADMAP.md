@@ -32,6 +32,24 @@ and how long each missing piece takes.
 
 ---
 
+## P34 — fejlede opslag uden billede kommer i køen igen (3/12/2026, 7.106.0)
+
+**Mål:** de opslag, P32 ikke genstartede (målt live 3/12: 27 fejlede på brygguiden.dk, alle »needs a photo«), sendes
+igen af sig selv, når siden har et billede — uden at ejeren klikker *Retry* på hvert.
+
+**Plan: 0,1 developer-dage**, fordelt på:
+
+| Trin | Andel | Kumuleret |
+| --- | --- | --- |
+| `SGAP_Auto::revive_photo_failures()` + kald fra det daglige helbredstjek | 40 % | 40 % |
+| 11 smoke-checks i `plugins/tests/photo.php` (inkl. Codex #60: billedet på posten, scanningsmarkør) | 30 % | 70 % |
+| Versionsbump, CHANGELOG, README, ROADMAP, projektstatus | 10 % | 80 % |
+| Live: installeret og et genoptaget opslag udgivet | 20 % | 100 % |
+
+**Bevidst ikke med:** Instagrams formatfejl (4:5–1.91:1) og en knap til at genoptage alle på én gang.
+
+**Status:** 0,08 af 0,1 d (80 %): kode og test færdige; live-verifikation udestår. Ikke verificeret live.
+
 ## P33 — søgeord fra pluginnet til Command Center (3/12/2026, 7.105.0)
 
 **Mål:** ejeren skriver et søgeord i pluginnet, og Command Center (v7.88.0, `plugin_requests.py`) henter det og

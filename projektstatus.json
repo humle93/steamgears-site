@@ -586,6 +586,15 @@
           "unit": "d",
           "verified": false,
           "note": "7.105.0: SGAP_Deploy_Requests — GET /sgap/v1/deploy-requests og POST /sgap/v1/deploy-requests/{id} efter CC v7.88.0's kontrakt (plugin_requests.py), formular under System → Command Center (AdSense/affiliate, da/en/de/sv/no), højst 5 åbne. 16 smoke-checks (plugins/tests/deploy-requests.php), fejler på 7.104.1. IKKE målt: installeret på et site og en rigtig anmodning gennem CC. Rest 0,05 d = live-verifikation."
+        },
+        {
+          "id": "p34",
+          "name": "P34 — fejlede opslag uden billede kommer i køen igen",
+          "done": 0.08,
+          "total": 0.1,
+          "unit": "d",
+          "verified": false,
+          "note": "7.106.0: SGAP_Auto::revive_photo_failures() sætter fejlede 'needs a photo:'-poster tilbage i køen fra det daglige helbredstjek, når photo_for_post() finder et billede; højst én gang pr. post, ikke ved dublet; billedet skrives på posten og en markør går videre til ældre fejl (Codex #60). 11 smoke-checks (plugins/tests/photo.php), fejler på 7.105.0. IKKE målt: installeret og et rigtigt genoptaget opslag."
         }
       ],
       "total": 41.85,
@@ -5025,6 +5034,16 @@
       "after": 99.4,
       "delta": -0.1,
       "basis": "46,25 af 46,55 d (P0 4,65/4,65 · P1 14,45/14,45 · P2 4,75/4,75 · P3 2/2 · P0.7 1/1 · P0.7c 0,25/0,25 · P1.19 0,25/0,25 · P1.20 0,25/0,25 · P1.21 0,25/0,25 · P1.22 0,5/0,5 · P2.6 1,5/1,5 · P3.7 0,6/0,6 · P3.8 0,3/0,3 · P3.9 0,25/0,25 · P1.25 0,15/0,15 · P1.24 0,35/0,35 · P1.23 0,25/0,25 · P6 0,9/0,9 · P7 0,3/0,3 · P8 0,8/0,8 · P9 0,35/0,35 · P9.1 0,3/0,3 · P9.2 0,2/0,2 · P9.3 0,25/0,25 · P9.4 0,2/0,2 · P10 0,5/0,5 · P9.5 0,25/0,25 · P9.6 0,25/0,25 · P9.7 0,15/0,15 · P9.8 0,35/0,4 · P9.9 0,3/0,3 · P11 0,5/0,6 · P12 4/4 · P13 0,25/0,25 · P14 0,2/0,2 · P15 0,6/0,6 · P16 0,15/0,15 · P17 0,3/0,3 · P18 0,4/0,4 · P19 0,15/0,15 · P22 0,15/0,15 · P23 0,5/0,5 · P24 0,3/0,3 · P25 0,3/0,3 · P31 0,1/0,15 · P26 0,3/0,3 · P27 0,3/0,3 · P28 0,25/0,25 · P29 0,15/0,15 · P30 0,2/0,2 · P32 0,15/0,2 · P33 0,15/0,2)",
+      "scope_change": true
+    },
+    {
+      "date": "2026-12-03",
+      "project": "Steamgears Autopilot — plugin",
+      "module": "P34 tilføjet: fejlede opslag uden billede kommer i køen igen (0,1 d, 7.106.0)",
+      "before": 99.4,
+      "after": 99.3,
+      "delta": -0.1,
+      "basis": "46,33 af 46,65 d (P0 4,65/4,65 · P1 14,45/14,45 · P2 4,75/4,75 · P3 2/2 · P0.7 1/1 · P0.7c 0,25/0,25 · P1.19 0,25/0,25 · P1.20 0,25/0,25 · P1.21 0,25/0,25 · P1.22 0,5/0,5 · P2.6 1,5/1,5 · P3.7 0,6/0,6 · P3.8 0,3/0,3 · P3.9 0,25/0,25 · P1.25 0,15/0,15 · P1.24 0,35/0,35 · P1.23 0,25/0,25 · P6 0,9/0,9 · P7 0,3/0,3 · P8 0,8/0,8 · P9 0,35/0,35 · P9.1 0,3/0,3 · P9.2 0,2/0,2 · P9.3 0,25/0,25 · P9.4 0,2/0,2 · P10 0,5/0,5 · P9.5 0,25/0,25 · P9.6 0,25/0,25 · P9.7 0,15/0,15 · P9.8 0,35/0,4 · P9.9 0,3/0,3 · P11 0,5/0,6 · P12 4/4 · P13 0,25/0,25 · P14 0,2/0,2 · P15 0,6/0,6 · P16 0,15/0,15 · P17 0,3/0,3 · P18 0,4/0,4 · P19 0,15/0,15 · P22 0,15/0,15 · P23 0,5/0,5 · P24 0,3/0,3 · P25 0,3/0,3 · P31 0,1/0,15 · P26 0,3/0,3 · P27 0,3/0,3 · P28 0,25/0,25 · P29 0,15/0,15 · P30 0,2/0,2 · P32 0,15/0,2 · P33 0,15/0,2 · P34 0,08/0,1)",
       "scope_change": true
     }
   ]

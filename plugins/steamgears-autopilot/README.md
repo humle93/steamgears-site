@@ -389,6 +389,13 @@ whether a shop plugin is active. Only a hash of the code is stored, five wrong c
 needs https (localhost excepted). The site never calls Command Center. Revoke the access under
 Users → Profile → Application Passwords.
 
+### Failed photo-less posts come back by themselves (7.106)
+
+An Instagram or Pinterest post that failed with *needs a photo* is put back in the queue by the daily health
+check once its page has a photo the plugin can use (featured image, Rank Math social image or an image in the
+text, see 7.103). Each post is tried again once, a post already queued or published again is skipped, and
+nothing is sent outside the normal queue rules.
+
 ### A keyword becomes a niche site in Command Center (7.105)
 
 Under Steamgears → System → Command Center, type a keyword, a language and how the site should earn
