@@ -22,10 +22,11 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 - Hver post genoptages højst én gang (option `sgap_photo_revived`, de 500 seneste id'er), så et opslag der fejler igen ikke går i ring.
 - En post springes over, hvis samme opslag (samme fingerprint) allerede står i køen eller er udgivet, og hvis siden stadig ikke har noget billede.
 - Instagram-fejlen om billedformat (»needs a photo between 4:5 and 1.91:1«) er ikke med: den rettes ikke af et andet billede-opslag.
+- Codex på #60 (rettet): billedet skrives på køposten (`image_url`) før den genoptages, fordi direkte publicering og Publer-API'et læser posten uden RSS-vejens billedfilter; og en scanningsmarkør (option `sgap_photo_revive_cursor`) går videre til ældre fejl, så poster der bliver ved med at blive sprunget over ikke skjuler dem. Allerede genoptagne id'er udelades i forespørgslen.
 
 ### Målt
 - Live 3/12 (kun læsning): 27 fejlede opslag på brygguiden.dk og ventende Instagram/Pinterest-fejl på steamgears.eu, alle »needs a photo«. P32 (7.103.0) genstartede dem ikke.
-- 7 nye smoke-checks i `plugins/tests/photo.php`; de fejler på 7.105.0 (metoden findes ikke). `php plugins/tests/smoke.php` grøn.
+- 11 nye smoke-checks i `plugins/tests/photo.php`; de fejler på 7.105.0 (metoden findes ikke). `php plugins/tests/smoke.php` grøn.
 - **Ikke målt:** installeret på et site og et rigtigt genoptaget opslag.
 
 ## 7.105.0 — 2026-12-03

@@ -42,7 +42,7 @@ check('P32 photo: an AI draft and an evergreen repost use the same photo search'
 global $wpdb;
 $p34_rows = $GLOBALS['rows'] ?? null;
 $p34_next = $wpdb->next ?? null;
-unset($GLOBALS['opts'][SGAP_Auto::PHOTO_REVIVED]);
+unset($GLOBALS['opts'][SGAP_Auto::PHOTO_REVIVED], $GLOBALS['opts'][SGAP_Auto::PHOTO_CURSOR]);
 $GLOBALS['rows'] = [
     (object) ['id' => 301, 'post_id' => 9105, 'fingerprint' => 'fp-a'],
     (object) ['id' => 302, 'post_id' => 9106, 'fingerprint' => 'fp-b'],
@@ -56,6 +56,10 @@ check('P34 revive: only failed rows with the "needs a photo:" error are read',
     str_contains($p34_log, "status = 'failed' AND error LIKE '%needs a photo:%'"));
 check('P34 revive: a row whose page now has a photo is queued again with fresh attempts',
     $p34['revived'] === [301] && str_contains($p34_log, '"status":"queued","attempts":0'));
+check('P34 revive: the photo found is written on the row first, so direct/Publer publishing sees it (Codex #60)',
+    str_contains($p34_log, 'UPDATE wp_sgap_queue {"image_url":"https:\\/\\/brygguiden.dk\\/wp-content\\/uploads\\/aeropress.png?ver=2&x=1"}')
+    && strpos($p34_log, '"image_url"') < strpos($p34_log, '"status":"queued"'));
+check('P34 revive: a short scan wraps the cursor back to the newest failures', (int) ($GLOBALS['opts'][SGAP_Auto::PHOTO_CURSOR] ?? -1) === 0);
 check('P34 revive: a page still without a photo stays failed', $p34['no_photo'] === 1);
 check('P34 revive: a row whose post is queued again under the same fingerprint is left alone',
     $p34['duplicate'] === 1 && str_contains($p34_log, "fingerprint = 'fp-c'"));
@@ -65,6 +69,17 @@ $wpdb->next = [1];
 $p34b = SGAP_Auto::revive_photo_failures();
 check('P34 revive: a row is revived at most once, so a post that fails again does not loop',
     $p34b['revived'] === [] && $p34b['already'] === 1 && !str_contains(implode("\n", $wpdb->log), 'UPDATE'));
+$wpdb->log = [];
+$wpdb->next = [1];
+SGAP_Auto::revive_photo_failures(3);
+check('P34 revive: a full page of skipped rows moves the cursor to older failures (Codex #60)', (int) ($GLOBALS['opts'][SGAP_Auto::PHOTO_CURSOR] ?? 0) === 301);
+$wpdb->log = [];
+$wpdb->next = [1];
+SGAP_Auto::revive_photo_failures(3);
+$p34_log = implode("\n", $wpdb->log);
+check('P34 revive: the next scan starts below the cursor and leaves revived ids out',
+    str_contains($p34_log, 'AND id < 301 AND id NOT IN (301) ORDER BY id DESC LIMIT 3'));
+unset($GLOBALS['opts'][SGAP_Auto::PHOTO_CURSOR]);
 $p34_src = file_get_contents(__DIR__ . '/../steamgears-autopilot/includes/automation.php');
 check('P34 revive: the daily health check runs it', preg_match('/function health\(\): array \{.*?self::revive_photo_failures\(\)/s', $p34_src) === 1);
 unset($GLOBALS['opts'][SGAP_Auto::PHOTO_REVIVED]);

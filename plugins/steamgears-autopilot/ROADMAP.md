@@ -42,7 +42,7 @@ igen af sig selv, når siden har et billede — uden at ejeren klikker *Retry* p
 | Trin | Andel | Kumuleret |
 | --- | --- | --- |
 | `SGAP_Auto::revive_photo_failures()` + kald fra det daglige helbredstjek | 40 % | 40 % |
-| 7 smoke-checks i `plugins/tests/photo.php` | 30 % | 70 % |
+| 11 smoke-checks i `plugins/tests/photo.php` (inkl. Codex #60: billedet på posten, scanningsmarkør) | 30 % | 70 % |
 | Versionsbump, CHANGELOG, README, ROADMAP, projektstatus | 10 % | 80 % |
 | Live: installeret og et genoptaget opslag udgivet | 20 % | 100 % |
 

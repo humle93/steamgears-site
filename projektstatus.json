@@ -594,7 +594,7 @@
           "total": 0.1,
           "unit": "d",
           "verified": false,
-          "note": "7.106.0: SGAP_Auto::revive_photo_failures() sætter fejlede 'needs a photo:'-poster tilbage i køen fra det daglige helbredstjek, når photo_for_post() finder et billede; højst én gang pr. post, ikke ved dublet. 7 smoke-checks (plugins/tests/photo.php), fejler på 7.105.0. IKKE målt: installeret og et rigtigt genoptaget opslag."
+          "note": "7.106.0: SGAP_Auto::revive_photo_failures() sætter fejlede 'needs a photo:'-poster tilbage i køen fra det daglige helbredstjek, når photo_for_post() finder et billede; højst én gang pr. post, ikke ved dublet; billedet skrives på posten og en markør går videre til ældre fejl (Codex #60). 11 smoke-checks (plugins/tests/photo.php), fejler på 7.105.0. IKKE målt: installeret og et rigtigt genoptaget opslag."
         }
       ],
       "total": 41.85,

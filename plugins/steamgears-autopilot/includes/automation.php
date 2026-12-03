@@ -368,6 +368,7 @@ class SGAP_Auto {
     }
 
     const PHOTO_REVIVED = 'sgap_photo_revived';
+    const PHOTO_CURSOR = 'sgap_photo_revive_cursor';
 
     /**
      * P34 (7.106.0): failed Instagram/Pinterest posts whose only fault was a missing photo go
@@ -382,21 +383,30 @@ class SGAP_Auto {
         global $wpdb;
         $out = ['revived' => [], 'no_photo' => 0, 'duplicate' => 0, 'already' => 0];
         $q = $wpdb->prefix . 'sgap_queue';
-        $rows = $wpdb->get_results($wpdb->prepare(
-            "SELECT id, post_id, fingerprint FROM {$q} WHERE status = 'failed' AND error LIKE %s ORDER BY id DESC LIMIT %d",
-            '%needs a photo:%', max(1, min(200, $limit))
-        ));
+        $limit = max(1, min(200, $limit));
         $done = array_map('intval', (array) get_option(self::PHOTO_REVIVED, []));
-        foreach ((array) $rows as $row) {
+        // Codex #60: a scan cursor walks back through older failures, so rows that keep being
+        // skipped (still no photo, a twin) cannot hide older ones; it wraps to the newest at the end.
+        $cursor = (int) get_option(self::PHOTO_CURSOR, 0);
+        $where = "status = 'failed' AND error LIKE %s" . ($cursor > 0 ? ' AND id < %d' : '');
+        if ($done) {
+            $where .= ' AND id NOT IN (' . implode(',', array_map('intval', $done)) . ')';
+        }
+        $args = $cursor > 0 ? ['%needs a photo:%', $cursor, $limit] : ['%needs a photo:%', $limit];
+        $rows = (array) $wpdb->get_results($wpdb->prepare("SELECT id, post_id, fingerprint FROM {$q} WHERE {$where} ORDER BY id DESC LIMIT %d", $args));
+        $lowest = 0;
+        foreach ($rows as $row) {
             $id = (int) ($row->id ?? 0);
             if ($id <= 0) {
                 continue;
             }
+            $lowest = $lowest === 0 ? $id : min($lowest, $id);
             if (in_array($id, $done, true)) {
                 $out['already']++;
                 continue;
             }
-            if (self::photo_for_post((int) ($row->post_id ?? 0)) === '') {
+            $photo = self::photo_for_post((int) ($row->post_id ?? 0));
+            if ($photo === '') {
                 $out['no_photo']++;
                 continue;
             }
@@ -407,11 +417,17 @@ class SGAP_Auto {
                 $out['duplicate']++;
                 continue;
             }
+            // Codex #60: the direct and Publer API publishers read image_url as stored, without the
+            // sgap_missing_photo filter RSS uses, so the photo is written on the row first.
+            if ($wpdb->update($q, ['image_url' => esc_url_raw($photo)], ['id' => $id]) === false) {
+                continue;
+            }
             if (SGAP_Queue::retry($id)) {
                 $out['revived'][] = $id;
                 $done[] = $id;
             }
         }
+        update_option(self::PHOTO_CURSOR, count($rows) < $limit ? 0 : $lowest, false);
         if ($out['revived']) {
             update_option(self::PHOTO_REVIVED, array_slice($done, -500), false);
         }
