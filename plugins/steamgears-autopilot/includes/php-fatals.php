@@ -23,19 +23,22 @@ class SGAP_PhpFatals {
     const MAX_NAMED = 3;
     const MESSAGE_MAX = 140;
 
-    /** The log WordPress writes PHP errors to, or '' when there is none we may read. */
+    /**
+     * The log PHP writes errors to right now, or '' when there is none we may read.
+     * WordPress points error_log at debug.log only when WP_DEBUG and WP_DEBUG_LOG are both on,
+     * so the active ini value comes first; the debug.log path is only a fallback (Codex #62).
+     */
     public static function log_path(): string {
-        $path = '';
-        if (defined('WP_DEBUG_LOG') && WP_DEBUG_LOG) {
-            $path = is_string(WP_DEBUG_LOG) ? WP_DEBUG_LOG : (defined('WP_CONTENT_DIR') ? WP_CONTENT_DIR . '/debug.log' : '');
+        $candidates = [(string) ini_get('error_log')];
+        if (defined('WP_DEBUG') && WP_DEBUG && defined('WP_DEBUG_LOG') && WP_DEBUG_LOG) {
+            $candidates[] = is_string(WP_DEBUG_LOG) ? WP_DEBUG_LOG : (defined('WP_CONTENT_DIR') ? WP_CONTENT_DIR . '/debug.log' : '');
         }
-        if ($path === '') {
-            $path = (string) ini_get('error_log');
+        foreach ($candidates as $path) {
+            if ($path !== '' && @is_file($path) && @is_readable($path)) {
+                return $path;
+            }
         }
-        if ($path === '' || !@is_file($path) || !@is_readable($path)) {
-            return '';
-        }
-        return $path;
+        return '';
     }
 
     /** The last TAIL_BYTES of a file, starting at a whole line. */
@@ -108,8 +111,11 @@ class SGAP_PhpFatals {
             $short = preg_replace('/ in \S+?(?::\d+| on line \d+)\s*$/', '', $message);
             $short = preg_replace('/^Uncaught (Error|\w*Exception|TypeError|ArgumentCountError):\s*/', '', (string) $short);
             $short = trim((string) $short);
-            if (strlen($short) > self::MESSAGE_MAX) {
-                $short = rtrim(substr($short, 0, self::MESSAGE_MAX - 1)) . '…';
+            // Cut by characters, not bytes: half a "ø" makes esc_html() drop the whole line (Codex #62).
+            $len = function_exists('mb_strlen') ? mb_strlen($short, 'UTF-8') : strlen($short);
+            if ($len > self::MESSAGE_MAX) {
+                $cut = function_exists('mb_substr') ? mb_substr($short, 0, self::MESSAGE_MAX - 1, 'UTF-8') : substr($short, 0, self::MESSAGE_MAX - 1);
+                $short = rtrim($cut) . '…';
             }
             $key = self::component($file);
             if (!isset($groups[$key])) {

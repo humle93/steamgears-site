@@ -44,7 +44,7 @@ and how long each missing piece takes.
 | Trin | Andel | Kumuleret |
 | --- | --- | --- |
 | `SGAP_PhpFatals` (log-sti, hale, fortolkning, gruppering) + linje i `health()` | 40 % | 40 % |
-| 13 smoke-checks i `plugins/tests/php-fatals.php` med rigtige loglinjer | 30 % | 70 % |
+| 16 smoke-checks i `plugins/tests/php-fatals.php` med rigtige loglinjer | 30 % | 70 % |
 | Versionsbump, CHANGELOG, README, ROADMAP, projektstatus | 10 % | 80 % |
 | Live: installeret og linjen set i selvtjekket på steamgears.eu | 20 % | 100 % |
 
