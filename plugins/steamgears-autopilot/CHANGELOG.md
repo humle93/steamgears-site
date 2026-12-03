@@ -10,6 +10,14 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.109.0 — 2026-12-03
+
+**Tilføjet: Rank Math-metadata på forsider med seneste indlæg.**
+
+- Command Center kan læse og opdatere forsidens titel og beskrivelse via to afgrænsede abilities. Pluginet kontrollerer forsidetypen og afviser ændrede forventede værdier.
+- Fortryd kan gendanne en tom beskrivelse. Andre Rank Math-indstillinger bevares.
+- PHP-syntaks og smoke-tests er verificeret med en lokal WordPress-erstatning.
+
 ## 7.108.0 — 2026-12-03
 
 **Tilføjet: PHP-fatale fejl fra hele sitet står i det daglige selvtjek (P36).**
