@@ -126,6 +126,7 @@ jobs:
           echo "PAT kan skrive secrets — fornyelsen må køre."
 
       - name: Forny, verificér og gem det roterede token
+        id: rotate
         if: steps.gate.outputs.run == 'true' && steps.token.outputs.have == 'true'
         env:
           NOVAMIRA_REFRESH_TOKEN: ${{ secrets.NOVAMIRA_REFRESH_TOKEN }}
@@ -190,9 +191,9 @@ jobs:
         run: |
           set -uo pipefail
           report="reports/live-tilstand-$(TZ=Europe/Copenhagen date +%F).json"
-          if [ ! -s "$report" ]; then
+          if [ ! -s "$report" ] || [ -z "$(git status --porcelain -- "$report")" ]; then
             echo "::warning title=Live-tilstanden blev ikke målt::Kørslen fornyede adgangen, men skrev ingen $report — se trinets log for fejlen. Intet token er tabt."
-            exit 0
+            exit 1
           fi
           mkdir -p reports
           python3 - "$report" <<'PY'
@@ -263,6 +264,8 @@ jobs:
         if: always() && steps.gate.outputs.run == 'true'
         env:
           TOKEN_HAVE: ${{ steps.token.outputs.have }}
+          ROTATE_OUTCOME: ${{ steps.rotate.outcome }}
+          LIVE_OUTCOME: ${{ steps.live.outcome }}
           TRIGGER: ${{ github.event_name }}
         run: |
           python3 - <<'PY'
@@ -278,11 +281,21 @@ jobs:
               rows = []
 
           have = os.environ.get("TOKEN_HAVE") == "true"
+          rotate = os.environ.get("ROTATE_OUTCOME", "")
+          live = os.environ.get("LIVE_OUTCOME", "")
+          if not have:
+              outcome, reason = "sprunget-over", "NOVAMIRA_REFRESH_TOKEN mangler i repository-secrets"
+          elif rotate != "success":
+              outcome, reason = "fejl", "Fornyelse eller MCP-verifikation blev ikke gennemført"
+          elif live != "success":
+              outcome, reason = "fejl", "Live-målingen mangler, er uændret eller har fejl"
+          else:
+              outcome, reason = "maalt", ""
           row = {
               "at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
               "trigger": os.environ.get("TRIGGER", ""),
-              "outcome": "maalt" if have else "sprunget-over",
-              "reason": "" if have else "NOVAMIRA_REFRESH_TOKEN mangler i repository-secrets",
+              "outcome": outcome,
+              "reason": reason,
           }
           rows.append(row)
           path.parent.mkdir(parents=True, exist_ok=True)
