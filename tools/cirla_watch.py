@@ -40,6 +40,7 @@ RESOURCE = os.environ.get("NOVAMIRA_RESOURCE") or "https://steamgears.eu/wp-json
 STATUS_ABILITY = os.environ.get("CIRLA_STATUS_ABILITY") or "steamgears-autopilot/cirla-status"
 SERIES = ROOT / "reports" / "cirla-c7-observationer.json"
 WINDOW_HOURS = 24
+MAX_GAP_HOURS = 30  # daglig måling med plads til forsinket runner/sommertid
 
 
 def parse_time(value) -> datetime.datetime | None:
@@ -104,8 +105,17 @@ def append(path: Path = SERIES, row: dict | None = None) -> list[dict]:
 
 def window(rows: list[dict], hours: int = WINDOW_HOURS) -> dict:
     """Er der to målinger med mindst `hours` mellem sig, og hvad siger de om modulet?"""
-    stamps = [parse_time(row.get("at")) for row in rows]
-    stamps = sorted(stamp for stamp in stamps if stamp)
+    valid = [(parse_time(row.get("at")), row) for row in rows]
+    valid = sorted((pair for pair in valid if pair[0] is not None), key=lambda pair: pair[0])
+    # Brug kun den seneste sammenhængende serie; en gammel måling kan ikke
+    # bevise dækning efter flere dages manglende observationer.
+    start = 0
+    for index in range(1, len(valid)):
+        if (valid[index][0] - valid[index - 1][0]).total_seconds() > MAX_GAP_HOURS * 3600:
+            start = index
+    valid = valid[start:]
+    stamps = [stamp for stamp, _ in valid]
+    rows = [row for _, row in valid]
     if not stamps:
         return {"covered": False, "hours": 0.0, "needed": hours, "observations": 0,
                 "reason": "ingen målinger endnu"}
@@ -113,7 +123,7 @@ def window(rows: list[dict], hours: int = WINDOW_HOURS) -> dict:
     failing = [row for row in rows if not row.get("enabled")]
     drifted = [
         row for row in rows
-        if row.get("enabled") and (row.get("ai_calls_used") not in (0, None)
+        if row.get("enabled") and (row.get("ai_calls_used") != 0
                                    or not row.get("cron_scheduled"))
     ]
     covered = span >= hours

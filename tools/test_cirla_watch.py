@@ -89,6 +89,26 @@ class CirlaWatchTest(unittest.TestCase):
         self.assertEqual(state["reason"], "")
         self.assertEqual(state["observations"], 2)
 
+    def test_old_observation_cannot_close_a_new_window(self):
+        rows = [cirla_watch.observation(status(), self.at("2026-11-12T03:00:00+00:00")),
+                cirla_watch.observation(status(), self.at("2026-12-04T03:00:00+00:00"))]
+        state = cirla_watch.window(rows)
+        self.assertFalse(state["covered"])
+        self.assertEqual(state["observations"], 1)
+
+    def test_new_contiguous_window_can_recover_after_gap(self):
+        rows = [cirla_watch.observation(status(enabled=False), self.at("2026-11-12T03:00:00+00:00")),
+                cirla_watch.observation(status(), self.at("2026-12-03T03:00:00+00:00")),
+                cirla_watch.observation(status(), self.at("2026-12-04T03:00:00+00:00"))]
+        state = cirla_watch.window(rows)
+        self.assertTrue(state["covered"])
+        self.assertEqual(state["reason"], "")
+
+    def test_missing_budget_is_not_healthy(self):
+        rows = [cirla_watch.observation(status(), self.at("2026-12-03T03:00:00+00:00")),
+                cirla_watch.observation(status(ai_calls_today={}), self.at("2026-12-04T03:00:00+00:00"))]
+        self.assertTrue(cirla_watch.window(rows)["reason"])
+
     def test_window_names_a_module_that_was_switched_off(self):
         cirla_watch.append(self.path, cirla_watch.observation(status(), self.at("2026-11-12T03:00:00+00:00")))
         cirla_watch.append(self.path, cirla_watch.observation(status(enabled=False, cron={"next": None}),

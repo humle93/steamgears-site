@@ -32,6 +32,11 @@ Kilde: `projektstatus.json` (opdateret 2026-12-04). Summer beregnet fra done/tot
 Butikkens tre projekter står stadig i filen, fordi historikken ikke må skrives om. De er **historik**, ikke
 åbent arbejde.
 
+## Seneste GSD-pas
+
+- Release-gate: commit `ac32ce05897110a11778637f14ef44bf28574fe9`, begge push-workflows grønne (47390712951 og 47390713009).
+- C7: gammel observation må ikke lukke et nyt 24-timersvindue. Værn og regressionstests opdateret; live-dækning fortsat uverificeret.
+
 ## Næste skridt
 
 Live-version og WooCommerce-status skal genmåles før ændring. Rapporten `reports/live-tilstand-2026-12-04.json` blev ikke fundet. Cirla-rapporten indeholder kun én observation (12/11); 24-timerskravet er ikke dokumenteret. Ingen live-ændringer er udført i denne session.
@@ -40,7 +45,7 @@ Live-version og WooCommerce-status skal genmåles før ændring. Rapporten `repo
 1. **Ejer:** fjern WooCommerce på det levende site — *Plugins → Deaktiver → Slet* — og slet siderne
    Shop/Kurv/Kasse/Min konto samt butikspunkterne i menuen. Repoet kan ikke gøre det: der er ingen
    MCP-credential i sandkassen.
-2. **Ejer:** læg `plugins/steamgears-autopilot-v7.109.0.zip` på live via *Plugins → Tilføj nyt → Upload*
+2. **Ejer:** læg release-asset `steamgears-autopilot-v7.109.0.zip` fra GitHub-tagget på live via *Plugins → Tilføj nyt → Upload*
    (eller godkend MCP-vejen), og verificér at versionen matcher repoet (7.88.2 er en historisk live-måling).
 3. Derefter M3: Reddit script-app og første post, spring M4 (KABINE på pause) over, og fortsæt med M5 og M6.
 
