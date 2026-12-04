@@ -330,6 +330,29 @@ class SGAP_Diagnostics {
         return ['id' => $id, 'label' => $label, 'state' => $state, 'detail' => $detail, 'fix' => $fix];
     }
 
+    /** A known, local destination for a check or logged module; never a URL from a log message. */
+    public static function help_link(string $id): array {
+        $links = [
+            'php' => ['site-health.php?tab=debug', 'Open Site Health'],
+            'cron' => ['site-health.php', 'Open Site Health'],
+            'tables' => ['plugins.php', 'Open plugins'],
+            'queue' => ['admin.php?page=sgap-queue', 'Open publishing queue'],
+            'ai' => ['admin.php?page=sgap-settings#keys', 'Open AI keys'],
+            'pinterest' => ['admin.php?page=sgap-settings#keys', 'Open Pinterest keys'],
+            'instagram' => ['admin.php?page=sgap-settings#keys', 'Open Instagram keys'],
+            'facebook' => ['admin.php?page=sgap-settings#keys', 'Open Facebook keys'],
+            'mcp' => ['admin.php?page=sgap-settings#keys', 'Open connection settings'],
+            'publer' => ['admin.php?page=sgap-settings#keys', 'Open Publer settings'],
+            'errors' => ['admin.php?page=sgap-diagnostics#module-errors', 'Go to module errors'],
+        ];
+        return $links[strtolower($id)] ?? [];
+    }
+
+    private static function render_help_link(string $id): string {
+        $link = self::help_link($id);
+        return $link ? ' <a class="button button-small" href="' . esc_url(admin_url($link[0])) . '">' . esc_html($link[1]) . '</a>' : '';
+    }
+
     private static function table_exists(string $table): bool {
         return SGAP_Admin::table_exists($GLOBALS['wpdb']->prefix . $table);
     }
@@ -442,11 +465,11 @@ class SGAP_Diagnostics {
             echo '<tr><td><strong>' . esc_html($check['label']) . '</strong></td>'
                 . '<td>' . self::state_pill($check['state']) . '</td>'
                 . '<td>' . esc_html($check['detail']) . '</td>'
-                . '<td>' . esc_html($check['fix']) . '</td></tr>';
+                . '<td>' . esc_html($check['fix']) . ($check['state'] !== 'ok' ? self::render_help_link($check['id']) : '') . '</td></tr>';
         }
         echo '</tbody></table></div>';
 
-        echo '<h2>Module errors</h2>';
+        echo '<h2 id="module-errors">Module errors</h2>';
         if (!$status['log']) {
             echo '<p class="description">Nothing is logged. The log only gets a row when a module hands over an error, and it survives the next successful run.</p>';
         } else {
@@ -456,7 +479,7 @@ class SGAP_Diagnostics {
                 echo '<tr><td>' . esc_html((string) $entry['at']) . '</td>'
                     . '<td>' . esc_html((string) $entry['source']) . '</td>'
                     . '<td>' . esc_html((string) $entry['code']) . '</td>'
-                    . '<td>' . esc_html((string) $entry['message']) . '</td>'
+                    . '<td>' . esc_html((string) $entry['message']) . self::render_help_link((string) $entry['source']) . '</td>'
                     . '<td>' . esc_html((string) (int) ($entry['count'] ?? 1)) . '</td></tr>';
             }
             echo '</tbody></table></div>';
