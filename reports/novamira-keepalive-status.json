@@ -154,5 +154,17 @@
   "event": "schedule",
   "outcome": "startet",
   "reason": ""
+ },
+ {
+  "at": "2026-12-04T17:48:25Z",
+  "event": "push",
+  "outcome": "startet",
+  "reason": ""
+ },
+ {
+  "at": "2026-12-04T17:48:28Z",
+  "trigger": "push",
+  "outcome": "sprunget-over",
+  "reason": "NOVAMIRA_REFRESH_TOKEN mangler i repository-secrets"
  }
 ]
