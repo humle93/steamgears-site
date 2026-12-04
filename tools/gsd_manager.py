@@ -29,12 +29,62 @@ def queue(data):
                            "total": module["total"]})
     return sorted(result, key=lambda row: ({"review": 0, "blocked": 1, "paused": 2}[row["state"]], row["project"], row["module"]))
 
+
+def select(data, project=None, state=None):
+    if project is not None and not any(p["id"] == project for p in data["projects"]):
+        raise ValueError(f"Ukendt projekt: {project}")
+    return [row for row in queue(data)
+            if (project is None or row["project"] == project)
+            and (state is None or row["state"] == state)]
+
+
+def selftest():
+    def project(pid, modules, blocked_by=None):
+        return {"id": pid, "blocked_by": blocked_by, "modules": [
+            {"id": mid, "name": mid, "done": done, "total": total}
+            for mid, done, total in modules]}
+    data = {"projects": [project("plugin", [("p37", 0.08, 0.1), ("p38", 0, 1), ("p0", 1, 1)]),
+                         project("bilinterioer", [("b8", 2, 2.5)]),
+                         project("forum", [("f6", 0, 1)], "Reddit-adgang"),
+                         project("site", [("s0", 1, 1)])]}
+    before = json.dumps(data, sort_keys=True)
+    rows = select(data)
+    checks = [
+        [r["state"] for r in rows] == ["review", "blocked", "blocked", "paused"],
+        [r["module"] for r in select(data, "plugin")] == ["p38", "p37"],
+        [r["module"] for r in select(data, "plugin", "blocked")] == ["p37"],
+        select(data, "site") == [],
+        select(data, "plugin", "paused") == [],
+        any(r["gate"] == "Reddit-adgang" for r in rows),
+        json.dumps(data, sort_keys=True) == before,
+    ]
+    try:
+        select(data, "unknown")
+    except ValueError:
+        checks.append(True)
+    else:
+        checks.append(False)
+    for i, passed in enumerate(checks, 1):
+        if not passed:
+            raise AssertionError(f"GSD selftest {i} fejlede")
+    print(f"GSD selftest: {len(checks)}/{len(checks)} PASS")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--status", type=Path, default=ROOT / "projektstatus.json")
     parser.add_argument("--json", action="store_true")
+    parser.add_argument("--project", help="Filtrér på projekt-id")
+    parser.add_argument("--state", choices=("review", "blocked", "paused"), help="Filtrér på gate")
+    parser.add_argument("--selftest", action="store_true", help="Kør offline-regressionstjek")
     args = parser.parse_args()
-    rows = queue(json.loads(args.status.read_text(encoding="utf-8")))
+    if args.selftest:
+        selftest()
+        return 0
+    try:
+        rows = select(json.loads(args.status.read_text(encoding="utf-8")), args.project, args.state)
+    except ValueError as exc:
+        parser.error(str(exc))
     if args.json:
         print(json.dumps(rows, ensure_ascii=False, indent=2))
     else:
@@ -42,7 +92,7 @@ def main():
             print(f"{row['state']:8} {row['project']}/{row['module']} {row['done']:g}/{row['total']:g} — {row['name']}")
             print(f"         {row['gate']}")
         candidate = next((row for row in rows if row["state"] == "review"), None)
-        print("Næste: " + (candidate["name"] if candidate else "Uafhængig kodeaudit/test; live-gates kræver målinger."))
+        print("Næste: " + (candidate["name"] if candidate else "Ingen review-opgaver i det valgte udsnit; live-gates kræver målinger."))
     return 0
 
 if __name__ == "__main__":
