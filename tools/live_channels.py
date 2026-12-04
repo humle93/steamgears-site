@@ -90,6 +90,14 @@ def measure(access_token: str, days: int = DEFAULT_DAYS) -> dict:
         out["errors"][CHANNELS_ABILITY] = error
         return out
 
+    # Novamira kan pakke ability-resultatet ind i success/data.
+    if payload.get("success") is False:
+        out["errors"][CHANNELS_ABILITY] = "abilityen meldte success=false"
+        return out
+    if isinstance(payload.get("data"), dict):
+        payload = payload["data"]
+    if isinstance(payload.get("result"), dict):
+        payload = payload["result"]
     out["window_days"] = payload.get("window_days")
     out["channels"] = payload.get("channels") or {}
     out["analytics"] = payload.get("analytics") or {}

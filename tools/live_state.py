@@ -152,7 +152,8 @@ def measure(access_token: str, session: str | None = None,
     if status != 200 or not isinstance(body, dict) or "result" not in body:
         out["errors"]["initialize"] = f"HTTP {status}: {str(body)[:160]}"
         return out
-    session = session or headers.get("Mcp-Session-Id") or headers.get("mcp-session-id")
+    # initialize kan oprette en ny session: den nye header har forrang.
+    session = headers.get("Mcp-Session-Id") or headers.get("mcp-session-id") or session
     extra = {"Mcp-Session-Id": session} if session else None
     post(RESOURCE, {"jsonrpc": "2.0", "method": "notifications/initialized"}, token=access_token, extra=extra)
 
@@ -253,7 +254,7 @@ def evaluate(measured: dict, expect_profile: str = "", expect_version: str = "")
     if version and target:
         add("Plugin-version på sitet", f"{target} (repoet)",
             version, "ok" if version == target else "advarsel")
-    elif version is None:
+    else:
         add("Plugin-version på sitet", target or "læses fra repoet",
             health_error or "ikke målt", "ukendt")
 
@@ -383,10 +384,15 @@ def main() -> int:
         print("Ingen credential: sæt NOVAMIRA_ACCESS_TOKEN, eller kør tools/mcp_oauth.py --start "
               "--finish for Novamira-fladen. Intet er målt og intet er skrevet.")
         return 2
-    markdown, payload, checks = report(token, out_dir=out_dir)
-    measured = json.loads(payload.read_text(encoding="utf-8"))["measured"]
-    print(render(measured, checks))
-    if "--print" not in args:
+    if "--print" in args:
+        measured = measure(token)
+        checks = evaluate(measured, os.environ.get("LIVE_EXPECT_PROFILE", ""),
+                          os.environ.get("LIVE_EXPECT_VERSION", ""))
+        print(render(measured, checks))
+    else:
+        markdown, payload, checks = report(token, out_dir=out_dir)
+        measured = json.loads(payload.read_text(encoding="utf-8"))["measured"]
+        print(render(measured, checks))
         print(f"Skrev {markdown} og {payload}")
     return 0 if failed(checks) == 0 else 1
 

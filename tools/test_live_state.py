@@ -214,6 +214,29 @@ class LiveStateTest(unittest.TestCase):
         self.assertNotIn("tools/list", measured["errors"])
         self.assertEqual(measured["ai_profile"], "site_admin")
 
+    def test_new_initialize_session_overrides_old_session(self):
+        measured = live_state.measure(TOKEN, session="stale-session")
+        self.assertNotIn("tools/list", measured["errors"])
+        self.assertEqual(measured["ai_profile"], "site_admin")
+
+    def test_empty_version_is_not_a_pass(self):
+        STATE["health"] = good_health(version="")
+        checks = live_state.evaluate(live_state.measure(TOKEN), expect_version="7.109.0")
+        row = next(check for check in checks if check["navn"] == "Plugin-version på sitet")
+        self.assertEqual(row["status"], "ukendt")
+
+    def test_print_never_writes_report(self):
+        before_argv, before_token = sys.argv, live_state.local_token
+        sys.argv = ["live_state.py", "--print", "--out", str(self.out)]
+        live_state.local_token = lambda: TOKEN
+        try:
+            with redirect_stdout(io.StringIO()):
+                code = live_state.main()
+        finally:
+            sys.argv, live_state.local_token = before_argv, before_token
+        self.assertEqual(code, 0)
+        self.assertEqual(list(self.out.iterdir()), [])
+
     # -- rapporten ------------------------------------------------------
 
     def test_10_rapporten_skrives_og_naevner_tokenet_ikke(self):

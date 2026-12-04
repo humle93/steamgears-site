@@ -209,6 +209,17 @@ class LiveChannelsTest(unittest.TestCase):
         self.assertIn("boards:read", pinterest["detalje"])
         self.assertEqual(live_channels.verdict(rows), "blokeret")
 
+    def test_novamira_data_wrapper_is_unpacked(self):
+        STATE["payload"] = {"success": True, "data": good_payload()}
+        rows = live_channels.evaluate(live_channels.measure(TOKEN))
+        self.assertEqual(next(row for row in rows if row["kanal"] == "Pinterest")["status"], "ok")
+
+    def test_explicit_ability_failure_is_not_success(self):
+        STATE["payload"] = {"success": False, "data": good_payload()}
+        measured = live_channels.measure(TOKEN)
+        self.assertIn(live_channels.CHANNELS_ABILITY, measured["errors"])
+        self.assertNotEqual(live_channels.verdict(live_channels.evaluate(measured)), "bestået")
+
     def test_partial_channel_response_cannot_pass(self):
         payload = good_payload()
         payload['channels'].pop('facebook')
