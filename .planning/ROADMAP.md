@@ -6,22 +6,22 @@ historik) og [`plugins/steamgears-autopilot/ROADMAP.md`](../plugins/steamgears-a
 (plugin, P0–P30). Denne fil ordner det **næste arbejde** i faser, så en frisk session kan tage ét skridt ad
 gangen._
 
-Tallene kommer fra `projektstatus.json` (opdateret 2026-11-29). Et milestone er ikke færdigt, før
+Tallene kommer fra `projektstatus.json` (opdateret 2026-12-04). Et milestone er ikke færdigt, før
 `projektstatus.json` siger det og `python3 projektstatus.py --check` er grøn. Butikkens projekter i filen
 er **historik** og indgår ikke i rækkefølgen nedenfor.
 
 ## Rækkefølgen og hvorfor
 
-WooCommerce er fjernet fra repoet 2/12, men det levende site har det stadig, og plugin-versionen på live
-(7.88.2) er bagud. Derfor kommer de to ejerhandlinger først — de kræver et klik, ikke kode — og derefter de
+WooCommerce er fjernet fra repoet 2/12, men det levende site har det stadig, og den senest dokumenterede plugin-version på live
+(7.88.2) er bagud; begge live-forhold skal genmåles. Derfor kommer de to ejerhandlinger først — de kræver et klik, ikke kode — og derefter de
 spor der kan arbejdes på uden ejerens konti.
 
 | # | Milestone | Status | Ejer/agent |
 | --- | --- | --- | --- |
 | M1 | Grundlag og styring | **Fase 01 færdig 2/12** | agent |
-| M2 | Plugin i mål og på sitet | 99,7 % · live 7.88.2 | ejer (klik/tokens) + agent |
+| M2 | Plugin i mål og på sitet | 99,2 % · live ikke genmålt | ejer (klik/tokens) + agent |
 | M3 | Forum og Reddit i drift | 96,7 % | ejer (Reddit-app) |
-| M4 | KABINE som butik | 57,4 % | ejer (E1–E6) |
+| M4 | KABINE som butik | 97,5 % · på pause | ingen handling |
 | M5 | Miljø, server og sandbox | 60,3 % | ejer (paneler) |
 | M6 | Cirla C7-overvågning | 98,3 % | automation |
 
@@ -45,22 +45,22 @@ PROJECT/REQUIREMENTS/ROADMAP fra det målte indhold.
 
 ## M2 — Plugin i mål og på sitet
 
-**Mål:** Det installerede plugin er samme version som repoet, og de sidste 0,15 d er lukket.
+**Mål:** Det installerede plugin er samme version som repoet, og de resterende 0,38 d er lukket.
 
-### Fase 02 — installér 7.102.2 på live
+### Fase 02 — installér 7.109.0 på live
 
-**Mål i én sætning:** Få det levende site fra 7.88.2 til repoets 7.102.2 og verificér versionen.
+**Mål i én sætning:** Genmål live-versionen og opdatér om nødvendigt til repoets 7.109.0 og verificér versionen.
 
 - Vej: zip uploades via MCP (`create-upload-link` + `run-wp-cli` med `args` som **array**) eller
   ejerens *Plugins → Tilføj nyt → Upload*.
-- Efterkontrol: `steamgears-autopilot/status` viser `version: 7.102.2`; REST og admin svarer 200.
+- Efterkontrol: `steamgears-autopilot/status` viser `version: 7.109.0`; REST og admin svarer 200.
 - Fælde: første request efter installation kan dø i `dbDelta` på W3TC's DB-cache — se
   `docs/library/plugin-installation-via-mcp-2026-11-09.md`.
 - Definition of done: live-version = repo-version, målt gennem MCP.
 
 ### Fase 03 — de sidste 0,15 d (P9.8 + P11)
 
-**Mål i én sætning:** Luk P9.8 (et rigtigt Command Center-kald) og P11 (ét rigtigt opslag pr. kanal).
+**Mål i én sætning:** Luk P9.8 (et rigtigt Command Center-kald), P11 (ét rigtigt opslag pr. kanal) og øvrige åbne moduler i projektstatus.json.
 
 - Kræver ejerens WP-oplysninger i Command Centers `.env` og tokens til Facebook, Instagram og
   Pinterest.
@@ -82,12 +82,11 @@ samt refresh-token-rotationen over to kørsler.
 
 ---
 
-## M4 — KABINE som butik
+## M4 — KABINE (på pause; spring over)
 
-**Mål:** De resterende 14,5 t af 34 t kan udføres, når ejeren har leveret E1–E6. KABINE er en selvstændig
-Shopify-butik og har intet med det fjernede WooCommerce at gøre.
+**Status:** 19,5 af 20 t. På pause efter ejerens beslutning 2/12; nedenstående fase er historik, ikke en aktiv opgave.
 
-### Fase 05 — butiksopsætning, leverandør og annoncer
+### Fase 05 — historik (må ikke udføres)
 
 **Mål i én sætning:** Omsæt de færdige forberedelser (jura, annoncer, mails, 30-dages plan) til en
 kørende Shopify-butik.
@@ -123,7 +122,7 @@ kørende Shopify-butik.
 **Mål i én sætning:** Lad `tools/cirla_watch.py` samle mindst to målinger over 24 timer og afgør, om
 modulet blev ved med at være tændt.
 
-- Status: overvågningen er sat i drift 12/11; vinduet er **ikke** dækket endnu.
+- Status: overvågningen er sat i drift 12/11; rapporten indeholder pr. 4/12 kun én observation (12/11); vinduet er **ikke** dækket endnu.
 - Definition of done: `reports/cirla-c7-observationer.json` viser et dækket vindue uden tilbagefald.
 
 ---
