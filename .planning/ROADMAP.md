@@ -3,7 +3,7 @@
 _GSD-roadmap skrevet ved onboarding 2026-12-02 og opdateret samme dag, da WooCommerce blev fjernet. Den
 gentager **ikke** de to autoritative roadmaps: [`docs/roadmap.md`](../docs/roadmap.md) (site, S0–S5,
 historik) og [`plugins/steamgears-autopilot/ROADMAP.md`](../plugins/steamgears-autopilot/ROADMAP.md)
-(plugin, P0–P30). Denne fil ordner det **næste arbejde** i faser, så en frisk session kan tage ét skridt ad
+(plugin, P0–P37). Denne fil ordner det **næste arbejde** i faser, så en frisk session kan tage ét skridt ad
 gangen._
 
 Tallene kommer fra `projektstatus.json` (opdateret 2026-12-04). Et milestone er ikke færdigt, før
@@ -12,8 +12,7 @@ er **historik** og indgår ikke i rækkefølgen nedenfor.
 
 ## Rækkefølgen og hvorfor
 
-WooCommerce er fjernet fra repoet 2/12, men det levende site har det stadig, og den senest dokumenterede plugin-version på live
-(7.88.2) er bagud; begge live-forhold skal genmåles. Derfor kommer de to ejerhandlinger først — de kræver et klik, ikke kode — og derefter de
+WooCommerce er fjernet fra repoet 2/12; live-status er ukendt. Den historiske live-version er 7.88.2; begge forhold skal genmåles. Derfor kommer de to ejerhandlinger først — de kræver et klik, ikke kode — og derefter de
 spor der kan arbejdes på uden ejerens konti.
 
 | # | Milestone | Status | Ejer/agent |
@@ -58,13 +57,13 @@ PROJECT/REQUIREMENTS/ROADMAP fra det målte indhold.
   `docs/library/plugin-installation-via-mcp-2026-11-09.md`.
 - Definition of done: live-version = repo-version, målt gennem MCP.
 
-### Fase 03 — de sidste 0,15 d (P9.8 + P11)
+### Fase 03 — de sidste 0,38 d (P9.8/P11/P31–P37)
 
 **Mål i én sætning:** Luk P9.8 (et rigtigt Command Center-kald), P11 (ét rigtigt opslag pr. kanal) og øvrige åbne moduler i projektstatus.json.
 
 - Kræver ejerens WP-oplysninger i Command Centers `.env` og tokens til Facebook, Instagram og
   Pinterest.
-- Definition of done: begge moduler står 100 % i `projektstatus.json` med `verified: true`.
+- Definition of done: alle ni moduler står 100 % i `projektstatus.json` med `verified: true`.
 
 ---
 
@@ -134,3 +133,7 @@ modulet blev ved med at være tændt.
 - Site-projektet (S0–S3) og SEO/links/GSC er 100 % og kræver kun vedligehold.
 - Butikkens projekter (`site` S4, `niche`, rebrandens mockups) er historik efter 2/12 2026 og har ingen
   fase her.
+
+## Manager
+
+Kør `python3 tools/gsd_manager.py` for næste arbejdsordre. Blokeringer må ikke standse uafhængigt arbejde. Ingen automatisk publicering, deploy eller procentændring. KABINE springes over.

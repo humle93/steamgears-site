@@ -1,6 +1,6 @@
 # PROJECT — steamgears-site
 
-_Skrevet ved GSD-onboarding 2026-12-02 og opdateret samme dag, da WooCommerce blev fjernet fra repo og site.
+_Skrevet ved GSD-onboarding 2026-12-02 og opdateret samme dag, da WooCommerce blev fjernet fra repo; live er ikke genmålt.
 Kilder: `AGENTS.md`, `docs/agent-profil.md`, `projektstatus.json`, `docs/roadmap.md`,
 `plugins/steamgears-autopilot/ROADMAP.md` og filsystemet. Hvor dokumenterne er uenige, vinder den målte fil —
 ikke README's påstand._
@@ -9,7 +9,7 @@ ikke README's påstand._
 
 Et **dokumentations-, asset- og værktøjsrepo** for **steamgears.eu** — et dansk indholdssite om
 steampunk/dark academia, bygget på WordPress hos Simply. Repoet indeholder også kildekoden til og
-release-zip'en for WordPress-pluginnet **Steamgears Autopilot**.
+release-værktøjerne for WordPress-pluginnet **Steamgears Autopilot**.
 
 Butiksdelen er **fjernet 2/12 2026**: WooCommerce, print-on-demand, priser, betalinger og alle
 butiksdokumenter er slettet efter ejerens beslutning. Sitet er herefter et indholdssite; der sælges ikke
@@ -30,7 +30,7 @@ samtaler. Derfor er dokumentation, målte tal og automatiserede værn en del af 
    `docs/projektstatus.md` og kan ikke håndredigeres i AUTO-blokke.
 2. **Bevare viden**: audits, diagnoser og opskrifter i `docs/library/`, med PDF-eksport i `reports/` og en
    post i dokumentindekset.
-3. **Levevere pluginnet sikkert**: én zip i `plugins/`, byte-identisk med kilden, med patch notes og
+3. **Levere pluginnet sikkert**: deterministisk zip og SHA-256 på GitHub Releases, ingen zip i `plugins/`, med patch notes og
    grønne smoke-/integrations-tests.
 4. **Automatisere driften**: natlig status, push, værn, MCP keep-alive og månedlig backup-øvelse via
    GitHub Actions.
@@ -47,17 +47,17 @@ samtaler. Derfor er dokumentation, målte tal og automatiserede værn en del af 
 - Ikke en kilde til ejerens forretningsdata: CVR, tokens og aftaler må ikke gættes.
 - **Ikke en butik**: WooCommerce er fjernet, og butikkens tal i `projektstatus.json` er historik.
 
-## Verificeret tilstand 2026-12-02
+## Tilstand 2026-12-04 (repo; live uverificeret)
 
 | Måling | Værdi |
 | --- | --- |
-| Aktive projekter i `projektstatus.json` | **11** (historikken er ikke skrevet om ved butikkens fjernelse) |
-| Historik-rækker | 407, ingen drift (`projektstatus.py --check` = OK) |
-| Plugin i repo | **7.102.2** (header og zip `plugins/steamgears-autopilot-v7.102.2.zip`) |
-| Plugin live | **7.88.2**, målt 16/11 2026 — repoet er foran det installerede site |
+| Registrerede projekter i `projektstatus.json` | **12**, inklusive historik og pause |
+| Historik-rækker | 407 ved tidligere onboarding; ikke genmålt med --check |
+| Plugin i repo | **7.109.0** (header og SGAP_VERSION); pakke bygges til GitHub Releases |
+| Plugin live | **7.88.2**, målt 16/11 2026 — historisk måling; aktuelt live-tal ukendt |
 | Butik | **fjernet 2/12 2026** — WooCommerce, katalog, priser og betalinger er ikke længere en del af repoet |
-| PHP-filer i `plugins/` | 97 (heraf 64 i pluginnet) |
-| GitHub Actions | 14 workflows |
+| PHP-filer i `plugins/` | 97 ved tidligere onboarding; ikke gentalt |
+| GitHub Actions | 3/3 grønne på commit 397770e |
 | PHP i denne sandkasse | findes ikke som standard; brug `tools/setup-agent-tools.sh` → `.tools/php` |
 
 `projektstatus.json` indeholder stadig de historiske butiksprocenter og `blocked_by`-tekster. De er den

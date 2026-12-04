@@ -36,10 +36,8 @@ workflow — så det kan efterprøves uden at huske samtalen._
 
 ## Plugin
 
-- **REQ-10** — Der ligger præcis én zip i `plugins/`, den hedder
-  `steamgears-autopilot-v<version>.zip`, og dens indhold er byte-identisk med
-  `plugins/steamgears-autopilot/`.
-  _Værn:_ `plugin-ci.yml` (zip-job) og `tools/release.py --check`.
+- **REQ-10** — Ingen release-zip i `plugins/`. GitHub Releases har en deterministisk zip og SHA-256 fra den taggede kilde.
+  _Værn:_ `release.yml`, `tools/release.py --check` og `--build-zip`.
 - **REQ-11** — Hver version har en patch note øverst i `CHANGELOG.md` med versionsnummer, dato og
   tilføjet/ændret/rettet; noten matcher `SGAP_VERSION`, plugin-header og zip-navn.
   _Værn:_ `python3 tools/patch_notes.py --check` (kører i `natlige-vaern.sh` og i release).
@@ -84,6 +82,8 @@ workflow — så det kan efterprøves uden at huske samtalen._
 
 | Krav | Blokering | Bevis |
 | --- | --- | --- |
-| Plugin på live (REQ-10/11) | Live 7.88.2 mod repo 7.102.2; kræver upload/opdatering | `docs/samtalepunkter.md` (målt 16/11) |
+| Plugin på live (REQ-10/11) | Historisk live 7.88.2, repo 7.109.0; genmål før eventuel opdatering | `docs/samtalepunkter.md` (målt 16/11) |
 | Kanal-tokens (REQ-16) | Pinterest `boards:read`, fem andre kanaler, Reddit-app | `projektstatus.json` → `blocked_by` |
 | Backup-øvelse i CI (REQ-18) | Fire `DB_*`-secrets og fjernadgang hos værten | `backup-doelse.yml` |
+
+- **REQ-24** — Manageren læser projektstatus, registrerer adgangsblokeringer, springer KABINE over og viser næste ublokerede arbejde. Den må ikke ændre procenter eller publicere. Se `tools/gsd_manager.py`.

@@ -5,5 +5,11 @@
   "commit_convention": "AGENTS.md §1 — Modul/Før/Efter/Δ/Grundlag",
   "guards": "python3 projektstatus.py --check && bash tools/natlige-vaern.sh",
   "docs_index": "docs/library/README.md",
-  "status_source": "projektstatus.json"
+  "status_source": "projektstatus.json",
+  "manager": "python3 tools/gsd_manager.py",
+  "skip_blocked": true,
+  "paused_projects": [
+    "bilinterioer"
+  ],
+  "publish_policy": "draft-first"
 }

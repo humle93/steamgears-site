@@ -7,7 +7,7 @@ dokumenter._
 ## Position
 
 - **Aktivt milestone:** M1 — Grundlag og styring
-- **Aktiv fase:** `01-onboarding` — **færdig og verificeret 2026-12-02**
+- **Aktiv fase:** `01-onboarding` — færdig 2026-12-02; genafstemt 2026-12-04
 - **Næste fase:** `02-plugin-pa-live` (M2) — **blokeret** indtil ejeren har uploadet zip'en eller godkendt
   MCP-vejen.
 
@@ -28,6 +28,7 @@ Kilde: `projektstatus.json` (opdateret 2026-12-04). Summer beregnet fra done/tot
 | KABINE | 97,5 % | 19,5 af 20 t — på pause |
 | Cirla | 98,3 % | 2,95 af 3 d |
 | GSC SEO-strategi | 100 % | 0,5 af 0,5 d (verified) |
+| Brygguiden.dk | 61,4 % | 62 af 101 enheder |
 
 Butikkens tre projekter står stadig i filen, fordi historikken ikke må skrives om. De er **historik**, ikke
 åbent arbejde.
@@ -37,12 +38,15 @@ Butikkens tre projekter står stadig i filen, fordi historikken ikke må skrives
 - Release-gate: commit `ac32ce05897110a11778637f14ef44bf28574fe9`, begge push-workflows grønne (47390712951 og 47390713009).
 - C7: gammel observation må ikke lukke et nyt 24-timersvindue. Værn og regressionstests opdateret; live-dækning fortsat uverificeret.
 
+- Novamira/kanaler: commits `698fcbe`, `451eef7`, `8bb1f04`, `397770e`; sidstnævnte 3/3 push-workflows grønne. Live blev ikke målt: NOVAMIRA_REFRESH_TOKEN mangler.
+- Genoptagelse: `python3 tools/gsd_manager.py` viser åben kø fra statuskilden; blokerede opgaver lukkes ikke kunstigt.
+
 ## Næste skridt
 
 Live-version og WooCommerce-status skal genmåles før ændring. Rapporten `reports/live-tilstand-2026-12-04.json` blev ikke fundet. Cirla-rapporten indeholder kun én observation (12/11); 24-timerskravet er ikke dokumenteret. Ingen live-ændringer er udført i denne session.
 
 
-1. **Ejer:** fjern WooCommerce på det levende site — *Plugins → Deaktiver → Slet* — og slet siderne
+1. **Ejer/agent med adgang:** verificér om WooCommerce er installeret, og fjern kun efter kontrol på det levende site — *Plugins → Deaktiver → Slet* — og slet siderne
    Shop/Kurv/Kasse/Min konto samt butikspunkterne i menuen. Repoet kan ikke gøre det: der er ingen
    MCP-credential i sandkassen.
 2. **Ejer:** læg release-asset `steamgears-autopilot-v7.109.0.zip` fra GitHub-tagget på live via *Plugins → Tilføj nyt → Upload*
@@ -51,8 +55,8 @@ Live-version og WooCommerce-status skal genmåles før ændring. Rapporten `repo
 
 ## Blokeringer (ikke agent-arbejde)
 
-- **WooCommerce på live** — ejerens klik i WP-admin; repoet er ryddet, sitet er ikke.
-- **Plugin live 7.88.2 mod repo 7.109.0** — ejerens upload/opdateringsklik eller MCP-godkendelse.
+- **WooCommerce på live** — status ukendt; genmål før handling.
+- **Plugin live historisk 7.88.2, repo 7.109.0** — ejerens upload/opdateringsklik eller MCP-godkendelse.
 - **Reddit** — script-app: app-id, secret, brugernavn, adgangskode.
 - **Kanaler** — Pinterest `boards:read` + fem kanal-tokens.
 - **KABINE** — på pause; ingen aktive butikshandlinger.

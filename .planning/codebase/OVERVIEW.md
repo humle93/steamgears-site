@@ -26,7 +26,7 @@ projektet står.
 ## Grænser
 
 - **Ind:** filer i repoet, målte data fra det levende site over REST/MCP, git-historik.
-- **Ud:** commits/push til GitHub (via `cloud_git`), PDF'er i `reports/`, release-zip i `plugins/`.
+- **Ud:** commits/push til GitHub (via `cloud_git`), PDF'er i `reports/`, release-zip og checksum på GitHub Releases.
 - **Uden for:** WordPress-kernen og databasen (ligger hos Simply), selve site-ændringerne (MCP/admin),
   ejerens konti og tokens.
 
@@ -39,12 +39,12 @@ projektet står.
 | Filer i `tools/` | 63 |
 | PHP-filer i `plugins/` | 97 (64 i pluginnet) |
 | Workflows | 14 |
-| Projekter i `projektstatus.json` | 11 |
+| Projekter i `projektstatus.json` | 11 ved tidligere optælling; 12 pr. 4/12 |
 
 ## Nuværende tilstand, der former alt arbejde
 
 1. **WooCommerce er fjernet fra repoet 2/12 2026** — butik, katalog, priser, betalinger og
-   butiksdokumentation er slettet. Det levende site har det stadig, indtil ejeren fjerner det i WP-admin.
-2. **Pluginnet i repoet (7.102.2) er nyere end det installerede (7.88.2, målt 16/11).**
+   butiksdokumentation er slettet. Live-status er ikke genmålt.
+2. **Repoets plugin er 7.109.0; live 7.88.2 er en historisk måling (16/11).**
 3. **Næsten alt åbent arbejde er ejer-blokeret** — det står med `blocked_by` pr. projekt i
-   `projektstatus.json`. Agentens opgaver er at måle, dokumentere og forberede, ikke at gætte.
+   `projektstatus.json`. Agenten implementerer og tester uafhængige opgaver; live-gates afventer målinger.
