@@ -13,12 +13,13 @@ def queue(data):
     result = []
     for project in data["projects"]:
         for module in project["modules"]:
-            if module["done"] >= module["total"]:
+            unverified_complete = module["done"] >= module["total"] and module.get("verified") is False
+            if module["done"] >= module["total"] and not unverified_complete:
                 continue
             pid, mid = project["id"], module["id"]
             if pid in PAUSED:
                 state, gate = "paused", "Projekt på pause"
-            elif pid == "plugin" and mid in LIVE:
+            elif unverified_complete or (pid == "plugin" and mid in LIVE):
                 state, gate = "blocked", "Autoriseret live-verifikation; genmål version først"
             elif pid in {"forum", "miljoe", "cirla", "brygguiden"} and project.get("blocked_by"):
                 state, gate = "blocked", project["blocked_by"]
