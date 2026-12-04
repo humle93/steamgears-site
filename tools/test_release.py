@@ -93,6 +93,21 @@ class PreflightTests(unittest.TestCase):
         report = rel.check_state(state(tags=["v7.65.1"]))
         self.assertTrue(any("findes allerede" in p for p in report.problems))
 
+    def test_existing_tag_with_unchanged_plugin_passes_normal_check(self):
+        report = rel.check_state(state(tags=["v7.65.1"], tagged_plugin_matches=True))
+        self.assertTrue(report.ok, report.problems)
+        self.assertTrue(any("uændret" in w for w in report.warnings))
+
+    def test_existing_tag_with_unchanged_plugin_still_blocks_release(self):
+        current = state(tags=["v7.65.1"], tagged_plugin_matches=True)
+        self.assertFalse(rel.check_state(current, require_main=True).ok)
+        current.confirm = "7.65.1"
+        self.assertFalse(rel.check_state(current).ok)
+
+    def test_existing_tag_with_unchanged_plugin_does_not_bypass_other_guards(self):
+        report = rel.check_state(state(tags=["v7.65.1"], tagged_plugin_matches=True, dirty=True))
+        self.assertFalse(report.ok)
+
     def test_other_tag_is_fine(self):
         report = rel.check_state(state(tags=["v7.64.9"]))
         self.assertTrue(report.ok, report.problems)

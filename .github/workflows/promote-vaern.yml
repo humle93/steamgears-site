@@ -5,7 +5,7 @@ name: Promote-værn
 # GitHub kan ikke kræve status checks på et privat Free-repo, så reglen håndhæves
 # i stedet her: hvert push og hver PR kører den samme preflight som release-workflowen
 # bruger, og et rødt svar er synligt på commit'en. Kombineret med den natlige kørsel
-# betyder det, at en zip der ikke matcher headeren, eller et tag der allerede findes,
+# betyder det, at en zip i git eller ændret plugin-kode under et eksisterende tag
 # ikke kan ligge på main uden at nogen har set det.
 #
 # Den lokale pre-push-hook er den samme kommando: python3 tools/release.py --install-hook
@@ -50,9 +50,9 @@ jobs:
           {
             echo "## Promote-gate"
             echo
-            echo "\`python3 tools/release.py --check\` kræver: rent træ, én zip der matcher"
-            echo "plugin-headerens \`Version:\`, og at \`v<version>\` ikke findes endnu. Grenen"
-            echo "\`main\` er kun et krav ved \`--tag\`."
+            echo "\`python3 tools/release.py --check\` kræver rent træ, gyldig version og ingen zip i plugins/."
+            echo "Et eksisterende tag accepteres kun ved identisk plugin-træ og almindelig CI."
+            echo "Ved release (--confirm eller --tag) afvises eksisterende tags altid."
             echo
             echo "Rollback-rutinen står i [docs/release-og-rollback.md](../blob/main/docs/release-og-rollback.md)."
           } >> "$GITHUB_STEP_SUMMARY"

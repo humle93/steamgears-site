@@ -14,12 +14,14 @@ Tilbage er altid en ny release eller en gendannelse — aldrig et manuelt indgre
 | Lag | Fil | Stopper |
 | --- | --- | --- |
 | Commit-besked | `tools/commit_check.py` (hook + CI) | et pas uden Modul / Før / Efter / Δ / Grundlag |
-| Preflight | `tools/release.py --check --guards` | ucommittet træ, forkert gren, en zip i `plugins/`, tag der findes, rødt værn |
+| Preflight | `tools/release.py --check --guards` | ucommittet træ, en zip i `plugins/`, ændret plugin-kode under eksisterende tag, rødt værn |
 | Pre-push (lokal klon) | `.git/hooks/pre-push` (installeres af `tools/release.py --install-hook`) | et push hvor preflighten ikke holder |
 | CI på hvert push | `.github/workflows/promote-vaern.yml` | samme preflight, synligt på commit'en — den del der virker på Free |
 | Promote | `.github/workflows/release.yml` | en release uden et menneske, der har skrevet `TAG` |
 | Tag | annotated `v<version>` | at en udgivelse ikke kan peges på bagefter |
 | Rollback | nedenfor | at en fejl rettes ved at redigere i produktion |
+
+Ved almindelig CI accepteres et eksisterende tag kun hvis hele plugin-træet er identisk med tagget. Dokumentationsændringer kan dermed passere uden versionsbump. Ved `--confirm` eller `--tag` afvises eksisterende tags altid. Manglende git-data behandles som manglende bevis, ikke som et match.
 
 ### Det gaten ikke kan: GitHubs egen beskyttelse
 
@@ -49,7 +51,7 @@ sandkasse ligger git-mappen uden for worktreen; der installeres ingen hook.
 1. **Værnene skal være grønne.** `bash tools/natlige-vaern.sh` (33 værn) og CI på `main`.
 2. **Versionér op.** Ret `Version:`/`SGAP_VERSION` i `plugins/steamgears-autopilot/steamgears-autopilot.php`
    og skriv noten i `CHANGELOG.md`. Der lægges **ingen** zip i git: pakken bygges af den taggede kilde.
-3. **Preflight.** `python3 tools/release.py --check --guards` skal svare `✓ alle regler holder`.
+3. **Preflight.** `python3 tools/release.py --check --guards --confirm <ny-version>` skal svare `✓ alle regler holder`.
 4. **Tag med et menneske bag.** Actions → *Release (manuel promote)* → `version` = 7.65.1, `confirm` = `TAG`.
    Workflowen kører preflight igen, opretter annotated tag `v7.65.1`, bygger pakken af den taggede kilde,
    lægger zip + `.sha256` på releasen og kontrollerer at releasen kan læses af pluginnet.

@@ -19,7 +19,8 @@ skriver præcis hvilke indstillinger der mangler den dag planen tillader dem.
 Reglen om at alt arbejde ender på `main` (AGENTS.md §5) står ved magt: gaten
 forbyder ikke pushes til main, den forbyder pushes der ikke kan stå distancen —
 ucommittede ændringer, en zip i `plugins/` (pakken hører på GitHub-releasen),
-et tag der allerede findes, eller et rødt værn. Pakken bygges af kilden med
+ændret plugin-kode under et eksisterende tag, eller et rødt værn. Et nyt release-tag
+kræver altid en ny version. Pakken bygges af kilden med
 `--build-zip`, så den altid matcher den kode der blev tagget.
 """
 
@@ -67,6 +68,7 @@ class State:
     ahead: int = 0
     behind: int = 0
     confirm: str | None = None
+    tagged_plugin_matches: bool = False
 
 
 @dataclass
@@ -129,7 +131,10 @@ def check_state(state: State, require_main: bool = False) -> Report:
     if state.header_version:
         tag = tag_name(state.header_version)
         if tag in state.tags:
-            report.problems.append(f"tagget {tag} findes allerede — versionér op i stedet for at genbruge det")
+            if require_main or state.confirm is not None or not state.tagged_plugin_matches:
+                report.problems.append(f"tagget {tag} findes allerede — versionér op i stedet for at genbruge det")
+            else:
+                report.warnings.append(f"tagget {tag} findes allerede; plugin-kilden er uændret (ingen ny release)")
 
     if state.confirm is not None and state.header_version is not None:
         if state.confirm != state.header_version:
@@ -232,10 +237,20 @@ def collect_state(confirm: str | None = None) -> State:
     if counts and "\t" in counts:
         behind_s, ahead_s = counts.split("\t")[:2]
         behind, ahead = int(behind_s), int(ahead_s)
+    tags = git("tag", "--list").splitlines()
+    tagged_plugin_matches = False
+    if header and tag_name(header) in tags:
+        # Sammenlign hele plugin-træet, ikke blot headeren. Manglende git-data
+        # må aldrig give grønt lys til genbrug af en version.
+        plugin_path = f"plugins/{SLUG}"
+        tagged_tree = git("rev-parse", "--verify", f"{tag_name(header)}:{plugin_path}")
+        head_tree = git("rev-parse", "--verify", f"HEAD:{plugin_path}")
+        tagged_plugin_matches = bool(tagged_tree and head_tree and tagged_tree == head_tree)
     return State(
         header_version=header,
         zip_versions=[z for z in zips if z],
-        tags=git("tag", "--list").splitlines(),
+        tags=tags,
+        tagged_plugin_matches=tagged_plugin_matches,
         dirty=bool(git("status", "--porcelain")),
         branch=git("rev-parse", "--abbrev-ref", "HEAD") or "?",
         ahead=ahead,
