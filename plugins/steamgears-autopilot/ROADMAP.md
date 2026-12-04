@@ -34,6 +34,16 @@ and how long each missing piece takes.
 
 ---
 
+## GSD fase 5 — tastatur i adminmenu (7.111.0)
+
+**Plan: 0,10 developer-dag som selvstændig vedligeholdelse**, fordelt på 20 % kortlægning og reproduktion, 30 % menuadfærd, 30 % tests og CI, 10 % versions- og roadmapnoter, 10 % manuel browserverifikation.
+
+**Filstruktur:** `assets/menu.js`, `plugins/tests/menu-keyboard.cjs`, `.github/workflows/plugin-ci.yml`, hovedfilen, CHANGELOG, ROADMAP og README.
+
+**Acceptkriterier:** Gruppeoverskrifter er ikke falske links, Escape lukker en åben More og returnerer fokus, lukkede menuer overtager ikke Escape, klik og Space virker stadig. Ingen ændring af menupunkter, roller eller publicering.
+
+**Status:** 2 af 4 regressionstests fejlede på den tidligere kode; 4 af 4 bestod efter rettelsen i Node 22 med en minimal DOM-fixture. CI og visuel kontrol i en rigtig WordPress-browser udestår ved oprettelse af PR. Eksisterende projektstatus og dens nævner er uændret; dette er separat vedligeholdelse.
+
 ## Rank Math på forsider med seneste indlæg (7.109.0)
 
 - 6 af 6 lokale kontrakttjek bestod. Verifikation på et WordPress-site med Rank Math udestår.

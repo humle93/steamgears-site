@@ -10,6 +10,14 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.111.0 — 2026-12-04
+
+**Rettet: tastaturbetjening af adminmenuen.**
+
+- Gruppeoverskrifter kan ikke længere åbne en ugyldig adminside via et falsk link.
+- Escape lukker den udvidede More-menu og flytter fokus tilbage til knappen. Når den er lukket, overtages Escape ikke fra WordPress.
+- Node-regressionstests: 2/4 bestod før rettelsen, 4/4 efter. JavaScript-syntaks bestod. Tests indgår i Plugin CI. Manuel kontrol i WordPress-browser udestår.
+
 ## 7.110.0 — 2026-12-04
 
 **Tilføjet: direkte hjælp fra fejlsøgning.**

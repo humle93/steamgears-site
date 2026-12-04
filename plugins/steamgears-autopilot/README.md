@@ -1,5 +1,9 @@
 # Steamgears Autopilot (WordPress plugin)
 
+## Adminmenu
+
+Gruppeoverskrifter er ikke navigationslinks. Brug Enter eller Space på More for at åbne/lukke de ekstra menupunkter; Escape lukker en åben More og flytter fokus tilbage til knappen. Regressionstesten kan køres med Node 22: `node --test plugins/tests/menu-keyboard.cjs`.
+
 ## MWAPI som AI-udbyder
 
 Gem MWAPI-nøglen under **Settings → Keys**, og åbn **Settings → AI**. Tryk **Indlæs modeller**, vælg tekstmodel og eventuelt billedmodel, og gem. Tekstmodellen bruges i chat, artikler, SEO, redaktøren og automatisering. Modellen skal understøtte funktionskald for at bruge chatværktøjerne. Vælg AI-profilen **Site administrator** for at få adgang til de registrerede administrationsværktøjer. WordPress-rettigheder og de eksisterende godkendelser gælder stadig.
