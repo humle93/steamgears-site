@@ -75,6 +75,7 @@ check "MCP OAuth"                            python3 tools/test_mcp_oauth.py
 check "MCP keep-alive"                       python3 tools/test_mcp_keepalive.py
 check "live-tilstand (MCP + profil)"         python3 tools/test_live_state.py
 check "live-kanaler (P1.5)"                python3 tools/test_live_channels.py
+check "Cirla C7 observationer"              python3 tools/test_cirla_watch.py
 check "niche-scanner"                        python3 tools/test_niche_scanner.py
 check "og-image-selftest"                    python3 tools/og_image_check.py --selftest
 check "samtalepunkter-selftest"              python3 tools/samtalepunkter.py --selftest

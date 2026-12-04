@@ -209,6 +209,29 @@ class LiveChannelsTest(unittest.TestCase):
         self.assertIn("boards:read", pinterest["detalje"])
         self.assertEqual(live_channels.verdict(rows), "blokeret")
 
+    def test_partial_channel_response_cannot_pass(self):
+        payload = good_payload()
+        payload['channels'].pop('facebook')
+        payload['analytics'].pop('facebook')
+        rows = live_channels.evaluate(payload)
+        self.assertEqual(live_channels.verdict(rows), 'fejlet')
+        self.assertTrue(any(row['kanal'] == 'facebook' and row['status'] == 'ukendt' for row in rows))
+
+    def test_measured_requires_actual_rows_and_timestamp(self):
+        payload = good_payload()
+        payload['analytics']['pinterest']['rows'] = 0
+        self.assertEqual(live_channels.verdict(live_channels.evaluate(payload)), 'fejlet')
+        payload['analytics']['pinterest']['rows'] = 1
+        payload['analytics']['pinterest']['last_at'] = None
+        self.assertEqual(live_channels.verdict(live_channels.evaluate(payload)), 'fejlet')
+
+    def test_empty_verdict_is_not_success(self):
+        self.assertEqual(live_channels.verdict([]), 'fejlet')
+
+    def test_malformed_channel_data_is_not_success(self):
+        payload = good_payload(analytics=['bad'])
+        self.assertEqual(live_channels.verdict(live_channels.evaluate(payload)), 'fejlet')
+
     # -- kommandolinjen -------------------------------------------------
 
     def test_08_exitkoder_fejl_og_blokeret(self):

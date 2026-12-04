@@ -109,6 +109,7 @@ jobs:
         run: |
           python3 tools/test_mcp_keepalive.py
           python3 tools/test_live_state.py
+          python3 tools/test_live_channels.py
           python3 tools/test_cirla_watch.py
 
       - name: Kan det roterede token gemmes? (tjek FØR fornyelsen)

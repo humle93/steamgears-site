@@ -100,6 +100,7 @@ def measure(access_token: str, days: int = DEFAULT_DAYS) -> dict:
 # ---------------------------------------------------------------- dommen
 
 MEASURABLE = ("ready", "needs_refresh")
+EXPECTED_CHANNELS = ("pinterest", "instagram", "bluesky", "mastodon", "telegram", "facebook")
 
 
 def evaluate(measured: dict) -> list[dict]:
@@ -122,13 +123,26 @@ def evaluate(measured: dict) -> list[dict]:
                             "(opdater til 7.64.9)"}]
 
     rows: list[dict] = []
-    for channel, row in analytics.items():
-        health = (measured.get("channels") or {}).get(channel) or {}
+    channels = measured.get("channels") or {}
+    if not isinstance(analytics, dict) or not isinstance(channels, dict):
+        return [{"kanal": "channel-health", "kan_hente": "—", "landet": "—",
+                 "status": "ukendt", "detalje": "kanaldata har ugyldigt format"}]
+    for channel in dict.fromkeys((*EXPECTED_CHANNELS, *channels, *analytics)):
+        row = analytics.get(channel)
+        health = channels.get(channel)
+        if not isinstance(row, dict) or not isinstance(health, dict):
+            rows.append({"kanal": channel, "kan_hente": "ukendt", "landet": "ukendt",
+                         "status": "ukendt", "detalje": "mangler kanalstatus eller analytics"})
+            continue
         can = str(health.get("state") or "ukendt")
         landed = str(row.get("state") or "ukendt")
         total = row.get("total")
         if landed == "measured":
-            status, detail = "ok", f"{len(row.get('counts') or {})} event-typer i sgap_events"
+            count = row.get("rows")
+            if type(count) is not int or count <= 0 or not row.get("last_at"):
+                status, detail = "ukendt", "measured mangler positivt rækkeantal eller tidspunkt"
+            else:
+                status, detail = "ok", f"{len(row.get('counts') or {})} event-typer i sgap_events"
         elif landed == "no_metric":
             status, detail = "ok", "kanalen har ingen analytics-API — 0 er ikke en manglende måling"
         elif landed == "empty" and can in MEASURABLE:
@@ -146,7 +160,7 @@ def evaluate(measured: dict) -> list[dict]:
 
 
 def verdict(rows: list[dict]) -> str:
-    if any(row["status"] in ("fejl", "ukendt") for row in rows):
+    if not rows or any(row["status"] in ("fejl", "ukendt") for row in rows):
         return "fejlet"
     if any(row["status"] == "blokeret" for row in rows):
         return "blokeret"
@@ -170,7 +184,8 @@ def render(measured: dict, rows: list[dict]) -> str:
         "| --- | --- | --- | --- | --- | --- |",
     ]
     for row in rows:
-        total = "" if row.get("total") is None else f"{row['total']:g}"
+        value = row.get("total")
+        total = f"{value:g}" if isinstance(value, (int, float)) and not isinstance(value, bool) else ""
         lines.append(f"| {row['kanal']} | `{row['kan_hente']}` | `{row['landet']}` | {total} | "
                      f"{row.get('sidste') or '—'} | {MARK.get(row['status'], '?')} |")
     lines.append("")
