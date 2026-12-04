@@ -22,6 +22,7 @@ import unittest
 from contextlib import redirect_stdout
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from unittest.mock import patch
 from urllib.parse import parse_qs
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -168,6 +169,23 @@ class KeepaliveTest(unittest.TestCase):
         self.assertEqual(oct(emit.stat().st_mode & 0o777), "0o600")
         self.assertEqual(mcp_keepalive.TOKEN_FILE.read_text(), before, "CI må ikke røre den lokale tokenfil")
         self.assertIn("roteret: True", out)
+
+    def test_rotation_survives_failed_local_verification(self):
+        with patch.object(mcp_keepalive, "verify", side_effect=RuntimeError("MCP nede")):
+            with self.assertRaises(RuntimeError):
+                self.run_main([])
+        self.assertEqual(json.loads(mcp_keepalive.TOKEN_FILE.read_text())["refresh_token"], "rt-2")
+
+    def test_rotation_survives_failed_ci_verification(self):
+        emit = Path(self.dir.name) / "refresh"
+        access = Path(self.dir.name) / "access"
+        with patch.dict(os.environ, {"NOVAMIRA_REFRESH_TOKEN": "rt-1", "NOVAMIRA_CLIENT_ID": "client-1"}):
+            with patch.object(mcp_keepalive, "verify", side_effect=RuntimeError("MCP nede")):
+                with self.assertRaises(RuntimeError):
+                    self.run_main(["--ci", "--emit-refresh-file", str(emit), "--emit-access-file", str(access)])
+        self.assertEqual(emit.read_text(), "rt-2")
+        self.assertEqual(access.read_text(), "at-1")
+        self.assertEqual(access.stat().st_mode & 0o777, 0o600)
 
     def test_05_manglende_credential_er_en_fejl(self):
         mcp_keepalive.TOKEN_FILE.unlink()

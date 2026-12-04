@@ -164,8 +164,6 @@ def live_state_report(access_token: str, session: str | None, out_dir: Path) -> 
 def main() -> int:
     client_id, refresh_token, ci = credentials()
     result = refresh_once(client_id, refresh_token)
-    tools, session = verify(result["access_token"])
-
     if ci:
         emit = None
         if "--emit-refresh-file" in sys.argv:
@@ -181,6 +179,12 @@ def main() -> int:
             emit.parent.mkdir(parents=True, exist_ok=True)
             emit.write_text(result["refresh_token"], encoding="utf-8")
             os.chmod(emit, 0o600)
+        if "--emit-access-file" in sys.argv:
+            access_path = Path(sys.argv[sys.argv.index("--emit-access-file") + 1])
+            access_path.write_text(result["access_token"], encoding="utf-8")
+            os.chmod(access_path, 0o600)
+        tools, session = verify(result["access_token"])
+        if emit is not None:
             print(f"[OK] fornyet i CI: {tools} værktøjer, nyt refresh-token skrevet til {emit.name} "
                   f"(roteret: {result['rotated']})")
         else:
@@ -195,6 +199,7 @@ def main() -> int:
                    "expires_at": result["expires_at"], "scope": result["scope"] or tokens.get("scope"),
                    "token_type": result["token_type"], "resource": RESOURCE})
     write_private(TOKEN_FILE, tokens)
+    tools, session = verify(result["access_token"])
     CONFIG_DIR.mkdir(parents=True, exist_ok=True)
     with LOG_FILE.open("a", encoding="utf-8") as log:
         log.write(f"{time.strftime('%Y-%m-%dT%H:%M:%S')} fornyet expires_in={result['expires_in']} "

@@ -25,8 +25,8 @@ name: Novamira keep-alive
 # eller i en commit — derfor maskeres det, før det gemmes.
 on:
   schedule:
-    # Begge UTC-timer der kan være kl. 03 dansk tid; kørslen springer selv den forkerte over.
-    - cron: '15 1,2 * * *'
+    # Én daglig kørsel; forsinkede runners må ikke miste fornyelsen.
+    - cron: '15 2 * * *'
   workflow_dispatch:
   push:
     # Et push til filerne der styrer målingen starter kørslen med det samme — så svaret
@@ -87,16 +87,10 @@ jobs:
           print("Kørslen er startet.")
           PY
 
-      - name: Kun kl. 03 dansk tid (medmindre kørslen er startet i hånden)
+      - name: Tillad også forsinkede planlagte kørsler
         id: gate
         run: |
-          hour="$((10#$(TZ=Europe/Copenhagen date +%H)))"
-          if [ "${GITHUB_EVENT_NAME}" != "schedule" ] || [ "$hour" -eq 3 ]; then
-            echo "run=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "run=false" >> "$GITHUB_OUTPUT"
-            echo "Lokal tid er $(TZ=Europe/Copenhagen date +%H:%M) — denne kørsel springes over."
-          fi
+          echo "run=true" >> "$GITHUB_OUTPUT"
 
       - name: Er der et refresh-token?
         id: token
@@ -140,10 +134,18 @@ jobs:
         run: |
           set -euo pipefail
           emit="$(mktemp)"
+          access="$(mktemp)"
+          trap 'rm -f "$emit" "$access"' EXIT
+          chmod 600 "$emit" "$access"
           # --live-report måler site-tilstanden med det samme, fornyede token og skriver
           # reports/live-tilstand-<dato>.md/.json. Roteres der to gange, dør det første
           # token — derfor præcis ét fornyelseskald pr. kørsel.
-          python3 tools/mcp_keepalive.py --ci --emit-refresh-file "$emit" --live-report reports
+          refresh_code=0
+          python3 tools/mcp_keepalive.py --ci --emit-refresh-file "$emit" --emit-access-file "$access" --live-report reports || refresh_code=$?
+          if [ ! -s "$emit" ]; then
+            echo "::error::Fornyelsen gav intet nyt refresh-token."
+            exit 1
+          fi
           new="$(cat "$emit")"
           rm -f "$emit"
           echo "::add-mask::$new"
@@ -151,8 +153,18 @@ jobs:
             echo "::error title=Kunne ikke gemme det roterede token::Novamira roterede refresh-tokenet, men der er ingen PAT med Secrets: write (NOVAMIRA_SECRETS_TOKEN eller PINTEREST_SECRETS_TOKEN). Det nye token kan ikke gemmes, og det gamle er dødt — godkend klienten igen lokalt."
             exit 1
           fi
-          printf '%s' "$new" | gh secret set NOVAMIRA_REFRESH_TOKEN --repo "$GITHUB_REPOSITORY"
+          printf '%s' "$new" | GH_TOKEN="$NOVAMIRA_SECRETS_TOKEN" gh secret set NOVAMIRA_REFRESH_TOKEN --repo "$GITHUB_REPOSITORY"
           echo "Nyt refresh-token gemt som repository-secret."
+          if [ -s "$access" ]; then
+            NOVAMIRA_ACCESS_TOKEN="$(cat "$access")"
+            echo "::add-mask::$NOVAMIRA_ACCESS_TOKEN"
+            echo "NOVAMIRA_ACCESS_TOKEN=$NOVAMIRA_ACCESS_TOKEN" >> "$GITHUB_ENV"
+            export NOVAMIRA_ACCESS_TOKEN
+          fi
+          if [ "$refresh_code" -ne 0 ]; then
+            echo "::error::MCP-verifikation eller live-måling fejlede; nyt refresh-token er gemt."
+            exit "$refresh_code"
+          fi
           # P1.5: hvilke platformtal er der faktisk landet i sgap_events, pr. kanal?
           # Målingen kører med det netop fornyede access-token og skriver sin egen
           # rapport. Exit 3 (blokeret) er en notice — en kanal uden token er ikke en
