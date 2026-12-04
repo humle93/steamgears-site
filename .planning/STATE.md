@@ -1,6 +1,6 @@
 # STATE
 
-_Sidst opdateret: 2026-12-02, efter at WooCommerce blev fjernet fra repo og site. Læs denne fil først; den
+_Sidst opdateret: 2026-12-04, afstemt mod projektstatus.json og plugin-headeren; live er ikke genmålt. Læs denne fil først; den
 siger hvor arbejdet står, ikke hvad der er sandt om verden — det gør `projektstatus.json` og de målte
 dokumenter._
 
@@ -13,20 +13,19 @@ dokumenter._
 
 ## Status lige nu (beregnet, ikke skrevet i hånden)
 
-Kilde: `projektstatus.json` (opdateret 2026-11-29), bekræftet med `python3 projektstatus.py --check`
-(11 projekter, 407 historik-rækker, ingen drift).
+Kilde: `projektstatus.json` (opdateret 2026-12-04). Summer beregnet fra done/total; lokal --check er ikke kørt i denne session.
 
 | Projekt | % | Grundlag |
 | --- | --- | --- |
 | Forum + Reddit (P5) | 96,7 % | 2,9 af 3 d |
 | Site-optimering | 100 % | 20,95 af 20,95 d (verified) — historik, butiksdelen er fjernet |
 | Miljø, server og sandbox (S5) | 60,3 % | 1,9 af 3,15 d |
-| Steamgears Autopilot | 99,7 % | 45,85 af 46 d (verified) |
-| Dark academia-rebrand | 71,3 % | 12,4 af 17,4 t — historik, mockup-delen er fjernet |
-| SEO-indholdsproduktion | 100 % | 14 af 14 guides (verified) |
+| Steamgears Autopilot | 99,2 % | 46,57 af 46,95 d |
+| Dark academia-rebrand | 100 % | 12,4 af 12,4 t — historik, mockup-delen er fjernet |
+| SEO-indholdsproduktion | 100 % | 15 af 15 guides (verified) |
 | Døde internlinks | 100 % | 39 af 39 links (verified) |
 | Niche-butik (P4) | 100 % | 1 af 1 d (verified) — historik, modulet er slettet |
-| KABINE | 57,4 % | 19,5 af 34 t |
+| KABINE | 97,5 % | 19,5 af 20 t — på pause |
 | Cirla | 98,3 % | 2,95 af 3 d |
 | GSC SEO-strategi | 100 % | 0,5 af 0,5 d (verified) |
 
@@ -35,20 +34,23 @@ Butikkens tre projekter står stadig i filen, fordi historikken ikke må skrives
 
 ## Næste skridt
 
+Live-version og WooCommerce-status skal genmåles før ændring. Rapporten `reports/live-tilstand-2026-12-04.json` blev ikke fundet. Cirla-rapporten indeholder kun én observation (12/11); 24-timerskravet er ikke dokumenteret. Ingen live-ændringer er udført i denne session.
+
+
 1. **Ejer:** fjern WooCommerce på det levende site — *Plugins → Deaktiver → Slet* — og slet siderne
    Shop/Kurv/Kasse/Min konto samt butikspunkterne i menuen. Repoet kan ikke gøre det: der er ingen
    MCP-credential i sandkassen.
-2. **Ejer:** læg `plugins/steamgears-autopilot-v7.102.2.zip` på live via *Plugins → Tilføj nyt → Upload*
-   (eller godkend MCP-vejen), og verificér at versionen skifter fra 7.88.2.
-3. Derefter M3: Reddit script-app og første post, og M4: KABINEs ejerpunkter E1–E6.
+2. **Ejer:** læg `plugins/steamgears-autopilot-v7.109.0.zip` på live via *Plugins → Tilføj nyt → Upload*
+   (eller godkend MCP-vejen), og verificér at versionen matcher repoet (7.88.2 er en historisk live-måling).
+3. Derefter M3: Reddit script-app og første post, spring M4 (KABINE på pause) over, og fortsæt med M5 og M6.
 
 ## Blokeringer (ikke agent-arbejde)
 
 - **WooCommerce på live** — ejerens klik i WP-admin; repoet er ryddet, sitet er ikke.
-- **Plugin live 7.88.2 mod repo 7.102.2** — ejerens upload/opdateringsklik eller MCP-godkendelse.
+- **Plugin live 7.88.2 mod repo 7.109.0** — ejerens upload/opdateringsklik eller MCP-godkendelse.
 - **Reddit** — script-app: app-id, secret, brugernavn, adgangskode.
 - **Kanaler** — Pinterest `boards:read` + fem kanal-tokens.
-- **KABINE** — E1–E6: CVR, leverandør, emballageregistrering, domæne, startdato, annoncekonto.
+- **KABINE** — på pause; ingen aktive butikshandlinger.
 - **Miljø** — subdomæne/certifikat, DNS-panel, GitHub Pro, fire `DB_*`-secrets.
 - **Cirla C7** — 24-timers-vinduet er ikke dækket endnu.
 
