@@ -157,6 +157,10 @@ check('diagnostics: the page shows what to do', str_contains($html, 'What to do'
 check('diagnostics: the page spells out the caveats', str_contains($html, 'Forbehold') && str_contains($html, 'not stored as 0'));
 check('diagnostics: the page offers the buttons', str_contains($html, 'Run the checks now') && str_contains($html, 'sgap_diagnostics_clear'));
 check('diagnostics: the page escapes the log it prints', str_contains($html, 'one') && !str_contains($html, '<script>alert'));
+check('diagnostics: queue problems link to the queue', str_contains($html, 'admin.php?page=sgap-queue') && str_contains($html, 'Open publishing queue'));
+check('diagnostics: channel errors link to their keys', str_contains($html, 'admin.php?page=sgap-settings#keys') && str_contains($html, 'Open Pinterest keys'));
+check('diagnostics: error summary links to the module log', str_contains($html, 'sgap-diagnostics#module-errors') && str_contains($html, 'id="module-errors"'));
+check('diagnostics: unknown module names never become URLs', SGAP_Diagnostics::help_link('https://example.com') === []);
 
 ob_start();
 SGAP_Diagnostics::dashboard_card();

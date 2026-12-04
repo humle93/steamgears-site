@@ -10,6 +10,13 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.110.0 — 2026-12-04
+
+**Tilføjet: direkte hjælp fra fejlsøgning.**
+
+- Advarsler og kendte modulfejl linker til relevante indstillinger, køen eller WordPress sidetilstand. Ukendte moduler får intet gættet link.
+- PHP-syntaks og smoke-tests er kontrolleret lokalt.
+
 ## 7.109.0 — 2026-12-03
 
 **Tilføjet: Rank Math-metadata på forsider med seneste indlæg.**
