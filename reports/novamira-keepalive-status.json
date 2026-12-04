@@ -148,5 +148,11 @@
   "trigger": "schedule",
   "outcome": "sprunget-over",
   "reason": "NOVAMIRA_REFRESH_TOKEN mangler i repository-secrets"
+ },
+ {
+  "at": "2026-12-04T13:41:48Z",
+  "event": "schedule",
+  "outcome": "startet",
+  "reason": ""
  }
 ]
