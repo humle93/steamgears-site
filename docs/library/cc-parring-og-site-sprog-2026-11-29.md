@@ -5,9 +5,13 @@ linkkode) og P25 (AI-teksterne følger sitet) — stod begge på 0,05 d «live-v
 målt uden for smoke-suiten. Nu er de målt på **WordPress 7.1.5 med SQLite**, PHP 8.3.14, plugin 7.102.1 (P25) og 7.102.2
 (P24 målt igen), på et site der **hverken er steamgears.eu eller har en butik**: «Brygguiden», domæne `127.0.0.1`, locale
 `da_DK`. Resultat: **P25 18/18 PASS** og **P24 6/6 PASS**. Målt 29/11 2026 kl. 03:10–03:13 UTC, og P24's
-sæt gentaget kl. 03:20 efter udgivelsen af 7.102.2 (se §3).
+sæt gentaget kl. 03:20 efter udgivelsen af 7.102.2 (se §3). Siden 5/12 2026 kan P24's sæt køres igen med ét
+kald — `python3 tools/wp_pair_e2e.py` (§5) — uden at miljøet bygges i hånden.
 
 ## 1. Miljøet (opskrift, 4 kommandoer)
+
+Hele opskriften ligger nu som script — `python3 tools/wp_pair_e2e.py`, se §5. Den manuelle vej den erstattede
+står her, fordi det er den fælderne nedenfor blev målt med:
 
 ```bash
 curl -sSLo wp.zip https://wordpress.org/latest.zip && unzip -q wp.zip     # 7.1.5
@@ -96,5 +100,45 @@ begge går til **0,30 af 0,30 d** — plugin'et fra 45,75 til **45,85 af 46 d** 
 P9.8 (CC's `.env`), P11 (kanal-tokens) og den ægte CC-forbindelse.
 
 **Bevis:** de 24 kontroller i §2 og §3, kørt 29/11 2026 kl. 03:10–03:13 UTC mod WordPress 7.1.5 + SQLite,
-plugin 7.102.1. Kommandoerne står i §1; testfilerne ligger i sandkassen under `/tmp/wpenv` og er ikke
-committet, fordi de kræver en kørende WordPress.
+plugin 7.102.1. Opskriften står i §1, gentagelsen i §5, og de målte svar ordret i §2 og §3. Engangssitet
+ligger uden for repoet i `/tmp/sgap-pair-e2e` og kan slettes når som helst; scriptet bygger det igen.
+
+## 5. Kør igen — `tools/wp_pair_e2e.py`
+
+Sættet blev bygget i hånden 29/11 og kunne ikke gentages uden de fire trin og de fire fælder i §1. Nu ligger
+hele opskriften i repoet:
+
+```bash
+python3 tools/wp_pair_e2e.py                  # første kørsel henter og installerer (~50 s)
+python3 tools/wp_pair_e2e.py                  # næste kørsel genbruger miljøet (~5 s)
+python3 tools/wp_pair_e2e.py --fresh          # tving en ny installation
+python3 tools/wp_pair_e2e.py --json /tmp/pair.json
+```
+
+Scriptet gør det samme som §1 og §3: henter WordPress og SQLite-drop-in'en til `/tmp/sgap-pair-e2e`, skriver
+`wp-config.php` med `WP_ENVIRONMENT_TYPE = 'local'`, installerer «Brygguiden» med `wp_install()` (med
+`WP_INSTALLING` sat, som fælde 2 kræver), **bygger release-pakken med `python3 tools/release.py --build-zip`**
+og lægger den ind — så det er den udgivne kode og dens versionsnummer der måles, ikke en håndlavet kopi. En
+`--zip <sti>` vinder over det (fx en asset fra GitHub-releasen), og en enlig zip i `plugins/` bruges stadig, så
+scriptet også virker på en ældre gren. Derefter aktiveres plugin'et, `php -S` startes med
+`plugins/tests/router.php`, og de seks checks køres over HTTP. Hver check skrives med den målte status og
+kropsteksten, så beviset er svaret og ikke en genlæsning af koden. Exit-koden er **0** ved 6/6, **1** ved en
+fejlende check og **2** når miljøet ikke kan bygges (php uden `pdo_sqlite`, ingen netværk, ingen zip).
+
+**Målt 5/12 2026:** første kørsel byggede miljøet og gav **6/6 PASS** på WordPress 7.1.5, PHP 8.3.14 og plugin
+7.102.2 fra den daværende zip; anden kørsel genbrugte miljøet og gav **6/6 PASS på 4,4 s** med de samme seks
+svar som §3 (200 · 409 · 404 · 200 · 403×4+429 · 404). Efter at hovedgrenen flyttede pakken til GitHub-releasen
+(ingen zip i `plugins/`, AGENTS §7.3) blev sættet kørt igen på den byggede pakke: **6/6 PASS på 7.110.0** —
+samme seks svar, med `plugin_version: 7.110.0` i svaret fra 1.
+
+Tre ting scriptet fandt, som den håndlavede kørsel ikke havde skrevet ned:
+
+1. **`create_new_application_password()` giver 24 tegn uden gruppering.** Mellemrummene mellem grupperne af
+   fire laves først til visning i admin, så en check på `xxxx xxxx …` ville fejle på det rigtige svar.
+   Scriptet prøver `[A-Za-z0-9]{24}` og bruger derefter koden mod `/snapshot`.
+2. **Hjælpefilerne skal bede om `dirname(__DIR__) . '/wp-load.php'`.** De lægges i en undermappe af docroot
+   (`.sgap-e2e/`), så `__DIR__` peger et niveau for dybt, og `wp-load.php` bliver ikke fundet.
+3. **Pakken ligger ikke i `plugins/` længere.** Siden releasekanalen (2/12) bygger `release.yml` pakken af den
+   taggede kilde med `tools/release.py --build-zip` og lægger zip + `.sha256` på GitHub-releasen, og
+   `plugin-ci` afviser en zip i `plugins/`. Scriptet bygger derfor selv pakken med samme kommando; ellers
+   ville det lede efter en fil der med vilje ikke findes.

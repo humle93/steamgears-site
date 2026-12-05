@@ -83,6 +83,20 @@ assets, før den annoncerer en opdatering. v7.104.1 er den første release der o
 opdateringsvejen 200 i stedet for 404. Afsnittene nedenfor er daterede målinger: hvor de nævner en zip på `main`,
 er det den daværende vej, og stedet er markeret som afløst. Se [roadmap.md](roadmap.md) §2c.
 
+### 5/12 — P24-verifikationen er nu et script, ikke en håndlavet kørsel
+
+**Beslutningen:** de seks checks fra 29/11 blev bygget i hånden i `/tmp/wpenv` og kunne ikke gentages uden de
+samme fire trin og fire fælder. Nu ligger hele opskriften i `tools/wp_pair_e2e.py` — miljø (WordPress +
+SQLite-drop-in), plugin fra den udgivne kode (pakken bygges med `release.py --build-zip`, `--zip` til en release-asset),
+`php -S` og de seks HTTP-checks — så 409/404/429-sættet kan køres igen med ét kald.
+
+**Det der blev målt:** **6/6 PASS** og **6/6 igen på 4,4 s** da miljøet blev genbrugt. To fund:
+`create_new_application_password()` giver 24 tegn **uden** gruppering (mellemrummene laves først til visning i
+admin), og hjælpefiler i en undermappe af docroot skal bruge `dirname(__DIR__)` for at finde `wp-load.php`.
+
+**Ikke gjort:** scriptet er ikke koblet på `tools/natlige-vaern.sh`, fordi det henter WordPress og kræver
+netværk; det køres manuelt når parringsvejen røres.
+
 ### 2/12 (nat) — den første release er ude, og opdateringsvejen svarer 200
 
 - **Beslutning:** release-workflowen skulle køres rigtigt for 7.104.1, ikke bare bygges — repoet havde **0
