@@ -67,12 +67,12 @@ _Opdateret 2026-12-05 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 
 ### Seneste commits
 
-- `426ae60 Modul: docs — engangs-workflow til opdateringsvejs-rettelsen (indrykket run-blok) Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
-- `53358a7 Modul: docs — engangs-workflow til opdateringsvejs-rettelsen Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
-- `58c7cac Modul: docs — engangs-workflow fjernet efter brug Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
-- `76ff3b9 Modul: S5.9 releasekanal — første GitHub-release v7.104.1 dokumenteret Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: 1,9 af 3,15 d (S5 1,9/3,15)`
-- `b493341 Modul: docs — engangs-workflow til release-noten Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
-- `cefd175 Modul: docs — engangs-workflow til release-noten Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
+- `e7b027f Modul: docs — engangs-workflow til repo-privat-rettelsen Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
+- `a0f5de2 Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 5 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
+- `d4f2fc5 Modul: ci — docs-pdf kan gengive en navngivet note Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
+- `89730bf Modul: ci — engangs-workflow til docs-pdf-rettelsen Før: —  →  Efter: —  (Δ —) Grundlag: ingen ændring i projektstatus`
+- `855a1ef Modul: docs — engangs-workflow fjernet efter brug Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
+- `e24dc09 Modul: docs — opdateringsvejen entydig i biblioteket og rapporterne Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
 <!-- AUTO:SAMTALEPUNKTER:END -->
 
 ## Beslutninger og fund (nyeste først)

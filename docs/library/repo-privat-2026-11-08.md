@@ -48,25 +48,27 @@ de anonyme Actions-badges virker ikke længere (henholdsvis `could not read User
 læses nu gennem GitHub-integrationen (`GITHUB_LIST_CHECK_RUNS_FOR_A_REF` / `…_WORKFLOW_RUNS…`) eller af
 `cloud_git`; en agent der forsøger med de gamle kommandoer vil tro at repoet er væk. Privat betyder altså ikke »agenten kan ikke komme ind« — det betyder »anonyme kan ikke«.
 
-## 3. Regningen: plugin'ets selvopdatering læser de URL'er anonymt
+## 3. Regningen: plugin'ets selvopdatering læste de URL'er anonymt (målt 8/11 2026)
 
-`plugins/steamgears-autopilot/includes/updater.php` henter alt fra én konstant:
+`plugins/steamgears-autopilot/includes/updater.php` hentede dengang alt fra én konstant (afløst 2/12 2026 —
+i dag læser `release()` kun `releases/latest`, se [roadmap.md](../roadmap.md) §2c):
 
 ```php
 const RAW = 'https://raw.githubusercontent.com/humle93/steamgears-site/main/plugins/';
 ```
 
 - `remote_version()` → `wp_remote_get(RAW . 'steamgears-autopilot/steamgears-autopilot.php')` — den fil
-  svarer nu **404**, så metoden returnerer `''` (og cacher fiaskoen i 30 minutter).
+  svarede dengang **404**, så metoden returnerede `''` (og cacher fiaskoen i 30 minutter). Det gjaldt den
+  daværende `main`-vej; i dag læser `release()` kun `releases/latest`.
 - Uden versionsnummer bliver `inject_update()` s tavle tom og `run()` svarer
   **»Could not read the latest version from GitHub.«** — *Update now*-knappen i wp-admin kan altså ikke
   længere hente en nyere version af sig selv.
-- `package_url()` peger på zip'en, som sitet selv får **404** på (målt nedenfor).
+- `package_url()` pegede på zip'en, som sitet selv fik **404** på dengang (målt nedenfor).
 
 **Målt på sitet selv 8/11, gennem `execute-php` (site'ts eget netværk, ikke min maskine):**
 `SGAP_Updater::remote_version(true)` → `""`, `update_available(true)` → `false`, og
-`wp_remote_get(package_url('7.65.0'))` → **404**. Det er ikke en formodning om koden — det er det svar
-sitet får lige nu.
+`wp_remote_get(package_url('7.65.0'))` → **404**. Det er ikke en formodning om koden — det var det svar
+sitet fik den 8/11; efter releasekanalen (2/12 2026) svarer `releases/latest` 200.
 
 Det er ikke en fejl i koden; den er skrevet til et offentligt repo og gjorde det rigtigt indtil i dag.
 `reports/release-preflight-2026-11-08.md` og `docs/library/live-7-64-9-2026-11-08.md` målte 200 på
