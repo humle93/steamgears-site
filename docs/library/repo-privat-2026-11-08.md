@@ -33,11 +33,11 @@ kan hentes anonymt.
 | `raw.githubusercontent.com/…/plugins/steamgears-autopilot-v7.65.0.zip` | `200` | `200` fra min maskine (**kun CDN-cachen**) — **404 fra sitet selv** |
 | samme zip under et navn der aldrig har eksisteret (`v1.0.0.zip`) | `404` | `404` |
 
-Den næstsidste række er en cache-effekt: den eksisterende zip svarer stadig 200 fra min maskine, også
-med cache-buster i query-strengen, mens et ikke-eksisterende zip-navn giver 404 — altså **edge-cachen fra
-dengang repoet var offentligt**, ikke adgang. **Målt fra sitets egen IP er den også væk:**
-`wp_remote_get(SGAP_Updater::package_url('7.65.0'))` giver **404** (se §3), så der er ingen cache at
-regne med i praksis.
+Den næstsidste række er en cache-effekt: den eksisterende zip svarede stadig 200 fra min maskine, også
+med cache-buster i query-strengen, mens et ikke-eksisterende zip-navn gav 404 — altså **edge-cachen fra
+dengang repoet var offentligt**, ikke adgang. **Målt 8/11 fra sitets egen IP var den også væk:**
+`wp_remote_get(SGAP_Updater::package_url('7.65.0'))` gav **404** dengang (se §3), så der var ingen cache at
+regne med i praksis. Efter releasekanalen (2/12 2026) læser `release()` kun `releases/latest`.
 
 Agentens egen vej er intakt: `cloud_git fetch` og `push` mod `origin` virker fortsat efter skiftet (samme
 credentials, samme remote-URL `https://github.com/humle93/steamgears-site.git`), og `git remote -v` er
