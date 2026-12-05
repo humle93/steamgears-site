@@ -1,0 +1,77 @@
+name: Engangs — opdateringsvejen entydig i dokumentationen
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Anvend rettelserne og generer AUTO-blokkene
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/p
+          cat > /tmp/p/payload.b64 <<'B64'
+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
+Y8aZXqBxbRhkdj6c/guFeISVxxMAAA==
+B64
+          base64 -d /tmp/p/payload.b64 | gunzip -c > /tmp/p/edits.json
+          cat > /tmp/p/apply.py <<'PYAPPLY'
+import json, pathlib
+EDITS = json.loads(pathlib.Path('/tmp/p/edits.json').read_text(encoding='utf-8'))
+cache = {}
+for e in EDITS:
+    p = pathlib.Path(e['file'])
+    text = cache.get(e['file']) or p.read_text(encoding='utf-8')
+    n = text.count(e['before'])
+    if n != 1:
+        raise SystemExit(f"IKKE ENTYDIG ({n}): {e['file']} :: {e['before'][:60]!r}")
+    cache[e['file']] = text.replace(e['before'], e['after'], 1)
+for name, text in cache.items():
+    pathlib.Path(name).write_text(text, encoding='utf-8')
+print(f"anvendt {len(EDITS)} rettelser i {len(cache)} filer")
+PYAPPLY
+          python3 /tmp/p/apply.py
+          python3 projektstatus.py --update
+          python3 tools/samtalepunkter.py --update
+          python3 projektstatus.py --check
+          python3 tools/samtalepunkter.py --check
+          git config user.name "Steamgears CI"
+          git config user.email "ci@steamgears.eu"
+          git add -A
+          if git diff --cached --quiet; then echo "ingen ændring at committe"; exit 0; fi
+          git commit -F - <<'MSG'
+Modul: docs — opdateringsvejen entydig (kun releases/latest, ingen main-zip)
+Før: 60,3 %  →  Efter: 60,3 %  (Δ 0)
+Grundlag: ingen ændring
+MSG
+          git push origin HEAD:main
