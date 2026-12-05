@@ -563,3 +563,16 @@ Nævneren faldt 8/11 fra 24,05 d til 21,95 d som en dokumenteret scope-korrektio
 
 Kilde: [`roadmap.md`](roadmap.md) §4 og §4c samt
 [`seo.md`](seo.md) §5 (målt 1/11, revideret 8/11).
+
+---
+
+## 5. Opdateringsvejen (målt 2/12 2026)
+
+Manuel note — den skrives ikke af generatoren, og den afløser de daterede målinger tidligere i filen, der
+beskriver en zip på `main`.
+
+`SGAP_Updater::release()` læser kun
+`api.github.com/repos/humle93/steamgears-site/releases/latest` og kræver at **både** zip og `.sha256` ligger som
+assets, før den annoncerer en opdatering. v7.104.1 (tagget 2/12 2026, zip **516 190 B**, `.sha256` 100 B) er den
+første release der opfylder det, så opdateringsvejen svarer **200** og ikke 404. Målingen og pluginnets egen
+læsning (13 checks, 0 FAIL) står i [roadmap.md](roadmap.md) §2c.

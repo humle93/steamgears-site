@@ -67,15 +67,21 @@ _Opdateret 2026-12-05 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 
 ### Seneste commits
 
+- `426ae60 Modul: docs — engangs-workflow til opdateringsvejs-rettelsen (indrykket run-blok) Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
+- `53358a7 Modul: docs — engangs-workflow til opdateringsvejs-rettelsen Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
+- `58c7cac Modul: docs — engangs-workflow fjernet efter brug Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
+- `76ff3b9 Modul: S5.9 releasekanal — første GitHub-release v7.104.1 dokumenteret Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: 1,9 af 3,15 d (S5 1,9/3,15)`
 - `b493341 Modul: docs — engangs-workflow til release-noten Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
 - `cefd175 Modul: docs — engangs-workflow til release-noten Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
-- `68a0638 Merge pull request #70 from humle93/fix/gsd-unverified-queue-20261204`
-- `3336032 Ret GSD-køen: vis færdigbyggede moduler uden verifikation`
-- `37152b7 Merge pull request #69 from humle93/codex/diagnostic-recovery`
-- `54928d9 test: GSD-projektfiltre og offline regressionstjek`
 <!-- AUTO:SAMTALEPUNKTER:END -->
 
 ## Beslutninger og fund (nyeste først)
+
+**Gældende forhold for opdateringsvejen (målt 2/12 2026):** `SGAP_Updater::release()` læser kun
+`api.github.com/repos/humle93/steamgears-site/releases/latest` og kræver at **både** zip og `.sha256` ligger som
+assets, før den annoncerer en opdatering. v7.104.1 er den første release der opfylder det, og derfor svarer
+opdateringsvejen 200 i stedet for 404. Afsnittene nedenfor er daterede målinger: hvor de nævner en zip på `main`,
+er det den daværende vej, og stedet er markeret som afløst. Se [roadmap.md](roadmap.md) §2c.
 
 ### 2/12 (nat) — den første release er ude, og opdateringsvejen svarer 200
 
@@ -1038,7 +1044,7 @@ statusser, ellers ser en papirkurv ud som et tomt svar.
   (S4.2–S4.6), mockups (S4.7, rebrand batch 4), GSC-adgang (S0.6), ja/nej til 942/765/766/767 (S1.2),
   Complianz EU opt-in (S4.1), W3TC-godkendelse (`seo.md` #4), de to inaktive plugins (S3.4b), de 29
   trash'ede designs og Command Center-retningen (§8 punkt 5).
-- **Det der kunne prøves uden admin blev prøvet:** `remote_version()` læser `Version: 7.64.9` fra `main`, og
+- **Det der kunne prøves uden admin blev prøvet:** `remote_version()` læste `Version: 7.64.9` fra `main` den daværende vej (afløst 2/12 2026 — i dag kun `releases/latest`, se [roadmap.md](roadmap.md) §2c), og
   `package_url()`-linket svarer 200 med et arkiv der er byte-identisk med repoets zip. Tallene står i
   [release-preflight-2026-11-08.md](../reports/release-preflight-2026-11-08.md).
 - **Fælden passet selv ramte:** hash og størrelse blev først skrevet ind i ROADMAP.md — som ligger *inde i*
@@ -1069,7 +1075,7 @@ statusser, ellers ser en papirkurv ud som et tomt svar.
   registreret, men godkendelsen er ikke gennemført her); og den offentlige `/sgap/v1/tick` puster kun til
   publisher-køen. Der findes **ingen** auto-update-cron: `Plugin_Upgrader` kaldes kun fra
   `SGAP_Updater::install()` bag admin-siden og abilityen `update`.
-- **Fælden der kostede runden:** det er ikke nok at zip'en ligger på `main`. Et plugin-folder skiftes kun af
+- **Fælden der kostede runden:** det er ikke nok at zip'en ligger på `main` (den daværende vej; afløst 2/12 2026, se [roadmap.md](roadmap.md) §2c). Et plugin-folder skiftes kun af
   WordPress selv, og alle læseflader (`channel-health`, `niche/runs`, `diagnostics`) svarer `401` uden token.
   Device-grant afviser en DCR-klient (`401 invalid_client`), og CLI-klientens grant kræver stadig ejerens
   browser.
@@ -1234,7 +1240,7 @@ statusser, ellers ser en papirkurv ud som et tomt svar.
 - **Ejerens klik fejlede ikke — der var intet at installere.** `SGAP_Updater::remote_version()` cacher GitHubs
   versionsnummer i et site-transient i **6 timer**, og WordPress' egen `update_plugins`-transient kan hænge op
   til **12 timer** bagefter. Release 7.58.1 var derfor usynlig for både Plugin-listen og dashboard-kortet, selv
-  om zippen lå på `main` og svarede 200.
+  om zippen lå på `main` og svarede 200 (den daværende vej; afløst 2/12 2026, se [roadmap.md](roadmap.md) §2c).
 - **7.58.2 retter det:** dashboard-kortet kalder `refresh_for_admin()`, som læser versionen **friskt** (højst ét
   GitHub-kald pr. minut via sit eget transient) og **rydder `update_plugins`**, når GitHub har noget nyere end
   den installerede version — så begge flader tilbyder samme version med det samme.
@@ -1258,8 +1264,8 @@ statusser, ellers ser en papirkurv ud som et tomt svar.
   MCP-flader er døde, fordi de alle ligger under samme REST-rod. Forsiden og `/cart/` svarer 200 med 80 KB
   HTML, så et blik på sitet afslører intet. Det var også derfor Novamira-refresh svarede **500**: tokenet var
   ikke dårligt, endepunktet kunne ikke køre.
-- **Retten er 7.58.1** (fire referencer → `SGAP_REST::NS`, ingen adfærd ændret). Zip ligger på `main`, så
-  ejerens *Plugins → Update* installerer den. **Intet er verificeret live endnu** — målingen efter opdateringen
+- **Retten er 7.58.1** (fire referencer → `SGAP_REST::NS`, ingen adfærd ændret). Zip'en lå dengang på `main` (afløst 2/12 2026 — i dag kun `releases/latest`, se [roadmap.md](roadmap.md)
+  §2c), så ejerens *Plugins → Update* installerer den. **Intet er verificeret live endnu** — målingen efter opdateringen
   er det første der skal gøres.
 - **To værn, fordi `php -l` og smoke var grønne hele vejen:** `tools/fejlscan.py` har fået kontrollen
   `class-konstanter` (enhver `SGAP_X::KONSTANT` som klassen ikke definerer er et fund, to nye fixtures), og
@@ -1289,8 +1295,8 @@ statusser, ellers ser en papirkurv ud som et tomt svar.
 - **Live kører stadig 7.41.1, og det kan ses uden credential:** `/wp-json/sgap/v1` annoncerer 12 ruter
   (`queue`, `drafts`, `suppression`, `reposts`, `etsy/orders`, `feed`, `stats`, `snapshot` …) og **ingen**
   `/facebook/*`, mens 7.58.0 registrerer `/facebook/refresh`, `/reply` og `/hide`. Facebook-felterne findes
-  altså ikke i wp-admin endnu — *Plugins → Update* skal køres først, og selvopdateringen henter 7.58.0 fra
-  `main`, hvor zippen nu ligger.
+  altså ikke i wp-admin endnu — *Plugins → Update* skal køres først, og selvopdateringen hentede 7.58.0 fra `main`, hvor zippen lå dengang (afløst 2/12 2026 — i dag kun
+  `releases/latest`, se [roadmap.md](roadmap.md) §2c).
 - **Tokenet kan ikke kobles på herfra:** ingen MCP-credential, ingen `.env`, ingen application password i
   sandkassen — og en nøgle må ikke gennem chat eller repo. Ejerens to indtastninger: Page access token under
   *Settings → Keys*, side-id under *Publishing* (og `facebook_direct` = *Yes* kun hvis publiceringen skal ud af
