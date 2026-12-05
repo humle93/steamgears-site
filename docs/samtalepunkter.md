@@ -27,7 +27,7 @@ _Opdateret 2026-12-05 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 | **Forum + Reddit — trafikaccelerator (P5)** | **96,7 %** | 2,9 af 3 d (F1 1,2/1,2 · F2 0,8/0,8 · F3 0,3/0,3 · F4 0,3/0,3 · F5 0,3/0,3 · F6 0/0,1) |
 | **steamgears.eu — site-optimering** | **100 %** | 20,95 af 20,95 d (S0 2,35/2,35 · S1 3,6/3,6 · S2 6,9/6,9 · S3 4,05/4,05 · S4 4,05/4,05) |
 | **steamgears.eu — miljø, server og sandbox (S5)** | **60,3 %** | 1,9 af 3,15 d (S5 1,9/3,15) |
-| **Steamgears Autopilot — plugin** | **99,2 %** | 46,57 af 46,95 d (P0 4,65/4,65 · P1 14,45/14,45 · P2 4,75/4,75 · P3 2/2 · P0S 1/1 · P0C 0,25/0,25 · P1D 0,25/0,25 · P1E 0,25/0,25 · P1F 0,25/0,25 · P1G 0,5/0,5 · P2F 1,5/1,5 · P3OPT 0,6/0,6 · P3JS 0,3/0,3 · P3LIVE 0,25/0,25 · P1KEYDIAGNOSE 0,15/0,15 · P1FALLBACK 0,35/0,35 · P1OR 0,25/0,25 · P6 0,9/0,9 · P7 0,3/0,3 · P8 0,8/0,8 · P9 0,35/0,35 · P91 0,3/0,3 · P92 0,2/0,2 · P93 0,25/0,25 · P94 0,2/0,2 · P10 0,5/0,5 · P95 0,25/0,25 · P96 0,25/0,25 · P97 0,15/0,15 · P98 0,35/0,4 · P99 0,3/0,3 · P11 0,5/0,6 · P12 4/4 · P13 0,25/0,25 · P14 0,2/0,2 · P15 0,6/0,6 · P16 0,15/0,15 · P17 0,3/0,3 · P18 0,4/0,4 · P19 0,15/0,15 · P22 0,15/0,15 · P23 0,5/0,5 · P24 0,3/0,3 · P25 0,3/0,3 · P31 0,1/0,15 · P26 0,3/0,3 · P27 0,3/0,3 · P28 0,25/0,25 · P29 0,15/0,15 · P30 0,2/0,2 · P32 0,15/0,2 · P33 0,15/0,2 · P34 0,08/0,1 · P35 0,08/0,1 · P36 0,08/0,1 · P37 0,08/0,1) |
+| **Steamgears Autopilot — plugin** | **99,3 %** | 46,61 af 46,95 d (P0 4,65/4,65 · P1 14,45/14,45 · P2 4,75/4,75 · P3 2/2 · P0S 1/1 · P0C 0,25/0,25 · P1D 0,25/0,25 · P1E 0,25/0,25 · P1F 0,25/0,25 · P1G 0,5/0,5 · P2F 1,5/1,5 · P3OPT 0,6/0,6 · P3JS 0,3/0,3 · P3LIVE 0,25/0,25 · P1KEYDIAGNOSE 0,15/0,15 · P1FALLBACK 0,35/0,35 · P1OR 0,25/0,25 · P6 0,9/0,9 · P7 0,3/0,3 · P8 0,8/0,8 · P9 0,35/0,35 · P91 0,3/0,3 · P92 0,2/0,2 · P93 0,25/0,25 · P94 0,2/0,2 · P10 0,5/0,5 · P95 0,25/0,25 · P96 0,25/0,25 · P97 0,15/0,15 · P98 0,35/0,4 · P99 0,3/0,3 · P11 0,5/0,6 · P12 4/4 · P13 0,25/0,25 · P14 0,2/0,2 · P15 0,6/0,6 · P16 0,15/0,15 · P17 0,3/0,3 · P18 0,4/0,4 · P19 0,15/0,15 · P22 0,15/0,15 · P23 0,5/0,5 · P24 0,3/0,3 · P25 0,3/0,3 · P31 0,1/0,15 · P26 0,3/0,3 · P27 0,3/0,3 · P28 0,25/0,25 · P29 0,15/0,15 · P30 0,2/0,2 · P32 0,15/0,2 · P33 0,15/0,2 · P34 0,1/0,1 · P35 0,08/0,1 · P36 0,1/0,1 · P37 0,08/0,1) |
 | **Dark academia-rebrand** | **100 %** | 12,4 af 12,4 t (TEKSTER 8,5/8,5 · BATCH4 0,5/0,5 · GENTILDELING 0,4/0,4 · MOBIL-OG-SAESON 3/3) |
 | **SEO-indholdsproduktion** | **100 %** | 14 af 14 guides (BATCH 3/3 · COPY 4/4 · CORSET 1/1 · DKK 6/6) |
 | **Døde internlinks** | **100 %** | 39 af 39 links (FIX 39/39) |
@@ -67,12 +67,12 @@ _Opdateret 2026-12-05 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 
 ### Seneste commits
 
-- `09a19d0 Modul: docs — engangs-workflow til live-7-64-9-linjen Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
-- `83c43c8 Modul: docs — engangs-workflow fjernet efter brug Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
-- `c4cfffd Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
-- `49abf39 Modul: docs — opdateringsvejen entydig i hele repoet Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
-- `bfc9c93 Modul: docs — engangs-workflow til repodækkende entydiggørelse Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
-- `2604f5c Modul: docs — engangs-workflow fjernet efter brug Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
+- `2f43554 Modul: Steamgears Autopilot P24 — parrings-verifikationen er nu et script Før: 99,7 % → Efter: 99,7 % (Δ 0) Grundlag: ingen ændring`
+- `1f9cb57 chore(status): daglig projektstatus 2026-12-05`
+- `1abffe1 chore(status): live-tilstand 2026-12-05`
+- `50c69ab Modul: docs — engangs-workflow fjernet efter brug Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
+- `3dbc3ff Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
+- `5a44c6f Modul: docs — live-7-64-9 entydig paa linjeniveau Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
 <!-- AUTO:SAMTALEPUNKTER:END -->
 
 ## Beslutninger og fund (nyeste først)
@@ -82,6 +82,22 @@ _Opdateret 2026-12-05 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 assets, før den annoncerer en opdatering. v7.104.1 er den første release der opfylder det, og derfor svarer
 opdateringsvejen 200 i stedet for 404. Afsnittene nedenfor er daterede målinger: hvor de nævner en zip på `main`,
 er det den daværende vej, og stedet er markeret som afløst. Se [roadmap.md](roadmap.md) §2c.
+
+### 5/12 (senere) — P34 og P36 målt på et rigtigt WordPress
+
+**Beslutningen:** Brygguidens næste punkt (billeder på de 39 artikler) er ejer-blokeret, og det blev målt i
+stedet for antaget: MCP-tokenet i `.mcp.json` svarer **401** på både brygguiden.dk og steamgears.eu (5/12), så
+intet live-punkt kan måles herfra. Derfor blev de to poster taget, som roadmap'en selv kalder »ikke målt:
+installeret og …«, og som et rigtigt WordPress kan bevise.
+
+**Det der blev målt:** `tools/wp_health_e2e.py` gav **12/12 PASS to gange** på WordPress 7.1.5 + SQLite med
+plugin 7.110.0 fra release-pakken: P36's fatale linje stod i selvtjekket med to skyldige og uden den 30 timer
+gamle fejl; P34's fejlede `sgap_queue`-række gik fra `failed` til `queued` med `image_url` sat, og tredje
+kørsel gav ingen dublet. Plugin **99,2 → 99,3 %**.
+
+**Fælder:** den statiske PHP har GD **uden** JPEG (`imagejpeg()` findes ikke), `wp_mail` dør på manglende
+`/usr/sbin/sendmail`, og fejlloggen skal være skrevet **før** processen starter, fordi `log_path()` læser
+`ini_get('error_log')`.
 
 ### 5/12 — P24-verifikationen er nu et script, ikke en håndlavet kørsel
 
