@@ -6,6 +6,12 @@ ikke bliver forældreløse — denne side er den indgang for alt fra 2/11 2026 o
 `tools/fejlscan.py`, som kun kræver indeksering af dokumenter med en dato fra den dag), og repoets
 hoveddokumenter står nederst. Ældre noter kan mangle her; de er gæld, ikke fejl.
 
+**Opdateringsvejen — gældende forhold (målt 2/12 2026):** `SGAP_Updater::release()` læser kun
+`api.github.com/repos/humle93/steamgears-site/releases/latest` og kræver både zip og `.sha256`, før den
+annoncerer en opdatering. v7.104.1 er den første release der opfylder det, så vejen svarer 200 og ikke 404.
+Dokumenterne nedenfor er daterede målinger; hvor de nævner en zip på `main`, er det den **daværende** vej, og
+stedet er markeret som afløst. Se [roadmap.md](../roadmap.md) §2c.
+
 **Tilføjer du et dokument, så skriv det ind i den tabel det hører til.** Kolonnen »Dato« er dokumentets
 sidste commit-dato. Målt 2/11 2026.
 

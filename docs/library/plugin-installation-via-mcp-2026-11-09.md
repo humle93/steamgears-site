@@ -1,5 +1,9 @@
 # Plugin-opdatering over MCP — 7.65.5 → 7.67.0 på det levende site
 
+> **Afløst 2/12 2026:** forudsætningen her — at repoet er privat og selvopdateringen derfor ikke kan hente
+> pakken — gælder ikke længere. Repoet er offentligt, og `release()` læser kun `releases/latest` med zip +
+> `.sha256` (v7.104.1); se [roadmap.md](../roadmap.md) §2c.
+
 **Målt 9/11 2026 kl. 22:38–23:58 UTC.** Dokumentet besvarer to spørgsmål: kan agenten selv
 installere `plugins/steamgears-autopilot-v<version>.zip` på steamgears.eu, når repoet er privat
 og selvopdateringen derfor ikke kan hente den — og kan fladen skaffe en nøgle der faktisk genererer?

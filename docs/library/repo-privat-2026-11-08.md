@@ -1,5 +1,9 @@
 # Repoet er nu privat — og det koster plugin'ets selvopdatering
 
+> **Afløst 2/12 2026:** repoet er offentligt igen, og opdateringsvejen svarer ikke længere 404.
+> `release()` læser kun `releases/latest` (zip + `.sha256`; v7.104.1), så 404-målingerne herunder er
+> historiske. Se [roadmap.md](../roadmap.md) §2c.
+
 8/11 2026. `humle93/steamgears-site` blev gjort **privat** på ejerens anmodning. Det er ét felt i
 GitHub, men det flytter hvem der kan læse repoet — og dermed også hvad der stadig virker. Dette
 dokument er både kvitteringen for ændringen og den målte regning, så den ikke opdages ved næste

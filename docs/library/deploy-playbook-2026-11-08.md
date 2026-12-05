@@ -49,7 +49,7 @@ De tre flader er: **repoet** (dokumentation, assets og plugin-kilde), **plugin-z
 | Flade | Vej ind | Push gør | Rollback |
 | --- | --- | --- | --- |
 | **1. Repo** — `docs/`, `reports/`, `css/` | `cloud_git` push til `main` | opdaterer repoet | `git revert` / `git show <sha>:<sti>` |
-| **2. Plugin-zip** — `plugins/*.zip` | WordPress henter den fra `main` | gør zip'en tilgængelig | gammel zip fra git-historikken |
+| **2. Plugin-zip** — `plugins/*.zip` | udgives som GitHub-release; WordPress henter den fra `releases/latest` (afløst 2/12 2026 den daværende `main`-vej, se [roadmap.md](../roadmap.md) §2c) | intet — zip'en er først tilgængelig når releasen er publiceret | gammel zip fra git-historikken |
 | **3. Site** — sider, indlæg, produkter, mu-plugins | MCP, wp-admin eller REST | **intet** | kladde, revision, fil-backup, option |
 
 **Målt 8/11:** de ni workflows i `.github/workflows/` har **ingen** FTP-, rsync-, SSH- eller upload-trin

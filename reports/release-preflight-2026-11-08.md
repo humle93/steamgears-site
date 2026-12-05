@@ -1,5 +1,9 @@
 # Release-preflight — 7.64.9
 
+> **Afløst 2/12 2026:** tabellens kald går mod den daværende `main`-vej
+> (`raw.githubusercontent.com/…/main/plugins/…`). I dag læser `SGAP_Updater::release()` kun `releases/latest`
+> og kræver både zip og `.sha256`; se [roadmap.md](../roadmap.md) §2c. Rå måling fra 8/11 2026.
+
 **Målt:** 8/11 2026, i samme pas som zip'en blev pakket. **Formål:** fjerne den eneste fejlårsag der kan ramme
 ejerens *Plugins → Update*-klik uden at nogen kan se det på forhånd — at WordPress' selvopdatering ikke finder
 en pakke, eller finder en anden end den der ligger i repoet (fælden fra 7.58.2).

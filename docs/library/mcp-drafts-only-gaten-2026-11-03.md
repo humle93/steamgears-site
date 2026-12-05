@@ -37,7 +37,8 @@ To konsekvenser der er værd at kende:
 
 ## 2. Hvorfor opdateringen ikke kan køres fra agenten — og hvad der så kan
 
-Opdateringsvejen i `includes/updater.php` henter pakken fra en fast URL:
+Opdateringsvejen i `includes/updater.php` hentede pakken fra en fast URL på `main` — afløst 2/12 2026, hvor
+`release()` kun læser `releases/latest` og kræver både zip og `.sha256` (se [roadmap.md](../roadmap.md) §2c):
 
 ```
 https://raw.githubusercontent.com/humle93/steamgears-site/main/plugins/steamgears-autopilot-v<version>.zip
