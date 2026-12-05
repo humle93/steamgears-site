@@ -67,12 +67,12 @@ _Opdateret 2026-12-05 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 
 ### Seneste commits
 
+- `09a19d0 Modul: docs — engangs-workflow til live-7-64-9-linjen Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
+- `83c43c8 Modul: docs — engangs-workflow fjernet efter brug Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
+- `c4cfffd Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
+- `49abf39 Modul: docs — opdateringsvejen entydig i hele repoet Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
 - `bfc9c93 Modul: docs — engangs-workflow til repodækkende entydiggørelse Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
 - `2604f5c Modul: docs — engangs-workflow fjernet efter brug Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
-- `6c87961 Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
-- `957571a Modul: docs — live-7-64-9 i datid om sitets hentning fra main Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
-- `2101826 Modul: docs — engangs-workflow til live-7-64-9-datid Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
-- `fbb15c2 Modul: docs — engangs-workflow fjernet efter brug Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
 <!-- AUTO:SAMTALEPUNKTER:END -->
 
 ## Beslutninger og fund (nyeste først)
