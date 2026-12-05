@@ -10,6 +10,14 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.110.1 — 2026-12-05
+
+**Rettet: en afvist selvopdatering gav en fatal fejl i stedet for beskeden.**
+
+- `SGAP_Updater::run()` formede fejlen med `implode()` over `WP_Upgrader_Skin::get_error_messages()`, som returnerer en **streng**. Når `Plugin_Upgrader::upgrade()` afviste en pakke — fx fordi SHA-256 ikke matchede — kastede det `TypeError`, netop på den vej der skal sige »intet er ændret«. Målt 5/12 2026: `implode(): Argument #2 ($array) must be of type ?array, string given`.
+- Ny `SGAP_Updater::failure_messages()` samler beskeden fra `WP_Error` eller skinnen som en liste; 3 nye smoke-checks.
+- Målt i `tools/wp_update_e2e.py`: afvisningen giver nu »Update failed: … checksum matcher ikke … Installation afbrudt, intet er ændret.«, og versionen står urørt.
+
 ## 7.110.0 — 2026-12-04
 
 **Tilføjet: direkte hjælp fra fejlsøgning.**

@@ -41,7 +41,7 @@ if (!class_exists('WP_Post')) { class WP_Post {
     public $post_title=''; public $post_content=''; public $post_excerpt='';
     function __construct($a=[]){ foreach($a as $k=>$v){ $this->$k=$v; } }
 } }
-class WP_Error{ function __construct(public $code,public $msg,public $data=[]){} function get_error_message(){return $this->msg;} function get_error_code(){return $this->code;} function get_error_data(){return $this->data;} }
+class WP_Error{ function __construct(public $code,public $msg,public $data=[]){} function get_error_message(){return $this->msg;} function get_error_code(){return $this->code;} function get_error_data(){return $this->data;} function get_error_messages(){return [$this->msg];} }
 class WP_REST_Response{ function __construct(public $data,public $status=200){} }
 class WP_REST_Request implements ArrayAccess{ function __construct(public array $p){} function get_param($k){return $this->p[$k]??null;}
  function offsetGet($k):mixed{return $this->p[$k]??null;} function offsetExists($k):bool{return isset($this->p[$k]);} function offsetSet($k,$v):void{} function offsetUnset($k):void{} }
@@ -296,6 +296,12 @@ check('bot: Publer link scraper is not a click', SGAP_Tracking::is_bot('facebook
 check('updater: reads Version from a plugin header', SGAP_Updater::parse_version("<?php\n/**\n* Plugin Name: X\n* Version: 7.6.2\n*/")==='7.6.2');
 check('updater: no version in junk', SGAP_Updater::parse_version('404: Not Found')==='');
 check('updater: package url points at the versioned asset on the release', SGAP_Updater::package_url('7.6.2')==='https://github.com/humle93/steamgears-site/releases/download/v7.6.2/steamgears-autopilot-v7.6.2.zip');
+// En afvist opdatering: skin'en giver en streng, og det må ikke blive en fatal fejl.
+class SmokeSkinString { function get_error_messages(){ return 'Steamgears Autopilot: checksum matcher ikke — intet er ændret.'; } }
+class SmokeSkinEmpty { function get_error_messages(){ return ''; } }
+check('updater: failure_messages tager skinnens streng som én besked', SGAP_Updater::failure_messages(false, new SmokeSkinString())===['Steamgears Autopilot: checksum matcher ikke — intet er ændret.']);
+check('updater: failure_messages giver en tom liste for en tom skin', SGAP_Updater::failure_messages(false, new SmokeSkinEmpty())===[]);
+check('updater: failure_messages læser WP_Error', SGAP_Updater::failure_messages(new WP_Error('sgap_checksum_mismatch','checksum matcher ikke'), null)===['checksum matcher ikke']);
 // Release notes i update-modalen (P3.4): parses fra roadmapens changelog, nyeste først.
 $notes_md="| Date | Plugin | Change |\n| --- | --- | --- |\n| 2026-11-06 | 7.34.0 | **Ny** note med `code` og <script>alert(1)</script> |\n| 2026-11-05 | 7.33.4 | Ældre note |\n";
 $notes=SGAP_Updater::changelog_notes($notes_md, 2);

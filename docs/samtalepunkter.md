@@ -55,7 +55,7 @@ _Opdateret 2026-12-05 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 - **Forum + Reddit — trafikaccelerator (P5)** — Følg docs/publiceringskoersel-2026-11-09.md §6. Ejer-guiden ligger i docs/library/reddit-opsaetning-2026-11-09.md (+ PDF): to spor, fordi Reddits vilkår (5/10 2026) kræver forhåndsgodkendelse til Data API og en skriftlig aftale ved kommerciel brug — spor A poster i hånden med UTM og virker i dag, spor B kræver Reddits ja og app-type script. Koden er bygget og grøn i smoke (1 277 PASS / 0 FAIL): CPT med native kommentarer, formularværn, DiscussionForumPosting, OAuth med tre grants, link-post-kø med loft/interval/backoff, radar og admin-side. Tilbage er kun det der kræver ejeren: installer plugins/steamgears-autopilot-v7.66.0.zip (repoet er privat, så selvopdateringen kan ikke hente den), opret en Reddit script-app og gem app-id, secret, brugernavn og adgangskode, indsæt [steamgears_forum] på en side, og map tavler til subreddits via term meta reddit_sub. Intet HTTP-kald er kørt mod Reddit endnu — klienten er testet gennem SGAP_Reddit::$transport.
 - **steamgears.eu — site-optimering** — Butiksdelen er fjernet 2/12 2026 sammen med WooCommerce; der er ingen butiksmåling, katalog-, pris- eller betalingsarbejde tilbage i projektet. Status rækken er historik og flyttes ikke.
 - **steamgears.eu — miljø, server og sandbox (S5)** — Følg docs/publiceringskoersel-2026-11-09.md §5. Tilbage er fire poster, alle ejerens: sandkassen (S5.1, subdomæne + certifikat hos Simply), DKIM/DMARC (S5.7 — målt igen 9/11 efter ejerens melding: zonen er **uændret**, `_dmarc.steamgears.eu` er stadig en CNAME til `dmarc.simply.com` med Simplys egne `rua`/`ruf`, apex har kun SPF, og 32 DKIM-selektorer plus CNAME-pejl på otte svarer tomt), de sidste 0,05 d af S5.8 (gendannelse til staging — resten er målt på live 9/11 med 269/269 tabeller og RTO 6 s; værtens backup-politik ≥ 14 dage er stadig ikke dokumenteret) og branch protection (S5.9, GitHub svarer 403 »Upgrade to GitHub Pro«, målt 9/11). S5.7 lukkes af en TXT med butikkens egen adresse plus `v=DKIM1; k=rsa; p=…` på en selector. S5.12 mangler kun den første grønne CI-kørsel: fire repository-secrets (DB_HOST, DB_NAME, DB_USER, DB_PASSWORD) og en fjernadgangstilladelse hos værten — uden dem springes øvelsen over med en ::notice, mens frist-målingen kører videre.
-- **Steamgears Autopilot — plugin** — Målt live 16/11: 7.88.2 kører (selvopdatering virker igen), OpenRouter-nøglen svarer (claude-haiku-5.5), autopilot og full-auto er tændt, og alle tre RSS-feeds bærer opslag. Tilbage: P9.8 (0,05 d) et rigtigt kald fra Command Center, som kræver WP-oplysningerne i CC's .env på serveren, og P11 (0,1 d) ejerens tokens til Facebook/Instagram/Pinterest direkte og ét rigtigt opslag pr. kanal, før Publer opsiges.
+- **Steamgears Autopilot — plugin** — Målt live 16/11: 7.88.2 kører, OpenRouter-nøglen svarer, autopilot og full-auto er tændt, og alle tre RSS-feeds bærer opslag. **5/12 2026:** §2c's sidste »ikke målt« er lukket — `Plugin_Upgrader::upgrade` installerede udgivet 7.104.1 → udgivet 7.109.0 på et rigtigt WordPress (77/77 filer byte-identiske, aktiv, side 200), og afvisningsvejene blev målt; kørslen fandt en fatal `TypeError` ved afviste opdateringer, rettet i **7.110.1**. Tilbage er kun live-posterne: P9.8 (0,05 d) et rigtigt kald fra Command Center, som kræver WP-oplysningerne i CC's .env på serveren; P11 (0,1 d) ejerens tokens til Facebook/Instagram/Pinterest direkte og ét rigtigt opslag pr. kanal, før Publer opsiges; og P31/P32/P33/P35/P37 (0,02–0,05 d hver), der alle kræver et levende site eller en kanal-token.
 - **Dark academia-rebrand** — Butiksarbejdet (produkttekster, mockups, kollektioner) er udgået 2/12 2026 sammen med WooCommerce. Rebrand-projektets designarbejde står uændret; de resterende butiksposter er historik.
 - **SEO-indholdsproduktion** — Følg docs/publiceringskoersel-2026-11-09.md §2.1 og §3. Indsæt copyen i 292/296/295, side 550 og post 699 med fotos, Rank Math-felter og FAQPage-schema, og skift 699's dollartekst til kroner; kør derefter python3 tools/guide_check.py som efterkontrol. Publiceringen kræver ejerens OAuth-godkendelse af MCP eller et WordPress application password — der findes ingen credential i sandkassen.
 - **Døde internlinks** — Vedligehold: tjek nye indlæg mod live-URL'er
@@ -67,12 +67,12 @@ _Opdateret 2026-12-05 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 
 ### Seneste commits
 
+- `e644821 Modul: Steamgears Autopilot P34 + P36 — målt på en installeret WordPress Før: 99,2 % → Efter: 99,3 % (Δ +0,1) Grundlag: 46,61 af 46,95 d`
+- `63930ab Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
 - `2f43554 Modul: Steamgears Autopilot P24 — parrings-verifikationen er nu et script Før: 99,7 % → Efter: 99,7 % (Δ 0) Grundlag: ingen ændring`
 - `1f9cb57 chore(status): daglig projektstatus 2026-12-05`
 - `1abffe1 chore(status): live-tilstand 2026-12-05`
 - `50c69ab Modul: docs — engangs-workflow fjernet efter brug Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
-- `3dbc3ff Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
-- `5a44c6f Modul: docs — live-7-64-9 entydig paa linjeniveau Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
 <!-- AUTO:SAMTALEPUNKTER:END -->
 
 ## Beslutninger og fund (nyeste først)
@@ -82,6 +82,27 @@ _Opdateret 2026-12-05 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 assets, før den annoncerer en opdatering. v7.104.1 er den første release der opfylder det, og derfor svarer
 opdateringsvejen 200 i stedet for 404. Afsnittene nedenfor er daterede målinger: hvor de nævner en zip på `main`,
 er det den daværende vej, og stedet er markeret som afløst. Se [roadmap.md](roadmap.md) §2c.
+
+### 5/12 (sidst) — installationsklikket målt, og fejlen det fandt rettet i 7.110.1
+
+**Beslutningen:** Efter P34/P36 var §2c's sidste post «ikke målt: selve `Plugin_Upgrader::upgrade`» det
+eneste dokumenterede næste-punkt der ikke kræver ejerens adgang. Den blev lukket med
+`tools/wp_update_e2e.py`: `SGAP_Updater::run()` opdaterede den udgivne **7.104.1** til den udgivne
+**7.109.0** ad den rigtige kanal (zip + `.sha256` hentet fra GitHub og hashen efterprøvet) —
+`Updated from 7.104.1 to 7.109.0 (SHA-256 verified).`, **77/77 filer byte-identiske**, plugin aktivt,
+siden 200. Afvisningsvejene blev målt med hovedgrenens kode: uden `.sha256` afvises der før download,
+og en forkert hash afvises inde i `Plugin_Upgrader` med »checksum matcher ikke … intet er ændret«.
+
+**Fejlen målingen fandt:** `WP_Upgrader_Skin::get_error_messages()` returnerer en **streng**, og
+`Plugin_Upgrader::upgrade()` returnerer `false` ved afvist download — så `implode()` i
+`SGAP_Updater::run()` kastede `TypeError` præcis når en opdatering blev afvist (hvid side i wp-admin
+i stedet for beskeden). Rettet i **7.110.1** med `SGAP_Updater::failure_messages()` og 3 nye
+smoke-checks (1 713 PASS / 0 FAIL).
+
+**Fælder:** `wp_safe_remote_get` afviser `127.0.0.1` (løst med `http_request_host_is_external` +
+port i `http_allowed_safe_ports`), `class-wp-ajax-upgrader-skin.php` kræver `class-wp-upgrader.php`
+først, og `?rest_route=/` giver forsiden — et rute-tjek skal pege på en navngivet rute og acceptere
+**401** som bevis. Posten var allerede krediteret i P0, så plugin står **uændret 99,3 %**.
 
 ### 5/12 (senere) — P34 og P36 målt på et rigtigt WordPress
 

@@ -369,6 +369,32 @@ class SGAP_Updater {
     }
 
     /**
+     * Why an upgrade attempt failed, as a list of strings.
+     *
+     * `Plugin_Upgrader::upgrade()` returns `false` (not a `WP_Error`) when the download
+     * is refused, and `WP_Upgrader_Skin::get_error_messages()` returns a **string** —
+     * imploding that was a fatal error on the very path that must say "intet er ændret"
+     * (målt 5/12 2026 med `tools/wp_update_e2e.py`).
+     *
+     * @param mixed $result what upgrade() returned
+     * @param mixed $skin   the skin that collected the messages
+     * @return string[]
+     */
+    public static function failure_messages($result, $skin): array {
+        if (is_wp_error($result)) {
+            return array_values(array_filter($result->get_error_messages(), 'strlen'));
+        }
+        $raw = ($skin && method_exists($skin, 'get_error_messages')) ? $skin->get_error_messages() : [];
+        if (is_string($raw)) {
+            $raw = [$raw];
+        }
+        if (!is_array($raw)) {
+            return [];
+        }
+        return array_values(array_filter(array_map('strval', $raw), 'strlen'));
+    }
+
+    /**
      * Installs the latest release over this one. The plugin stays active (same
      * folder name). Returns what happened; never throws.
      * @return array{updated: bool, from: string, to: string, message: string}
@@ -421,7 +447,7 @@ class SGAP_Updater {
             $report['updated'] = true;
             $report['message'] = "Updated from {$report['from']} to {$release['version']} (SHA-256 verified).";
         } else {
-            $errors = is_wp_error($result) ? $result->get_error_messages() : $skin->get_error_messages();
+            $errors = self::failure_messages($result, $skin);
             $report['message'] = 'Update failed: ' . ($errors ? implode(' ', $errors) : 'unknown error');
         }
         return $report;
