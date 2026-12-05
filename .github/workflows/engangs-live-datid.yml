@@ -1,0 +1,54 @@
+name: Engangs — live-7-64-9 i datid
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Ret live-7-64-9
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/p
+          cat > /tmp/p/payload.b64 <<'B64'
+          H4sIAAAAAAACA7WRz04CMRCHX2WyJ9jQ8idkETxx8kpCPAFhRzpbG7pt0y4QNV59AB9CDz6CN3wT
+          n8SyGzUmXjl1mna+X7/p4iEplKZkAomwm9DV6sajv4vrntiIZUM2ZoPeIGP9Putd8FIkHUhuqLC+
+          7knTg2MoSmXg8+kZZnonlQl1fXybV4SlJPQBprvKOqVtdXyvD6+dwIrA2ANPU5iriiq4JVORh0B6
+          vzS5a1Dd8ANh+A1h+xHPhnzM75XLofAIeYnK5CDJGCohn19NZ+smw08mDjdblLTeed1q5x2wMvKb
+          p8ZL0qMgn4P+eJEy5gsyYPexqDMyfhLGIoLO4ivoFCjRyLOLX4ICgbLJDUvjcLuNrjXFkyYMFP8/
+          doYqh1YgWHgbVdHFX1+1OO/+bttwfB1s2hz+GSPKxunvEB9XX/XIhTlqAgAA
+          B64
+          base64 -d /tmp/p/payload.b64 | gunzip -c > /tmp/p/edits.json
+          cat > /tmp/p/apply.py <<'PYAPPLY'
+          import json, pathlib
+          EDITS = json.loads(pathlib.Path('/tmp/p/edits.json').read_text(encoding='utf-8'))
+          cache = {}
+          for e in EDITS:
+              text = cache.get(e['file']) or pathlib.Path(e['file']).read_text(encoding='utf-8')
+              n = text.count(e['before'])
+              if n != 1:
+                  raise SystemExit(f"IKKE ENTYDIG ({n}): {e['file']}")
+              cache[e['file']] = text.replace(e['before'], e['after'], 1)
+          for name, text in cache.items():
+              pathlib.Path(name).write_text(text, encoding='utf-8')
+          print(f"anvendt {len(EDITS)} rettelser")
+          PYAPPLY
+          python3 /tmp/p/apply.py
+          python3 tools/samtalepunkter.py --update
+          python3 projektstatus.py --check
+          python3 tools/samtalepunkter.py --check
+          python3 tools/fejlscan.py
+          git config user.name "Steamgears CI"
+          git config user.email "ci@steamgears.eu"
+          git add -A
+          if git diff --cached --quiet; then echo "ingen aendring at committe"; exit 0; fi
+          git commit -F - <<'MSG'
+          Modul: docs — live-7-64-9 i datid om sitets hentning fra main
+          Før: 60,3 %  →  Efter: 60,3 %  (Δ 0)
+          Grundlag: ingen ændring
+          MSG
+          git push origin HEAD:main
