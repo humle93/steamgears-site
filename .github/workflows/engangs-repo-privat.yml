@@ -1,0 +1,60 @@
+name: Engangs — repo-privat i datid
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Ret repo-privat og generér AUTO-blokkene
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/p
+          cat > /tmp/p/payload.b64 <<'B64'
+          H4sIAAAAAAACA7VUzW7TQBB+lVF6sB3VdpKWUqUnJI6cKiEObRVP47G79XrX2l0HFYTEiQdAvEKL
+          eAPO+E14EmaTprQkiqANJ3u94/l+5ts9ed8rhKTeGHq5ntpUinOD5io11Oi4MWKGLh4NRgfxcBgP
+          DpM67+1C75wKbeb/7OzAXgLHVCqhSlJjaGRbChWQs2BJznSToyPDmyC7G0sGcoLXx68CfkOl1VXt
+          fEMsuOgR/Ryt9oOw7q6lg8N0OARPPep92IWnycwWNGzKiFiXhMbG2DrdCKldKtRUtjnZtF2wS5qL
+          JoMLUs6zYiqFQei+Kai0sg6VGz/Q/OjmuVevSmQz1qFAiIXsvlsHo3Q4mlsBPz9+OVUCcrybR2ZI
+          EloKowyqVt2t2SOGsy7bZePhxGjMa2zYmbMwSdLfywh+fB1No/EWTH7bTAzV2tGkJBcev3gDCQRr
+          TVn30RsTsAiW6G0BpnKqAOwMDctULfT7+4P9fp/1dNdQk9O+ypBrjSJfkgVBBqEuYYrTC14XAm2l
+          uUbA3gBqoVrH/kfJw+H9P9L3xruZOhf+LXd4SQ7KS5S58809Vo6z7saQ8l1qFCqLZ3R5BP8WkuTp
+          448ha3BaYUmT1kiP1FDJ2A1LfieagBTL1zVY4ViDvwyg6K7N0pt53e3RV2yJ4r5/zGo9AuveBCGq
+          BwjLiawibTv/96kGz5ODZ8kgiHxUPn1eMlqMkz0SVUXg46NNrXN/dwLLqOYxWURrXuYfPlqnaqFw
+          7p8UJfHx2BjrbXNhDqtk2Glf4+/tIyDPBG5jVqFCyVvh3UUWLc/1ShJ5e8DDOPsFhmv8aNkGAAA=
+          B64
+          base64 -d /tmp/p/payload.b64 | gunzip -c > /tmp/p/edits.json
+          cat > /tmp/p/apply.py <<'PYAPPLY'
+          import json, pathlib
+          EDITS = json.loads(pathlib.Path('/tmp/p/edits.json').read_text(encoding='utf-8'))
+          cache = {}
+          for e in EDITS:
+              text = cache.get(e['file']) or pathlib.Path(e['file']).read_text(encoding='utf-8')
+              n = text.count(e['before'])
+              if n != 1:
+                  raise SystemExit(f"IKKE ENTYDIG ({n}): {e['file']} :: {e['before'][:60]!r}")
+              cache[e['file']] = text.replace(e['before'], e['after'], 1)
+          for name, text in cache.items():
+              pathlib.Path(name).write_text(text, encoding='utf-8')
+          print(f"anvendt {len(EDITS)} rettelser i {len(cache)} filer")
+          PYAPPLY
+          python3 /tmp/p/apply.py
+          python3 tools/samtalepunkter.py --update
+          python3 projektstatus.py --update
+          python3 projektstatus.py --check
+          python3 tools/samtalepunkter.py --check
+          python3 tools/fejlscan.py
+          git config user.name "Steamgears CI"
+          git config user.email "ci@steamgears.eu"
+          git add -A
+          if git diff --cached --quiet; then echo "ingen aendring at committe"; exit 0; fi
+          git commit -F - <<'MSG'
+          Modul: docs — repo-privat-rapporten i datid om main-vejen
+          Før: 60,3 %  →  Efter: 60,3 %  (Δ 0)
+          Grundlag: ingen ændring
+          MSG
+          git push origin HEAD:main
