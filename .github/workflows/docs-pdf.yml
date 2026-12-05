@@ -15,6 +15,11 @@ on:
       - 'tools/md_to_pdf.py'
       - '.github/workflows/docs-pdf.yml'
   workflow_dispatch:
+    inputs:
+      names:
+        description: 'Render disse noter med det samme (mellemrum separeret, uden .md). Tom = kun manglende eller ændrede.'
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -53,6 +58,7 @@ jobs:
           BEFORE: ${{ github.event.before }}
           AFTER: ${{ github.event.after }}
           EVENT: ${{ github.event_name }}
+          INPUT_NAMES: ${{ github.event.inputs.names }}
         run: |
           set -euo pipefail
           zero="0000000000000000000000000000000000000000"
@@ -79,6 +85,19 @@ jobs:
               fi
             done
           done
+
+          if [ -n "${INPUT_NAMES:-}" ]; then
+            render=()
+            for n in $INPUT_NAMES; do
+              f="docs/library/$n.md"
+              if [ ! -f "$f" ]; then
+                echo "::error title=Ukendt note::$f findes ikke."
+                exit 1
+              fi
+              render+=("$f")
+            done
+            echo "Tvungen rendering af $#INPUT_NAMES note(r) fra workflow_dispatch."
+          fi
 
           if [ "${#render[@]}" -eq 0 ]; then
             echo "Alle noter har en PDF — intet at rendere."
