@@ -1,0 +1,72 @@
+name: Engangs — release-note 7.104.1 i dokumentationen
+
+# Kører én gang og lægger noten på main som én commit. Filen fjernes bagefter.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/engangs-release-note.yml
+
+permissions:
+  contents: write
+
+jobs:
+  docs:
+    name: Skriv release-noten og generér AUTO-blokkene
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: main
+
+      - name: Anvend noten, generér og commit
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          echo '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' | base64 -d | gunzip > /tmp/docs.patch
+          git apply --verbose /tmp/docs.patch
+
+          python3 - <<'PY'
+          import json, pathlib
+          p = pathlib.Path("projektstatus.json")
+          d = json.loads(p.read_text(encoding="utf-8"))
+          row = {
+              "date": "2026-12-05",
+              "project": "steamgears.eu — miljø, server og sandbox (S5)",
+              "module": "S5.9 releasekanal — repoets første GitHub-release v7.104.1 tagget og publiceret med zip og .sha256; opdateringsvejen svarer 200",
+              "before": 60.3,
+              "after": 60.3,
+              "delta": 0,
+              "basis": "1,9 af 3,15 d (S5 1,9/3,15)",
+          }
+          assert d["history"][-1]["date"] <= row["date"], "historikken er ikke kronologisk"
+          d["history"].append(row)
+          p.write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          PY
+
+          python3 projektstatus.py --update
+          python3 tools/samtalepunkter.py --update
+          python3 projektstatus.py --check > /dev/null
+          python3 tools/samtalepunkter.py --check
+
+          cat > /tmp/msg.txt <<'MSG'
+          Modul: S5.9 releasekanal — første GitHub-release v7.104.1 dokumenteret
+          Før: 60,3 %  →  Efter: 60,3 %  (Δ 0)
+          Grundlag: 1,9 af 3,15 d (S5 1,9/3,15)
+
+          Repoet havde nul GitHub-releases, så SGAP_Updater fik 404 fra
+          releases/latest. Nu står den første release (v7.104.1, tag 5db865bf →
+          ad2a72e2, publiceret 2/12 20:32 UTC med zip og .sha256) i roadmap §2c
+          og changelog, i samtalepunkter og i projektstatus-loggen — med de målte
+          tal og med noten om at Plugin_Upgrader::upgrade ikke er kørt.
+          MSG
+          python3 tools/commit_check.py --message-file /tmp/msg.txt
+
+          git add docs/roadmap.md docs/samtalepunkter.md docs/projektstatus.md projektstatus.json
+          git diff --cached --stat
+          git commit -F /tmp/msg.txt
+          git push origin HEAD:main
