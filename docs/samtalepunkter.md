@@ -27,7 +27,7 @@ _Opdateret 2026-12-05 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 | **Forum + Reddit — trafikaccelerator (P5)** | **96,7 %** | 2,9 af 3 d (F1 1,2/1,2 · F2 0,8/0,8 · F3 0,3/0,3 · F4 0,3/0,3 · F5 0,3/0,3 · F6 0/0,1) |
 | **steamgears.eu — site-optimering** | **100 %** | 20,95 af 20,95 d (S0 2,35/2,35 · S1 3,6/3,6 · S2 6,9/6,9 · S3 4,05/4,05 · S4 4,05/4,05) |
 | **steamgears.eu — miljø, server og sandbox (S5)** | **60,3 %** | 1,9 af 3,15 d (S5 1,9/3,15) |
-| **Steamgears Autopilot — plugin** | **99,3 %** | 46,61 af 46,95 d (P0 4,65/4,65 · P1 14,45/14,45 · P2 4,75/4,75 · P3 2/2 · P0S 1/1 · P0C 0,25/0,25 · P1D 0,25/0,25 · P1E 0,25/0,25 · P1F 0,25/0,25 · P1G 0,5/0,5 · P2F 1,5/1,5 · P3OPT 0,6/0,6 · P3JS 0,3/0,3 · P3LIVE 0,25/0,25 · P1KEYDIAGNOSE 0,15/0,15 · P1FALLBACK 0,35/0,35 · P1OR 0,25/0,25 · P6 0,9/0,9 · P7 0,3/0,3 · P8 0,8/0,8 · P9 0,35/0,35 · P91 0,3/0,3 · P92 0,2/0,2 · P93 0,25/0,25 · P94 0,2/0,2 · P10 0,5/0,5 · P95 0,25/0,25 · P96 0,25/0,25 · P97 0,15/0,15 · P98 0,35/0,4 · P99 0,3/0,3 · P11 0,5/0,6 · P12 4/4 · P13 0,25/0,25 · P14 0,2/0,2 · P15 0,6/0,6 · P16 0,15/0,15 · P17 0,3/0,3 · P18 0,4/0,4 · P19 0,15/0,15 · P22 0,15/0,15 · P23 0,5/0,5 · P24 0,3/0,3 · P25 0,3/0,3 · P31 0,1/0,15 · P26 0,3/0,3 · P27 0,3/0,3 · P28 0,25/0,25 · P29 0,15/0,15 · P30 0,2/0,2 · P32 0,15/0,2 · P33 0,15/0,2 · P34 0,1/0,1 · P35 0,08/0,1 · P36 0,1/0,1 · P37 0,08/0,1) |
+| **Steamgears Autopilot — plugin** | **99,3 %** | 46,63 af 46,95 d (P0 4,65/4,65 · P1 14,45/14,45 · P2 4,75/4,75 · P3 2/2 · P0S 1/1 · P0C 0,25/0,25 · P1D 0,25/0,25 · P1E 0,25/0,25 · P1F 0,25/0,25 · P1G 0,5/0,5 · P2F 1,5/1,5 · P3OPT 0,6/0,6 · P3JS 0,3/0,3 · P3LIVE 0,25/0,25 · P1KEYDIAGNOSE 0,15/0,15 · P1FALLBACK 0,35/0,35 · P1OR 0,25/0,25 · P6 0,9/0,9 · P7 0,3/0,3 · P8 0,8/0,8 · P9 0,35/0,35 · P91 0,3/0,3 · P92 0,2/0,2 · P93 0,25/0,25 · P94 0,2/0,2 · P10 0,5/0,5 · P95 0,25/0,25 · P96 0,25/0,25 · P97 0,15/0,15 · P98 0,35/0,4 · P99 0,3/0,3 · P11 0,5/0,6 · P12 4/4 · P13 0,25/0,25 · P14 0,2/0,2 · P15 0,6/0,6 · P16 0,15/0,15 · P17 0,3/0,3 · P18 0,4/0,4 · P19 0,15/0,15 · P22 0,15/0,15 · P23 0,5/0,5 · P24 0,3/0,3 · P25 0,3/0,3 · P31 0,1/0,15 · P26 0,3/0,3 · P27 0,3/0,3 · P28 0,25/0,25 · P29 0,15/0,15 · P30 0,2/0,2 · P32 0,15/0,2 · P33 0,15/0,2 · P34 0,1/0,1 · P35 0,08/0,1 · P36 0,1/0,1 · P37 0,1/0,1) |
 | **Dark academia-rebrand** | **100 %** | 12,4 af 12,4 t (TEKSTER 8,5/8,5 · BATCH4 0,5/0,5 · GENTILDELING 0,4/0,4 · MOBIL-OG-SAESON 3/3) |
 | **SEO-indholdsproduktion** | **100 %** | 14 af 14 guides (BATCH 3/3 · COPY 4/4 · CORSET 1/1 · DKK 6/6) |
 | **Døde internlinks** | **100 %** | 39 af 39 links (FIX 39/39) |
@@ -67,12 +67,12 @@ _Opdateret 2026-12-05 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 
 ### Seneste commits
 
+- `78463fa Modul: Steamgears Autopilot P0/selvopdatering — Plugin_Upgrader::upgrade målt på et rigtigt WordPress Før: 99,3 % → Efter: 99,3 % (Δ 0) Grundlag: 46,61 af 46,95 d`
+- `40d5ac6 Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
 - `e644821 Modul: Steamgears Autopilot P34 + P36 — målt på en installeret WordPress Før: 99,2 % → Efter: 99,3 % (Δ +0,1) Grundlag: 46,61 af 46,95 d`
 - `63930ab Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
 - `2f43554 Modul: Steamgears Autopilot P24 — parrings-verifikationen er nu et script Før: 99,7 % → Efter: 99,7 % (Δ 0) Grundlag: ingen ændring`
 - `1f9cb57 chore(status): daglig projektstatus 2026-12-05`
-- `1abffe1 chore(status): live-tilstand 2026-12-05`
-- `50c69ab Modul: docs — engangs-workflow fjernet efter brug Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
 <!-- AUTO:SAMTALEPUNKTER:END -->
 
 ## Beslutninger og fund (nyeste først)
@@ -82,6 +82,24 @@ _Opdateret 2026-12-05 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 assets, før den annoncerer en opdatering. v7.104.1 er den første release der opfylder det, og derfor svarer
 opdateringsvejen 200 i stedet for 404. Afsnittene nedenfor er daterede målinger: hvor de nævner en zip på `main`,
 er det den daværende vej, og stedet er markeret som afløst. Se [roadmap.md](roadmap.md) §2c.
+
+### 5/12 (P37s femte fase) — Rank Math målt, og fælden der forklarer «Rank Math virker ikke»
+
+**Beslutningen:** Gennemgangen af alle tolv projekter viste at hvert resterende næste-punkt kræver
+ejerens adgang — undtagen P37, der stod som «fire af fem faser» med Rank Math som den sidste. Rank Math er
+gratis på wordpress.org, så fasen kunne måles på et rigtigt WordPress uden ejerens MCP-token (401).
+
+**Målt:** `tools/wp_rankmath_e2e.py` gav **15/15 PASS tre gange** (én med `--fresh`) på WordPress 7.1.5,
+plugin 7.110.1 og **Rank Math 1.0.283**: evnen læser og skriver `rank-math-options-titles`, **Rank Math
+printer selv** `<title>Steamgears testforside</title>` og den nye `meta description`, kun de to nøgler
+ændres, og fortryd gendanner en tom beskrivelse.
+
+**Fælden:** Rank Math printer **intet** i frontend før registreringen er sprunget over
+(`rank_math_registration_skip`, sat af wizardens «Skip»-knap). Første kørsel gav 13/15 med
+`<title>Brygguiden</title>` — det ligner «Rank Math virker ikke», men er en uafsluttet wizard.
+
+**Grænse:** sitet er ikke steamgears.eu; et live-spotcheck er stadig ejer-blokeret og indgår ikke i P37's
+0,1 d. P37 **0,08 → 0,10 d**; plugin 46,61 → 46,63 d, hvilket runder til samme **99,3 %**.
 
 ### 5/12 (sidst) — installationsklikket målt, og fejlen det fandt rettet i 7.110.1
 

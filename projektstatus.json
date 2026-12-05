@@ -617,10 +617,10 @@
         {
           "id": "p37",
           "name": "P37 — Rank Math på forsiden med seneste indlæg",
-          "done": 0.08,
+          "done": 0.1,
           "total": 0.1,
           "unit": "d",
-          "note": "Fire af fem faser verificeret: kontrakt, PHP-kode, smoke-test og installationspakke. Liveverifikation med Rank Math udestår."
+          "note": "Fem af fem faser målt. Kontrakt, PHP-kode, smoke-test og installationspakke var verificeret før; **5/12 2026** blev den femte — verifikation med Rank Math — målt på et rigtigt WordPress med **Rank Math 1.0.283** fra wordpress.org ved hjælp af `tools/wp_rankmath_e2e.py`: forsidens titel og beskrivelse læses fra `rank-math-options-titles`, skrives tilbage, og Rank Math printer dem selv (`<title>Steamgears testforside</title>` og den nye `meta description` på `/`); kun de to nøgler ændres, statisk forside afvises med `sgap_blog_home_unavailable`, forældede forventede værdier med `sgap_blog_home_changed`, markup med `sgap_blog_home_invalid`, og fortryd gendanner en tom beskrivelse. **15/15 PASS tre gange** (én med `--fresh`). Fælde: Rank Math printer intet i frontend før registreringen er sprunget over (`rank_math_registration_skip`). Sitet er ikke steamgears.eu — et live-spotcheck er stadig ejer-blokeret og indgår ikke i de 0,1 d."
         }
       ],
       "total": 41.85,
@@ -5325,6 +5325,15 @@
       "after": 99.3,
       "delta": 0,
       "basis": "46,61 af 46,95 d"
+    },
+    {
+      "date": "2026-12-05",
+      "project": "Steamgears Autopilot — plugin",
+      "module": "P37 — femte fase målt med rigtig Rank Math 1.0.283 på et rigtigt WordPress: evnen læser/skriver rank-math-options-titles, Rank Math printer selv titel og meta description, kun de to nøgler ændres, og fortryd gendanner en tom beskrivelse (15/15 PASS tre gange)",
+      "before": 99.3,
+      "after": 99.3,
+      "delta": 0,
+      "basis": "46,63 af 46,95 d"
     }
   ]
 }
