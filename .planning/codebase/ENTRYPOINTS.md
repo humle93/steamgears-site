@@ -45,8 +45,9 @@ python3 tools/patch_notes.py --check        # note matcher version, header og zi
 ```
 
 `release.py --tag` kræver `main`. Zip-reglen: præcis én zip i `plugins/`, navngivet med versionen.
-Selvopdateringen henter `raw.githubusercontent.com/.../main/plugins/steamgears-autopilot-v<version>.zip`,
-men repoet er privat, så den anonyme hentning svarer 404 — opdatering sker via upload eller MCP.
+Selvopdateringen henter pakken fra GitHub-releasen (`releases/latest`, zip + `.sha256`) gennem
+`SGAP_Updater::release()`. Den daværende `main`-vej (`raw.githubusercontent.com/.../main/plugins/…`) blev
+afløst 2/12 2026 og svarede 404 i den private periode; se [docs/roadmap.md](../../docs/roadmap.md) §2c.
 
 ## 5. Automation (GitHub Actions)
 

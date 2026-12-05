@@ -8,7 +8,7 @@
 ejerens *Plugins → Update*-klik uden at nogen kan se det på forhånd — at WordPress' selvopdatering ikke finder
 en pakke, eller finder en anden end den der ligger i repoet (fælden fra 7.58.2).
 
-## De to kald WordPress selv laver
+## De to kald WordPress dengang lavede
 
 | Kald | Hvad det skal svare | Målt |
 | --- | --- | --- |

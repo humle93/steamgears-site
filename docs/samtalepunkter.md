@@ -67,12 +67,12 @@ _Opdateret 2026-12-05 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 
 ### Seneste commits
 
+- `bfc9c93 Modul: docs — engangs-workflow til repodækkende entydiggørelse Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
+- `2604f5c Modul: docs — engangs-workflow fjernet efter brug Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
+- `6c87961 Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
+- `957571a Modul: docs — live-7-64-9 i datid om sitets hentning fra main Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
 - `2101826 Modul: docs — engangs-workflow til live-7-64-9-datid Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
 - `fbb15c2 Modul: docs — engangs-workflow fjernet efter brug Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
-- `2058b03 Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
-- `eff47a9 Modul: docs — repo-privat i datid om 404-målingerne Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
-- `a609fab Modul: docs — engangs-workflow til 404-datid Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
-- `73c7ebe Modul: docs — engangs-workflow fjernet efter brug Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
 <!-- AUTO:SAMTALEPUNKTER:END -->
 
 ## Beslutninger og fund (nyeste først)
@@ -1045,7 +1045,7 @@ statusser, ellers ser en papirkurv ud som et tomt svar.
   Complianz EU opt-in (S4.1), W3TC-godkendelse (`seo.md` #4), de to inaktive plugins (S3.4b), de 29
   trash'ede designs og Command Center-retningen (§8 punkt 5).
 - **Det der kunne prøves uden admin blev prøvet:** `remote_version()` læste `Version: 7.64.9` fra `main` den daværende vej (afløst 2/12 2026 — i dag kun `releases/latest`, se [roadmap.md](roadmap.md) §2c), og
-  `package_url()`-linket svarer 200 med et arkiv der er byte-identisk med repoets zip. Tallene står i
+  `package_url()`-linket svarede 200 med et arkiv der er byte-identisk med repoets zip. Tallene står i
   [release-preflight-2026-11-08.md](../reports/release-preflight-2026-11-08.md).
 - **Fælden passet selv ramte:** hash og størrelse blev først skrevet ind i ROADMAP.md — som ligger *inde i*
   zip'en, så enhver rettelse der ændrede zip'en gjorde tallene forkerte med det samme. Derfor bærer
