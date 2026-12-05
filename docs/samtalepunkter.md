@@ -67,12 +67,12 @@ _Opdateret 2026-12-05 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 
 ### Seneste commits
 
+- `2101826 Modul: docs — engangs-workflow til live-7-64-9-datid Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
+- `fbb15c2 Modul: docs — engangs-workflow fjernet efter brug Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
+- `2058b03 Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
+- `eff47a9 Modul: docs — repo-privat i datid om 404-målingerne Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
 - `a609fab Modul: docs — engangs-workflow til 404-datid Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
 - `73c7ebe Modul: docs — engangs-workflow fjernet efter brug Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
-- `8e519f2 Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
-- `f370523 Modul: docs — repo-privat-rapporten i datid om main-vejen Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
-- `e7b027f Modul: docs — engangs-workflow til repo-privat-rettelsen Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
-- `a0f5de2 Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 5 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
 <!-- AUTO:SAMTALEPUNKTER:END -->
 
 ## Beslutninger og fund (nyeste først)
