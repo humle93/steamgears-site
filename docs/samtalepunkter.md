@@ -18,7 +18,7 @@ konteksten komprimeres. Filen er repoets hukommelse om **hvorfor** tingene blev 
   hvad blev målt, og hvad var fælden.
 
 <!-- AUTO:SAMTALEPUNKTER:START -->
-_Opdateret 2026-12-02 af `tools/samtalepunkter.py`. Blokken er maskinelt genereret — ret i `projektstatus.json`, ikke her._
+_Opdateret 2026-12-05 af `tools/samtalepunkter.py`. Blokken er maskinelt genereret — ret i `projektstatus.json`, ikke her._
 
 ### Status
 
@@ -27,7 +27,7 @@ _Opdateret 2026-12-02 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 | **Forum + Reddit — trafikaccelerator (P5)** | **96,7 %** | 2,9 af 3 d (F1 1,2/1,2 · F2 0,8/0,8 · F3 0,3/0,3 · F4 0,3/0,3 · F5 0,3/0,3 · F6 0/0,1) |
 | **steamgears.eu — site-optimering** | **100 %** | 20,95 af 20,95 d (S0 2,35/2,35 · S1 3,6/3,6 · S2 6,9/6,9 · S3 4,05/4,05 · S4 4,05/4,05) |
 | **steamgears.eu — miljø, server og sandbox (S5)** | **60,3 %** | 1,9 af 3,15 d (S5 1,9/3,15) |
-| **Steamgears Autopilot — plugin** | **99,5 %** | 46,1 af 46,35 d (P0 4,65/4,65 · P1 14,45/14,45 · P2 4,75/4,75 · P3 2/2 · P0S 1/1 · P0C 0,25/0,25 · P1D 0,25/0,25 · P1E 0,25/0,25 · P1F 0,25/0,25 · P1G 0,5/0,5 · P2F 1,5/1,5 · P3OPT 0,6/0,6 · P3JS 0,3/0,3 · P3LIVE 0,25/0,25 · P1KEYDIAGNOSE 0,15/0,15 · P1FALLBACK 0,35/0,35 · P1OR 0,25/0,25 · P6 0,9/0,9 · P7 0,3/0,3 · P8 0,8/0,8 · P9 0,35/0,35 · P91 0,3/0,3 · P92 0,2/0,2 · P93 0,25/0,25 · P94 0,2/0,2 · P10 0,5/0,5 · P95 0,25/0,25 · P96 0,25/0,25 · P97 0,15/0,15 · P98 0,35/0,4 · P99 0,3/0,3 · P11 0,5/0,6 · P12 4/4 · P13 0,25/0,25 · P14 0,2/0,2 · P15 0,6/0,6 · P16 0,15/0,15 · P17 0,3/0,3 · P18 0,4/0,4 · P19 0,15/0,15 · P22 0,15/0,15 · P23 0,5/0,5 · P24 0,3/0,3 · P25 0,3/0,3 · P31 0,1/0,15 · P26 0,3/0,3 · P27 0,3/0,3 · P28 0,25/0,25 · P29 0,15/0,15 · P30 0,2/0,2 · P32 0,15/0,2) |
+| **Steamgears Autopilot — plugin** | **99,2 %** | 46,57 af 46,95 d (P0 4,65/4,65 · P1 14,45/14,45 · P2 4,75/4,75 · P3 2/2 · P0S 1/1 · P0C 0,25/0,25 · P1D 0,25/0,25 · P1E 0,25/0,25 · P1F 0,25/0,25 · P1G 0,5/0,5 · P2F 1,5/1,5 · P3OPT 0,6/0,6 · P3JS 0,3/0,3 · P3LIVE 0,25/0,25 · P1KEYDIAGNOSE 0,15/0,15 · P1FALLBACK 0,35/0,35 · P1OR 0,25/0,25 · P6 0,9/0,9 · P7 0,3/0,3 · P8 0,8/0,8 · P9 0,35/0,35 · P91 0,3/0,3 · P92 0,2/0,2 · P93 0,25/0,25 · P94 0,2/0,2 · P10 0,5/0,5 · P95 0,25/0,25 · P96 0,25/0,25 · P97 0,15/0,15 · P98 0,35/0,4 · P99 0,3/0,3 · P11 0,5/0,6 · P12 4/4 · P13 0,25/0,25 · P14 0,2/0,2 · P15 0,6/0,6 · P16 0,15/0,15 · P17 0,3/0,3 · P18 0,4/0,4 · P19 0,15/0,15 · P22 0,15/0,15 · P23 0,5/0,5 · P24 0,3/0,3 · P25 0,3/0,3 · P31 0,1/0,15 · P26 0,3/0,3 · P27 0,3/0,3 · P28 0,25/0,25 · P29 0,15/0,15 · P30 0,2/0,2 · P32 0,15/0,2 · P33 0,15/0,2 · P34 0,08/0,1 · P35 0,08/0,1 · P36 0,08/0,1 · P37 0,08/0,1) |
 | **Dark academia-rebrand** | **100 %** | 12,4 af 12,4 t (TEKSTER 8,5/8,5 · BATCH4 0,5/0,5 · GENTILDELING 0,4/0,4 · MOBIL-OG-SAESON 3/3) |
 | **SEO-indholdsproduktion** | **100 %** | 14 af 14 guides (BATCH 3/3 · COPY 4/4 · CORSET 1/1 · DKK 6/6) |
 | **Døde internlinks** | **100 %** | 39 af 39 links (FIX 39/39) |
@@ -67,15 +67,33 @@ _Opdateret 2026-12-02 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 
 ### Seneste commits
 
-- `7521b95 Modul: Brygguiden.dk — affiliate-link på alle publicerede artikler`
-- `ad2a72e Merge pull request #56 from humle93/release/checksum-releases-2`
-- `ab36364 fix(updater): dashboardkortet tilbyder ikke en opdatering, når udgivelsen er ubrugelig`
-- `ed6fdf3 test(integration): den falske release har også sin .sha256-asset`
-- `18fc145 fix(updater): kræv .sha256-asset før en opdatering annonceres; release altid oprettet (7.104.1)`
-- `f77d929 Merge remote-tracking branch 'origin/main' into release/checksum-releases`
+- `b493341 Modul: docs — engangs-workflow til release-noten Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
+- `cefd175 Modul: docs — engangs-workflow til release-noten Før: 60,3 %  →  Efter: 60,3 %  (Δ 0) Grundlag: ingen ændring`
+- `68a0638 Merge pull request #70 from humle93/fix/gsd-unverified-queue-20261204`
+- `3336032 Ret GSD-køen: vis færdigbyggede moduler uden verifikation`
+- `37152b7 Merge pull request #69 from humle93/codex/diagnostic-recovery`
+- `54928d9 test: GSD-projektfiltre og offline regressionstjek`
 <!-- AUTO:SAMTALEPUNKTER:END -->
 
 ## Beslutninger og fund (nyeste først)
+
+### 2/12 (nat) — den første release er ude, og opdateringsvejen svarer 200
+
+- **Beslutning:** release-workflowen skulle køres rigtigt for 7.104.1, ikke bare bygges — repoet havde **0
+  GitHub-releases**, så `SGAP_Updater` fik 404 fra `releases/latest` og kunne hverken vise version eller pakke.
+- **Udført:** workflowen blev dispatched med `{"version":"7.104.1","confirm":"TAG"}` på `ref=main`,
+  [run 46964432513](https://github.com/humle93/steamgears-site/actions/runs/46964432513) = `success`. Annotated
+  tag **`v7.104.1`** (`5db865bf`) → `ad2a72e2` = `main`, og [releasen](https://github.com/humle93/steamgears-site/releases/tag/v7.104.1)
+  er publiceret 2/12 20:32 UTC med **zip** (516 190 B) og **`.sha256`** (100 B) som assets.
+- **Målt, ikke antaget:** pluginnets egen `SGAP_Updater` fra `main` blev kørt mod den levende release med
+  curl-baserede WP-stubbar i stedet for fixtures — **13 checks, 0 FAIL**: version 7.104.1, pakke = asset-URL,
+  `is_own_package: true`, noter læst, `checksum_for()` = `856a76…37e1`, og `verified_download()` hentede
+  pakken med match. En fremmed URL blev afvist. Se `docs/roadmap.md` §2c.
+- **Fælde:** release-asset-URL'erne svarer **302** til objektlageret, så en `.sha256`-læsning uden redirect giver
+  en tom body. `wp_remote_get` følger op til fem redirects, så pluginnet er upåvirket — men et `curl`-tjek uden
+  `-L` ser ud som en fejl der ikke findes.
+- **Ikke målt:** `Plugin_Upgrader::upgrade` mod et rigtigt WordPress. Læse-, download- og checksum-vejen er
+  bevist; selve installationsklikket er ikke. Kanalen har siden kørt igen med **v7.109.0** (4/12).
 
 ### 2/12 sen eftermiddag — køreplanen udført
 
@@ -1889,6 +1907,9 @@ statiske blokke; målrettede rettelser i eksisterende markup kan skrives direkte
    afstemt; det der mangler, er ejerens Pinterest-nøgle (access- eller app-credentials + refresh) og
    Instagram-nøgle (professionelt konto-id + long-lived user-token) under *Settings → Keys*. Derefter er
    verifikationen to kald til `pinterest/refresh` og `instagram/refresh`.
+5. **Releasekanalen mangler kun installationsklikket.** Tag, release, zip, `.sha256` og pluginnets egen læsning
+   er målt 2/12 (13/13 checks, se `docs/roadmap.md` §2c); det der ikke er kørt, er `Plugin_Upgrader::upgrade`
+   mod et rigtigt WordPress. Reproen er `tools/release.py` + `.github/workflows/release.yml`.
 
 ## Hvad der ikke kan gøres herfra
 
