@@ -36,6 +36,7 @@ class SGAP_Chat {
         add_action('admin_menu', [__CLASS__, 'menu'], 20);
         add_action('admin_menu', [__CLASS__, 'catalog_menu'], 21);
         add_action('wp_ajax_sgap_chat', [__CLASS__, 'ajax_send']);
+        add_action('wp_ajax_sgap_chat_export', [__CLASS__, 'ajax_export']);
         add_action('wp_ajax_sgap_chat_clear', [__CLASS__, 'ajax_clear']);
         add_action('wp_ajax_sgap_chat_tools', [__CLASS__, 'ajax_tools']);
     }
@@ -612,6 +613,24 @@ class SGAP_Chat {
             delete_transient('sgap_dashboard_stats');
         }
         wp_send_json_success(['text' => $reply['text'], 'tools' => array_values(array_unique($reply['tools']))]);
+    }
+
+    /** Export only the current administrator's conversation; never expose another user's history. */
+    public static function conversation_export(): array {
+        if (!current_user_can('manage_options')) {
+            return ['error' => 'Forbidden'];
+        }
+        $history = self::history();
+        return ['history' => $history, 'count' => count($history), 'exported_at' => current_time('mysql')];
+    }
+
+    public static function ajax_export(): void {
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error('Forbidden', 403);
+        }
+        check_ajax_referer('sgap_chat', 'nonce');
+        nocache_headers();
+        wp_send_json_success(self::conversation_export());
     }
 
     public static function ajax_clear(): void {
