@@ -427,6 +427,7 @@ class SGAP_Site_SEO {
             $meta_title = sanitize_text_field((string) ($data['meta_title'] ?? ''));
             $description = sanitize_text_field((string) ($data['meta_description'] ?? ''));
             $keyword = sanitize_text_field((string) ($data['focus_keyword'] ?? ''));
+            [$meta_title, $description] = SGAP_Studio::fit_meta($meta_title, $description);
             if ($meta_title === '' || $description === '') {
                 $errors[] = '#' . $item['id'] . ': the AI returned an empty title or description';
                 continue;

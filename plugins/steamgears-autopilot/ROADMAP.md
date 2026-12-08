@@ -34,6 +34,19 @@ and how long each missing piece takes.
 
 ---
 
+## P39 — SEO-meta inden for grænserne (8/12/2026, 7.113.0)
+
+**Mål:** målt live 8/12 på brygguiden.dk (meta-audit, kun læsning): 30 af 74 beskrivelser over 155 tegn og 18 titler over 60. Promptene beder om 140-155/60, men modellen tæller forkert. Nu tilpasses titel og beskrivelse i `set_seo_meta()`, før de gemmes — den ene vej alle tre AI-veje går igennem.
+
+| Trin | Andel | Kumuleret |
+| --- | --- | --- |
+| `SGAP_Meta_Audit::fit()`/`fit_meta()`, brugt i `SGAP_Studio::set_seo_meta()`, `write()`/`optimize()`-svar og `optimize-site-seo` | 40 % | 40 % |
+| 10 smoke-checks (`plugins/tests/meta-fit.php`) | 25 % | 65 % |
+| Versionsbump, CHANGELOG, ROADMAP | 10 % | 75 % |
+| Live-verifikation: installeret og én *optimize-site-seo*-kørsel, meta-audit bagefter | 25 % | 100 % |
+
+**Status:** 75 %: kode og test færdige; live-verifikation udestår (kræver installation af 7.113.0 og en virkende MWAPI-nøgle). Indlæggets egen titel (`post_title`) klippes bevidst ikke: den er læserens overskrift.
+
 ## P38 — stop ved første afviste AI-nøgle (8/12/2026, 7.112.0)
 
 **Mål:** fundet live 8/12 (kun læsning): MWAPI afviste nøglen med HTTP 401 på steamgears.eu og brygguiden.dk, og hver kørsel sendte alligevel ét kald pr. valgt side (3 og 2). P31 stoppede kun ved kredit. Nu stopper en 401/403 også kørslen, og beskeden siger, at nøglen skal skiftes — ikke at der mangler kredit.
