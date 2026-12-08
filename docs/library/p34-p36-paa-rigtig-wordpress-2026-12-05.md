@@ -16,7 +16,7 @@ python3 tools/wp_health_e2e.py --fresh         # tving en ny installation
 python3 tools/wp_health_e2e.py --json /tmp/health.json
 ```
 
-Scriptet genbruger miljøet fra [`wp_pair_e2e.py`](../../tools/wp_pair_e2e.py): WordPress og SQLite-drop-in
+Scriptet genbruger miljøet fra [`wp_e2e_env.py`](../../tools/wp_e2e_env.py): WordPress og SQLite-drop-in
 hentes til `/tmp/sgap-health-e2e`, `wp-config.php` skrives med `WP_ENVIRONMENT_TYPE = 'local'`, og plugin'et
 lægges ind som **den udgivne kode** — pakken bygges med `python3 tools/release.py --build-zip`, fordi
 hovedgrenen ikke længere holder en zip i `plugins/`. Derefter starter `php -S` på samme adresse som

@@ -6,7 +6,7 @@ installationspakke. Liveverifikation med Rank Math udestår.» Den femte fase kr
 Rank Math — og Rank Math kan installeres fra wordpress.org, så den kan måles på et
 rigtigt WordPress uden ejerens adgang (samme standard som P24/P25/P34/P36).
 
-Scriptet bygger engangssitet fra `tools/wp_pair_e2e.py`, installerer **Rank Math SEO
+Scriptet bygger engangssitet fra `tools/wp_e2e_env.py`, installerer **Rank Math SEO
 1.0.28x** fra wordpress.org og kører plugin'ets egne to evner:
 
   `SGAP_MCP_Tools::get_blog_home_meta()` og `update_blog_home_meta()`.
@@ -29,14 +29,15 @@ import argparse
 import json
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import wp_pair_e2e as base  # noqa: E402  — samme engangssite og samme release-pakke som de andre e2e-kørsler
+import wp_e2e_env as env  # noqa: E402  — samme engangssite og samme release-pakke som de andre e2e-kørsler
+
+log = env.log
 
 RANKMATH_ZIP = "https://downloads.wordpress.org/plugin/seo-by-rank-math.zip"
 RANKMATH_DIR = "seo-by-rank-math"
@@ -210,19 +211,8 @@ echo json_encode([
 """
 
 
-def log(line: str = "") -> None:
-    print(line, flush=True)
-
-
-def run_php(php: str, site: Path, name: str, source: str) -> dict:
-    helper = base.write_helper(site, name, source)
-    result = subprocess.run([php, str(helper)], capture_output=True, text=True, timeout=300)
-    payload = ""
-    for line in result.stdout.splitlines():
-        if line.startswith("SGAP_RM "):
-            payload = line[len("SGAP_RM "):]
-    if not payload:
-        base.die(f"{name} gav intet svar: " + (result.stderr or result.stdout).strip()[:800])
+def run_checks(php: str, site: Path, name: str, **values: str) -> dict:
+    payload = env.run_helper(php, site, name, env.render(CHECK_PHP, **values), marker="SGAP_RM ", timeout=300)
     return json.loads(payload)
 
 
@@ -242,45 +232,42 @@ def main() -> int:
     args = parser.parse_args()
 
     directory = Path(args.dir).expanduser().resolve()
-    php = base.find_php(args.php)
-    port = args.port or base.free_port()
+    php = env.find_php(args.php)
+    port = args.port or env.free_port()
     build_dir = Path(tempfile.mkdtemp(prefix="sgap-rm-pkg-"))
 
     log(f"== Miljø: {directory}")
-    if args.fresh and directory.exists():
-        shutil.rmtree(directory)
-    zip_path, version, source = base.plugin_package(None, build_dir)
-    wordpress, plugin_version = base.install(directory, php, port, zip_path, version)
+    zip_path, version, source = env.plugin_package(None, build_dir)
+    wordpress, plugin_version = env.install(directory, php, port, zip_path, version, fresh=args.fresh)
     log(f"   WordPress {wordpress} · plugin {plugin_version} fra {source} · http://127.0.0.1:{port}")
 
     plugins = directory / "wp-content" / "plugins"
     rankmath = plugins / RANKMATH_DIR
     if not rankmath.is_dir():
         archive = directory / "rankmath.zip"
-        base.download(RANKMATH_ZIP, archive)
-        base.extract_zip(archive, rankmath)
+        env.download(RANKMATH_ZIP, archive)
+        env.extract_zip(archive, rankmath)
         archive.unlink()
     log(f"   Rank Math hentet fra wordpress.org: {RANKMATH_DIR}")
 
     host = f"127.0.0.1:{port}"
-    activation = json.loads(base.run_php(php, base.write_helper(
-        directory, "rm-activate.php",
-        base.render(ACTIVATE_PHP, host=host, plugin=f"{RANKMATH_DIR}/rank-math.php")), "Rank Math-aktivering"))
+    activation = env.json_helper(
+        php, directory, "rm-activate.php",
+        env.render(ACTIVATE_PHP, host=host, plugin=f"{RANKMATH_DIR}/rank-math.php"), timeout=180)
     if not activation.get("active"):
-        base.die(f"Rank Math blev ikke aktivt: {activation}")
+        env.die(f"Rank Math blev ikke aktivt: {activation}")
     log(f"   Rank Math {activation['version']} aktiv · homepage_title = {activation['homepage_title']!r}"
         f" · homepage_description findes: {activation['has_description_key']}")
 
-    process, handle = base.start_server(php, directory, port)
     results: list[dict] = []
     phases: list[dict] = []
-    try:
-        guards = run_php(php, directory, "rm-guards.php",
-                         base.render(CHECK_PHP, host=host, phase="guards", description="", original_title=""))
+    with env.server(php, directory, port):
+        guards = run_checks(php, directory, "rm-guards.php",
+                            host=host, phase="guards", description="", original_title="")
         phases.append(guards)
         collect(guards, results, "guards")
 
-        status, body = base.http("GET", f"http://127.0.0.1:{port}/")
+        status, body = env.http("GET", f"http://127.0.0.1:{port}/")
         title = re.search(r"<title[^>]*>(.*?)</title>", body, re.S | re.I)
         title = " ".join(title.group(1).split()) if title else ""
         results.append({"check": "Rank Math printer den nye titel på forsiden", "phase": "http",
@@ -296,29 +283,25 @@ def main() -> int:
 
         original = str((guards.get("read") or {}).get("title", ""))
         description_text = "En beskrivelse skrevet af evnen, ikke af en formular."
-        undo = run_php(php, directory, "rm-undo.php",
-                       base.render(CHECK_PHP, host=host, phase="undo",
-                                   description=description_text.replace("'", "\\'"),
-                                   original_title=original.replace("'", "\\'")))
+        undo = run_checks(php, directory, "rm-undo.php", host=host, phase="undo",
+                          description=description_text.replace("'", "\\'"),
+                          original_title=original.replace("'", "\\'"))
         phases.append(undo)
         collect(undo, results, "undo")
 
-        status, body = base.http("GET", f"http://127.0.0.1:{port}/")
+        status, body = env.http("GET", f"http://127.0.0.1:{port}/")
         description = re.search(r'<meta[^>]+name=["\']description["\'][^>]+content=["\']([^"\']*)', body, re.I)
         value = description.group(1) if description else ""
         results.append({"check": "efter fortryd er meta description tom igen", "phase": "http",
                         "ok": status == 200 and value == "", "measured": value or "ingen meta description"})
         log(("PASS " if results[-1]["ok"] else "FAIL ") + results[-1]["check"] + " — " + results[-1]["measured"])
-    finally:
-        base.stop_server(process, handle)
-        shutil.rmtree(build_dir, ignore_errors=True)
+    shutil.rmtree(build_dir, ignore_errors=True)
 
     passed = sum(1 for item in results if item["ok"])
     total = len(results)
     log(f"== {passed}/{total} PASS — WordPress {wordpress} · plugin {plugin_version} · Rank Math {activation['version']} · PHP {phases[0]['php']}")
     if args.json:
         report = {
-            "measured_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "wordpress": wordpress,
             "php": phases[0]["php"],
             "plugin": plugin_version,
@@ -327,8 +310,7 @@ def main() -> int:
             "total": total,
             "checks": results,
         }
-        Path(args.json).write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        log(f"   rapport: {args.json}")
+        env.write_report(args.json, report)
     return 0 if passed == total else 1
 
 

@@ -6,7 +6,7 @@ P34 skulle ses genoptage et fejlet opslag, og P36 skulle ses i det daglige selvt
 Dette script lukker dem med en kørsel:
 
   1. bygger release-pakken (samme kommando som release-workflowen) og installerer den i
-     engangssitet fra `tools/wp_pair_e2e.py`,
+     engangssitet fra `tools/wp_e2e_env.py` (delt med de tre andre e2e-kørsler),
   2. starter `php -S` på samme adresse som `wp-config.php` peger på,
   3. skriver en PHP-fejllog med to friske fatale fejl (en fra et plugin, en fra et mu-plugin)
      og en der er 30 timer gammel,
@@ -30,14 +30,13 @@ from __future__ import annotations
 import argparse
 import json
 import shutil
-import subprocess
 import sys
 import tempfile
 import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import wp_pair_e2e as base  # noqa: E402  — samme miljø og samme release-pakke som parrings-testen
+import wp_e2e_env as env  # noqa: E402  — samme engangssite og release-pakke som de tre andre kørsler
 
 
 CHECK_PHP = """<?php
@@ -161,16 +160,14 @@ def main() -> int:
     args = parser.parse_args()
 
     directory = Path(args.dir).expanduser().resolve()
-    php = base.find_php(args.php)
+    php = env.find_php(args.php)
     build_dir = Path(tempfile.mkdtemp(prefix="sgap-health-pkg-"))
-    zip_path, version, package_source = base.plugin_package(None, build_dir)
-    port = args.port or base.free_port()
+    zip_path, version, package_source = env.plugin_package(None, build_dir)
+    port = args.port or env.free_port()
 
-    base.log(f"== Miljø: {directory}")
-    if args.fresh and directory.exists():
-        shutil.rmtree(directory)
-    wordpress, plugin_version = base.install(directory, php, port, zip_path, version)
-    base.log(f"   WordPress {wordpress} · plugin {plugin_version} fra {package_source} · http://127.0.0.1:{port}")
+    env.log(f"== Miljø: {directory}")
+    wordpress, plugin_version = env.install(directory, php, port, zip_path, version, fresh=args.fresh)
+    env.log(f"   WordPress {wordpress} · plugin {plugin_version} fra {package_source} · http://127.0.0.1:{port}")
 
     # Fejlloggen skal ligge før processen starter: SGAP_PhpFatals læser ini error_log.
     log_path = directory / "php-error.log"
@@ -185,42 +182,29 @@ def main() -> int:
         f"{directory}/wp-content/mu-plugins/old-mu.php:7\n",
         encoding="utf-8")
 
-    process, handle = base.start_server(php, directory, port)
-    try:
-        site = directory
-        helper = base.write_helper(site, "health-check.php", base.render(CHECK_PHP, host=f"127.0.0.1:{port}"))
-        result = subprocess.run([php, "-d", f"error_log={log_path}", str(helper)],
-                                capture_output=True, text=True, timeout=180)
-        marker = "SGAP_E2E "
-        payload = ""
-        for line in result.stdout.splitlines():
-            if line.startswith(marker):
-                payload = line[len(marker):]
-        if not payload:
-            base.die("check-scriptet gav intet svar: " + (result.stderr or result.stdout).strip()[:600])
+    with env.server(php, directory, port):
+        payload = env.run_helper(
+            php, directory, "health-check.php", env.render(CHECK_PHP, host=f"127.0.0.1:{port}"),
+            marker="SGAP_E2E ", php_args=("-d", f"error_log={log_path}"), timeout=180)
         report = json.loads(payload)
-    finally:
-        base.stop_server(process, handle)
-        shutil.rmtree(build_dir, ignore_errors=True)
+    shutil.rmtree(build_dir, ignore_errors=True)
 
     passed = 0
     for check in report["checks"]:
-        base.log(("PASS " if check["ok"] else "FAIL ") + check["name"] + " — " + (check["detail"] or "")[:200])
+        env.log(("PASS " if check["ok"] else "FAIL ") + check["name"] + " — " + (check["detail"] or "")[:200])
         passed += 1 if check["ok"] else 0
     total = len(report["checks"])
-    base.log(f"== {passed}/{total} PASS — WordPress {report['wordpress']} · plugin {report['plugin']}")
+    env.log(f"== {passed}/{total} PASS — WordPress {report['wordpress']} · plugin {report['plugin']}")
 
     if args.json:
         report.update({
-            "measured_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "py": sys.version.split()[0],
             "zip": zip_path.name,
             "package_source": package_source,
             "passed": passed,
             "total": total,
         })
-        Path(args.json).write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        base.log(f"   rapport: {args.json}")
+        env.write_report(args.json, report)
     return 0 if passed == total else 1
 
 

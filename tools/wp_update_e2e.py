@@ -49,7 +49,9 @@ import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import wp_pair_e2e as base  # noqa: E402  — samme engangssite og samme PHP-find som de andre e2e-kørsler
+import wp_e2e_env as env  # noqa: E402  — samme engangssite og samme PHP-find som de andre e2e-kørsler
+
+log = env.log
 
 RELEASES_API = "https://api.github.com/repos/humle93/steamgears-site/releases?per_page=30"
 PLUGIN = "steamgears-autopilot/steamgears-autopilot.php"
@@ -191,10 +193,6 @@ echo 'SGAP_UPD ' . wp_json_encode($out) . "\\n";
 """
 
 
-def log(line: str = "") -> None:
-    print(line, flush=True)
-
-
 def version_key(version: str) -> tuple:
     return tuple(int(part) if part.isdigit() else 0 for part in re.split(r"[.\-+]", version))
 
@@ -218,7 +216,7 @@ def published_releases() -> tuple[dict, dict]:
     try:
         listing = json.loads(fetch(RELEASES_API))
     except (urllib.error.URLError, OSError, json.JSONDecodeError) as error:
-        base.die(f"kunne ikke læse GitHub-releases: {error}")
+        env.die(f"kunne ikke læse GitHub-releases: {error}")
     usable = []
     for release in listing:
         assets = {asset["name"]: asset["browser_download_url"] for asset in release.get("assets", [])}
@@ -234,7 +232,7 @@ def published_releases() -> tuple[dict, dict]:
         })
     usable.sort(key=lambda item: version_key(item["version"]), reverse=True)
     if len(usable) < 2:
-        base.die(f"der er kun {len(usable)} brugbare releases — der skal to til at måle en opdatering")
+        env.die(f"der er kun {len(usable)} brugbare releases — der skal to til at måle en opdatering")
     return usable[1], usable[0]
 
 
@@ -246,10 +244,10 @@ def fetch_asset(item: dict, package_dir: Path, what: str) -> Path:
         zip_path.write_bytes(fetch(item["zip"]))
     published = re.search(rb"\b([a-f0-9]{64})\b", fetch(item["sha256"]))
     if not published:
-        base.die(f"{what}: .sha256 fra releasen indeholder ingen hash")
+        env.die(f"{what}: .sha256 fra releasen indeholder ingen hash")
     actual = hashlib.sha256(zip_path.read_bytes()).hexdigest()
     if published.group(1).decode() != actual:
-        base.die(f"{what}: pakken matcher ikke den publicerede checksum")
+        env.die(f"{what}: pakken matcher ikke den publicerede checksum")
     log(f"   {what} {item['version']}: {zip_path.name} · {zip_path.stat().st_size} B · sha256 {actual[:16]}… ✓")
     return zip_path
 
@@ -262,7 +260,7 @@ def extract_plugin(zip_path: Path, site: Path) -> None:
         shutil.rmtree(target)
     with zipfile.ZipFile(zip_path) as bundle:
         if not all(name.startswith(FOLDER + "/") for name in bundle.namelist()):
-            base.die(f"{zip_path.name} har ikke {FOLDER}/ som topniveau")
+            env.die(f"{zip_path.name} har ikke {FOLDER}/ som topniveau")
         bundle.extractall(plugins)
 
 
@@ -317,14 +315,8 @@ def write_api(answer: Path, version: str, host: str) -> Path:
 
 
 def run_phase(php: str, site: Path, name: str, results: list, **values: str) -> dict:
-    helper = base.write_helper(site, f"update-{name}.php", base.render(CHECK_PHP, **values))
-    result = subprocess.run([php, str(helper)], capture_output=True, text=True, timeout=300)
-    payload = ""
-    for line in result.stdout.splitlines():
-        if line.startswith("SGAP_UPD "):
-            payload = line[len("SGAP_UPD "):]
-    if not payload:
-        base.die(f"fasen «{name}» gav intet svar: " + (result.stderr or result.stdout).strip()[:800])
+    payload = env.run_helper(php, site, f"update-{name}.php", env.render(CHECK_PHP, **values),
+                             marker="SGAP_UPD ", timeout=300)
     data = json.loads(payload)
     for item in data["checks"]:
         results.append({"check": item["name"], "ok": item["ok"], "measured": item["detail"], "phase": name})
@@ -342,8 +334,8 @@ def main() -> int:
     args = parser.parse_args()
 
     directory = Path(args.dir).expanduser().resolve()
-    php = base.find_php(args.php)
-    port = args.port or base.free_port()
+    php = env.find_php(args.php)
+    port = args.port or env.free_port()
     package_dir = directory / "packages"
 
     log(f"== Miljø: {directory}")
@@ -358,20 +350,20 @@ def main() -> int:
     target_dir = extract_copy(new_zip, directory / "release-target")
 
     build_dir = Path(tempfile.mkdtemp(prefix="sgap-upd-build-"))
-    local_zip, local_version, _ = base.plugin_package(None, build_dir)
+    local_zip, local_version, _ = env.plugin_package(None, build_dir)
     log(f"   hovedgrenen: {local_zip.name} · {local_version} fra release.py --build-zip")
     serve = directory / "serve"
     if serve.exists():
         shutil.rmtree(serve)
     higher, digest = make_synthetic_release(local_zip, local_version, serve)
 
-    wordpress, installed = base.install(directory, php, port, old_zip, old["version"])
+    wordpress, installed = env.install(directory, php, port, old_zip, old["version"])
     log(f"   WordPress {wordpress} · plugin {installed} installeret fra den udgivne pakke · http://127.0.0.1:{port}")
 
-    static_port = base.free_port()
+    static_port = env.free_port()
     static = subprocess.Popen([php, "-S", f"127.0.0.1:{static_port}", "-t", str(serve)],
                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
-    process, handle = base.start_server(php, directory, port)
+    process, handle = env.start_server(php, directory, port)
     results: list[dict] = []
     phases: list[dict] = []
     try:
@@ -388,11 +380,11 @@ def main() -> int:
                                 mode="channel", base=old["version"], target=new["version"],
                                 package=new["zip"], api_file="", **common))
 
-        status, body = base.http("GET", f"http://127.0.0.1:{port}/")
+        status, body = env.http("GET", f"http://127.0.0.1:{port}/")
         results.append({"check": "sitet svarer 200 efter opdateringen", "phase": "channel",
                         "ok": status == 200 and len(body) > 1000, "measured": f"{status} · {len(body)} tegn"})
         log(("PASS " if results[-1]["ok"] else "FAIL ") + results[-1]["check"] + " — " + results[-1]["measured"])
-        status, body = base.http("GET", f"http://127.0.0.1:{port}/?rest_route=/sgap/v1/channel-health")
+        status, body = env.http("GET", f"http://127.0.0.1:{port}/?rest_route=/sgap/v1/channel-health")
         results.append({"check": "plugin’ets REST-rute svarer (401 = findes, 404 = væk)", "phase": "channel",
                         "ok": status in (200, 401, 403) and body.strip().startswith("{"),
                         "measured": f"{status} · {body.strip()[:80]}"})
@@ -417,7 +409,7 @@ def main() -> int:
                             "measured": payload["header_after"] + " · aktiv: " + ("ja" if payload["active_after"] else "nej")})
             log(("PASS " if ok else "FAIL ") + results[-1]["check"] + " — " + results[-1]["measured"])
     finally:
-        base.stop_server(process, handle)
+        env.stop_server(process, handle)
         try:
             import os
             os.killpg(os.getpgid(static.pid), 15)
@@ -431,7 +423,6 @@ def main() -> int:
         f"· hovedgrenen {local_version} → syntetisk {higher} · PHP {phases[0]['php']}")
     if args.json:
         report = {
-            "measured_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "wordpress": wordpress,
             "php": phases[0]["php"],
             "channel": {"from": old, "to": new},
@@ -442,8 +433,7 @@ def main() -> int:
             "reports": [{"mode": item["mode"], "report": item.get("report"), "header_after": item.get("header_after")}
                         for item in phases],
         }
-        Path(args.json).write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        log(f"   rapport: {args.json}")
+        env.write_report(args.json, report)
     return 0 if passed == total else 1
 
 

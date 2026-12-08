@@ -18,7 +18,7 @@ konteksten komprimeres. Filen er repoets hukommelse om **hvorfor** tingene blev 
   hvad blev målt, og hvad var fælden.
 
 <!-- AUTO:SAMTALEPUNKTER:START -->
-_Opdateret 2026-12-05 af `tools/samtalepunkter.py`. Blokken er maskinelt genereret — ret i `projektstatus.json`, ikke her._
+_Opdateret 2026-12-08 af `tools/samtalepunkter.py`. Blokken er maskinelt genereret — ret i `projektstatus.json`, ikke her._
 
 ### Status
 
@@ -67,12 +67,12 @@ _Opdateret 2026-12-05 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 
 ### Seneste commits
 
+- `656ee08 Modul: Steamgears Autopilot P37 — femte fase målt med rigtig Rank Math Før: 99,3 % → Efter: 99,3 % (Δ 0) Grundlag: 46,63 af 46,95 d`
+- `96ed2c6 Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
 - `78463fa Modul: Steamgears Autopilot P0/selvopdatering — Plugin_Upgrader::upgrade målt på et rigtigt WordPress Før: 99,3 % → Efter: 99,3 % (Δ 0) Grundlag: 46,61 af 46,95 d`
 - `40d5ac6 Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
 - `e644821 Modul: Steamgears Autopilot P34 + P36 — målt på en installeret WordPress Før: 99,2 % → Efter: 99,3 % (Δ +0,1) Grundlag: 46,61 af 46,95 d`
 - `63930ab Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
-- `2f43554 Modul: Steamgears Autopilot P24 — parrings-verifikationen er nu et script Før: 99,7 % → Efter: 99,7 % (Δ 0) Grundlag: ingen ændring`
-- `1f9cb57 chore(status): daglig projektstatus 2026-12-05`
 <!-- AUTO:SAMTALEPUNKTER:END -->
 
 ## Beslutninger og fund (nyeste først)
@@ -141,9 +141,10 @@ kørsel gav ingen dublet. Plugin **99,2 → 99,3 %**.
 ### 5/12 — P24-verifikationen er nu et script, ikke en håndlavet kørsel
 
 **Beslutningen:** de seks checks fra 29/11 blev bygget i hånden i `/tmp/wpenv` og kunne ikke gentages uden de
-samme fire trin og fire fælder. Nu ligger hele opskriften i `tools/wp_pair_e2e.py` — miljø (WordPress +
-SQLite-drop-in), plugin fra den udgivne kode (pakken bygges med `release.py --build-zip`, `--zip` til en release-asset),
-`php -S` og de seks HTTP-checks — så 409/404/429-sættet kan køres igen med ét kald.
+samme fire trin og fire fælder. Nu ligger opskriften i `tools/wp_pair_e2e.py` — plugin fra den udgivne kode
+(pakken bygges med `release.py --build-zip`, `--zip` til en release-asset), `php -S` og de seks HTTP-checks —
+med selve miljøet (WordPress + SQLite-drop-in, `wp-config.php`) i det delte `tools/wp_e2e_env.py`, så
+409/404/429-sættet kan køres igen med ét kald.
 
 **Det der blev målt:** **6/6 PASS** og **6/6 igen på 4,4 s** da miljøet blev genbrugt. To fund:
 `create_new_application_password()` giver 24 tegn **uden** gruppering (mellemrummene laves først til visning i

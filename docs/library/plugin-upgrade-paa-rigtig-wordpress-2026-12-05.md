@@ -16,7 +16,7 @@ python3 tools/wp_update_e2e.py --fresh         # ny installation
 python3 tools/wp_update_e2e.py --json /tmp/update.json
 ```
 
-Scriptet genbruger miljøet fra [`wp_pair_e2e.py`](../../tools/wp_pair_e2e.py) og henter de to nyeste
+Scriptet genbruger miljøet fra [`wp_e2e_env.py`](../../tools/wp_e2e_env.py) og henter de to nyeste
 **publicerede** releases fra GitHub. Begge pakker og begge `.sha256` blev hentet som assets og hashen
 efterprøvet før brug:
 

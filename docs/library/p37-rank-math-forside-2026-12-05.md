@@ -15,7 +15,7 @@ python3 tools/wp_rankmath_e2e.py --fresh        # ny installation
 python3 tools/wp_rankmath_e2e.py --json /tmp/rankmath.json
 ```
 
-Scriptet bygger engangssitet som [`wp_pair_e2e.py`](../../tools/wp_pair_e2e.py) (WordPress + SQLite),
+Scriptet bygger engangssitet med det delte [`wp_e2e_env.py`](../../tools/wp_e2e_env.py) (WordPress + SQLite),
 installerer plugin'ets udgivne pakke fra `release.py --build-zip`, henter **`seo-by-rank-math.zip`** fra
 wordpress.org og aktiverer det. Derefter kaldes plugin'ets egne to evner — `SGAP_MCP_Tools::get_blog_home_meta()`
 og `SGAP_MCP_Tools::update_blog_home_meta()` — og forsiden hentes over HTTP for at se hvad Rank Math selv
