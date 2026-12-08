@@ -27,7 +27,7 @@ _Opdateret 2026-12-08 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 | **Forum + Reddit — trafikaccelerator (P5)** | **96,7 %** | 2,9 af 3 d (F1 1,2/1,2 · F2 0,8/0,8 · F3 0,3/0,3 · F4 0,3/0,3 · F5 0,3/0,3 · F6 0/0,1) |
 | **steamgears.eu — site-optimering** | **100 %** | 20,95 af 20,95 d (S0 2,35/2,35 · S1 3,6/3,6 · S2 6,9/6,9 · S3 4,05/4,05 · S4 4,05/4,05) |
 | **steamgears.eu — miljø, server og sandbox (S5)** | **60,3 %** | 1,9 af 3,15 d (S5 1,9/3,15) |
-| **Steamgears Autopilot — plugin** | **99,9 %** | 46,89 af 46,95 d (P0 4,65/4,65 · P1 14,45/14,45 · P2 4,75/4,75 · P3 2/2 · P0S 1/1 · P0C 0,25/0,25 · P1D 0,25/0,25 · P1E 0,25/0,25 · P1F 0,25/0,25 · P1G 0,5/0,5 · P2F 1,5/1,5 · P3OPT 0,6/0,6 · P3JS 0,3/0,3 · P3LIVE 0,25/0,25 · P1KEYDIAGNOSE 0,15/0,15 · P1FALLBACK 0,35/0,35 · P1OR 0,25/0,25 · P6 0,9/0,9 · P7 0,3/0,3 · P8 0,8/0,8 · P9 0,35/0,35 · P91 0,3/0,3 · P92 0,2/0,2 · P93 0,25/0,25 · P94 0,2/0,2 · P10 0,5/0,5 · P95 0,25/0,25 · P96 0,25/0,25 · P97 0,15/0,15 · P98 0,35/0,4 · P99 0,3/0,3 · P11 0,6/0,6 · P12 4/4 · P13 0,25/0,25 · P14 0,2/0,2 · P15 0,6/0,6 · P16 0,15/0,15 · P17 0,3/0,3 · P18 0,4/0,4 · P19 0,15/0,15 · P22 0,15/0,15 · P23 0,5/0,5 · P24 0,3/0,3 · P25 0,3/0,3 · P31 0,15/0,15 · P26 0,3/0,3 · P27 0,3/0,3 · P28 0,25/0,25 · P29 0,15/0,15 · P30 0,2/0,2 · P32 0,2/0,2 · P33 0,19/0,2 · P34 0,1/0,1 · P35 0,1/0,1 · P36 0,1/0,1 · P37 0,1/0,1) |
+| **Steamgears Autopilot — plugin** | **99,8 %** | 47,04 af 47,15 d (P0 4,65/4,65 · P1 14,45/14,45 · P2 4,75/4,75 · P3 2/2 · P0S 1/1 · P0C 0,25/0,25 · P1D 0,25/0,25 · P1E 0,25/0,25 · P1F 0,25/0,25 · P1G 0,5/0,5 · P2F 1,5/1,5 · P3OPT 0,6/0,6 · P3JS 0,3/0,3 · P3LIVE 0,25/0,25 · P1KEYDIAGNOSE 0,15/0,15 · P1FALLBACK 0,35/0,35 · P1OR 0,25/0,25 · P6 0,9/0,9 · P7 0,3/0,3 · P8 0,8/0,8 · P9 0,35/0,35 · P91 0,3/0,3 · P92 0,2/0,2 · P93 0,25/0,25 · P94 0,2/0,2 · P10 0,5/0,5 · P95 0,25/0,25 · P96 0,25/0,25 · P97 0,15/0,15 · P98 0,35/0,4 · P99 0,3/0,3 · P11 0,6/0,6 · P12 4/4 · P13 0,25/0,25 · P14 0,2/0,2 · P15 0,6/0,6 · P16 0,15/0,15 · P17 0,3/0,3 · P18 0,4/0,4 · P19 0,15/0,15 · P22 0,15/0,15 · P23 0,5/0,5 · P24 0,3/0,3 · P25 0,3/0,3 · P31 0,15/0,15 · P38 0,07/0,1 · P39 0,07/0,1 · P26 0,3/0,3 · P27 0,3/0,3 · P28 0,25/0,25 · P29 0,15/0,15 · P30 0,2/0,2 · P32 0,2/0,2 · P33 0,19/0,2 · P34 0,1/0,1 · P35 0,1/0,1 · P36 0,1/0,1 · P37 0,1/0,1) |
 | **Dark academia-rebrand** | **100 %** | 12,4 af 12,4 t (TEKSTER 8,5/8,5 · BATCH4 0,5/0,5 · GENTILDELING 0,4/0,4 · MOBIL-OG-SAESON 3/3) |
 | **SEO-indholdsproduktion** | **100 %** | 14 af 14 guides (BATCH 3/3 · COPY 4/4 · CORSET 1/1 · DKK 6/6) |
 | **Døde internlinks** | **100 %** | 39 af 39 links (FIX 39/39) |
@@ -36,6 +36,7 @@ _Opdateret 2026-12-08 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 | **Cirla — AI-indholdsmodul** | **98,3 %** | 2,95 af 3 d (C1 0,35/0,35 · C2 0,2/0,2 · C3 0,4/0,4 · C4 0,25/0,25 · C5 0,2/0,2 · C6 0,8/0,8 · C7 0,55/0,6 · C8 0,2/0,2) |
 | **Steamgears.eu — GSC SEO-strategi** | **100 %** | 0,5 af 0,5 d (PLAN 0,5/0,5) |
 | **Brygguiden.dk — affiliate-site om kaffegrej** | **61,4 %** | 62 af 101 sider (BG1 23/23 · BG2 39/39 · BG3 0/39) |
+| **steamgears.eu — passive income-relaunch, plan 8/12** | **16,7 %** | 1 af 6 faser (R0 1/1 · R1 0/1 · R2 0/1 · R3 0/1 · R4 0/1 · R5 0/1) |
 
 ### Åbne blokeringer
 
@@ -49,6 +50,7 @@ _Opdateret 2026-12-08 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 - **KABINE — bil-interiør som ny butik** — På pause efter ejerens beslutning 2/12 — ikke blokeret af en mangel. De sidste 0,5 t juridiske sider venter på, at projektet genåbnes.
 - **Cirla — AI-indholdsmodul** — Ingen WordPress-installation har kørt modulet: indstillingsformularen, dbDelta-opgraderingen af en kørende installation og et rigtigt AI-kald er ikke målt, og sitet kører 7.70.1 (målt 10/11). Kræver ejerens adgang til Plugins → Tilføj nyt og MCP-adgang til sitet.
 - **Brygguiden.dk — affiliate-site om kaffegrej** — Billederne kræver en billednøgle: AI Engine har intet OpenAI-nøgle på brygguiden.dk (målt 2/12) eller på steamgears.eu (mwai_image: »No API Key provided«), og MWAPI har kun tekstmodeller. Ejeren lægger en OpenAI-nøgle i AI Engine → Settings på brygguiden.dk.
+- **steamgears.eu — passive income-relaunch, plan 8/12** — Fase 1 venter på en frisk backup fra ejeren. Fase 3 venter på Awin- og Amazon-konti og Search Console/GA4 hos ejeren. Fase 4 venter på Pinterest boards:read og en billednøgle hos ejeren. Ingen Search Console-data findes for sitet i dag.
 
 ### Næste skridt
 
@@ -64,18 +66,31 @@ _Opdateret 2026-12-08 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 - **Cirla — AI-indholdsmodul** — Mål 24-timers-vinduet: cirla-status tidligst 17/11 07:13 skal vise modulet tændt, cron planlagt og intet tilbagefald. Tilbagefaldet før 16/11 er ikke forklaret; hvis ejeren slukkede det med vilje, skal det slukkes igen og C7 blive stående.
 - **Steamgears.eu — GSC SEO-strategi** — Implementér prioriteringerne i docs/library/gsc-seo-growth-plan-2026-11-17.md (estimat 1,20 d), og mål Search Console igen efter 28 dage. Denne pakke ændrer ikke live WordPress.
 - **Brygguiden.dk — affiliate-site om kaffegrej** — Udvalgt billede på de 39 publicerede artikler (planen §5: AI-illustrationer med »Illustration (AI)« i billedteksten, uden mærker). Det fjerner også de 23 fejlede Pinterest-opslag (»needs a photo«).
+- **steamgears.eu — passive income-relaunch, plan 8/12** — Fase 0 hos ejeren: frisk backup og sletning af de 7 butiks-plugins. Derefter fase 1 hos agenten: ret de tre døde /go/965-967/-links i 9 indlæg, gennemgå 24 indlæg med $/USD og kategorisér de 18 indlæg uden kategori.
 
 ### Seneste commits
 
-- `0d4eace Modul: Steamgears Autopilot — P31 lukket: kreditstopperen målt gennem cron og dashboard Før: 99,7 % → Efter: 99,8 % (Δ +0,1) Grundlag: 46,85 af 46,95 d`
-- `788e43e Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
-- `a5705c0 Modul: Steamgears Autopilot — P11 lukket: Facebook og Pinterest målt direkte Før: 99,5 % → Efter: 99,7 % (Δ +0,2) Grundlag: 46,8 af 46,95 d`
-- `649369c Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
-- `87516ca Modul: Steamgears Autopilot — P32 og P35 lukket, P11's Instagram-kanal målt Før: 99,3 % → Efter: 99,5 % (Δ +0,2) Grundlag: 46,73 af 46,95 d`
-- `63eba08 Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 3 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
+- `ccb3dc7 chore(status): daglig projektstatus 2026-12-08`
+- `56c02fb Merge pull request #76: 7.113.0 SEO-meta inden for 60/155 tegn (P39)`
+- `479dbf5 P39: SEO-meta inden for 60/155 tegn (7.113.0)`
+- `44a7b4e chore(status): daglig projektstatus 2026-12-08`
+- `e89e80d Merge pull request #75 from humle93/fix/p38-key-stop-7.112.0-v3`
+- `0aef782 P38: stop ved første afviste AI-nøgle (7.112.0)`
 <!-- AUTO:SAMTALEPUNKTER:END -->
 
 ## Beslutninger og fund (nyeste først)
+
+### 8/12 — relaunch-planen: sitet bygges ikke forfra
+
+**Oplægget** (ekstern plan til »steamgears.eu som ren passive income-maskine«) antog et nyt site. **Målt 8/12:**
+62 indlæg, 29 sider, sitemap 200, butikken 404, 0 butikslinks i indlæg — men `/go/965/`, `/966/`, `/967/`
+(de tre plakat-produkter) sender læserne til forsiden fra 9 indlæg, og der er 0 eksterne affiliate-links.
+**Fælder i oplægget:** Journey by Mediavine kræver nu 1.000 tier 1-sessions (siden 15/1 2026), ikke 10.000;
+»Etsy konverterer bedre end Amazon« har ingen kilde; til ROKR er der ikke fundet et eget affiliate-program.
+**Intet er ændret på sitet.** Fase 1 (ret links) venter på en frisk backup fra ejeren. Dokument:
+`docs/library/steamgears-relaunch-plan-2026-12-08.md`; projekt `relaunch` i `projektstatus.json` (baseline 16,7 %).
+**Samme pas:** brygguiden PR #4 og photonsleep PR #2 havde fået konflikter med `main` (de to sites var
+rykket 5 dage); begge er løst. Photonsleep har nu 32 af 50 artikler skrevet, 16 af dem live.
 
 **Gældende forhold for opdateringsvejen (målt 2/12 2026):** `SGAP_Updater::release()` læser kun
 `api.github.com/repos/humle93/steamgears-site/releases/latest` og kræver at **både** zip og `.sha256` ligger som

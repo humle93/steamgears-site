@@ -1021,6 +1021,63 @@
           "note": "0 af 39 har featured image (målt 2/12); blokeret af manglende billednøgle."
         }
       ]
+    },
+    {
+      "id": "relaunch",
+      "name": "steamgears.eu — passive income-relaunch, plan 8/12",
+      "note": "Planen står i docs/library/steamgears-relaunch-plan-2026-12-08.md og som PDF. Sitet bygges ikke forfra: målt 8/12 har det 62 indlæg, 29 sider og et fungerende sitemap. Enheden er faser, seks i alt; procenten flytter sig først, når en fase er målt færdig.",
+      "next": "Fase 0 hos ejeren: frisk backup og sletning af de 7 butiks-plugins. Derefter fase 1 hos agenten: ret de tre døde /go/965-967/-links i 9 indlæg, gennemgå 24 indlæg med $/USD og kategorisér de 18 indlæg uden kategori.",
+      "blocked_by": "Fase 1 venter på en frisk backup fra ejeren. Fase 3 venter på Awin- og Amazon-konti og Search Console/GA4 hos ejeren. Fase 4 venter på Pinterest boards:read og en billednøgle hos ejeren. Ingen Search Console-data findes for sitet i dag.",
+      "modules": [
+        {
+          "id": "r0",
+          "name": "Plan og måling af det levende site",
+          "done": 1,
+          "total": 1,
+          "unit": "faser",
+          "note": "Målt 8/12: 62 indlæg, 29 sider, sitemap 200, 0 butikslinks i indlæg, 3 døde /go/-links, 0 eksterne affiliate-links; oplæggets påstande tjekket mod kilder."
+        },
+        {
+          "id": "r1",
+          "name": "Fase 0: backup og butiksrester hos ejeren",
+          "done": 0,
+          "total": 1,
+          "unit": "faser",
+          "note": "7 butiks-plugins og WooCommerce-data ligger stadig på sitet, målt 2/12."
+        },
+        {
+          "id": "r2",
+          "name": "Fase 1: ret døde links, priser og kategorier",
+          "done": 0,
+          "total": 1,
+          "unit": "faser",
+          "note": "9 indlæg med døde /go/-links, 24 med $/USD, 18 uden kategori."
+        },
+        {
+          "id": "r3",
+          "name": "Fase 2: fem søjler og de første 20 artikler",
+          "done": 0,
+          "total": 1,
+          "unit": "faser",
+          "note": "Mekaniske kits og gaveguides findes ikke i dag."
+        },
+        {
+          "id": "r4",
+          "name": "Fase 3: monetisering med Awin, Amazon og annoncer",
+          "done": 0,
+          "total": 1,
+          "unit": "faser",
+          "note": "Journey by Mediavine kræver 1.000 sessions fra tier 1-lande på 30 dage."
+        },
+        {
+          "id": "r5",
+          "name": "Fase 4: Pinterest",
+          "done": 0,
+          "total": 1,
+          "unit": "faser",
+          "note": "Kræver boards:read og en billednøgle."
+        }
+      ]
     }
   ],
   "history": [
@@ -5525,6 +5582,15 @@
       "delta": 0,
       "basis": "47,04 af 47,15 d (P0 4,65/4,65 · P1 14,45/14,45 · P2 4,75/4,75 · P3 2/2 · P0.7 1/1 · P0.7c 0,25/0,25 · P1.19 0,25/0,25 · P1.20 0,25/0,25 · P1.21 0,25/0,25 · P1.22 0,5/0,5 · P2.6 1,5/1,5 · P3.7 0,6/0,6 · P3.8 0,3/0,3 · P3.9 0,25/0,25 · P1.25 0,15/0,15 · P1.24 0,35/0,35 · P1.23 0,25/0,25 · P6 0,9/0,9 · P7 0,3/0,3 · P8 0,8/0,8 · P9 0,35/0,35 · P9.1 0,3/0,3 · P9.2 0,2/0,2 · P9.3 0,25/0,25 · P9.4 0,2/0,2 · P10 0,5/0,5 · P9.5 0,25/0,25 · P9.6 0,25/0,25 · P9.7 0,15/0,15 · P9.8 0,35/0,4 · P9.9 0,3/0,3 · P11 0,6/0,6 · P12 4/4 · P13 0,25/0,25 · P14 0,2/0,2 · P15 0,6/0,6 · P16 0,15/0,15 · P17 0,3/0,3 · P18 0,4/0,4 · P19 0,15/0,15 · P22 0,15/0,15 · P23 0,5/0,5 · P24 0,3/0,3 · P25 0,3/0,3 · P31 0,15/0,15 · P38 0,07/0,1 · P39 0,07/0,1 · P26 0,3/0,3 · P27 0,3/0,3 · P28 0,25/0,25 · P29 0,15/0,15 · P30 0,2/0,2 · P32 0,2/0,2 · P33 0,19/0,2 · P34 0,1/0,1 · P35 0,1/0,1 · P36 0,1/0,1 · P37 0,1/0,1)",
       "scope_change": true
+    },
+    {
+      "date": "2026-12-08",
+      "project": "steamgears.eu — passive income-relaunch, plan 8/12",
+      "module": "baseline",
+      "before": null,
+      "after": 16.7,
+      "delta": null,
+      "basis": "1 af 6 faser (Plan og måling af det levende site 1/1 · Fase 0: backup og butiksrester hos ejeren 0/1 · Fase 1: ret døde links, priser og kategorier 0/1 · Fase 2: fem søjler og de første 20 artikler 0/1 · Fase 3: monetisering med Awin, Amazon og annoncer 0/1 · Fase 4: Pinterest 0/1)"
     }
   ]
 }
