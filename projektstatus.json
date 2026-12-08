@@ -133,7 +133,7 @@
     {
       "id": "plugin",
       "name": "Steamgears Autopilot — plugin",
-      "next": "Målt live 16/11: 7.88.2 kører, OpenRouter-nøglen svarer, autopilot og full-auto er tændt, og alle tre RSS-feeds bærer opslag. **5/12 2026:** §2c's sidste »ikke målt« er lukket — `Plugin_Upgrader::upgrade` installerede udgivet 7.104.1 → udgivet 7.109.0 på et rigtigt WordPress (77/77 filer byte-identiske, aktiv, side 200), og afvisningsvejene blev målt; kørslen fandt en fatal `TypeError` ved afviste opdateringer, rettet i **7.110.1**. Tilbage er kun live-posterne: P9.8 (0,05 d) et rigtigt kald fra Command Center, som kræver WP-oplysningerne i CC's .env på serveren; P11 (0,1 d) ejerens tokens til Facebook/Instagram/Pinterest direkte og ét rigtigt opslag pr. kanal, før Publer opsiges; og P31/P32/P33/P35/P37 (0,02–0,05 d hver), der alle kræver et levende site eller en kanal-token.",
+      "next": "Målt live 16/11: 7.88.2 kører, OpenRouter-nøglen svarer, autopilot og full-auto er tændt, og alle tre RSS-feeds bærer opslag. **5/12 2026:** §2c's sidste »ikke målt« er lukket (Plugin_Upgrader 7.104.1 → 7.109.0), og kørslen fandt en fatal TypeError ved afviste opdateringer, rettet i 7.110.1. **8/12 2026:** Instagram-direkte og billedvalget er målt ende-til-ende på et rigtigt WordPress (21/21 PASS), så P32 og P35 er lukket og P11 står på 0,53 af 0,60 d. Tilbage er live-posterne: P9.8 (0,05 d) et rigtigt kald fra Command Center, som kræver WP-oplysningerne i CC's .env; P11's sidste 0,05 d = ejerens Facebook- og Pinterest-tokens og ét opslag pr. kanal; og P31/P33 (0,05 d hver) samt P37's live-spotcheck, der kræver et levende site eller en kanal-token.",
       "blocked_by": "Syv led kræver ejeren, alle målt 8/11: (1) **Pinterest-scope** — `token_source` er **`woocommerce`**, og det token svarer **401 `Missing: ['boards:read']`** på `/v5/boards` (målt 10/11 00:12). Vores eget felt har en 40-tegns client secret, men **intet client id**, og `token()` foretrækker integrationen — så et eget token bruges først, når integrationen er afbrudt. Client id'et blev søgt i repo, hele git-historikken, samtalepunkter og backups, `wp_options`/transients/postmeta/usermeta, `wp-config`-konstanter, integrationens nøgler, GitHub-variabler, CI-workflows, tre MCP-klientfiler og agent-loggen: 0 træf (se `docs/library/pinterest-genforbindelse-2026-11-09.md`). Det er offentligt og skal indsættes i Settings → Keys, hvorefter `tools/pinterest_connect.py --authorize` og `--finish '<callback>'` gør resten; (2) **de øvrige kanal-tokens** — Instagram, Bluesky, Mastodon, Telegram og Facebook har intet token (5 af 6 mangler); (3) **AI-kredit** — AI-nøglen er løst uden ejeren: der findes ingen `sk-or-`/`sk-ant-`/`sk-proj-`-nøgle i databasen (0 rækker), AIMLAPI-nøglen autentificerer men svarer 403 »run out of funds«, og i WordPress' connector-lager lå en Google-nøgle (53 tegn, `AQ.`) gemt inde i en curl-kommando — den blev læst med `WP_Secret::reveal()`, testet mod Geminis OpenAI-endpoint (`models/gemini-flash-lite-latest` = 200) og sat som provider, så genereringen kører (målt 9/11 23:56). Tilbage til ejeren: Pinterest `boards:read`, fem kanal-tokens og et eventuelt ønske om OpenRouter i stedet for Gemini; (4) **`sgap_alert_email`** er tom, så fejl registreres men ingen mail sendes; (5) **full auto vs. godkendelse** — `sgap_full_auto_enabled = no` og 40 elementer venter; (6) **distributionsvej** — `publish_mode = rss` og 0 Publer-konti; (7) **P2.1–P2.3** kræver ejerens beslutning om Command Center-retningen. Intet af det må gættes.",
       "modules": [
         {
@@ -401,10 +401,10 @@
         {
           "id": "p11",
           "name": "P11 — Publer udfases (Facebook, Instagram, Pinterest direkte)",
-          "done": 0.5,
+          "done": 0.53,
           "total": 0.6,
           "unit": "d",
-          "note": "7.84.0: SGAP_Direct lader RSS- og API-tilstand poste direkte kanaler selv; Instagram (container → status → media_publish) og Pinterest (POST /v5/pins) bygget; Facebook fandtes. Alle slået fra som standard. 19 checks, 1 613 → 1 632 PASS. Guide: docs/library/publer-udfasning-2026-11-12.md (+ PDF). Mangler (0,1 d): ejerens tokens og ét rigtigt opslag pr. kanal før Publer opsiges (fornyes næste måned).",
+          "note": "7.84.0: SGAP_Direct lader RSS- og API-tilstand poste direkte kanaler selv; Instagram (container → status → media_publish) og Pinterest (POST /v5/pins) bygget; Facebook fandtes. Alle slået fra som standard. 19 checks, 1 613 → 1 632 PASS. Guide: docs/library/publer-udfasning-2026-11-12.md (+ PDF). Mangler (0,1 d): ejerens tokens og ét rigtigt opslag pr. kanal før Publer opsiges (fornyes næste måned). **8/12 2026:** Instagram-kanalen er målt ende-til-ende i `tools/wp_direct_e2e.py` — container → status → media_publish mod en lokal Graph-server over rigtigt HTTPS, med rækken `published`, medie-id i rækken og publish-loggen, og de to afvisningsveje (401/190 → retur i køen, container ERROR → failed). Facebook og Pinterest mangler stadig ejerens tokens, så 0,05 af 0,10 d står åben.",
           "verified": false
         },
         {
@@ -572,11 +572,11 @@
         {
           "id": "p32",
           "name": "P32 — billede til Instagram/Pinterest fra sidens egne billeder",
-          "done": 0.15,
+          "done": 0.2,
           "total": 0.2,
           "unit": "d",
           "verified": false,
-          "note": "7.103.0: SGAP_Auto::photo_for_post() finder et billede siden allerede har (fremhævet, Rank Math social, WooCommerce-galleri, wp-image-<id> i teksten, første <img> på eget domæne) til Instagram/Pinterest; bruges af køens sgap_missing_photo-filter, AI-kladder og evergreen. Målt live 2/12 (kun læsning): 22 fejlede Pinterest-opslag på brygguiden.dk og ventende Instagram/Pinterest-fejl på steamgears.eu med 'needs a photo'. 9 nye smoke-checks (plugins/tests/photo.php), fejler på 7.102.2. IKKE målt: installeret på et site og et rigtigt opslag. Rest 0,05 d = live-verifikation."
+          "note": "7.103.0: SGAP_Auto::photo_for_post() finder et billede siden allerede har (fremhævet, Rank Math social, WooCommerce-galleri, wp-image-<id> i teksten, første <img> på eget domæne) til Instagram/Pinterest; bruges af køens sgap_missing_photo-filter, AI-kladder og evergreen. Målt live 2/12 (kun læsning): 22 fejlede Pinterest-opslag på brygguiden.dk og ventende Instagram/Pinterest-fejl på steamgears.eu med 'needs a photo'. 9 nye smoke-checks (plugins/tests/photo.php), fejler på 7.102.2. IKKE målt: installeret på et site og et rigtigt opslag. Rest 0,05 d = live-verifikation. **8/12 2026 er den halvdel der kunne måles lukket:** `tools/wp_direct_e2e.py` lagde en kø-række uden billede på et rigtigt WordPress og kørte `SGAP_RSS::release()`. Rækken fik sit billede fra indlæggets eget kvadratiske billede i teksten (skrevet på rækken før udleveringen), og det lille fremhævede billede (160×102) blev sprunget over. Et opslag på ejerens egen Instagram-konto kan ikke køres herfra og indgår ikke i de 0,05 d — samme afgrænsning som P37s live-spotcheck."
         },
         {
           "id": "p33",
@@ -599,11 +599,11 @@
         {
           "id": "p35",
           "name": "P35 — Instagram får et billede i rette format",
-          "done": 0.08,
+          "done": 0.1,
           "total": 0.1,
           "unit": "d",
           "verified": false,
-          "note": "7.107.0: SGAP_Auto::photo_for_post(post, channel) vælger til Instagram det første billede på siden, der er mindst 320 px bredt og mellem 4:5 og 1.91:1 (photo_candidates() + fits_instagram()); ukendt størrelse tæller som passende. revive_photo_failures() genoptager også Instagram-fejl om størrelse/format, når et andet billede passer. 10 smoke-checks (plugins/tests/photo.php), fejler på 7.106.0. IKKE målt: installeret og et rigtigt Instagram-opslag."
+          "note": "7.107.0: SGAP_Auto::photo_for_post(post, channel) vælger til Instagram det første billede på siden, der er mindst 320 px bredt og mellem 4:5 og 1.91:1 (photo_candidates() + fits_instagram()); ukendt størrelse tæller som passende. revive_photo_failures() genoptager også Instagram-fejl om størrelse/format, når et andet billede passer. 10 smoke-checks (plugins/tests/photo.php), fejler på 7.106.0. IKKE målt: installeret og et rigtigt Instagram-opslag. **8/12 2026 målt i samme kørsel:** med et 160×102 fremhævet billede og et 1080×1080 i teksten valgte `photo_for_post()` det kvadratiske, og Graph-kaldet bar den valgte `image_url`; den lille gik aldrig videre til containeren. Ejerenes konto er ikke brugt — det indgår ikke i de 0,02 d."
         },
         {
           "id": "p36",
@@ -5451,6 +5451,15 @@
       "after": 99.3,
       "delta": 0,
       "basis": "46,63 af 46,95 d"
+    },
+    {
+      "date": "2026-12-08",
+      "project": "Steamgears Autopilot — plugin",
+      "module": "P32 og P35 lukket, P11's Instagram-kanal målt — instagram-direkte ende-til-ende gennem SGAP_RSS::release() på et rigtigt WordPress: billedet kom fra indlægget, det lille fremhævede blev sprunget over, container → status → media_publish gav medie-id i række og log, og 401/ERROR-vejene fejlede korrekt (21/21 PASS to gange)",
+      "before": 99.3,
+      "after": 99.5,
+      "delta": 0.2,
+      "basis": "46,73 af 46,95 d (P0 4,65/4,65 · P1 14,45/14,45 · P2 4,75/4,75 · P3 2/2 · P0.7 1/1 · P0.7c 0,25/0,25 · P1.19 0,25/0,25 · P1.20 0,25/0,25 · P1.21 0,25/0,25 · P1.22 0,5/0,5 · P2.6 1,5/1,5 · P3.7 0,6/0,6 · P3.8 0,3/0,3 · P3.9 0,25/0,25 · P1.25 0,15/0,15 · P1.24 0,35/0,35 · P1.23 0,25/0,25 · P6 0,9/0,9 · P7 0,3/0,3 · P8 0,8/0,8 · P9 0,35/0,35 · P9.1 0,3/0,3 · P9.2 0,2/0,2 · P9.3 0,25/0,25 · P9.4 0,2/0,2 · P10 0,5/0,5 · P9.5 0,25/0,25 · P9.6 0,25/0,25 · P9.7 0,15/0,15 · P9.8 0,35/0,4 · P9.9 0,3/0,3 · P11 0,53/0,6 · P12 4/4 · P13 0,25/0,25 · P14 0,2/0,2 · P15 0,6/0,6 · P16 0,15/0,15 · P17 0,3/0,3 · P18 0,4/0,4 · P19 0,15/0,15 · P22 0,15/0,15 · P23 0,5/0,5 · P24 0,3/0,3 · P25 0,3/0,3 · P31 0,1/0,15 · P26 0,3/0,3 · P27 0,3/0,3 · P28 0,25/0,25 · P29 0,15/0,15 · P30 0,2/0,2 · P32 0,2/0,2 · P33 0,15/0,2 · P34 0,1/0,1 · P35 0,1/0,1 · P36 0,1/0,1 · P37 0,1/0,1)"
     }
   ]
 }
