@@ -10,6 +10,15 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.112.0 — 2026-12-08
+
+**Rettet: en afvist AI-nøgle stopper kørslen ved første kald (P38).**
+
+- Målt live 8/12 2026: MWAPI svarede HTTP 401 på hvert kald, så steamgears.eu sendte 3 og brygguiden.dk 2 afviste kald i samme kørsel. Nu stopper kørslen ved første 401/403 som ved manglende kredit (P31), og de øvrige sider venter uden nedkøling.
+- Ny `SGAP_Generator::key_refused()`/`stop_reason()`/`stop_message()`; rapporten siger »MWAPI refused the AI key … Create a new key at api.mwapi.dev/keys« i stedet for at bede om kredit. Dashboardets *Generate now* stopper også.
+- 7 nye smoke-checks i `plugins/tests/key-stop.php` (fejler på 7.110.1). Ikke målt: installeret på et site.
+- Versionsnummeret springer 7.111.0 over, fordi åben PR #72 bruger det.
+
 ## 7.110.1 — 2026-12-05
 
 **Rettet: en afvist selvopdatering gav en fatal fejl i stedet for beskeden.**

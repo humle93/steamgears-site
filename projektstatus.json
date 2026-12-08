@@ -525,6 +525,15 @@
           "note": "7.102.3 (bygget 28/11 som 7.97.0 i PR #36, flettet oven på MWAPI-main 2/12): SGAP_Generator::write_pages() stopper en AI-kørsel ved første kreditafvisning (out_of_credit(): MWAPI's can only afford N via SGAP_AI::afforded(), eller requires more credits / insufficient credits), også dashboardets Generate now (ajax_one() svarer stop, dashboard.js afslutter rækken). Målt live 28/11: 4 kald, 623 tokens til rådighed. Rapporten får credit_stop og én linje; siderne får ikke nedkøling. 12 smoke-checks (plugins/tests/credit-stop.php), 1 758 PASS / 0 FAIL. Rest 0,05 d = live-verifikation. IKKE målt live. **8/12 2026 er stopperen målt, ikke bare bygget:** `tools/wp_credit_stop_e2e.py` kørte `do_action(SGAP_Install::GENERATE_CRON)` på et rigtigt WordPress med fire ventende sider, mens udbyderen svarede 402 «You requested 3600 tokens, but can only afford 623». Kørslen stoppede ved den **første** side: ét kald i stedet for fire, `credit_stop` 3 i rapporten, rapportlinjen «Stopped: the MWAPI key has too little credit, so 3 more page(s) wait …», 0 kladder, 0 kø-rækker og **ingen nedkøling** på nogen af de fire sider. Den næste kørsel tog derfor alle fire (12 kladder, tre kanaler pr. side, modellens tekst og `pending`), hvilket er beviset for at afvisningen ikke taber indlæg. Dashboardets Generate now (`wp_ajax_sgap_gen_one`) blev målt gennem den rigtige handler: `stop:true` og `stop_text` med `{n}`, som dashboard.js selv fylder ud, og siden stod stadig ukørt. Begge grene af `out_of_credit()` er dermed prøvet (tallene og «requires more credits»). 18/18 PASS to gange, anden gang med `--fresh`. Kun værtsnavnet er omdirigeret (base_url er en konstant); ejerens levende saldo er ikke en del af målingen."
         },
         {
+          "id": "p38",
+          "name": "P38 — stop ved første afviste AI-nøgle",
+          "done": 0.075,
+          "total": 0.1,
+          "unit": "d",
+          "verified": false,
+          "note": "7.112.0: SGAP_Generator::key_refused()/stop_reason() stopper en AI-kørsel ved første HTTP 401/403 fra AI-udbyderen, også dashboardets Generate now; beskeden beder om en ny nøgle (api.mwapi.dev/keys), ikke kredit. Målt live 8/12: 3 (steamgears.eu) og 2 (brygguiden.dk) afviste kald pr. kørsel. 7 smoke-checks i plugins/tests/key-stop.php (fejler på 7.110.1). IKKE målt: installeret på et site (0,025 d)."
+        },
+        {
           "id": "p26",
           "name": "P26 — MWAPI (api.mwapi.dev) som anden AI-udbyder (tekst + billeder)",
           "done": 0.3,
@@ -5487,6 +5496,16 @@
       "after": 99.9,
       "delta": 0.1,
       "basis": "46,89 af 46,95 d (P0 4,65/4,65 · P1 14,45/14,45 · P2 4,75/4,75 · P3 2/2 · P0.7 1/1 · P0.7c 0,25/0,25 · P1.19 0,25/0,25 · P1.20 0,25/0,25 · P1.21 0,25/0,25 · P1.22 0,5/0,5 · P2.6 1,5/1,5 · P3.7 0,6/0,6 · P3.8 0,3/0,3 · P3.9 0,25/0,25 · P1.25 0,15/0,15 · P1.24 0,35/0,35 · P1.23 0,25/0,25 · P6 0,9/0,9 · P7 0,3/0,3 · P8 0,8/0,8 · P9 0,35/0,35 · P9.1 0,3/0,3 · P9.2 0,2/0,2 · P9.3 0,25/0,25 · P9.4 0,2/0,2 · P10 0,5/0,5 · P9.5 0,25/0,25 · P9.6 0,25/0,25 · P9.7 0,15/0,15 · P9.8 0,35/0,4 · P9.9 0,3/0,3 · P11 0,6/0,6 · P12 4/4 · P13 0,25/0,25 · P14 0,2/0,2 · P15 0,6/0,6 · P16 0,15/0,15 · P17 0,3/0,3 · P18 0,4/0,4 · P19 0,15/0,15 · P22 0,15/0,15 · P23 0,5/0,5 · P24 0,3/0,3 · P25 0,3/0,3 · P31 0,15/0,15 · P26 0,3/0,3 · P27 0,3/0,3 · P28 0,25/0,25 · P29 0,15/0,15 · P30 0,2/0,2 · P32 0,2/0,2 · P33 0,19/0,2 · P34 0,1/0,1 · P35 0,1/0,1 · P36 0,1/0,1 · P37 0,1/0,1)"
+    },
+    {
+      "date": "2026-12-08",
+      "project": "Steamgears Autopilot — plugin",
+      "module": "P38 tilføjet (0,1 d): stop ved første afviste AI-nøgle, fundet live 8/12; 0,025 d live-verifikation udestår.",
+      "before": 99.9,
+      "after": 99.8,
+      "delta": -0.1,
+      "basis": "46,97 af 47,05 d (P0 4,65/4,65 · P1 14,45/14,45 · P2 4,75/4,75 · P3 2/2 · P0.7 1/1 · P0.7c 0,25/0,25 · P1.19 0,25/0,25 · P1.20 0,25/0,25 · P1.21 0,25/0,25 · P1.22 0,5/0,5 · P2.6 1,5/1,5 · P3.7 0,6/0,6 · P3.8 0,3/0,3 · P3.9 0,25/0,25 · P1.25 0,15/0,15 · P1.24 0,35/0,35 · P1.23 0,25/0,25 · P6 0,9/0,9 · P7 0,3/0,3 · P8 0,8/0,8 · P9 0,35/0,35 · P9.1 0,3/0,3 · P9.2 0,2/0,2 · P9.3 0,25/0,25 · P9.4 0,2/0,2 · P10 0,5/0,5 · P9.5 0,25/0,25 · P9.6 0,25/0,25 · P9.7 0,15/0,15 · P9.8 0,35/0,4 · P9.9 0,3/0,3 · P11 0,6/0,6 · P12 4/4 · P13 0,25/0,25 · P14 0,2/0,2 · P15 0,6/0,6 · P16 0,15/0,15 · P17 0,3/0,3 · P18 0,4/0,4 · P19 0,15/0,15 · P22 0,15/0,15 · P23 0,5/0,5 · P24 0,3/0,3 · P25 0,3/0,3 · P31 0,15/0,15 · P38 0,07/0,1 · P26 0,3/0,3 · P27 0,3/0,3 · P28 0,25/0,25 · P29 0,15/0,15 · P30 0,2/0,2 · P32 0,2/0,2 · P33 0,19/0,2 · P34 0,1/0,1 · P35 0,1/0,1 · P36 0,1/0,1 · P37 0,1/0,1)",
+      "scope_change": true
     }
   ]
 }
