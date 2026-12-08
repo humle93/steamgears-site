@@ -477,7 +477,7 @@ class SGAP_Generator {
         if (self::write_for($post, SGAP_Publer::channels(), SGAP_Settings::enabled('full_auto_enabled'), $report)) {
             // 7.102.3 (Codex P2 on #36): the dashboard batch stops too; {n} = pages left, filled in by dashboard.js.
             $report['stop'] = true;
-            $report['stop_text'] = self::credit_stop_message('{n}');
+            $report['stop_text'] = self::stop_message((string) ($report['stop_reason'] ?? 'credit'), '{n}');
         }
         wp_send_json_success($report);
     }
@@ -583,11 +583,46 @@ class SGAP_Generator {
                 $left = count($posts) - $i - 1;
                 if ($left > 0) {
                     $report['credit_stop'] = $left;
-                    $report['errors'][] = self::credit_stop_message((string) $left);
+                    $report['errors'][] = self::stop_message((string) ($report['stop_reason'] ?? 'credit'), (string) $left);
                 }
                 return;
             }
         }
+    }
+
+    /**
+     * 7.112.0 (P38): the line a stop adds to the report, by reason ('credit' or 'key').
+     * Measured live 8/12 (steamgears.eu, brygguiden.dk): MWAPI answered HTTP 401 for every
+     * picked page (3 and 2 refused calls per run), so a refused key stops the run like no credit does.
+     */
+    public static function stop_message(string $reason, string $left): string {
+        return $reason === 'key' ? self::key_stop_message($left) : self::credit_stop_message($left);
+    }
+
+    /** 7.112.0 (P38): the line a refused key adds; $left is the number of pages that wait. */
+    public static function key_stop_message(string $left): string {
+        return 'Stopped: MWAPI refused the AI key (HTTP 401/403), so ' . $left . ' more page(s) wait for the next run. Create a new key at api.mwapi.dev/keys and paste it alone in Settings → AI.';
+    }
+
+    /**
+     * 7.112.0 (P38): true when the AI provider refused the key itself (HTTP 401 or 403 from decode()).
+     * Every later call would be refused the same way until a person pastes a new key.
+     */
+    public static function key_refused($error): bool {
+        if (!is_wp_error($error) || $error->get_error_code() !== 'sgap_ai_http') {
+            return false;
+        }
+        $data = $error->get_error_data();
+        $status = is_array($data) ? (int) ($data['status'] ?? 0) : 0;
+        return $status === 401 || $status === 403;
+    }
+
+    /** 7.112.0 (P38): why a failed call should stop the run: 'credit', 'key' or '' (try the next page). */
+    public static function stop_reason($error): string {
+        if (self::out_of_credit($error)) {
+            return 'credit';
+        }
+        return self::key_refused($error) ? 'key' : '';
     }
 
     /** The one line a credit stop adds to the report; $left is the number of pages that wait. */
@@ -606,7 +641,8 @@ class SGAP_Generator {
 
     /**
      * Asks the AI for one page's posts and stores them as drafts (queued in Full auto). Adds to $report.
-     * Returns true when the run should stop: MWAPI refused for credit (7.102.3).
+     * Returns true when the run should stop: MWAPI refused for credit (7.102.3) or refused the key
+     * (HTTP 401/403, 7.112.0); $report['stop_reason'] says which.
      */
     public static function write_for(WP_Post $post, array $channels, bool $full_auto, array &$report): bool {
         global $wpdb;
@@ -614,7 +650,11 @@ class SGAP_Generator {
         $posts = SGAP_AI::generate(self::source($post), $channels);
         if (is_wp_error($posts)) {
             $report['errors'][] = get_the_title($post) . ': ' . $posts->get_error_message();
-            return self::out_of_credit($posts);
+            $reason = self::stop_reason($posts);
+            if ($reason !== '') {
+                $report['stop_reason'] = $reason;
+            }
+            return $reason !== '';
         }
         update_post_meta($post->ID, self::META, time());
         // 7.83.0: the AI editor reads every post before it may reach the queue. No editor answer =

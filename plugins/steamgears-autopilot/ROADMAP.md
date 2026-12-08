@@ -34,6 +34,19 @@ and how long each missing piece takes.
 
 ---
 
+## P38 — stop ved første afviste AI-nøgle (8/12/2026, 7.112.0)
+
+**Mål:** fundet live 8/12 (kun læsning): MWAPI afviste nøglen med HTTP 401 på steamgears.eu og brygguiden.dk, og hver kørsel sendte alligevel ét kald pr. valgt side (3 og 2). P31 stoppede kun ved kredit. Nu stopper en 401/403 også kørslen, og beskeden siger, at nøglen skal skiftes — ikke at der mangler kredit.
+
+| Trin | Andel | Kumuleret |
+| --- | --- | --- |
+| `key_refused()`, `stop_reason()`, `stop_message()` i `includes/generator.php`; `write_for()`, `write_pages()` og `ajax_one()` bruger årsagen | 40 % | 40 % |
+| 7 smoke-checks (`plugins/tests/key-stop.php`) | 25 % | 65 % |
+| Versionsbump, CHANGELOG, ROADMAP | 10 % | 75 % |
+| Live-verifikation: installeret og en kørsel med afvist nøgle | 25 % | 100 % |
+
+**Status:** 75 %: kode og test færdige; live-verifikation udestår (kræver installation af 7.112.0). **Venter på ejeren:** ny MWAPI-nøgle på begge sites (Settings → AI).
+
 ## Rank Math på forsider med seneste indlæg (7.109.0)
 
 - 6 af 6 lokale kontrakttjek bestod. Verifikation på et WordPress-site med Rank Math udestår.
