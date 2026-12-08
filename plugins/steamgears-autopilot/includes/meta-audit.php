@@ -24,6 +24,42 @@ class SGAP_Meta_Audit {
         return function_exists('mb_strlen') ? mb_strlen($text) : strlen($text);
     }
 
+    /**
+     * P39 (7.113.0): fits an AI-written meta text inside the audit's maximum before it is saved.
+     * Measured live 8/12 on brygguiden.dk: 30 of 74 descriptions over 155 characters although
+     * every prompt asks for 140-155, so the model's own count cannot be trusted.
+     * Cuts at the last sentence end that still leaves $min characters, else at the last word
+     * boundary; trailing commas, colons and dashes are dropped. No "…": search engines add their own.
+     * Text already inside the limit comes back unchanged (apart from trimmed whitespace).
+     */
+    public static function fit(string $text, int $max, int $min = 0): string {
+        $text = trim((string) preg_replace('/\s+/u', ' ', $text));
+        if ($max < 1 || self::length($text) <= $max) {
+            return $text;
+        }
+        $cut = function_exists('mb_substr') ? mb_substr($text, 0, $max + 1) : substr($text, 0, $max + 1);
+        // 1. A whole sentence, if one ends inside the limit and is long enough.
+        if (preg_match_all('/[.!?](?=\s)/u', $cut, $m, PREG_OFFSET_CAPTURE)) {
+            for ($i = count($m[0]) - 1; $i >= 0; $i--) {
+                $sentence = substr($cut, 0, $m[0][$i][1] + 1);
+                $length = self::length($sentence);
+                if ($length <= $max && $length >= max(1, $min)) {
+                    return $sentence;
+                }
+            }
+        }
+        // 2. Otherwise the last whole word.
+        $space = strrpos($cut, ' ');
+        $short = $space !== false && $space > 0 ? substr($cut, 0, $space) : (function_exists('mb_substr') ? mb_substr($text, 0, $max) : substr($text, 0, $max));
+        return (string) preg_replace('/[\s,;:\-–—(\/&]+$/u', '', $short);
+    }
+
+    /** Meta title and description fitted to the limits used by the audit. */
+    public static function fit_meta(string $title, string $description): array {
+        $limits = self::limits();
+        return [self::fit($title, $limits['title_max']), self::fit($description, $limits['description_max'], $limits['description_min'])];
+    }
+
     /** The saved meta description for a post, from whichever SEO plugin is in use. */
     public static function description(int $post_id): string {
         foreach (self::DESCRIPTION_KEYS as $key) {

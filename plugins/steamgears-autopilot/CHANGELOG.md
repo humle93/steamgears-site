@@ -10,6 +10,15 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.113.0 — 2026-12-08
+
+**Rettet: AI-skrevne SEO-titler og -beskrivelser holdes inden for 60/155 tegn (P39).**
+
+- Målt live 8/12 2026 på brygguiden.dk (meta-audit, kun læsning): 30 af 74 sider havde en beskrivelse over 155 tegn og 18 en titel over 60, selv om alle prompter beder om 140-155/60.
+- Ny `SGAP_Meta_Audit::fit()`/`fit_meta()`: klipper ved sidste hele sætning (mindst 70 tegn), ellers ved sidste hele ord, og fjerner kommaer, koloner og tankestreger i enden. Tekst inden for grænsen gemmes uændret.
+- `SGAP_Studio::set_seo_meta()` bruger den, så *write-article*, *optimize-seo* og *optimize-site-seo* gemmer den tilpassede tekst, og svarene viser den.
+- 10 nye smoke-checks i `plugins/tests/meta-fit.php` (fejler på 7.112.0). Ikke målt: installeret på et site. Eksisterende for lange beskrivelser rettes ikke af sig selv; kør *optimize-site-seo* bagefter.
+
 ## 7.112.0 — 2026-12-08
 
 **Rettet: en afvist AI-nøgle stopper kørslen ved første kald (P38).**

@@ -149,8 +149,15 @@ class SGAP_Studio {
         return $html;
     }
 
+    /** Meta title and description cut to the audit limits (unchanged when the audit module is missing). */
+    public static function fit_meta(string $title, string $description): array {
+        return class_exists('SGAP_Meta_Audit') ? SGAP_Meta_Audit::fit_meta($title, $description) : [$title, $description];
+    }
+
     /** SEO plugin meta for a post (Rank Math and/or Yoast, whichever is active; both when unsure). */
     public static function set_seo_meta(int $post_id, string $title, string $description, string $keyword): array {
+        // P39: the AI overshoots the 60/155 limits it is asked for; fit before saving (see SGAP_Meta_Audit::fit()).
+        [$title, $description] = self::fit_meta($title, $description);
         $rank_math = defined('RANK_MATH_VERSION') || class_exists('RankMath');
         $yoast = defined('WPSEO_VERSION');
         $set = [];
@@ -232,8 +239,8 @@ class SGAP_Studio {
             'edit_url' => get_edit_post_link($post_id, 'raw'),
             'preview_url' => get_preview_post_link($post_id),
             'focus_keyword' => $keyword,
-            'meta_title' => (string) ($data['meta_title'] ?? ''),
-            'meta_description' => (string) ($data['meta_description'] ?? ''),
+            'meta_title' => self::fit_meta(sanitize_text_field((string) ($data['meta_title'] ?? '')), '')[0],
+            'meta_description' => self::fit_meta('', sanitize_text_field((string) ($data['meta_description'] ?? '')))[1],
             'words' => str_word_count(wp_strip_all_tags($content)),
             'seo_meta_saved_for' => $seo,
             'internal_links' => substr_count($content, home_url('/')),
@@ -277,8 +284,8 @@ class SGAP_Studio {
             'post_id' => $post_id,
             'title' => get_the_title($post),
             'focus_keyword' => (string) ($data['focus_keyword'] ?? ''),
-            'meta_title' => (string) ($data['meta_title'] ?? ''),
-            'meta_description' => (string) ($data['meta_description'] ?? ''),
+            'meta_title' => self::fit_meta(sanitize_text_field((string) ($data['meta_title'] ?? '')), '')[0],
+            'meta_description' => self::fit_meta('', sanitize_text_field((string) ($data['meta_description'] ?? '')))[1],
             'suggestions' => array_values(array_map('strval', (array) ($data['suggestions'] ?? []))),
             'applied' => false
         ];

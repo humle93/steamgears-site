@@ -1739,6 +1739,7 @@ require __DIR__.'/deploy-requests.php';
 require __DIR__.'/site.php';
 require __DIR__.'/credit-stop.php';
 require __DIR__.'/key-stop.php';
+require __DIR__.'/meta-fit.php';
 require __DIR__.'/photo.php';
 require __DIR__.'/php-fatals.php';
 // --- 7.80.0: slukkede kanaler venter, token-loft pr. kanal, selvtjek ved tom AI-kørsel ---
