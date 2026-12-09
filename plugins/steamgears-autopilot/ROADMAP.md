@@ -34,6 +34,19 @@ and how long each missing piece takes.
 
 ---
 
+## P41 — knap direkte til Command Centers nøgler (9/12/2026, 7.115.0)
+
+**Mål:** ejeren bad om et link fra pluginnet direkte til nøglefelterne i Command Center. Knappen *Command Center keys* logger ind med samme billet som *Log ind i Command Center* og lander på *Moduler → Forbindelser* (Command Center 7.98+).
+
+| Trin | Andel | Kumuleret |
+| --- | --- | --- |
+| `SGAP_CC::KEYS_TARGET`, `login_url($user, $to)`, `login_target()` læser `to`, knap + reserve-link i `dashboard_button()` | 40 % | 40 % |
+| 6 smoke-checks (`plugins/tests/cc-login.php`) | 25 % | 65 % |
+| Versionsbump, CHANGELOG, ROADMAP | 10 % | 75 % |
+| Live-verifikation: et klik på et site med 7.115.0 og CC 7.98 | 25 % | 100 % |
+
+**Status:** 75 %: kode og test færdige; live-klik udestår.
+
 ## P39 — SEO-meta inden for grænserne (8/12/2026, 7.113.0)
 
 **Mål:** målt live 8/12 på brygguiden.dk (meta-audit, kun læsning): 30 af 74 beskrivelser over 155 tegn og 18 titler over 60. Promptene beder om 140-155/60, men modellen tæller forkert. Nu tilpasses titel og beskrivelse i `set_seo_meta()`, før de gemmes — den ene vej alle tre AI-veje går igennem.
