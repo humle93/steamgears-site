@@ -28,6 +28,12 @@ class SGAP_CC {
     /** A ticket is used right away by the browser; a minute is plenty and keeps a leaked URL short-lived. */
     const TICKET_TTL = 60;
     const MIN_SECRET = 32;
+    /**
+     * 7.115.0: where the "Command Center keys" button lands after login. Command Center 7.98+ maps it to
+     * Moduler -> Forbindelser (only fixed names are accepted there); an older one ignores it and opens the cockpit.
+     */
+    const KEYS_TARGET = 'forbindelser';
+    const KEYS_PATH = '/?tab=moduler#forbindelser';
 
     public static function init(): void {
         add_filter('rest_request_before_callbacks', [__CLASS__, 'note_call'], 10, 3);
@@ -115,7 +121,7 @@ class SGAP_CC {
     }
 
     /** The address the button sends the browser to, or a WP_Error that says why it cannot. */
-    public static function login_url(WP_User $user) {
+    public static function login_url(WP_User $user, string $to = '') {
         $link = self::link();
         if (!$link) {
             return new WP_Error('sgap_cc_login', 'Command Center has not connected the login button yet: it needs Command Center 7.27+ with CC_PUBLIC_URL set, and one sync.');
@@ -123,7 +129,8 @@ class SGAP_CC {
         if ((string) $user->user_email === '') {
             return new WP_Error('sgap_cc_login', 'Your WordPress user has no e-mail address, so Command Center cannot tell who you are.');
         }
-        return $link['url'] . '/cc-sso?t=' . rawurlencode(self::ticket($user, (string) $link['secret']));
+        $url = $link['url'] . '/cc-sso?t=' . rawurlencode(self::ticket($user, (string) $link['secret']));
+        return $to === self::KEYS_TARGET ? $url . '&to=' . self::KEYS_TARGET : $url;
     }
 
     /** Rights, nonce and the ticket URL for the user who clicked — everything but the redirect. */
@@ -132,7 +139,8 @@ class SGAP_CC {
             wp_die('Only administrators can log in to Command Center from here.', 403);
         }
         check_admin_referer(self::LOGIN_ACTION);
-        return self::login_url(wp_get_current_user());
+        $to = isset($_POST['to']) ? sanitize_key(wp_unslash((string) $_POST['to'])) : '';
+        return self::login_url(wp_get_current_user(), $to === self::KEYS_TARGET ? $to : '');
     }
 
     /** admin-post: an admin clicked "Log ind i Command Center". */
@@ -207,15 +215,21 @@ class SGAP_CC {
             return '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" target="_blank"><p>'
                 . '<input type="hidden" name="action" value="' . esc_attr(self::LOGIN_ACTION) . '">'
                 . wp_nonce_field(self::LOGIN_ACTION, '_wpnonce', true, false)
-                . '<button class="button button-primary"><span class="dashicons dashicons-external"></span>Log ind i Command Center</button>'
+                . '<button class="button button-primary"><span class="dashicons dashicons-external"></span>Log ind i Command Center</button> '
+                // 7.115.0: same ticket, but Command Center opens Moduler -> Forbindelser (where the keys are typed in).
+                . '<button class="button button-secondary" name="to" value="' . esc_attr(self::KEYS_TARGET) . '">'
+                . '<span class="dashicons dashicons-admin-network"></span>Command Center keys</button>'
                 . '</p></form>';
         }
-        $url = esc_url(SGAP_Settings::get('command_center_url'));
+        $base = rtrim((string) SGAP_Settings::get('command_center_url'), '/');
+        $url = esc_url($base);
         if ($url === '') {
             return '';
         }
         return '<p><a class="button button-secondary" href="' . $url . '" target="_blank" rel="noopener noreferrer">'
             . '<span class="dashicons dashicons-external"></span>Open Command Center</a> '
+            . '<a class="button button-secondary" href="' . esc_url($base . self::KEYS_PATH) . '" target="_blank" rel="noopener noreferrer">'
+            . '<span class="dashicons dashicons-admin-network"></span>Command Center keys</a> '
             . '<span class="description">One-click login needs Command Center 7.27+ with CC_PUBLIC_URL.</span></p>';
     }
 

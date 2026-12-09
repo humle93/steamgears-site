@@ -10,6 +10,15 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.115.0 — 2026-12-09
+
+**Tilføjet: knappen *Command Center keys* direkte til Command Centers nøgler (P41).**
+
+- Ejeren: "Tilføj link i Steamgears pluginnet der linker direkte til command center nøgle input".
+- Ved siden af *Log ind i Command Center* på dashboardet: samme engangsbillet, men `to=forbindelser`, så Command Center 7.98+ åbner *Moduler → Forbindelser*. Et ældre Command Center ignorerer `to` og åbner Cockpit.
+- Kun det faste mål sendes videre; en ændret `to` i formularen ignoreres. Uden login-link (Command Center har ikke forbundet knappen) er det et almindeligt link til *Command Center URL* + `/?tab=moduler#forbindelser`.
+- 6 nye smoke-checks i `plugins/tests/cc-login.php`, som fejler på 7.114.0. Hele `smoke.php`: 1753 PASS, 0 FAIL. Ikke målt: et klik på et site med 7.115.0.
+
 ## 7.114.0 — 2026-12-09
 
 **Tilføjet: gratis AI-rotation via OpenRouter (P40).**
