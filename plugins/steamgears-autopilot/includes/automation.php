@@ -528,7 +528,8 @@ class SGAP_Auto {
         delete_option('sgap_new_content');
         $report = ['sources' => 0, 'drafts' => 0, 'queued' => 0, 'errors' => [], 'seo' => 0];
         $channels = SGAP_Publer::channels();
-        foreach (array_slice($ids, 0, 5) as $id) {
+        $batch = array_values(array_slice($ids, 0, 5));
+        foreach ($batch as $i => $id) {
             $post = get_post((int) $id);
             if (!$post || $post->post_status !== 'publish' || get_post_meta($post->ID, SGAP_Generator::META, true)) {
                 continue;
@@ -537,8 +538,20 @@ class SGAP_Auto {
                 $seo = SGAP_Studio::optimize((int) $post->ID, true);
                 $report['seo'] += is_wp_error($seo) ? 0 : 1;
             }
-            if ($channels) {
-                SGAP_Generator::write_for($post, $channels, SGAP_Settings::enabled('full_auto_enabled'), $report);
+            // 7.115.1 (P42): a refused key or no credit stops here like the daily run (P31/P38) does.
+            // Before, each new post sent one more call that was refused the same way. The pages that
+            // were not reached go back on the list, so the next run picks them up once the key works.
+            if ($channels && SGAP_Generator::write_for($post, $channels, SGAP_Settings::enabled('full_auto_enabled'), $report)) {
+                $rest = array_merge([(int) $post->ID], array_slice($batch, $i + 1), (array) get_option('sgap_new_content', []));
+                $rest = array_values(array_unique(array_map('intval', $rest)));
+                update_option('sgap_new_content', $rest, false);
+                if (SGAP_Scheduler::next(self::NEW_CONTENT_CRON) === false) {
+                    SGAP_Scheduler::single(self::NEW_CONTENT_CRON, time() + 6 * HOUR_IN_SECONDS);
+                }
+                $left = count($rest);
+                $report['credit_stop'] = $left;
+                $report['errors'][] = SGAP_Generator::stop_message((string) ($report['stop_reason'] ?? 'credit'), (string) $left);
+                break;
             }
         }
         update_option('sgap_last_promote_new', ['at' => current_time('mysql')] + $report, false);

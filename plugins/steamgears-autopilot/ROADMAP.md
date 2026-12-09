@@ -34,6 +34,19 @@ and how long each missing piece takes.
 
 ---
 
+## P42 — nye indlæg stopper ved afvist AI-nøgle (9/12/2026, 7.115.1)
+
+**Mål:** P31/P38 stopper den daglige kørsel ved første afviste nøgle eller manglende kredit. `SGAP_Auto::promote_new()` (nye indlæg) gjorde ikke: hvert nyt indlæg, højst 5, sendte ét kald mere, der blev afvist på samme måde (brygguiden.dk afviser MWAPI-nøglen, målt 9/12).
+
+| Trin | Andel | Kumuleret |
+| --- | --- | --- |
+| `promote_new()` stopper på `write_for()`'s svar, beholder de ikke-nåede indlæg i `sgap_new_content` og planlægger et nyt forsøg om 6 timer | 40 % | 40 % |
+| 6 smoke-checks (`plugins/tests/promote-stop.php`) | 25 % | 65 % |
+| Versionsbump, CHANGELOG, ROADMAP | 10 % | 75 % |
+| Live-verifikation: installeret og et nyt indlæg udgivet med afvist nøgle | 25 % | 100 % |
+
+**Status:** 75 %: kode og test færdige; live-verifikation udestår.
+
 ## P41 — knap direkte til Command Centers nøgler (9/12/2026, 7.115.0)
 
 **Mål:** ejeren bad om et link fra pluginnet direkte til nøglefelterne i Command Center. Knappen *Command Center keys* logger ind med samme billet som *Log ind i Command Center* og lander på *Moduler → Forbindelser* (Command Center 7.98+).
