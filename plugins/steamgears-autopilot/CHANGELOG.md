@@ -10,6 +10,10 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.115.1 — 2026-12-09
+
+- Rettet P27: fjernet det ugyldige `--no-color` fra Git push. Regressionstest af argumentlisten. Genanvendt rettelsen fra PR #79 på aktuel main uden at overskrive P41. CI og pakke afventes.
+
 ## 7.115.0 — 2026-12-09
 
 **Tilføjet: knappen *Command Center keys* direkte til Command Centers nøgler (P41).**

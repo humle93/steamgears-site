@@ -837,6 +837,8 @@ check('chat: unique_name never collides', SGAP_Chat::unique_name('list-posts',['
 // Git-værktøjet (7.90.0): argument-array uden shell, i WordPress-roden, og commit/push kræver confirm.
 check('git: the chat may take 500 tool steps, not 6', SGAP_Chat::MAX_ROUNDS===500);
 check('git: it runs in the WordPress root', SGAP_Git::root()===rtrim(str_replace('\\','/',ABSPATH),'/'));
+$gpush=SGAP_Git::command(['action'=>'push','remote'=>'origin','branch'=>'main','confirm'=>true]);
+check('git: push uses supported arguments', is_array($gpush) && $gpush['args']===['push','origin','main']);
 $gstat=SGAP_Git::command(['action'=>'status']);
 check('git: status reads the checkout without a shell string', is_array($gstat) && $gstat['args']===['status','--porcelain=v1','--branch']);
 $gmsg='Fix "quotes"; rm -rf / && echo done';

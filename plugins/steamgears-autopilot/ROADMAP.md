@@ -34,6 +34,10 @@ and how long each missing piece takes.
 
 ---
 
+## P27 — Git push-opfølgning (7.115.1)
+
+Rettelsen fra PR #79 genanvendt på aktuel main: `includes/git.php`, `plugins/tests/smoke.php`, plugin-header og patch notes. Ingen ændring i projektstatus før CI og liveaccept. Den gamle branch bevares. CI skal verificeres før merge.
+
 ## P41 — knap direkte til Command Centers nøgler (9/12/2026, 7.115.0)
 
 **Mål:** ejeren bad om et link fra pluginnet direkte til nøglefelterne i Command Center. Knappen *Command Center keys* logger ind med samme billet som *Log ind i Command Center* og lander på *Moduler → Forbindelser* (Command Center 7.98+).
