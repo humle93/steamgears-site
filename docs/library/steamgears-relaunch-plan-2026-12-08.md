@@ -94,7 +94,11 @@ under en kort oplysning med `rel="nofollow sponsored noopener"`.
 2. **Amazon Associates** til det, Awin ikke dækker. Amazons vilkår skal læses, før links sættes på sitet.
 3. **Annoncer:** ansøg om Journey by Mediavine, når sitet har **1.000 sessions fra tier 1-lande på 30 dage**.
    Det kan ikke måles i dag (ingen Search Console-data), så første skridt er at forbinde Search Console/GA4.
-4. Links lægges som `/go/<navn>/`, så de kan tælles pr. side.
+4. **Indtil videre direkte, godkendte affiliate-links** (med `rel="nofollow sponsored noopener"`). Pluginnets
+   `/go/` kan ikke bruges til dem endnu: `SGAP_Tracking` matcher kun tal-id'er fra `sgap_queue`, og dens
+   tilladte mål er kun sitets eget domæne og Etsy, så et Amazon- eller Awin-link ville ende på forsiden.
+   Navngivne `/go/<navn>/`-links med klikoptælling kræver først en ny redirect-funktion i pluginnet
+   (eget roadmap-punkt).
 
 ### Fase 4 — Pinterest (efter fase 3)
 
