@@ -1,17 +1,5 @@
 [
  {
-  "at": "2026-11-23T09:08:34Z",
-  "event": "schedule",
-  "outcome": "startet",
-  "reason": ""
- },
- {
-  "at": "2026-11-24T10:58:12Z",
-  "event": "schedule",
-  "outcome": "startet",
-  "reason": ""
- },
- {
   "at": "2026-11-25T09:53:14Z",
   "event": "schedule",
   "outcome": "startet",
@@ -175,6 +163,18 @@
  },
  {
   "at": "2026-12-08T13:15:25Z",
+  "trigger": "schedule",
+  "outcome": "sprunget-over",
+  "reason": "NOVAMIRA_REFRESH_TOKEN mangler i repository-secrets"
+ },
+ {
+  "at": "2026-12-09T14:54:28Z",
+  "event": "schedule",
+  "outcome": "startet",
+  "reason": ""
+ },
+ {
+  "at": "2026-12-09T14:54:31Z",
   "trigger": "schedule",
   "outcome": "sprunget-over",
   "reason": "NOVAMIRA_REFRESH_TOKEN mangler i repository-secrets"
