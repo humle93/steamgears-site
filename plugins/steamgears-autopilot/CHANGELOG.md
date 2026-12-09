@@ -10,6 +10,13 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.114.1 — 2026-12-09
+
+**Rettet: Git push i AI-chatten (P27).**
+
+- Fjernet `--no-color` fra `git push`: Git afviser flaget med exit 129. Bekræftelseskravet og argument-arrayet er uændret.
+- Regressionstjek af det præcise argument-array i `plugins/tests/smoke.php`. Offline reproduktion med et midlertidigt lokalt bare repository: før exit 129, efter exit 0. Fuld smoke/CI og releasepakke afventes; ingen livehandling.
+
 ## 7.114.0 — 2026-12-09
 
 **Tilføjet: gratis AI-rotation via OpenRouter (P40).**

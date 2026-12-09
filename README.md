@@ -5,6 +5,8 @@ design/CSS, backup-data, dokumentation og status.
 
 ## Læs først
 
+- [Roadmap-opfølgning og ejer-TODO 9/12](docs/roadmap-owner-todo-2026-12-09.md) — P27 Git push, afgrænsede offline-beviser og resterende liveafhængigheder.
+
 | Dokument | Hvad det er |
 | --- | --- |
 | [`docs/library/README.md`](docs/library/README.md) | **Dokumentindeks** — indgangen til hvert audit-, research- og driftsdokument. Start her. |
