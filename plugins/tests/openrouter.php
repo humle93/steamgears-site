@@ -1,0 +1,116 @@
+<?php
+/**
+ * P40 (7.114.0): free AI rotation over OpenRouter. With an OpenRouter key the text AI rotates over
+ * OpenRouter's free models (`:free`, price 0), so a refused MWAPI key (HTTP 401, measured 8/12 on
+ * steamgears.eu) no longer stops the generation. Required from smoke.php (stubs and check() are there).
+ */
+
+$p40_saved = [$GLOBALS['opts'], $GLOBALS['http_queue'] ?? [], $GLOBALS['transients'] ?? [], $GLOBALS['transient_store'] ?? null];
+$GLOBALS['transient_store'] = true;
+$GLOBALS['transients'] = [];
+$p40_ok = fn(string $model, string $text = '{"posts": []}') => sgap_http(200, ['model' => $model, 'choices' => [['message' => ['role' => 'assistant', 'content' => $text], 'finish_reason' => 'stop']]]);
+$p40_catalog = sgap_http(200, ['data' => [
+    ['id' => 'b/two:free', 'pricing' => ['prompt' => '0', 'completion' => '0']],
+    ['id' => 'a/one:free', 'pricing' => ['prompt' => '0', 'completion' => '0']],
+    ['id' => 'paid/model', 'pricing' => ['prompt' => '0.000001', 'completion' => '0.000002']],
+    ['id' => 'tricky/zero', 'pricing' => ['prompt' => '0', 'completion' => '0']],
+    ['id' => 'c/three:free', 'pricing' => ['prompt' => '0', 'completion' => '0.1']],
+]]);
+
+// ---- Task 1: key and catalog ----
+unset($GLOBALS['opts']['sgap_openrouter_api_key']);
+check('7.114 openrouter: no key = not configured, and the AI stays on MWAPI',
+    !SGAP_OpenRouter::configured() && SGAP_AI::provider() === 'mwapi' && SGAP_AI::provider_name() === 'MWAPI');
+update_option('sgap_openrouter_api_key', "  sk-or-v1-fixture\n");
+check('7.114 openrouter: the key is cleaned like the MWAPI key and is a secret, on its own card',
+    SGAP_OpenRouter::api_key() === 'sk-or-v1-fixture' && in_array('openrouter_api_key', SGAP_Settings::SECRET_KEYS, true)
+    && in_array('openrouter_api_key', SGAP_Setup::TABS['keys'][2], true) && isset(SGAP_Keys::PROVIDERS['openrouter']));
+
+$GLOBALS['http_calls'] = [];
+$GLOBALS['http_queue'] = [$p40_catalog];
+$p40_models = SGAP_OpenRouter::free_models(true);
+check('7.114 openrouter: the catalog keeps only free :free models, sorted, with openrouter/free last',
+    $p40_models === ['a/one:free', 'b/two:free', 'openrouter/free'], $p40_models);
+$GLOBALS['http_calls'] = [];
+check('7.114 openrouter: the catalog is cached (no second request)',
+    SGAP_OpenRouter::free_models() === $p40_models && $GLOBALS['http_calls'] === []);
+$GLOBALS['transients'] = [];
+$GLOBALS['http_queue'] = [];
+check('7.114 openrouter: an unreadable catalog falls back to openrouter/free alone',
+    SGAP_OpenRouter::free_models(true) === ['openrouter/free']);
+
+// ---- Task 2: rotation ----
+$p40_reset = function () {
+    $GLOBALS['transients'] = ['sgap_openrouter_free_models' => ['m/one:free', 'm/two:free', 'm/three:free', 'openrouter/free']];
+    $GLOBALS['http_calls'] = [];
+};
+$p40_body = ['model' => 'ignored', 'max_tokens' => 500, 'messages' => [['role' => 'user', 'content' => 'hi']]];
+$p40_sent = fn(int $i) => json_decode((string) ($GLOBALS['http_calls'][$i][1]['body'] ?? '{}'), true)['model'] ?? '';
+
+$p40_reset();
+$GLOBALS['http_queue'] = [$p40_ok('m/one:free'), $p40_ok('m/two:free')];
+SGAP_OpenRouter::chat($p40_body);
+SGAP_OpenRouter::chat($p40_body);
+check('7.114 openrouter: each call starts at the next model',
+    $p40_sent(0) !== '' && $p40_sent(1) !== '' && $p40_sent(0) !== $p40_sent(1)
+    && str_starts_with((string) $GLOBALS['http_calls'][0][0], 'https://openrouter.ai/api/v1/chat/completions'), [$p40_sent(0), $p40_sent(1)]);
+check('7.114 openrouter: the request carries the key, the site and no redirects',
+    ($GLOBALS['http_calls'][0][1]['headers']['Authorization'] ?? '') === 'Bearer sk-or-v1-fixture'
+    && ($GLOBALS['http_calls'][0][1]['redirection'] ?? 1) === 0 && isset($GLOBALS['http_calls'][0][1]['headers']['X-Title']));
+
+$p40_reset();
+$GLOBALS['http_queue'] = [sgap_http(429, ['error' => ['message' => 'Rate limited']]), $p40_ok('m/two:free')];
+$p40_r = SGAP_OpenRouter::chat($p40_body);
+$p40_cool = $GLOBALS['transients']['sgap_openrouter_cooldown'] ?? [];
+check('7.114 openrouter: 429 puts the model in cooldown and the next one answers',
+    is_array($p40_r) && count($GLOBALS['http_calls']) === 2 && isset($p40_cool[$p40_sent(0)]) && $p40_sent(0) !== $p40_sent(1), [$p40_r, $p40_cool]);
+
+$p40_reset();
+$GLOBALS['http_queue'] = [sgap_http(400, ['error' => ['message' => 'response_format is not supported']]), $p40_ok('m/two:free')];
+check('7.114 openrouter: a model that refuses response_format is skipped, not the whole call',
+    is_array(SGAP_OpenRouter::chat($p40_body + ['response_format' => ['type' => 'json_object']])) && count($GLOBALS['http_calls']) === 2);
+
+$p40_reset();
+$GLOBALS['http_queue'] = [sgap_http(401, ['error' => ['message' => 'No auth credentials found']]), $p40_ok('m/two:free')];
+$p40_r = SGAP_OpenRouter::chat($p40_body);
+check('7.114 openrouter: a refused key (401) stops at once and counts as a refused key',
+    is_wp_error($p40_r) && count($GLOBALS['http_calls']) === 1 && SGAP_Generator::key_refused($p40_r), $p40_r);
+
+$p40_reset();
+$GLOBALS['transients']['sgap_openrouter_cooldown'] = array_fill_keys(['m/one:free', 'm/two:free', 'm/three:free', 'openrouter/free'], time() + 600);
+$p40_r = SGAP_OpenRouter::chat($p40_body);
+check('7.114 openrouter: all cooling = no call', is_wp_error($p40_r) && $GLOBALS['http_calls'] === [], $p40_r);
+
+$p40_reset();
+$GLOBALS['transients']['sgap_openrouter_free_models'] = ['m/1:free', 'm/2:free', 'm/3:free', 'm/4:free', 'm/5:free', 'openrouter/free'];
+$GLOBALS['http_queue'] = array_fill(0, 6, sgap_http(503, ['error' => ['message' => 'busy']]));
+$p40_r = SGAP_OpenRouter::chat($p40_body);
+check('7.114 openrouter: at most four models per call', is_wp_error($p40_r) && count($GLOBALS['http_calls']) === 4);
+
+// ---- Task 3: SGAP_AI uses the rotation ----
+$p40_reset();
+update_option('sgap_mwapi_api_key', 'mw-fixture');
+update_option('sgap_mwapi_model', 'vendor/model');
+unset($GLOBALS['opts']['sgap_ai_text_provider']);
+$GLOBALS['http_queue'] = [$p40_ok('m/one:free', '{"answer": "ok"}')];
+$p40_j = SGAP_AI::json_call('sys', 'prompt', ['type' => 'object']);
+check('7.114 openrouter: with a key, json_call() goes to the free rotation and not to MWAPI',
+    SGAP_AI::provider() === 'openrouter' && SGAP_AI::provider_name() === 'OpenRouter' && ($p40_j['answer'] ?? '') === 'ok'
+    && count($GLOBALS['http_calls']) === 1 && str_contains((string) $GLOBALS['http_calls'][0][0], 'openrouter.ai'), $p40_j);
+
+$p40_reset();
+update_option('sgap_ai_text_provider', 'mwapi');
+$GLOBALS['http_queue'] = [$p40_ok('vendor/model', '{"answer": "mw"}')];
+$p40_j = SGAP_AI::json_call('sys', 'prompt', ['type' => 'object']);
+check('7.114 openrouter: choosing MWAPI under Settings → AI keeps the MWAPI path',
+    SGAP_AI::provider() === 'mwapi' && ($p40_j['answer'] ?? '') === 'mw' && str_contains((string) $GLOBALS['http_calls'][0][0], 'api.mwapi.dev'));
+check('7.114 openrouter: the choice is a setting with exactly two values, on the AI tab',
+    array_keys(SGAP_Settings::CHOICE_KEYS['ai_text_provider'] ?? []) === ['openrouter_free', 'mwapi']
+    && in_array('ai_text_provider', SGAP_Setup::TABS['ai'][2], true));
+update_option('sgap_ai_text_provider', 'openrouter_free');
+check('7.114 openrouter: a refused OpenRouter key names OpenRouter in the stop line',
+    str_contains(SGAP_Generator::key_stop_message('2'), 'openrouter.ai/keys'));
+
+[$GLOBALS['opts'], $GLOBALS['http_queue'], $GLOBALS['transients'], $GLOBALS['transient_store']] = $p40_saved;
+$GLOBALS['http_calls'] = [];
+check('7.114 openrouter: the module is loaded by the plugin', str_contains(file_get_contents(__DIR__.'/../steamgears-autopilot/steamgears-autopilot.php'), "require_once __DIR__ . '/includes/openrouter-free.php';") && class_exists('SGAP_OpenRouter'));
