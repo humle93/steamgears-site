@@ -10,6 +10,14 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.115.1 — 2026-12-09
+
+**Rettet: nye indlæg stopper ved afvist AI-nøgle eller manglende kredit (P42).**
+
+- Fundet ved gennemgang efter live-status 9/12 (kun læsning): brygguiden.dk afviser stadig MWAPI-nøglen (HTTP 401). P31/P38 stopper den daglige kørsel og dashboardets knap, men *nye indlæg* (`SGAP_Auto::promote_new()`, kører 5 min. efter en udgivelse) sendte stadig ét kald pr. indlæg, op til 5, der alle blev afvist.
+- Nu stopper den ved første afvisning med samme besked som den daglige kørsel (ny nøgle eller mere kredit). Indlæggene, der ikke blev nået, bliver på listen, og et nyt forsøg planlægges om 6 timer. Andre fejl (fx 500) prøver stadig det næste indlæg.
+- 6 nye smoke-checks i `plugins/tests/promote-stop.php`; 4 fejler på 7.115.0. Hele `smoke.php`: 1759 PASS, 0 FAIL. Ikke målt: installation og en kørsel på et site.
+
 ## 7.115.0 — 2026-12-09
 
 **Tilføjet: knappen *Command Center keys* direkte til Command Centers nøgler (P41).**
