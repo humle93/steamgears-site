@@ -96,10 +96,31 @@ check('p10 cc: a non-administrator cannot get a ticket', $p10_denied);
 check('p10 cc: and does not see the one-click button', !str_contains(SGAP_CC::dashboard_button(), 'sgap_cc_login'));
 unset($GLOBALS['deny_caps']);
 
+// ---- 7.115.0: "Command Center keys" lands on Moduler -> Forbindelser ----
+$p115_user = new WP_User(7, 'Henning@Steamgears.eu', 'henning');
+$p115_keys = SGAP_CC::login_url($p115_user, 'forbindelser');
+check('7.115 cc: the keys link is a normal ticket URL with to=forbindelser at the end',
+    is_string($p115_keys) && str_starts_with($p115_keys, 'https://cc.steamgears.eu/cc-sso?t=') && str_ends_with($p115_keys, '&to=forbindelser'));
+check('7.115 cc: any other target is dropped (Command Center only accepts fixed names)',
+    !str_contains((string) SGAP_CC::login_url($p115_user, 'https://evil.example'), 'to=') && !str_contains((string) SGAP_CC::login_url($p115_user), 'to='));
+$_POST['to'] = 'forbindelser';
+check('7.115 cc: the keys button posts to=forbindelser and the click adds it to the ticket URL',
+    str_ends_with((string) SGAP_CC::login_target(), '&to=forbindelser'));
+$_POST['to'] = 'https://evil.example/';
+check('7.115 cc: a tampered to= in the form is ignored', !str_contains((string) SGAP_CC::login_target(), 'to='));
+unset($_POST['to']);
+$p115_btn = SGAP_CC::dashboard_button();
+check('7.115 cc: the dashboard has a "Command Center keys" button in the same nonce form, still without a ticket',
+    str_contains($p115_btn, 'Command Center keys') && str_contains($p115_btn, 'name="to" value="forbindelser"')
+    && substr_count($p115_btn, '<form') === 1 && !str_contains($p115_btn, 'cc-sso'));
+
 $r = SGAP_CC::rest_link(new WP_REST_Request(['secret' => '']));
 p10_opts(['command_center_url' => 'https://cc.steamgears.eu']);
 check('p10 cc: an empty secret removes the link, and the button falls back to the plain address',
     $r['linked'] === false && SGAP_CC::link() === null && str_contains(SGAP_CC::dashboard_button(), 'Open Command Center')
     && !str_contains(SGAP_CC::dashboard_button(), 'sgap_cc_login'));
+check('7.115 cc: without the login link the keys button is a plain link to Moduler -> Forbindelser',
+    str_contains(SGAP_CC::dashboard_button(), 'https://cc.steamgears.eu/?tab=moduler#forbindelser')
+    && str_contains(SGAP_CC::dashboard_button(), 'Command Center keys'));
 
 $GLOBALS['opts'] = $p10_saved;

@@ -552,6 +552,15 @@
           "note": "7.114.0: SGAP_OpenRouter (includes/openrouter-free.php) roterer over OpenRouters gratis modeller (:free, pris 0/0; katalog 12 t, openrouter/free sidst), karantæne 10 min. ved 402/408/429/5xx/afvist forespørgsel/tomt svar, højst 4 forsøg, 401/403 stopper og tæller i P38's nøglestop. SGAP_AI::chat_completions() bruger den med en OpenRouter-nøgle, medmindre Settings → AI → Text AI = MWAPI. Fundet live 8/12: steamgears.eu 0 af 3 kladder, MWAPI: HTTP 401. 17 smoke-checks i plugins/tests/openrouter.php (fejler på 7.113.0). IKKE målt: rigtige kald mod openrouter.ai og installation på et site (0,025 d)."
         },
         {
+          "id": "p41",
+          "name": "P41 — knap direkte til Command Centers nøgler",
+          "done": 0.075,
+          "total": 0.1,
+          "unit": "d",
+          "verified": false,
+          "note": "7.115.0: knappen Command Center keys (SGAP_CC::dashboard_button) bruger samme engangsbillet som Log ind i Command Center, men sender to=forbindelser, så Command Center 7.98+ (command-center PR) åbner Moduler -> Forbindelser. Kun det faste mål sendes; uden login-link er det et almindeligt link til command_center_url + /?tab=moduler#forbindelser. 6 smoke-checks i plugins/tests/cc-login.php (fejler på 7.114.0). IKKE målt: et klik på et site med 7.115.0 og CC 7.98 (0,025 d)."
+        },
+        {
           "id": "p26",
           "name": "P26 — MWAPI (api.mwapi.dev) som anden AI-udbyder (tekst + billeder)",
           "done": 0.3,
