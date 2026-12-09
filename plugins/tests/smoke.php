@@ -1741,6 +1741,7 @@ require __DIR__.'/deploy-requests.php';
 require __DIR__.'/site.php';
 require __DIR__.'/credit-stop.php';
 require __DIR__.'/key-stop.php';
+require __DIR__.'/promote-stop.php';
 require __DIR__.'/meta-fit.php';
 require __DIR__.'/openrouter.php';
 require __DIR__.'/photo.php';
