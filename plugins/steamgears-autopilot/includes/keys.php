@@ -25,6 +25,7 @@ class SGAP_Keys {
      */
     const CACHE_MAP = [
         'mwapi_api_key' => ['sgap_ai_catalog_mwapi'],
+        'openrouter_api_key' => ['sgap_openrouter_cooldown'],
         'publer_api_key' => ['sgap_publer_accounts'],
         'publer_workspace_id' => ['sgap_publer_accounts'],
         'bluesky_app_password' => ['sgap_bluesky_session']
@@ -48,6 +49,16 @@ class SGAP_Keys {
             'links' => [['MWAPI API keys', 'https://api.mwapi.dev/keys'], ['MWAPI docs', 'https://api.mwapi.dev/docs']],
             'hint' => 'api.mwapi.dev/keys → create a key and paste it here, then pick a text model from the list under Settings → AI.',
             'test' => 'mwapi'
+        ],
+        'openrouter' => [
+            'title' => 'OpenRouter (free models)',
+            'icon' => 'randomize',
+            'keys' => ['openrouter_api_key'],
+            'owner' => 'You — your own OpenRouter account at openrouter.ai.',
+            'why' => 'Writes posts, articles and SEO text with free models in rotation, so a refused MWAPI key does not stop the autopilot.',
+            'body' => 'One key for OpenRouter\'s free models (id ending in :free, price 0). A busy model waits 10 minutes and the next one is tried; images still use MWAPI.',
+            'links' => [['OpenRouter keys', 'https://openrouter.ai/keys'], ['Free models', 'https://openrouter.ai/models?max_price=0']],
+            'hint' => 'openrouter.ai/keys → create a key and paste it here. Without credit the free models allow about 50 calls a day; 10 USD on the account raises it to about 1 000.'
         ],
         'publer' => [
             'title' => 'Publer',

@@ -397,7 +397,7 @@ class SGAP_Settings {
     ];
     /** Never echoed back to the browser; can be overridden by SGAP_<KEY> constants in wp-config.php. */
     const SECRET_KEYS = [
-        'publer_api_key','mwapi_api_key','serpapi_key',
+        'publer_api_key','mwapi_api_key','openrouter_api_key','serpapi_key',
         'telegram_bot_token',
         'bluesky_app_password','mastodon_token',
         'mcp_refresh_token',
@@ -429,6 +429,7 @@ class SGAP_Settings {
         'instagram_direct' => ['no' => 'No — keep publishing through Publer, read the account only', 'yes' => 'Yes — publish to Instagram directly (content publishing)'],
         'pinterest_direct' => ['no' => 'No — keep publishing through Publer, read pins only', 'yes' => 'Yes — create pins directly with the Pinterest API'],
         'alert_mode' => ['immediate' => 'Immediate — one mail per failed post, plus one when the queue runs dry', 'daily' => 'Daily digest — one mail a day from the self-check', 'off' => 'Off — the dashboard still shows the problems'],
+        'ai_text_provider' => ['openrouter_free' => 'OpenRouter free models (rotation) — used when an OpenRouter key is saved', 'mwapi' => 'MWAPI — the model picked below'],
         'ai_profile' => ['assistant' => 'Autopilot assistant — drafts, queue and results', 'site_admin' => 'Site administration — full access, everything on the site', 'wp_seo_expert' => 'WordPress SEO expert — content and SEO, no ops']
     ];
 
@@ -436,7 +437,7 @@ class SGAP_Settings {
     const SECTIONS = [
         'General' => ['autopilot_enabled','full_auto_enabled','daily_cap','batch_size','quiet_start','quiet_end','blackout_ranges','quality_gate','banned_words','dupe_days','utm_campaign','command_center_url'],
         'Publer' => ['publish_mode','publer_api_key','publer_workspace_id','publer_pinterest_board','pinterest_client_id','instagram_user_id','instagram_graph_host','facebook_page_id','facebook_access_token','facebook_graph_version','facebook_direct','instagram_direct','pinterest_direct','pinterest_board_id','pinterest_token_source','channels','bluesky_handle','bluesky_app_password','mastodon_instance','mastodon_token','mastodon_limit','telegram_bot_token','telegram_chat_id'],
-        'AI' => ['ai_profile','mwapi_api_key','mwapi_model','mwapi_image_model','posts_per_day','site_about','site_voice','content_language','locale_source','locales','serpapi_key'],
+        'AI' => ['ai_profile','ai_text_provider','openrouter_api_key','mwapi_api_key','mwapi_model','mwapi_image_model','posts_per_day','site_about','site_voice','content_language','locale_source','locales','serpapi_key'],
         'Economics' => ['labor_rate','monthly_budget','target_roi','winner_min_clicks','loser_min_clicks','repost_cooldown_days','repost_max'],
         'Evergreen' => ['evergreen_enabled','evergreen_after_days','evergreen_max_shares','evergreen_batch'],
         'Alerts and log' => ['alert_mode','alert_email','alert_dry_days','channel_caps','audit_keep_days'],
@@ -481,6 +482,8 @@ class SGAP_Settings {
         'site_about' => 'One line on what this site is, used in every AI prompt, e.g. "a Danish guide to coffee at home: brewing methods, equipment and troubleshooting". Empty: the site tagline (on steamgears.eu the old steampunk text).',
         'site_voice' => 'The tone of voice for AI text, e.g. "friendly, knowledgeable and practical". Empty: a neutral default (on steamgears.eu the old Victorian voice).',
         'serpapi_key' => 'serpapi.com → Manage API key. Gives the article writer live Google data: People also ask, related searches, top results.',
+        'openrouter_api_key' => 'openrouter.ai/keys — a free OpenRouter key. With it the text AI rotates over OpenRouter\'s free models (about 50 calls a day without credit, about 1 000 with 10 USD on the account). Never shown again after saving here.',
+        'ai_text_provider' => 'Which service writes the text. OpenRouter free models are used when an OpenRouter key is saved; a model that is busy waits 10 minutes and the next one is tried. Images always use MWAPI.',
         'mwapi_api_key' => 'api.mwapi.dev/keys — one OpenAI-compatible key for text and image models. Never shown again after saving here.',
         'mwapi_model' => 'The MWAPI text model used when the AI provider is MWAPI, an id from GET https://api.mwapi.dev/v1/models. Empty = not picked yet.',
         'mwapi_image_model' => 'The MWAPI image model for POST /v1/images/generations, an id from the same model list. Empty = no images until one is picked.',

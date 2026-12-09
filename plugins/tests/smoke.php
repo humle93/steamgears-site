@@ -32,7 +32,7 @@ function plugins_url($p='',$f=''){ return 'https://steamgears.eu/wp-content/plug
 function wp_enqueue_script($h,$src='',$d=[],$v=false,$f=false){ $GLOBALS['enqueued_scripts'][$h]=$src; }
 function wp_enqueue_style($h,$src='',$d=[],$v=false,$m='all'){ $GLOBALS['enqueued_styles'][$h]=$src; }
 function wp_localize_script($h,$name,$data){ $GLOBALS['localized'][$h][$name]=$data; }
-function current_user_can($c){ if(isset($GLOBALS['deny_caps']) && in_array($c,(array)$GLOBALS['deny_caps'],true)) return false; return true; } function get_current_user_id(){return 1;} function get_site_transient($k){return false;} function set_site_transient(...$a){} function wp_remote_get(...$a){if (($a[0] ?? '') === 'https://api.mwapi.dev/v1/models' && !empty($GLOBALS['http_queue'])) return wp_remote_post(...$a); return new WP_Error('offline','offline');} function wp_nonce_field_stub(){} function delete_option($k){$had=array_key_exists($k,$GLOBALS["opts"]); unset($GLOBALS["opts"][$k]); return $had;} function wp_json_encode($v){return json_encode($v);} function is_wp_error($v){return $v instanceof WP_Error;}
+function current_user_can($c){ if(isset($GLOBALS['deny_caps']) && in_array($c,(array)$GLOBALS['deny_caps'],true)) return false; return true; } function get_current_user_id(){return 1;} function get_site_transient($k){return false;} function set_site_transient(...$a){} function wp_remote_get(...$a){if (in_array(($a[0] ?? ''), ['https://api.mwapi.dev/v1/models', 'https://openrouter.ai/api/v1/models'], true) && !empty($GLOBALS['http_queue'])) return wp_remote_post(...$a); return new WP_Error('offline','offline');} function wp_nonce_field_stub(){} function delete_option($k){$had=array_key_exists($k,$GLOBALS["opts"]); unset($GLOBALS["opts"][$k]); return $had;} function wp_json_encode($v){return json_encode($v);} function is_wp_error($v){return $v instanceof WP_Error;}
 function wp_strip_all_tags($s){return strip_tags((string)$s);} function attachment_url_to_postid($u){return (int)($GLOBALS['attachment_for'][$u]??0);} function get_post_meta($id,$k='',$s=false){return $GLOBALS['postmeta'][$id][$k]??'';} function url_to_postid($u){return (int)($GLOBALS['postid_for'][$u]??0);} function get_post_status($id){return (string)($GLOBALS['poststatus'][$id]??'publish');} function wp_get_attachment_metadata($id){return $GLOBALS['attachment_meta'][$id]??[];} function get_post_mime_type($id){return (string)($GLOBALS['attachment_mime'][$id]??'');} function wp_die($m=''){throw new RuntimeException((string)$m);} function check_admin_referer($a=''){return true;}
 $GLOBALS['abilities']=[]; $GLOBALS['ability_categories']=[];
 function wp_register_ability($n,$a=[]){ $GLOBALS['abilities'][$n]=$a; return true; } function wp_register_ability_category($s,$a=[]){ $GLOBALS['ability_categories'][$s]=$a; return true; }
@@ -1685,11 +1685,13 @@ check('no backup: a 400 is reported unchanged, after one call', is_wp_error($fb_
 $GLOBALS['http_calls']=[]; $GLOBALS['http_queue']=[sgap_http(200,['choices'=>[['message'=>['content'=>''],'finish_reason'=>'length']]])];
 $fb_gen=SGAP_AI::generate(['title'=>'T','type'=>'post','summary'=>'S'],['facebook']);
 check('no backup: an empty 200 answer is an error, not a reason for another call', is_wp_error($fb_gen) && count($GLOBALS['http_calls'])===1);
-check('no backup: no backup key, model or card is registered',
-    !in_array('openrouter_api_key',SGAP_Settings::SECRET_KEYS,true) && !in_array('openrouter_model',SGAP_Settings::TEXT_KEYS,true)
-    && !isset(SGAP_Settings::HELP['openrouter_api_key'],SGAP_Settings::HELP['openrouter_model'])
+// 7.114.0 (P40): the user chose OpenRouter's free models in rotation (9/12). The key is back as the
+// rotation's own key, not as a silent backup behind MWAPI: there is still no picked OpenRouter model
+// and no backup card, and without an OpenRouter key the MWAPI path above is unchanged.
+check('no backup: no backup model or card is registered (the 7.114 rotation key is its own card)',
+    !in_array('openrouter_model',SGAP_Settings::TEXT_KEYS,true) && !isset(SGAP_Settings::HELP['openrouter_model'])
     && !isset(SGAP_Keys::PROVIDERS['openrouter_backup']) && !isset(SGAP_Keys::PROVIDERS['ai'])
-    && !isset(SGAP_Keys::CACHE_MAP['openrouter_api_key']));
+    && isset(SGAP_Keys::PROVIDERS['openrouter']));
 foreach ($fb_keep as $k=>$v) { if ($v===null) { unset($GLOBALS['opts'][$k]); } else { $GLOBALS['opts'][$k]=$v; } }
 $GLOBALS['http_queue']=[]; $GLOBALS['http_calls']=[];
 
@@ -1740,6 +1742,7 @@ require __DIR__.'/site.php';
 require __DIR__.'/credit-stop.php';
 require __DIR__.'/key-stop.php';
 require __DIR__.'/meta-fit.php';
+require __DIR__.'/openrouter.php';
 require __DIR__.'/photo.php';
 require __DIR__.'/php-fatals.php';
 // --- 7.80.0: slukkede kanaler venter, token-loft pr. kanal, selvtjek ved tom AI-kørsel ---
