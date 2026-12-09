@@ -10,6 +10,16 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.114.0 — 2026-12-09
+
+**Tilføjet: gratis AI-rotation via OpenRouter (P40).**
+
+- Målt live 8/12 2026 på steamgears.eu: seneste generering gav 0 af 3 kladder, alle `MWAPI: HTTP 401`. Ejeren valgte OpenRouters gratis modeller i rotation i stedet for MWAPI (9/12).
+- Ny `SGAP_OpenRouter` (`includes/openrouter-free.php`): nøglen `openrouter_api_key` på sit eget kort under *Settings → Keys*. Listen over gratis modeller (id med `:free`, pris 0/0) gemmes 12 timer, med `openrouter/free` sidst. Kan listen ikke læses, bruges den sidste liste eller kun `openrouter/free`.
+- Rotation: hvert kald starter ved den næste model. 402/408/429/5xx, en afvist forespørgsel (fx `response_format`) eller et tomt svar giver modellen 10 minutters karantæne, og den næste prøves. Højst 4 modeller pr. kald. 401/403 stopper med det samme og tæller som afvist nøgle i P38's stop.
+- `SGAP_AI::chat_completions()` bruger rotationen, når en OpenRouter-nøgle er gemt, og *Settings → AI → Text AI* ikke står på MWAPI. Generering, Content Studio, chat og editor skifter dermed med. Billeder bruger stadig MWAPI. Stoplinjen ved en afvist nøgle peger på openrouter.ai/keys.
+- 17 nye smoke-checks i `plugins/tests/openrouter.php`, som fejler på 7.113.0. Guarden "no backup" er rettet til at tillade rotationens egen nøgle. Model og backup-kort er stadig forbudt. Ikke målt: rigtige kald mod openrouter.ai eller installation på et site.
+
 ## 7.113.0 — 2026-12-08
 
 **Rettet: AI-skrevne SEO-titler og -beskrivelser holdes inden for 60/155 tegn (P39).**

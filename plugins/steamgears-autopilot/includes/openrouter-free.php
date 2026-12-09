@@ -1,0 +1,155 @@
+<?php
+/**
+ * 7.114.0 (P40): free AI rotation over OpenRouter.
+ *
+ * With an OpenRouter key the text AI rotates over OpenRouter's free models (id ending in `:free`,
+ * prompt and completion price 0). Measured 8/12 2026: steamgears.eu's generation gave 0 of 3 drafts,
+ * all `MWAPI: HTTP 401`. Free models are rate limited (about 50 requests a day without credit,
+ * about 1 000 with at least 10 USD on the account), so a model that answers 402/408/429/5xx or
+ * refuses the request waits 10 minutes and the next one is tried. A refused key (401/403) stops at
+ * once: every other model would be refused the same way.
+ */
+
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+class SGAP_OpenRouter {
+    const URL = 'https://openrouter.ai/api/v1';
+    const FALLBACK = 'openrouter/free';
+    const CATALOG = 'sgap_openrouter_free_models';
+    const COOLDOWN = 'sgap_openrouter_cooldown';
+    const COOLDOWN_SECONDS = 600;
+    const MAX_TRIES = 4;
+    /** Option, not transient: the rotation pointer must survive a cleared object cache. */
+    const NEXT = 'sgap_openrouter_next';
+
+    public static function api_key(): string {
+        return SGAP_AI::bearer((string) SGAP_Settings::get('openrouter_api_key'));
+    }
+
+    public static function configured(): bool {
+        return self::api_key() !== '';
+    }
+
+    /** @return array<string,string> */
+    public static function headers(string $key): array {
+        return [
+            'Authorization' => 'Bearer ' . $key,
+            'Content-Type' => 'application/json',
+            'HTTP-Referer' => home_url('/'),
+            'X-Title' => 'Steamgears Autopilot',
+        ];
+    }
+
+    /** A free model: the id ends in :free and both prices are 0. */
+    public static function is_free(array $row): bool {
+        $id = (string) ($row['id'] ?? '');
+        $price = (array) ($row['pricing'] ?? []);
+        return str_ends_with($id, ':free')
+            && is_numeric($price['prompt'] ?? null) && (float) $price['prompt'] == 0.0
+            && is_numeric($price['completion'] ?? null) && (float) $price['completion'] == 0.0;
+    }
+
+    /**
+     * The free model ids, sorted, with openrouter/free last. Cached 12 hours; when the list cannot
+     * be read the last good list is kept, and without one only the meta-router is used.
+     * @return string[]
+     */
+    public static function free_models(bool $fresh = false): array {
+        $cached = get_transient(self::CATALOG);
+        if (!$fresh && is_array($cached) && $cached) {
+            return array_values($cached);
+        }
+        $response = wp_remote_get(self::URL . '/models', ['timeout' => 20, 'redirection' => 0]);
+        $ids = [];
+        if (!is_wp_error($response) && (int) wp_remote_retrieve_response_code($response) === 200) {
+            $body = json_decode((string) wp_remote_retrieve_body($response), true);
+            foreach ((array) ($body['data'] ?? []) as $row) {
+                if (is_array($row) && self::is_free($row)) {
+                    $ids[] = (string) $row['id'];
+                }
+            }
+        }
+        if (!$ids) {
+            return is_array($cached) && $cached ? array_values($cached) : [self::FALLBACK];
+        }
+        sort($ids, SORT_STRING);
+        $ids = array_values(array_diff(array_unique($ids), [self::FALLBACK]));
+        $ids[] = self::FALLBACK;
+        set_transient(self::CATALOG, $ids, 12 * HOUR_IN_SECONDS);
+        return $ids;
+    }
+
+    /** @return array<string,int> model => until (unix time) */
+    private static function cooling(): array {
+        $now = time();
+        $list = get_transient(self::COOLDOWN);
+        return array_filter(is_array($list) ? $list : [], fn($until) => (int) $until > $now);
+    }
+
+    private static function cool(string $model): void {
+        $list = self::cooling();
+        $list[$model] = time() + self::COOLDOWN_SECONDS;
+        set_transient(self::COOLDOWN, $list, self::COOLDOWN_SECONDS);
+    }
+
+    /**
+     * Models to try for one call: start at the next one in turn, skip those in cooldown, at most four.
+     * @return string[]
+     */
+    public static function pick(array $models): array {
+        $models = array_values($models);
+        if (!$models) {
+            return [];
+        }
+        $start = ((int) get_option(self::NEXT, 0)) % count($models);
+        update_option(self::NEXT, $start + 1, false);
+        $cooling = self::cooling();
+        $order = array_merge(array_slice($models, $start), array_slice($models, 0, $start));
+        $order = array_values(array_filter($order, fn($m) => !isset($cooling[$m])));
+        return array_slice($order, 0, self::MAX_TRIES);
+    }
+
+    /**
+     * One chat completion over the free rotation, decoded like SGAP_AI::chat_completions().
+     * @return array|WP_Error
+     */
+    public static function chat(array $body, int $timeout = 120, string $who = 'OpenRouter') {
+        $key = self::api_key();
+        if ($key === '') {
+            return new WP_Error('sgap_ai_key', 'Add your OpenRouter key under Settings → Keys.');
+        }
+        $models = self::pick(self::free_models());
+        if (!$models) {
+            return new WP_Error('sgap_ai_busy', "{$who}: every free model is busy right now - the next run tries again.", ['status' => 429]);
+        }
+        $last = null;
+        foreach ($models as $model) {
+            $body['model'] = $model;
+            $response = wp_remote_post(self::URL . '/chat/completions', [
+                'timeout' => $timeout,
+                'redirection' => 0,
+                'headers' => self::headers($key),
+                'body' => wp_json_encode($body),
+            ]);
+            $decoded = SGAP_AI::decode($response, $who);
+            if (!is_wp_error($decoded)) {
+                $text = $decoded['choices'][0]['message'] ?? null;
+                if (is_array($text) && (trim((string) ($text['content'] ?? '')) !== '' || !empty($text['tool_calls']))) {
+                    update_option('sgap_openrouter_last', ['model' => (string) ($decoded['model'] ?? $model), 'at' => time()], false);
+                    return $decoded;
+                }
+                $decoded = new WP_Error('sgap_ai_http', "{$who}: {$model} gave an empty answer", ['status' => 200]);
+            }
+            $data = $decoded->get_error_data();
+            $status = is_array($data) ? (int) ($data['status'] ?? 0) : 0;
+            if ($status === 401 || $status === 403) {
+                return $decoded; // a refused key: every model would say the same
+            }
+            self::cool($model);
+            $last = $decoded;
+        }
+        return $last ?? new WP_Error('sgap_ai_busy', "{$who}: no free model answered.", ['status' => 429]);
+    }
+}

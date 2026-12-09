@@ -95,13 +95,18 @@ class SGAP_AI {
      * wording cannot drift. There is only MWAPI.
      */
     public static function provider(): string {
-        // 7.97.0: MWAPI is the second choice, picked under Settings → AI.
+        // 7.114.0 (P40): OpenRouter's free models when a key is saved, unless MWAPI is picked under Settings → AI.
+        if (class_exists('SGAP_OpenRouter') && SGAP_OpenRouter::configured()
+            && SGAP_Settings::get('ai_text_provider', 'openrouter_free') !== 'mwapi') {
+            return 'openrouter';
+        }
         return 'mwapi';
     }
 
     /** Model from Settings. Empty means nothing is picked yet — MWAPI has no default. */
     public static function model(): string {
-        return SGAP_MWAPI::model();
+        // The rotation picks the model per call; this is only a non-empty placeholder for the checks.
+        return self::provider() === 'openrouter' ? SGAP_OpenRouter::FALLBACK : SGAP_MWAPI::model();
     }
 
     /**
@@ -139,7 +144,7 @@ class SGAP_AI {
     }
 
     public static function api_key(): string {
-        return SGAP_MWAPI::api_key();
+        return self::provider() === 'openrouter' ? SGAP_OpenRouter::api_key() : SGAP_MWAPI::api_key();
     }
 
     public static function base_url(): string {
@@ -147,7 +152,7 @@ class SGAP_AI {
     }
 
     public static function provider_name(): string {
-        return 'MWAPI';
+        return self::provider() === 'openrouter' ? 'OpenRouter' : 'MWAPI';
     }
 
     /** 7.96.0 (P25): the site comes from SGAP_Site (name, about, voice, language), so other sites get their own wording. */
@@ -328,6 +333,9 @@ class SGAP_AI {
      * @return array|WP_Error
      */
     public static function chat_completions(string $key, array $body, int $timeout = 120, string $who = 'MWAPI') {
+        if (self::provider() === 'openrouter') {
+            return SGAP_OpenRouter::chat($body, $timeout, $who === 'MWAPI' ? 'OpenRouter' : $who);
+        }
         $decoded = self::decode(self::mwapi_post($key, $body, $timeout), $who);
         // 7.92.1: MWAPI reserves credit for the whole max_tokens and, when the balance is
         // short, says how many it can afford (measured 26/11: 3600 asked, 3015 affordable, 4 pages
@@ -601,6 +609,9 @@ class SGAP_Generator {
 
     /** 7.112.0 (P38): the line a refused key adds; $left is the number of pages that wait. */
     public static function key_stop_message(string $left): string {
+        if (SGAP_AI::provider() === 'openrouter') {
+            return 'Stopped: OpenRouter refused the AI key (HTTP 401/403), so ' . $left . ' more page(s) wait for the next run. Create a new key at openrouter.ai/keys and paste it alone in Settings → Keys.';
+        }
         return 'Stopped: MWAPI refused the AI key (HTTP 401/403), so ' . $left . ' more page(s) wait for the next run. Create a new key at api.mwapi.dev/keys and paste it alone in Settings → AI.';
     }
 
