@@ -1048,6 +1048,63 @@
           "note": "0 af 39 har featured image (målt 2/12); blokeret af manglende billednøgle."
         }
       ]
+    },
+    {
+      "id": "relaunch",
+      "name": "steamgears.eu — passive income-relaunch, plan 8/12",
+      "note": "Planen står i docs/library/steamgears-relaunch-plan-2026-12-08.md og som PDF. Sitet bygges ikke forfra: målt 8/12 har det 62 indlæg, 29 sider og et fungerende sitemap. Enheden er faser, seks i alt; procenten flytter sig først, når en fase er målt færdig.",
+      "next": "Fase 0 hos ejeren: frisk backup og sletning af de 7 butiks-plugins. Derefter fase 1 hos agenten: ret de tre døde /go/965-967/-links i 9 indlæg, gennemgå 24 indlæg med $/USD og kategorisér de 18 indlæg uden kategori.",
+      "blocked_by": "Fase 1 venter på en frisk backup fra ejeren. Fase 3 venter på Awin- og Amazon-konti og Search Console/GA4 hos ejeren. Fase 4 venter på Pinterest boards:read og en billednøgle hos ejeren. Ingen Search Console-data findes for sitet i dag.",
+      "modules": [
+        {
+          "id": "r0",
+          "name": "Plan og måling af det levende site",
+          "done": 1,
+          "total": 1,
+          "unit": "faser",
+          "note": "Målt 8/12: 62 indlæg, 29 sider, sitemap 200, 0 butikslinks i indlæg, 3 døde /go/-links, 0 eksterne affiliate-links; oplæggets påstande tjekket mod kilder."
+        },
+        {
+          "id": "r1",
+          "name": "Fase 0: backup og butiksrester hos ejeren",
+          "done": 0,
+          "total": 1,
+          "unit": "faser",
+          "note": "7 butiks-plugins og WooCommerce-data ligger stadig på sitet, målt 2/12."
+        },
+        {
+          "id": "r2",
+          "name": "Fase 1: ret døde links, priser og kategorier",
+          "done": 0,
+          "total": 1,
+          "unit": "faser",
+          "note": "9 indlæg med døde /go/-links, 24 med $/USD, 18 uden kategori."
+        },
+        {
+          "id": "r3",
+          "name": "Fase 2: fem søjler og de første 20 artikler",
+          "done": 0,
+          "total": 1,
+          "unit": "faser",
+          "note": "Mekaniske kits og gaveguides findes ikke i dag."
+        },
+        {
+          "id": "r4",
+          "name": "Fase 3: monetisering med Awin, Amazon og annoncer",
+          "done": 0,
+          "total": 1,
+          "unit": "faser",
+          "note": "Journey by Mediavine kræver 1.000 sessions fra tier 1-lande på 30 dage."
+        },
+        {
+          "id": "r5",
+          "name": "Fase 4: Pinterest",
+          "done": 0,
+          "total": 1,
+          "unit": "faser",
+          "note": "Kræver boards:read og en billednøgle."
+        }
+      ]
     }
   ],
   "history": [
@@ -5554,7 +5611,16 @@
       "scope_change": true
     },
     {
-      "date": "2026-12-09",
+      "date": "2026-12-08",
+      "project": "steamgears.eu — passive income-relaunch, plan 8/12",
+      "module": "baseline",
+      "before": null,
+      "after": 16.7,
+      "delta": null,
+      "basis": "1 af 6 faser (Plan og måling af det levende site 1/1 · Fase 0: backup og butiksrester hos ejeren 0/1 · Fase 1: ret døde links, priser og kategorier 0/1 · Fase 2: fem søjler og de første 20 artikler 0/1 · Fase 3: monetisering med Awin, Amazon og annoncer 0/1 · Fase 4: Pinterest 0/1)"
+    },
+    {
+"date": "2026-12-09",
       "project": "Forum + Reddit — trafikaccelerator (P5)",
       "module": "ingen ændring",
       "before": 96.7,
