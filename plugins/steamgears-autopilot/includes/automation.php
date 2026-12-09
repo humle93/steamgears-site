@@ -545,7 +545,10 @@ class SGAP_Auto {
                 $rest = array_merge([(int) $post->ID], array_slice($batch, $i + 1), (array) get_option('sgap_new_content', []));
                 $rest = array_values(array_unique(array_map('intval', $rest)));
                 update_option('sgap_new_content', $rest, false);
-                if (SGAP_Scheduler::next(self::NEW_CONTENT_CRON) === false) {
+                // Action Scheduler reports the action that is running right now as `true` (1), so
+                // only a run later than now counts as an existing retry (Codex P2 on #82).
+                $next = SGAP_Scheduler::next(self::NEW_CONTENT_CRON);
+                if ($next === false || $next <= time()) {
                     SGAP_Scheduler::single(self::NEW_CONTENT_CRON, time() + 6 * HOUR_IN_SECONDS);
                 }
                 $left = count($rest);

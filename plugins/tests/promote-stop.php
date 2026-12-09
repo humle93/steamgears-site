@@ -35,6 +35,21 @@ check('7.115.1 new posts: a retry is scheduled, so they do not wait for the next
 check('7.115.1 new posts: no post got the cooldown',
     empty($GLOBALS['postmeta'][9801][SGAP_Generator::META]) && empty($GLOBALS['postmeta'][9802][SGAP_Generator::META]));
 
+// Codex P2 on #82: run by Action Scheduler, as_next_scheduled_action() is `true` for the action
+// that is running right now. That is not a retry, so one must still be scheduled.
+update_option('sgap_new_content', [9801, 9802]);
+$GLOBALS['as'] = ['next' => true, 'single' => []];
+$GLOBALS['http_queue'] = [sgap_http(401, ['error' => ['message' => 'Invalid API key']])];
+SGAP_Auto::promote_new();
+check('7.115.1 new posts: the running action itself does not count as a scheduled retry',
+    count($GLOBALS['as']['single']) === 1 && ($GLOBALS['as']['single'][0][1] ?? '') === SGAP_Auto::NEW_CONTENT_CRON, $GLOBALS['as']);
+update_option('sgap_new_content', [9801, 9802]);
+$GLOBALS['as'] = ['next' => time() + 3600, 'single' => []];
+$GLOBALS['http_queue'] = [sgap_http(401, ['error' => ['message' => 'Invalid API key']])];
+SGAP_Auto::promote_new();
+check('7.115.1 new posts: a retry already waiting later is not doubled',
+    $GLOBALS['as']['single'] === [], $GLOBALS['as']);
+
 $GLOBALS['http_calls'] = [];
 update_option('sgap_new_content', [9801, 9802]);
 $GLOBALS['http_queue'] = [sgap_http(500, ['error' => ['message' => 'Upstream down']]), sgap_http(500, ['error' => ['message' => 'Upstream down']])];
