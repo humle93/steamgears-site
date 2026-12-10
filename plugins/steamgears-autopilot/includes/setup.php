@@ -50,20 +50,23 @@ class SGAP_Setup {
     /**
      * Settings page tabs: id => [label, icon, keys].
      *
-     * The keys tab is first and owns every secret (SGAP_Settings::SECRET_KEYS); the other tabs
+     * 7.119.0: the switches come first (Basics), then Keys, then Schedule — the three things the
+     * owner changes. The keys tab owns every secret (SGAP_Settings::SECRET_KEYS); the other tabs
      * carry settings only. settings_page() strips a secret from any other panel as a guard, so a
-     * key added to the wrong tab later still shows up in exactly one place.
+     * key added to the wrong tab later still shows up in exactly one place. The Economics tab is
+     * gone with the shop: labor_rate, monthly_budget and target_roi keep their stored values (the
+     * /snapshot contract reads monthly_budget) but have no field, and the repost thresholds moved
+     * to Evergreen.
      */
     const TABS = [
-        'keys' => ['Keys', 'lock', ['publer_api_key', 'mwapi_api_key', 'openrouter_api_key', 'serpapi_key', 'telegram_bot_token', 'bluesky_app_password', 'mastodon_token', 'mcp_refresh_token', 'pinterest_access_token', 'pinterest_refresh_token', 'pinterest_client_secret', 'instagram_access_token', 'facebook_access_token', 'reddit_client_secret', 'reddit_password', 'reddit_refresh_token', 'threads_access_token', 'twitter_access_token', 'linkedin_access_token']],
         'basics' => ['Basics', 'admin-home', ['autopilot_enabled', 'full_auto_enabled', 'channels', 'posts_per_day']],
+        'keys' => ['Keys', 'lock', ['publer_api_key', 'mwapi_api_key', 'openrouter_api_key', 'serpapi_key', 'telegram_bot_token', 'bluesky_app_password', 'mastodon_token', 'mcp_refresh_token', 'pinterest_access_token', 'pinterest_refresh_token', 'pinterest_client_secret', 'instagram_access_token', 'facebook_access_token', 'reddit_client_secret', 'reddit_password', 'reddit_refresh_token', 'threads_access_token', 'twitter_access_token', 'linkedin_access_token']],
+        'schedule' => ['Schedule & limits', 'clock', ['quiet_start', 'quiet_end', 'blackout_ranges', 'daily_cap', 'batch_size', 'repost_cooldown_days']],
         'ai' => ['AI', 'superhero-alt', ['ai_profile', 'ai_text_provider', 'mwapi_model', 'mwapi_image_model', 'site_about', 'site_voice', 'content_language']],
         'publishing' => ['Publishing', 'megaphone', ['publish_mode', 'publer_workspace_id', 'publer_pinterest_board', 'pinterest_client_id', 'instagram_user_id', 'instagram_graph_host', 'facebook_page_id', 'facebook_graph_version', 'facebook_direct', 'instagram_direct', 'pinterest_direct', 'pinterest_board_id', 'threads_user_id', 'threads_direct', 'twitter_username', 'twitter_direct', 'linkedin_author_urn', 'linkedin_direct', 'bluesky_handle', 'mastodon_instance', 'mastodon_limit', 'telegram_chat_id', 'social_card_fallback', 'default_social_image', 'quality_gate', 'banned_words', 'dupe_days']],
-        'schedule' => ['Schedule & limits', 'clock', ['quiet_start', 'quiet_end', 'blackout_ranges', 'daily_cap', 'batch_size', 'repost_cooldown_days']],
-        'evergreen' => ['Evergreen', 'update', ['evergreen_enabled', 'evergreen_after_days', 'evergreen_max_shares', 'evergreen_batch']],
-        'mcp' => ['MCP access', 'admin-links', ['mcp_client_id']],
+        'evergreen' => ['Evergreen', 'update', ['evergreen_enabled', 'evergreen_after_days', 'evergreen_max_shares', 'evergreen_batch', 'winner_min_clicks', 'loser_min_clicks', 'repost_max']],
         'automation' => ['Automation', 'update-alt', ['auto_seo', 'auto_indexnow', 'articles_per_week', 'auto_publish_articles', 'weekly_report', 'rescue_hosts']],
-        'advanced' => ['Economics', 'chart-line', ['labor_rate', 'monthly_budget', 'target_roi', 'winner_min_clicks', 'loser_min_clicks', 'repost_max']],
+        'mcp' => ['MCP access', 'admin-links', ['mcp_client_id']],
         'forum' => ['Forum & Reddit', 'admin-comments', ['forum_enabled', 'forum_slug', 'forum_topics_per_page', 'forum_intro',
             'reddit_enabled', 'reddit_auto_share', 'reddit_default_sub', 'reddit_radar_subs', 'reddit_keywords',
             'reddit_daily_cap', 'reddit_min_words', 'reddit_min_interval', 'reddit_client_id', 'reddit_username']]
@@ -75,13 +78,12 @@ class SGAP_Setup {
      */
     const TAB_HINTS = [
         'basics' => 'What the autopilot may do on its own, where it posts, and how many pages it promotes a day.',
+        'schedule' => 'When posts are released, how many per day, and the days when nothing goes out at all.',
         'ai' => 'Which MWAPI model writes the posts and the articles, how the assistant behaves, and the language it writes in.',
         'publishing' => 'How posts leave the site, which accounts they go to, and what the quality gate refuses.',
-        'schedule' => 'When posts are released, how many per day, and the days when nothing goes out at all.',
-        'evergreen' => 'Pages worth sharing more than once: how long between two shares, and how many each page gets.',
-        'mcp' => 'The client id the site uses when it renews its own MCP token.',
+        'evergreen' => 'Pages worth sharing more than once: how long between two shares, how many each page gets, and the click counts that make a post a winner or a loser.',
         'automation' => 'What runs by itself: SEO meta on new posts, weekly articles and the image rescue.',
-        'advanced' => 'Your hourly rate and the numbers that decide whether a post is a winner, a loser or worth repeating.',
+        'mcp' => 'The client id the site uses when it renews its own MCP token.',
         'forum' => 'A forum for the questions the site answers in public, and the Reddit account that gives the threads readers.'
     ];
 
@@ -125,7 +127,7 @@ class SGAP_Setup {
             'channels' => [(bool) $channels, 'Choose your channels', 'Where should posts go?', $setup . '#step-channels'],
             'publer' => [$feeds_ok, $direct ? 'Add social account details' : (SGAP_RSS::enabled() ? 'Add the feeds in Publer' : 'Connect Publer'), $direct ? 'Add an account and publishing permissions for every selected channel.' : (SGAP_RSS::enabled() ? 'One RSS feed per channel, set to Auto-post.' : 'Publer API key and workspace.'), $setup . '#step-publer'],
             'autopilot' => [SGAP_Settings::enabled('autopilot_enabled'), 'Switch the autopilot on', 'Daily writing and publishing.', $setup . '#step-schedule'],
-            'drafts' => [$drafts > 0, 'Generate your first posts', 'Let the AI write drafts for your pages.', admin_url('admin.php?page=steamgears-autopilot')],
+            'drafts' => [$drafts > 0, 'Generate your first posts', 'Let the AI write drafts for your pages.', admin_url('admin.php?page=sgap-system')],
             'published' => [$published > 0, 'Approve and publish one', 'Approve a draft and release the queue.', admin_url('admin.php?page=sgap-ai')]
         ];
     }

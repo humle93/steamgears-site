@@ -597,6 +597,24 @@ class SGAP_Settings {
     }
     public static function init(): void {
         add_action('admin_init', [__CLASS__, 'register']);
+        add_filter('allowed_options', [__CLASS__, 'only_posted']);
+    }
+    /**
+     * options.php writes every option registered in the group and gives a missing field the value
+     * null, so a setting without a field on the form (cirla_enabled, quality_gate …) was reset on
+     * every save. Only the fields the Settings form actually sent are saved; switches always send
+     * a hidden "no", so switching one off still reaches the database.
+     */
+    public static function only_posted(array $allowed): array {
+        // phpcs:ignore WordPress.Security.NonceVerification -- options.php checks the nonce before it reads this list.
+        if (($_POST['option_page'] ?? '') !== 'sgap_settings' || !isset($allowed['sgap_settings'])) {
+            return $allowed;
+        }
+        $allowed['sgap_settings'] = array_values(array_filter(
+            (array) $allowed['sgap_settings'],
+            static fn($option) => array_key_exists((string) $option, $_POST) // phpcs:ignore WordPress.Security.NonceVerification
+        ));
+        return $allowed;
     }
     public static function register(): void {
         foreach (self::BOOL_KEYS as $key) {
@@ -1818,7 +1836,7 @@ class SGAP_Admin {
         ['Queue', 'sgap-queue', 'queue'],
         ['AI Drafts', 'sgap-ai', 'ai'],
         ['Campaigns', 'sgap-campaigns', 'campaigns'],
-        ['Etsy', 'sgap-etsy', 'etsy'],
+        ['System', 'sgap-system', 'system'],
         ['Reports', 'sgap-reports', 'reports'],
         ['Evergreen', 'sgap-evergreen', 'evergreen'],
         ['Full Auto', 'sgap-fullauto', 'fullauto']
@@ -1831,6 +1849,23 @@ class SGAP_Admin {
         add_action('admin_post_sgap_queue_action', [__CLASS__, 'queue_action']);
         add_action('admin_post_sgap_evergreen', [__CLASS__, 'evergreen_action']);
         add_action('admin_post_sgap_suppression_action', [__CLASS__, 'suppression_action']);
+        add_action('admin_init', [__CLASS__, 'redirect_legacy']);
+    }
+
+    /** 7.119.0: pages that are gone, and the page an old address should open instead. Pure. */
+    public static function legacy_target(string $page): string {
+        return ['sgap-etsy' => 'steamgears-autopilot'][$page] ?? '';
+    }
+
+    /** An old bookmark to a removed page lands on Status instead of WordPress' "not allowed". */
+    public static function redirect_legacy(): void {
+        $page = isset($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+        $target = self::legacy_target($page);
+        if ($target === '' || !current_user_can('manage_options')) {
+            return;
+        }
+        wp_safe_redirect(admin_url('admin.php?page=' . $target));
+        exit;
     }
 
     public static function menu(): void {
@@ -1877,7 +1912,7 @@ class SGAP_Admin {
     }
 
     /** Stores a message for open() on the next page and goes there. */
-    public static function done(string $message, string $page = 'steamgears-autopilot'): void {
+    public static function done(string $message, string $page = 'sgap-system'): void {
         delete_transient('sgap_dashboard_stats');
         set_transient('sgap_run_result_' . get_current_user_id(), $message, 5 * MINUTE_IN_SECONDS);
         wp_safe_redirect(admin_url('admin.php?page=' . $page));
@@ -1888,67 +1923,85 @@ class SGAP_Admin {
         echo '</div>';
     }
 
-    public static function dashboard(): void {
+    /**
+     * The 30-day numbers both pages use, cached for five minutes. 7.119.0: no orders or revenue —
+     * the shop is closed, so those columns were always 0. The REST contracts keep their keys.
+     */
+    private static function stats(): array {
         global $wpdb;
-        self::open('Steamgears Autopilot', 'Create, review and publish social posts, then follow their measured results.');
         $stats = get_transient('sgap_dashboard_stats');
-        if (!is_array($stats) || !isset($stats['tiles'])) {
+        if (!is_array($stats) || !isset($stats['tiles']) || array_key_exists('orders', (array) $stats['tiles'])) {
             $q = $wpdb->prefix . 'sgap_queue';
             $d = $wpdb->prefix . 'sgap_ai_drafts';
             $e = $wpdb->prefix . 'sgap_events';
             $since = wp_date('Y-m-d H:i:s', time() - 30 * DAY_IN_SECONDS);
             $has = ['q' => self::table_exists($q), 'd' => self::table_exists($d), 'e' => self::table_exists($e)];
             $totals = $has['e'] ? $wpdb->get_row($wpdb->prepare(
-                "SELECT SUM(event_type = 'publish') AS published, SUM(event_type = 'click') AS clicks, SUM(event_type = 'order') AS orders,
-                        SUM(CASE WHEN event_type = 'order' THEN value ELSE 0 END) AS revenue FROM {$e} WHERE created_at >= %s", $since)) : null;
+                "SELECT SUM(event_type = 'publish') AS published, SUM(event_type = 'click') AS clicks FROM {$e} WHERE created_at >= %s", $since)) : null;
             $stats = [
                 'missing' => in_array(false, $has, true),
                 'tiles' => [
                     'queued' => $has['q'] ? (int) $wpdb->get_var("SELECT COUNT(*) FROM {$q} WHERE status = 'queued'") : 0,
                     'pending' => $has['d'] ? (int) $wpdb->get_var("SELECT COUNT(*) FROM {$d} WHERE status = 'pending'") : 0,
                     'published' => (int) ($totals->published ?? 0),
-                    'clicks' => (int) ($totals->clicks ?? 0),
-                    'orders' => (int) ($totals->orders ?? 0),
-                    'revenue' => (float) ($totals->revenue ?? 0)
+                    'clicks' => (int) ($totals->clicks ?? 0)
                 ],
                 'channels' => $has['e'] ? $wpdb->get_results($wpdb->prepare(
-                    "SELECT channel, SUM(event_type = 'publish') AS published, SUM(event_type = 'click') AS clicks,
-                        SUM(event_type = 'order') AS orders, SUM(CASE WHEN event_type = 'order' THEN value ELSE 0 END) AS revenue
-                     FROM {$e} WHERE created_at >= %s GROUP BY channel ORDER BY revenue DESC, clicks DESC", $since)) : []
+                    "SELECT channel, SUM(event_type = 'publish') AS published, SUM(event_type = 'click') AS clicks
+                     FROM {$e} WHERE created_at >= %s GROUP BY channel ORDER BY clicks DESC, published DESC", $since)) : []
             ];
             set_transient('sgap_dashboard_stats', $stats, 5 * MINUTE_IN_SECONDS);
         }
+        return $stats;
+    }
+
+    /**
+     * 7.119.0 — Status: the status bar, what needs the owner (if anything), and one line of numbers.
+     * Everything else that used to sit here lives on the System page, unchanged.
+     */
+    public static function dashboard(): void {
+        self::open('Steamgears Autopilot');
+        $stats = self::stats();
         if ($stats['missing']) {
             echo '<div class="notice notice-error"><p>Some Steamgears tables are missing: deactivate and reactivate the plugin.</p></div>';
         }
-
-        // Status pills
         $keys = get_option(SGAP_KeyCheck::RESULT);
         $ai_ok = is_array($keys) ? ($keys['ai']['ok'] ?? null) : null;
         $blocked = SGAP_Queue::blocked_reason();
-        echo '<div class="sgap-pills">'
+        echo '<div class="sgap-status">';
+        echo '<div class="sgap-statusbar" role="status" aria-label="Autopilot status">'
             . SGAP_UI::pill('Autopilot ' . (SGAP_Settings::enabled('autopilot_enabled') ? 'on' : 'off'), SGAP_Settings::enabled('autopilot_enabled') ? 'ok' : 'bad')
-            . SGAP_UI::pill('Full auto ' . (SGAP_Settings::enabled('full_auto_enabled') ? 'on' : 'off – you approve'), 'brass')
+            . SGAP_UI::pill('Full auto ' . (SGAP_Settings::enabled('full_auto_enabled') ? 'on' : 'off – you approve'), SGAP_Settings::enabled('full_auto_enabled') ? 'ok' : 'brass')
             . SGAP_UI::pill(SGAP_Direct::only_mode() ? 'Direct publishing' : (SGAP_RSS::enabled() ? 'Publer via RSS' : 'Publer API'), 'brass')
             . SGAP_UI::pill('AI: ' . SGAP_AI::provider_name() . ($ai_ok === null ? ' (untested)' : ($ai_ok ? ' ✓' : ' ✗')), $ai_ok === null ? 'warn' : ($ai_ok ? 'ok' : 'bad'))
             . ($blocked === 'quiet_hours' ? SGAP_UI::pill('Quiet hours until ' . sprintf('%02d:00', (int) SGAP_Settings::get('quiet_end', 7)), 'warn') : '')
             . ($blocked === 'daily_cap_reached' ? SGAP_UI::pill('Daily limit reached', 'warn') : '')
-            . SGAP_UI::pill('v' . SGAP_VERSION)
+            . '<span class="sgap-statusbar-version">v' . esc_html(SGAP_VERSION) . '</span>'
             . '</div>';
-
-        // One line before the cards: what a person has to do, if anything.
         self::attention_strip($stats['tiles'], $blocked, $ai_ok);
-
+        $t = $stats['tiles'];
+        echo '<p class="sgap-status-numbers"><span>Last 30 days</span> <b>' . esc_html(number_format_i18n($t['published'])) . '</b> published · <b>'
+            . esc_html(number_format_i18n($t['clicks'])) . '</b> clicks</p>';
+        echo '<p class="sgap-status-more"><a href="' . esc_url(admin_url('admin.php?page=sgap-system')) . '">System &amp; tools →</a></p>';
+        echo '</div>';
         SGAP_Setup::checklist_card();
+        self::close();
+    }
 
-        // Tiles
+    /**
+     * 7.119.0 — System: the old overview, kept whole so no function disappears from the screen:
+     * run now, the assistant, health, scheduler, channel cards, feeds, keys, updates, Command Center
+     * pairing, the deploy-request form and the image rescue. Not in the menu; Status links here.
+     */
+    public static function system(): void {
+        self::open('System & tools', 'Run a step by hand, check the jobs and connections, and see what each channel did.');
+        $stats = self::stats();
         $t = $stats['tiles'];
         echo '<div class="sgap-stats">'
             . SGAP_UI::stat('Drafts to review', $t['pending'], admin_url('admin.php?page=sgap-ai'))
             . SGAP_UI::stat('Waiting in queue', $t['queued'], admin_url('admin.php?page=sgap-queue'))
             . SGAP_UI::stat('Released / published · 30 days', $t['published'])
             . SGAP_UI::stat('Clicks · 30 days', $t['clicks'])
-            . SGAP_UI::stat('Orders · 30 days', $t['orders'] . ($t['revenue'] > 0 ? ' · ' . number_format_i18n($t['revenue'], 0) : ''))
             . '</div>';
 
         // 7.52.0 — three questions, in the order they are asked: is it running, where does it post,
@@ -1969,7 +2022,7 @@ class SGAP_Admin {
         SGAP_UI::section('Channels', 'Where the posts go, and what the platforms and the visitors did with them.');
         echo '<div class="sgap-grid"><div>';
         SGAP_UI::card_open('Last 30 days per channel', 'chart-bar');
-        self::render_rows($stats['channels'], ['channel', 'published', 'clicks', 'orders', 'revenue']);
+        self::render_rows($stats['channels'], ['channel', 'published', 'clicks']);
         echo '<p class="description">RSS releases count as published here; posting by Publer is not confirmed by the feed.</p>';
         SGAP_UI::card_close();
         SGAP_Engagement::dashboard_card();
@@ -2018,6 +2071,13 @@ class SGAP_Admin {
         if ((int) ($tiles['pending'] ?? 0) > 0) {
             $items[] = [$tiles['pending'] . ' draft' . ((int) $tiles['pending'] === 1 ? '' : 's') . ' waiting for you', 'brass', 'Review drafts', admin_url('admin.php?page=sgap-ai')];
         }
+        // 7.119.0: the two things that used to be cards on the overview and need a person.
+        if (class_exists('SGAP_CC') && SGAP_CC::problem() !== '') {
+            $items[] = ['Command Center has stopped calling', 'warn', 'Open System', admin_url('admin.php?page=sgap-system')];
+        }
+        if (class_exists('SGAP_Updater') && SGAP_Updater::update_available()) {
+            $items[] = ['Plugin update ' . SGAP_Updater::remote_version() . ' is ready', 'brass', 'Update', admin_url('admin.php?page=sgap-system')];
+        }
         // P29: a channel the assistant prepared is not connected until the owner approves it,
         // and a key that failed its test is not "set" either.
         if (class_exists('SGAP_Channel_Setup')) {
@@ -2038,7 +2098,8 @@ class SGAP_Admin {
             echo '</div>';
         }
         if ($items === []) {
-            echo SGAP_UI::pill('All clear — the autopilot runs on its own', 'ok');
+            echo SGAP_UI::pill('All clear — the autopilot runs on its own', 'ok')
+                . '<span class="sgap-attn-checked">checked: AI key, self-check, schedule, channels, Command Center, plugin updates</span>';
         }
         echo '</div>';
     }
@@ -2509,27 +2570,6 @@ class SGAP_Admin {
             $lose_clicks
         ));
         self::render_rows($losers, ['id', 'channel', 'angle', 'title', 'clicks']);
-        self::close();
-    }
-
-    public static function etsy(): void {
-        global $wpdb;
-        self::open('Etsy Orders & Profit', 'Imported by hand — the plugin has no Etsy API client.');
-        echo '<div class="notice notice-info inline"><p><strong>Manual import.</strong> Orders arrive through '
-            . '<code>POST /wp-json/sgap/v1/etsy/orders</code> with <code>etsy_order_id</code> and the amounts. '
-            . 'The plugin never talks to Etsy and holds no Etsy credentials; the five Etsy fields were removed from '
-            . 'Settings in 7.33.4 so the screen no longer promises an integration that does not exist.</p></div>';
-        $table = $wpdb->prefix . 'sgap_etsy_orders';
-        $totals = $wpdb->get_row("SELECT COUNT(*) AS orders, SUM(revenue) AS revenue, SUM(fees) AS fees, SUM(shipping) AS shipping, SUM(profit) AS profit FROM {$table}");
-        if ($totals && (int) $totals->orders > 0) {
-            echo '<p><strong>Orders:</strong> ' . esc_html((string) $totals->orders)
-                . ' &middot; <strong>Revenue:</strong> ' . esc_html(number_format((float) $totals->revenue, 2))
-                . ' &middot; <strong>Fees:</strong> ' . esc_html(number_format((float) $totals->fees, 2))
-                . ' &middot; <strong>Shipping:</strong> ' . esc_html(number_format((float) $totals->shipping, 2))
-                . ' &middot; <strong>Net Profit:</strong> ' . esc_html(number_format((float) $totals->profit, 2)) . '</p>';
-        }
-        $rows = $wpdb->get_results("SELECT etsy_order_id, product_sku, quantity, revenue, fees, shipping, profit, country, imported_at FROM {$table} ORDER BY id DESC LIMIT 50");
-        self::render_rows($rows, ['etsy_order_id', 'product_sku', 'quantity', 'revenue', 'fees', 'shipping', 'profit', 'country', 'imported_at']);
         self::close();
     }
 

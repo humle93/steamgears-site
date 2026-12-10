@@ -30,8 +30,8 @@ $assets = SGAP_PATH . 'assets/';
 $dir    = $assets;
 
 check('assets: admin.css findes og er ikke tom', is_readable($dir . 'admin.css') && filesize($dir . 'admin.css') > 30000);
-check('assets: menu.css findes', is_readable($dir . 'menu.css') && filesize($dir . 'menu.css') > 300);
-check('assets: menu.js findes', is_readable($dir . 'menu.js') && filesize($dir . 'menu.js') > 200);
+check('assets: menu.css findes', is_readable($dir . 'menu.css') && filesize($dir . 'menu.css') > 30);
+check('assets 7.119: menu.js er væk — der er ingen fold at åbne', !file_exists($dir . 'menu.js'));
 check('assets: admin.js findes', is_readable($dir . 'admin.js') && filesize($dir . 'admin.js') > 150);
 
 $css = (string) file_get_contents($dir . 'admin.css');
@@ -47,10 +47,8 @@ check('assets: reduceret bevægelse respekteres', str_contains($css, 'prefers-re
 
 $menu_css = (string) file_get_contents($dir . 'menu.css');
 check('menu: styling rammer kun adminmenuen', str_contains($menu_css, '#adminmenu') && !str_contains($menu_css, '<style'));
-check('menu: "More"-tilstanden er stylet', str_contains($menu_css, 'sgap-menu-more'));
+check('menu 7.119: skjulte sider er skjult i menuen', str_contains($menu_css, 'li.sgap-menu-hidden') && str_contains($menu_css, 'display:none'));
 
-$menu_js = (string) file_get_contents($dir . 'menu.js');
-check('menu: fold-ud virker uden inline script', str_contains($menu_js, 'sgap-menu-more') && !str_contains($menu_js, '<script'));
 
 $admin_js = (string) file_get_contents($dir . 'admin.js');
 check('admin.js: ventetilstand på knapper', str_contains($admin_js, 'disabled=true') && str_contains($admin_js, 'admin-post.php'));
@@ -110,7 +108,7 @@ $GLOBALS['enqueued_styles'] = [];
 $GLOBALS['enqueued_scripts'] = [];
 SGAP_Assets::enqueue('edit.php');
 check('enqueue: menu-CSS på en fremmed side', isset($GLOBALS['enqueued_styles'][SGAP_Assets::MENU_STYLE]));
-check('enqueue: menu-JS på en fremmed side', isset($GLOBALS['enqueued_scripts'][SGAP_Assets::MENU_SCRIPT]));
+check('enqueue 7.119: intet menu-JS længere', !isset($GLOBALS['enqueued_scripts']['sgap-menu']));
 check('enqueue: ingen side-CSS på en fremmed side', !isset($GLOBALS['enqueued_styles'][SGAP_Assets::STYLE]));
 
 $GLOBALS['enqueued_styles'] = [];

@@ -83,7 +83,7 @@ og ROI viser altid 0 og er rester.
 
 ### 5.2 Statussiden (erstatter Overview)
 ```
- STEAMGEARS AUTOPILOT                                   v7.116.0
+ STEAMGEARS AUTOPILOT                                   v7.119.0
  ┌──────────────────────────────────────────────────────────────┐
  │ ● Autopilot on  ● Full auto on  ● Direct  ● AI: OpenRouter ✓ │
  └──────────────────────────────────────────────────────────────┘
@@ -157,7 +157,7 @@ hører til en senere roadmap, når CC's kilde kan læses.
 
 - AGENTS.md §7: roadmap med filstruktur + procentfordeling før kode; PHP 8.2+; nonce + `manage_options` +
   sanitering/escaping; `php -l` efter hver fil; patch note i `CHANGELOG.md` i samme commit som versionsbump
-  (**7.116.0**, minor — synlig UI-ændring); release via `tools/release.py`.
+  (**7.119.0**, minor — synlig UI-ændring); release via `tools/release.py`.
 - `smoke.php` (inkl. `menu.php`, `coach.php`, `roi.php`) og `integration.php` skal være grønne;
   `tools/wp_deploy_requests_e2e.py` opdateres til `sgap-system`.
 - Live-installation over MCP (AGENTS.md §7.3) eller ejerens *Plugins → Update*; W3TC tømmes bagefter.

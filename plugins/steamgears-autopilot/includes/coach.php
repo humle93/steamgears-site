@@ -337,7 +337,7 @@ class SGAP_Coach {
             $channels[] = $channel . ': ' . $row['clicks'] . ' clicks, ' . $row['orders'] . ' orders'
                 . ($row['revenue'] > 0 ? ', ' . $money($row['revenue']) : '');
         }
-        $lines[] = 'Channels: ' . ($channels === [] ? 'no clicks or orders measured in the window.' : implode(' · ', $channels) . '.');
+        $lines[] = 'Channels: ' . ($channels === [] ? 'no clicks measured in the window.' : implode(' · ', $channels) . '.');
 
         if ($outcomes['angles'] !== []) {
             $keys = array_keys($outcomes['angles']);
@@ -379,7 +379,7 @@ class SGAP_Coach {
         $lessons = $summary['lessons'];
         $channels = $summary['outcomes']['channels'];
         SGAP_UI::card_open('What the agents have learned', 'welcome-learn-more');
-        echo '<p class="description" style="margin-top:0">Every writer — the daily posts, the campaign agent and the Studio — gets these measured facts in its prompt. The list is rebuilt every day from this site\'s own clicks, orders and publish history; nothing is estimated.</p>';
+        echo '<p class="description" style="margin-top:0">Every writer — the daily posts, the campaign agent and the Studio — gets these measured facts in its prompt. The list is rebuilt every day from this site\'s own clicks and publish history; nothing is estimated.</p>';
         echo '<div class="sgap-metrics">'
             . SGAP_UI::metric('Lessons', count($lessons), count($lessons) === 1 ? '1 rule in the prompts' : 'rules in the prompts')
             . SGAP_UI::metric('Channels measured', count($channels))

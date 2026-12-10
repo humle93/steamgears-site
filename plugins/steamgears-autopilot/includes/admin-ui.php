@@ -78,14 +78,13 @@ class SGAP_UI {
         return self::pill($status, $kinds[$status] ?? '');
     }
 
-    /** Shortcuts follow the publishing workflow; each link keeps its original admin URL. */
+    /** Shortcuts at the top of every Steamgears page; each link keeps its original admin URL. */
     public static function navigation(string $current): string {
+        // 7.119.0: the two menu pages plus System, where every tool that left the menu can be found.
         $pages = [
-            'steamgears-autopilot' => 'Overview',
-            'sgap-ai' => 'Drafts',
-            'sgap-queue' => 'Queue',
-            'sgap-reports' => 'Results',
-            'sgap-settings' => 'Settings'
+            'steamgears-autopilot' => 'Status',
+            'sgap-settings' => 'Settings',
+            'sgap-system' => 'System'
         ];
         $html = '<nav class="sgap-nav" aria-label="Steamgears shortcuts">';
         foreach ($pages as $slug => $label) {

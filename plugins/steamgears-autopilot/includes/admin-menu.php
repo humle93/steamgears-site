@@ -1,9 +1,13 @@
 <?php
 /**
- * Tidies the Steamgears side menu: one fixed order, four short groups, the rarely used pages
- * folded behind "More", and plain names that say what a page is for. Pages and capabilities
- * are untouched — this only reorders and relabels what the other classes already registered,
- * so a page that is not listed here still shows up (at the end of "More").
+ * The Steamgears side menu: two entries, Status and Settings (7.119.0).
+ *
+ * The owner only looks at the status bar, so every other page is hidden from the menu — but not
+ * unregistered. Each page keeps its row in $submenu with the class `sgap-menu-hidden` on its <li>,
+ * which assets/menu.css hides. WordPress therefore still finds the page, its hook and its
+ * capability check, and every address that points at one (OAuth callbacks to sgap-channels, alert
+ * mails to sgap-diagnostics, notices to sgap-queue …) keeps opening. An unfinished setup guide stays
+ * visible with its badge so a fresh install can still be set up.
  * Loaded from steamgears-autopilot.php.
  */
 
@@ -12,74 +16,45 @@ if (!defined('ABSPATH')) exit;
 class SGAP_Menu {
     const PARENT = 'steamgears-autopilot';
 
-    /** group label => [slug => new label or '' to keep]. The first slug of the first group is the dashboard. */
-    const GROUPS = [
-        '' => ['steamgears-autopilot' => 'Overview', 'sgap-setup' => ''],
-        'Create' => ['sgap-chat' => 'AI Chat', 'sgap-cirla' => 'Cirla', 'sgap-studio' => 'Content Studio', 'sgap-ai' => 'Drafts to approve'],
-        'Publish' => ['sgap-campaigns' => 'Campaigns', 'sgap-queue' => 'Publishing queue', 'sgap-evergreen' => 'Evergreen', 'sgap-fullauto' => 'Full Auto', 'sgap-forum' => 'Forum & Reddit'],
-        'Results & health' => ['sgap-reports' => 'Reports', 'sgap-log' => 'Publishing history', 'sgap-diagnostics' => 'Troubleshooting'],
-        'Configure' => ['sgap-settings' => 'Settings & keys']
-    ];
-    /** Rarely used: collapsed behind "More" unless one of them is the open page. */
-    const MORE = ['sgap-facebook' => 'Facebook', 'sgap-tools' => 'Tools'];
+    /** slug => label, in menu order. The first slug is the parent page WordPress opens. */
+    const VISIBLE = ['steamgears-autopilot' => 'Status', 'sgap-settings' => 'Settings'];
+
+    const HIDDEN_CLASS = 'sgap-menu-hidden';
 
     public static function init(): void {
         add_action('admin_menu', [__CLASS__, 'tidy'], 999);
     }
 
-    /** The new order, as a list of submenu rows. Pure, so the tests can run it without WordPress. */
+    /**
+     * The new order, as a list of submenu rows. Pure, so the tests can run it without WordPress.
+     * $current is accepted for the old signature; the menu no longer depends on the open page.
+     */
     public static function arrange(array $rows, string $current = ''): array {
+        $visible = [];
+        $setup = [];
+        $hidden = [];
         $by = [];
         foreach ($rows as $row) {
             $by[(string) $row[2]] = $row;
         }
-        $out = [];
-        $take = function (string $slug, string $label, string $class = '') use (&$by, &$out): void {
-            if (!isset($by[$slug])) {
-                return;
-            }
-            $row = $by[$slug];
-            if ($label !== '' && !str_contains((string) $row[0], '<span')) {
-                $row[0] = $label; // keep the Setup badge when the wizard is unfinished
-            }
-            $row[4] = trim(($row[4] ?? '') . ' ' . $class);
-            $out[] = $row;
-            unset($by[$slug]);
-        };
-        $label = function (string $slug, string $text) use (&$out): void {
-            $out[] = [$text, 'manage_options', 'sgap-group-' . sanitize_title($slug), $text, 'sgap-menu-label'];
-        };
-        foreach (self::GROUPS as $group => $pages) {
-            $present = array_filter(array_keys($pages), fn($s) => isset($by[$s]));
-            if ($group !== '' && $present) {
-                $label($group, $group);
-            }
-            foreach ($pages as $slug => $new) {
-                $take($slug, $new);
+        foreach (self::VISIBLE as $slug => $label) {
+            if (isset($by[$slug])) {
+                $row = $by[$slug];
+                $row[0] = $label;
+                $visible[] = $row;
+                unset($by[$slug]);
             }
         }
-        // Whatever is left (new pages, third-party additions) joins "More".
-        $more = array_merge(array_keys(self::MORE), array_diff(array_keys($by), array_keys(self::MORE)));
-        $has_more = false;
-        foreach ($more as $slug) {
-            $has_more = $has_more || isset($by[$slug]);
-        }
-        if ($has_more) {
-            $out[] = ['More', 'manage_options', 'sgap-group-more', 'More', 'sgap-menu-more' . (isset(self::MORE[$current]) || ($current !== '' && !self::known($current)) ? ' is-open' : '')];
-            foreach ($more as $slug) {
-                $take($slug, self::MORE[$slug] ?? '', 'sgap-menu-adv');
+        foreach ($by as $slug => $row) {
+            // The setup guide carries an "awaiting-mod" badge until it is finished.
+            if ($slug === 'sgap-setup' && str_contains((string) $row[0], 'awaiting-mod')) {
+                $setup[] = $row;
+                continue;
             }
+            $row[4] = trim(($row[4] ?? '') . ' ' . self::HIDDEN_CLASS);
+            $hidden[] = $row;
         }
-        return $out;
-    }
-
-    private static function known(string $slug): bool {
-        foreach (self::GROUPS as $pages) {
-            if (isset($pages[$slug])) {
-                return true;
-            }
-        }
-        return false;
+        return array_merge($visible, $setup, $hidden);
     }
 
     public static function tidy(): void {
@@ -87,15 +62,13 @@ class SGAP_Menu {
         if (empty($submenu[self::PARENT]) || !is_array($submenu[self::PARENT])) {
             return;
         }
-        $current = isset($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : ''; // phpcs:ignore WordPress.Security.NonceVerification
-        $submenu[self::PARENT] = self::arrange(array_values($submenu[self::PARENT]), $current);
+        $submenu[self::PARENT] = self::arrange(array_values($submenu[self::PARENT]));
     }
 
     /**
-     * Menu styling lives in assets/menu.css and assets/menu.js now.
+     * Menu styling lives in assets/menu.css.
      *
-     * It used to be echoed on every admin page; keeping the method means the tests
-     * and any third-party call still work, but nothing is printed into <head>.
+     * Kept so the tests and any third-party call still work; nothing is printed into <head>.
      */
     public static function assets(): void {
         if (class_exists('SGAP_Assets')) {

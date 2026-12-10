@@ -20,7 +20,7 @@ check('keys: every card has a label and a purpose', $unlabelled === []);
 
 // 2. The Keys tab is first and is the only tab that lists a secret.
 $tabs = array_keys(SGAP_Setup::TABS);
-check('keys: the Keys tab comes first', $tabs[0] === 'keys' && SGAP_Setup::TABS['keys'][0] === 'Keys');
+check('keys: the Keys tab comes right after the switches (7.119.0)', $tabs[0] === 'basics' && $tabs[1] === 'keys' && SGAP_Setup::TABS['keys'][0] === 'Keys');
 check('keys: the Keys tab holds exactly the secrets, in settings order', SGAP_Setup::TABS['keys'][2] === $secrets);
 $leaks = [];
 foreach (SGAP_Setup::TABS as $id => $tab) {

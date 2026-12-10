@@ -199,7 +199,7 @@ check('coach: a site with nothing measured says so', (function () {
     $wpdb->next = ['wp_sgap_ai_drafts', '0', 'wp_sgap_events'];
     delete_option('sgap_agent_lessons');
     $text = SGAP_Coach::brief(true);
-    return str_contains($text, 'no clicks or orders measured') && str_contains($text, 'Lessons: none yet');
+    return str_contains($text, 'no clicks measured') && str_contains($text, 'Lessons: none yet');
 })());
 $GLOBALS['filters']['sgap_agent_brief'] = fn($value) => '  FIXED BRIEF  ';
 check('coach: a filter replaces the brief and is trimmed', SGAP_Coach::brief(true) === 'FIXED BRIEF');

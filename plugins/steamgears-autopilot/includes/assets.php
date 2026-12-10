@@ -8,7 +8,7 @@
  * could never be cached by the browser.
  *
  * Now the files are ordinary assets: `assets/admin.css`, `admin.js` for the plugin's own
- * screens, `menu.css`/`menu.js` for the sidebar menu that WordPress shows on every admin
+ * screens, `menu.css` for the sidebar menu that WordPress shows on every admin
  * page, and one file per page in `assets/pages/` for the behaviour that used to be written
  * into the page as an inline <script> with its configuration as JSON. They carry the file's own modification time as their version, so a change is
  * never served stale after an update, and they are only loaded for users who can manage
@@ -23,7 +23,6 @@ class SGAP_Assets {
     const STYLE = 'sgap-admin';
     const SCRIPT = 'sgap-admin';
     const MENU_STYLE = 'sgap-menu';
-    const MENU_SCRIPT = 'sgap-menu';
     const TEXTDOMAIN = 'steamgears-autopilot';
 
     /** Absolute path with a trailing slash, so the file checks work in a test. */
@@ -119,13 +118,12 @@ class SGAP_Assets {
         }
     }
 
-    /** Styling and the "More" toggle for the sidebar menu. */
+    /** The one rule that hides the pages kept out of the sidebar menu (7.119.0: no script left). */
     public static function enqueue_menu(): void {
         if (!current_user_can('manage_options') || !function_exists('wp_enqueue_style')) {
             return;
         }
         wp_enqueue_style(self::MENU_STYLE, self::url('menu.css'), [], self::version('menu.css'), 'all');
-        wp_enqueue_script(self::MENU_SCRIPT, self::url('menu.js'), [], self::version('menu.js'), true);
     }
 }
 

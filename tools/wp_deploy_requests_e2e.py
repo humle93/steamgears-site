@@ -96,7 +96,7 @@ echo json_encode([
 FORM_PHP = """<?php
 // tools/wp_deploy_requests_e2e.py — formularen på System → Command Center, gennem admin-post.
 $_SERVER['HTTP_HOST'] = '{host}';
-$_SERVER['REQUEST_URI'] = '/wp-admin/admin.php?page=steamgears-autopilot';
+$_SERVER['REQUEST_URI'] = '/wp-admin/admin.php?page=sgap-system';
 require dirname(__DIR__) . '/wp-load.php';
 wp_set_current_user(1);
 
@@ -144,7 +144,7 @@ function sgap_submit(array $fields): array {
 
 /** Det dashboardet ville vise, med beskeden sat som formularen sender den. */
 function sgap_dashboard(string $note): string {
-    $_GET = ['page' => 'steamgears-autopilot', 'sgap_deploy_note' => rawurlencode($note)];
+    $_GET = ['page' => 'sgap-system', 'sgap_deploy_note' => rawurlencode($note)];
     $_REQUEST = $_GET;
     return SGAP_Deploy_Requests::dashboard_form();
 }
@@ -167,7 +167,7 @@ e2e('formularen rensede mellemrummene i søgeordet som add() gør',
     'skrevet «{typed}» · gemt «' . ($stored['keyword'] ?? '') . '»');
 e2e('brugeren blev sendt tilbage til dashboardet med beskeden om hvad der sker nu',
     $first['note'] === 'Søgeordet venter på Command Center (tjekkes hvert 5. minut).'
-    && str_contains($first['location'], 'page=steamgears-autopilot'),
+    && str_contains($first['location'], 'page=sgap-system'),
     $first['note'] . ' · ' . substr($first['location'], 0, 120));
 e2e('dashboardet viser søgeordet og at det venter på Command Center',
     str_contains($out['html'], '{keyword}') && str_contains($out['html'], 'Venter på Command Center')
@@ -211,7 +211,7 @@ echo 'SGAP_DEPLOY_FORM ' . wp_json_encode($out, JSON_UNESCAPED_UNICODE) . "\\n";
 STATE_PHP = """<?php
 // tools/wp_deploy_requests_e2e.py — tilstanden og det dashboardet viser efter CC's kald.
 $_SERVER['HTTP_HOST'] = '{host}';
-$_SERVER['REQUEST_URI'] = '/wp-admin/admin.php?page=steamgears-autopilot';
+$_SERVER['REQUEST_URI'] = '/wp-admin/admin.php?page=sgap-system';
 require dirname(__DIR__) . '/wp-load.php';
 wp_set_current_user(1);
 

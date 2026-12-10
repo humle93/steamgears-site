@@ -239,7 +239,7 @@ class SGAP_Deploy_Requests {
         return is_wp_error($done) ? $done : ['ok' => true];
     }
 
-    /** admin-post: the form on the dashboard. */
+    /** admin-post: the form on the System page. */
     public static function add_from_admin(): void {
         if (!current_user_can('manage_options')) {
             wp_die('Only administrators can ask Command Center for a site.', 403);
@@ -251,7 +251,7 @@ class SGAP_Deploy_Requests {
             sanitize_key((string) wp_unslash($_POST['monetization'] ?? 'informational'))
         );
         $note = is_wp_error($made) ? $made->get_error_message() : 'Søgeordet venter på Command Center (tjekkes hvert 5. minut).';
-        wp_safe_redirect(add_query_arg(['page' => 'steamgears-autopilot', 'sgap_deploy_note' => rawurlencode($note)], admin_url('admin.php')));
+        wp_safe_redirect(add_query_arg(['page' => 'sgap-system', 'sgap_deploy_note' => rawurlencode($note)], admin_url('admin.php')));
         exit;
     }
 

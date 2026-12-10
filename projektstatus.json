@@ -693,6 +693,15 @@
           "total": 0.1,
           "unit": "d",
           "note": "Fem af fem faser målt. Kontrakt, PHP-kode, smoke-test og installationspakke var verificeret før; **5/12 2026** blev den femte — verifikation med Rank Math — målt på et rigtigt WordPress med **Rank Math 1.0.283** fra wordpress.org ved hjælp af `tools/wp_rankmath_e2e.py`: forsidens titel og beskrivelse læses fra `rank-math-options-titles`, skrives tilbage, og Rank Math printer dem selv (`<title>Steamgears testforside</title>` og den nye `meta description` på `/`); kun de to nøgler ændres, statisk forside afvises med `sgap_blog_home_unavailable`, forældede forventede værdier med `sgap_blog_home_changed`, markup med `sgap_blog_home_invalid`, og fortryd gendanner en tom beskrivelse. **15/15 PASS tre gange** (én med `--fresh`). Fælde: Rank Math printer intet i frontend før registreringen er sprunget over (`rank_math_registration_skip`). Sitet er ikke steamgears.eu — et live-spotcheck er stadig ejer-blokeret og indgår ikke i de 0,1 d."
+        },
+        {
+          "id": "p46",
+          "name": "P46 — admin-oprydning: Status + Settings (7.119.0)",
+          "done": 0.75,
+          "total": 1.5,
+          "unit": "d",
+          "verified": false,
+          "note": "Design docs/superpowers/specs/2026-12-10-admin-oprydning-design.md, plan docs/superpowers/plans/2026-12-10-admin-oprydning.md. Faser: A settings-værn+faner 0,2 · B menu 0,15 · C status/system/etsy 0,4 · D butiksrester 0,35 · E status.css 0,2 · F version/docs/release/live 0,2. A–C færdige 10/12: allowed_options-filter (kun sendte felter gemmes, retter nulstilling af felter uden formularfelt), fanerne Basics/Keys/Schedule først og Economics ud; menuen viser kun Status + Settings (+ ufærdig Setup), øvrige sider skjult men registreret, menu.js slettet; Status er statusbjælke, opmærksomhedsliste, 30-dages tal og checkliste, alle gamle oversigtskort på den skjulte System-side, Etsy-siden slettet med omdirigering."
         }
       ],
       "total": 41.85,
@@ -5941,6 +5950,16 @@
       "after": 99.6,
       "delta": 0.0,
       "basis": "48,16 af 48,35 d (P0 4,65/4,65 · P1 14,45/14,45 · P2 4,75/4,75 · P3 2/2 · P0.7 1/1 · P0.7c 0,25/0,25 · P1.19 0,25/0,25 · P1.20 0,25/0,25 · P1.21 0,25/0,25 · P1.22 0,5/0,5 · P2.6 1,5/1,5 · P3.7 0,6/0,6 · P3.8 0,3/0,3 · P3.9 0,25/0,25 · P1.25 0,15/0,15 · P1.24 0,35/0,35 · P1.23 0,25/0,25 · P6 0,9/0,9 · P7 0,3/0,3 · P8 0,8/0,8 · P9 0,35/0,35 · P9.1 0,3/0,3 · P9.2 0,2/0,2 · P9.3 0,25/0,25 · P9.4 0,2/0,2 · P10 0,5/0,5 · P9.5 0,25/0,25 · P9.6 0,25/0,25 · P9.7 0,15/0,15 · P9.8 0,35/0,4 · P9.9 0,3/0,3 · P11 0,6/0,6 · P12 4/4 · P13 0,25/0,25 · P14 0,2/0,2 · P15 0,6/0,6 · P16 0,15/0,15 · P17 0,3/0,3 · P18 0,4/0,4 · P19 0,15/0,15 · P22 0,15/0,15 · P23 0,5/0,5 · P24 0,3/0,3 · P25 0,3/0,3 · P31 0,15/0,15 · P38 0,1/0,1 · P39 0,1/0,1 · P40 0,2/0,2 · P41 0,07/0,1 · P42 0,1/0,1 · P43 0,26/0,3 · P44 0,35/0,4 · P45 0,09/0,1 · P26 0,3/0,3 · P27 0,3/0,3 · P28 0,25/0,25 · P29 0,15/0,15 · P30 0,2/0,2 · P32 0,2/0,2 · P33 0,19/0,2 · P34 0,1/0,1 · P35 0,1/0,1 · P36 0,1/0,1 · P37 0,1/0,1)"
+    },
+    {
+      "date": "2026-12-10",
+      "project": "Steamgears Autopilot — plugin",
+      "module": "P46 admin-oprydning tilføjet som nyt modul (1,5 d); faser A–C (0,75 d) er lavet.",
+      "before": 99.6,
+      "after": 98.1,
+      "delta": -1.5,
+      "basis": "48,91 af 49,85 d (P0 4,65/4,65 · P1 14,45/14,45 · P2 4,75/4,75 · P3 2/2 · P0.7 1/1 · P0.7c 0,25/0,25 · P1.19 0,25/0,25 · P1.20 0,25/0,25 · P1.21 0,25/0,25 · P1.22 0,5/0,5 · P2.6 1,5/1,5 · P3.7 0,6/0,6 · P3.8 0,3/0,3 · P3.9 0,25/0,25 · P1.25 0,15/0,15 · P1.24 0,35/0,35 · P1.23 0,25/0,25 · P6 0,9/0,9 · P7 0,3/0,3 · P8 0,8/0,8 · P9 0,35/0,35 · P9.1 0,3/0,3 · P9.2 0,2/0,2 · P9.3 0,25/0,25 · P9.4 0,2/0,2 · P10 0,5/0,5 · P9.5 0,25/0,25 · P9.6 0,25/0,25 · P9.7 0,15/0,15 · P9.8 0,35/0,4 · P9.9 0,3/0,3 · P11 0,6/0,6 · P12 4/4 · P13 0,25/0,25 · P14 0,2/0,2 · P15 0,6/0,6 · P16 0,15/0,15 · P17 0,3/0,3 · P18 0,4/0,4 · P19 0,15/0,15 · P22 0,15/0,15 · P23 0,5/0,5 · P24 0,3/0,3 · P25 0,3/0,3 · P31 0,15/0,15 · P38 0,1/0,1 · P39 0,1/0,1 · P40 0,2/0,2 · P41 0,07/0,1 · P42 0,1/0,1 · P43 0,26/0,3 · P44 0,35/0,4 · P45 0,09/0,1 · P26 0,3/0,3 · P27 0,3/0,3 · P28 0,25/0,25 · P29 0,15/0,15 · P30 0,2/0,2 · P32 0,2/0,2 · P33 0,19/0,2 · P34 0,1/0,1 · P35 0,1/0,1 · P36 0,1/0,1 · P37 0,1/0,1 · P46 0,75/1,5)",
+      "scope_change": true
     }
   ]
 }

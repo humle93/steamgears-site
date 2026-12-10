@@ -40,6 +40,7 @@ $GLOBALS['deny_caps'] = ['manage_options'];
 check('7.105 deploy-requests: no form for someone who is not an administrator', SGAP_Deploy_Requests::dashboard_form() === '');
 unset($GLOBALS['deny_caps']);
 check('7.105 deploy-requests: the form is in the Command Center card', str_contains(file_get_contents(__DIR__.'/../steamgears-autopilot/includes/core.php'), 'SGAP_Deploy_Requests::dashboard_form()'));
+check('7.119 deploy-requests: the form returns to the System page, where it now lives', str_contains($src, "'page' => 'sgap-system'") && !str_contains($src, "'page' => 'steamgears-autopilot'"));
 // Codex P2 on #59: trimming never drops an open request, and writes are serialized.
 $keep = [['id' => 'r_old', 'keyword' => 'gammel', 'status' => 'deploying']];
 for ($i = 0; $i < 60; $i++) { $keep[] = ['id' => 'r_f' . $i, 'keyword' => 'f' . $i, 'status' => 'live']; }

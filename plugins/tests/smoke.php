@@ -112,16 +112,35 @@ check('profiles: unknown profile is refused', SGAP_Profiles::activate('nope') in
 check('profiles: set-ai-profile switches back to the assistant', (SGAP_AdminTools::set_ai_profile(['profile'=>'assistant'])['profile']??'')==='assistant' && SGAP_Profiles::id()==='assistant');
 check('profiles: the switch is offered in Settings', isset(SGAP_Settings::CHOICE_KEYS['ai_profile']) && in_array('ai_profile', SGAP_Settings::SECTIONS['AI'], true));
 unset($GLOBALS['opts']['mwai_options']);
-foreach(['steamgears-autopilot','sgap-settings','sgap-queue','sgap-ai','sgap-campaigns','sgap-etsy','sgap-reports','sgap-fullauto','sgap-setup','sgap-studio','sgap-chat','sgap-tools','sgap-log'] as $p){ ob_start(); do_action('page_'.$p); $html=ob_get_clean(); check("page $p renders", strlen($html)>20); }
+foreach(['steamgears-autopilot','sgap-system','sgap-settings','sgap-queue','sgap-ai','sgap-campaigns','sgap-reports','sgap-fullauto','sgap-setup','sgap-studio','sgap-chat','sgap-tools','sgap-log'] as $p){ ob_start(); do_action('page_'.$p); $html=ob_get_clean(); check("page $p renders", strlen($html)>20); }
 // Etsy er manuel import: felterne er væk fra indstillingerne, og siden lover ikke en API der ikke findes.
 ob_start(); do_action('page_sgap-settings'); $set_html=ob_get_clean();
 check('etsy: no credential fields in Settings', !str_contains($set_html,'etsy_shop_id') && !str_contains($set_html,'etsy_oauth_token') && !str_contains($set_html,'Etsy shop ID'));
-ob_start(); do_action('page_sgap-etsy'); $etsy_html=ob_get_clean();
-check('etsy: page says manual import', str_contains($etsy_html,'Manual import') && str_contains($etsy_html,'/etsy/orders'));
+// 7.119.0: Etsy-siden er væk; en gammel adresse lander på Status i stedet for »not allowed«.
+check('7.119 etsy: the page is no longer registered', empty($GLOBALS['actions']['page_sgap-etsy']));
+check('7.119 etsy: the old address is sent to Status', SGAP_Admin::legacy_target('sgap-etsy') === 'steamgears-autopilot' && SGAP_Admin::legacy_target('sgap-queue') === '' && SGAP_Admin::legacy_target('') === '');
+check('7.119 etsy: the redirect runs on admin_init', in_array([SGAP_Admin::class, 'redirect_legacy'], $GLOBALS['actions']['admin_init'] ?? [], true));
 check('etsy: dead credential keys rejected', SGAP_AdminTools::update_settings(['settings'=>['etsy_shop_id'=>'x']]) instanceof WP_Error);
+// 7.119.0 — Settings gemmer kun de felter formularen faktisk sendte, så en registreret indstilling
+// uden felt (fx cirla_enabled) ikke nulstilles af options.php ved hvert gem.
+$allowed_in = ['sgap_settings' => ['sgap_daily_cap', 'sgap_cirla_enabled'], 'general' => ['blogname']];
+$_POST = ['option_page' => 'sgap_settings', 'sgap_daily_cap' => '5'];
+check('7.119 settings: only posted sgap fields are saved, other groups untouched', SGAP_Settings::only_posted($allowed_in) === ['sgap_settings' => ['sgap_daily_cap'], 'general' => ['blogname']]);
+$_POST = ['option_page' => 'general', 'blogname' => 'x'];
+check('7.119 settings: another settings page passes through unchanged', SGAP_Settings::only_posted($allowed_in) === $allowed_in);
+$_POST = [];
+check('7.119 settings: the guard is hooked on allowed_options', in_array([SGAP_Settings::class, 'only_posted'], $GLOBALS['actions']['allowed_options'] ?? [], true));
+$tab_ids = array_keys(SGAP_Setup::TABS);
+check('7.119 settings: Basics, Keys and Schedule come first', array_slice($tab_ids, 0, 3) === ['basics', 'keys', 'schedule']);
+check('7.119 settings: the Economics tab is gone', !isset(SGAP_Setup::TABS['advanced']));
+check('7.119 settings: repost thresholds live on Evergreen', !array_diff(['winner_min_clicks', 'loser_min_clicks', 'repost_max'], SGAP_Setup::TABS['evergreen'][2]));
+$all_tab_keys = array_merge(...array_map(fn($t) => (array) $t[2], array_values(SGAP_Setup::TABS)));
+check('7.119 settings: no tab shows ROI fields', !array_intersect(['labor_rate', 'monthly_budget', 'target_roi'], $all_tab_keys));
 // secrets never echoed
 $opts['sgap_mwapi_api_key']='SECRET123'; ob_start(); do_action('page_sgap-settings'); $html=ob_get_clean();
 check('secret not in settings html', !str_contains($html,'SECRET123') && str_contains($html,'Saved'));
+$missing_fields = array_values(array_filter(array_diff($all_tab_keys, SGAP_Settings::SECRET_KEYS), fn($k) => !str_contains($html, 'name="sgap_' . $k . '"')));
+check('7.119 settings: every field on a tab is posted under its option name (the save guard keeps it)', $missing_fields === [], implode(',', $missing_fields));
 $san=$settings['sgap_mwapi_api_key']['sanitize_callback'];
 check('empty secret keeps old', $san('')==='SECRET123'); check('new secret saved',$san('NEW')==='NEW');
 $_POST['sgap_clear']['mwapi_api_key']=1; check('clear secret', $san('')===''); unset($_POST['sgap_clear']);
@@ -1545,17 +1564,26 @@ $GLOBALS['rows']=[];
 
 // 7.52.0 — dashboardet læses oppefra: hvad kræver et menneske, hvad kører, hvor poster det,
 // og hvad holder det i live. Hvert kort skal stå under det spørgsmål det svarer på.
-ob_start(); do_action('page_steamgears-autopilot'); $dash = ob_get_clean();
+ob_start(); do_action('page_steamgears-autopilot'); $status_html = ob_get_clean();
+// 7.119.0 — Status er bjælken, det der kræver ejeren, og én linje tal. Resten bor på System.
+check('status 7.119: the status bar and the attention strip are there', str_contains($status_html, 'sgap-statusbar') && str_contains($status_html, 'sgap-attn') && strpos($status_html, 'sgap-statusbar') < strpos($status_html, 'sgap-attn'));
+check('status 7.119: one line of 30-day numbers, without orders', str_contains($status_html, 'Last 30 days') && str_contains($status_html, 'published') && str_contains($status_html, 'clicks') && stripos($status_html, 'order') === false && stripos($status_html, 'revenue') === false);
+check('status 7.119: a link to System & tools', str_contains($status_html, 'page=sgap-system'));
+check('status 7.119: the cards moved off the page', !str_contains($status_html, 'Scheduler</h2>') && !str_contains($status_html, 'Plugin update') && !str_contains($status_html, 'Run now') && !str_contains($status_html, '<h2>Now</h2>'));
+check('status 7.119: all clear says what was checked', str_contains($status_html, 'All clear') && str_contains($status_html, 'checked:') && str_contains($status_html, 'AI key'));
+ob_start(); do_action('page_sgap-system'); $dash = ob_get_clean();
+check('system 7.119: the page has no orders tile or column', stripos($dash, 'Orders') === false && stripos($dash, '>revenue<') === false);
+check('system 7.119: the shortcuts read Status · Settings · System', str_contains($dash, 'aria-label="Steamgears shortcuts"') && str_contains($dash, '>Status</a>') && str_contains($dash, '>System</a>') && !str_contains($dash, '>Overview</a>'));
 $now = strpos($dash,'<h2>Now</h2>'); $chan = strpos($dash,'<h2>Channels</h2>'); $sys = strpos($dash,'<h2>System</h2>');
 check('dashboard 7.52: three sections in reading order', $now !== false && $chan !== false && $sys !== false && $now < $chan && $chan < $sys);
-check('dashboard 7.52: the attention strip is the first thing after the status pills', str_contains($dash,'sgap-attn') && strpos($dash,'sgap-attn') < strpos($dash,'sgap-stats'));
+check('system 7.119: the tiles open the page, before the sections', str_contains($dash,'sgap-stats') && strpos($dash,'sgap-stats') < $now);
 check('dashboard 7.52: run now, chat and scheduler answer "is it running"', $now < strpos($dash,'Run now') && strpos($dash,'Run now') < $chan
     && $now < strpos($dash,'Open AI Chat') && strpos($dash,'Open AI Chat') < $chan
     && $now < strpos($dash,'Scheduler</h2>') && strpos($dash,'Scheduler</h2>') < $chan);
 check('dashboard 7.52: channel numbers and engagement share one section', $chan < strpos($dash,'Last 30 days per channel') && strpos($dash,'Last 30 days per channel') < $sys
     && $chan < strpos($dash,'Engagement · last 30 days') && strpos($dash,'Engagement · last 30 days') < $sys);
 check('dashboard 7.52: the updater moved under System', $sys < strpos($dash,'Plugin update'));
-check('dashboard 7.52: a healthy dashboard says so in one line instead of scattered pills', str_contains($dash,'sgap-attn is-ok') && str_contains($dash,'All clear'));
+check('status 7.119: a healthy status says so in one line instead of scattered pills', str_contains($status_html,'sgap-attn is-ok') && str_contains($status_html,'All clear'));
 // P16 — each live dashboard warning offers its matching admin destination, never stale actions.
 $attention = new ReflectionMethod(SGAP_Admin::class, 'attention_strip');
 // PHP 8.0 still requires private methods to be explicitly made accessible.
