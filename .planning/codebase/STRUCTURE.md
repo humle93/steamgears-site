@@ -1,57 +1,54 @@
 # Structure
 
-_Målt 2026-12-02 med `find`/`ls`. Antal er filer, ikke linjer._
+**Analysedato:** 2026-12-10
 
-## Rod
+_Målt på filsystemet 2026-12-10. Plugin-version i kilde: `7.118.0` (`99,6 %`, `48,16 af 48,35 d`). Antal er reelle filer talt på disk._
 
-| Sti | Filer | Indhold |
+## Rodstruktur
+
+| Sti | Målt antal | Indhold |
 | --- | --- | --- |
-| `.planning/` | 12 | GSD-loopet: PROJECT, REQUIREMENTS, ROADMAP, STATE, config, `codebase/`, `phases/` |
-| `docs/` | 315 | Hoveddokumenter + `library/` (244 filer) + `daily-briefs/` + `site-checks/` |
-| `docs/library/` | 244 | Daterede audits, research, diagnoser og driftslogger; indeks i `README.md`, afløst materiale i `arkiv/` |
-| `reports/` | 223 | PDF-eksporter og projektrapporter; Markdown-kilden er sandheden |
-| `plugins/` | 97 PHP | `steamgears-autopilot/` (64 PHP-filer), `tests/` (34 filer) og præcis én release-zip |
-| `plugins/steamgears-autopilot/includes/` | 60 | Plugin-klasser (se gruppering nedenfor) |
-| `plugins/steamgears-autopilot/modules/` | 1 mappe | `cirla/` — modul der ikke indlæses, når det er slukket |
-| `plugins/steamgears-autopilot/assets/` | 7 | `admin.css/js`, `forum.css`, `menu.css/js`, `pages/` |
-| `plugins/tests/` | — | Smoke, integration og enhedstests pr. subsystem |
-| `tools/` | 63 | Python-/bash-værktøjer, `test_*.py`/`test_*.php`, fixtures og `natlige-vaern.sh` |
-| `mu-plugins/` | — | Sæson-, layout- og guide-mu-plugins til sitet |
-| `wordpress/` | 2 mapper | `mu-plugins/` (deploybare) og `tests/` |
-| `css/` | 5 | `sg-design-system.css`, `sg-season.css` og tre aktive template parts (header, footer, landing) |
-| `deploy/` | 1 mappe | `nicher/` — nicheindhold (JSON-kilder + genererede sider/CSV) |
-| `adsense-kopi/` | 67 | HTML-snapshot af sidens flader (til AdSense-arbejdet) |
-| `ai-chat/` | 1 | `index.html` |
-| `knowledge_base/` | 5 | Høstede Google-kilder, som `seo_agent.py` læser |
-| `backup-2026-10-23/`, `backup-2026-10-27/` | — | Fuld WP REST-backup fra før genopbygningen |
-| `.github/workflows/` | 14 | Se `ENTRYPOINTS.md` §5 |
-| `.agents/skills/` | — | `projektstatus`-skillen (`/skill:projektstatus`) |
+| `.planning/` | `codebase/` + `phases/` | GSD-loopet: `PROJECT.md`, `REQUIREMENTS.md`, `ROADMAP.md`, `STATE.md`, `config.json`, 7 standard codebase-docs og faser (`01-onboarding/`, `02-p40-p41-acceptkriterier/`) |
+| `plugins/` | `107` PHP-filer, `0` zip | `steamgears-autopilot/` (`68` PHP-filer) og `tests/` (`41` filer, heraf `38` PHP-filer). Release-zip bygges til `dist/` / GitHub Releases, aldrig committet i `plugins/` |
+| `plugins/steamgears-autopilot/includes/` | `64` PHP-filer | Samtlige plugin-klasser (`require_once` i `steamgears-autopilot.php`, verificeret af `tools/fejlscan.py`) |
+| `plugins/steamgears-autopilot/modules/` | `1` mappe (`2` PHP) | `cirla/` (`class-cirla.php`, `class-cirla-admin.php`) — indlæses kun når `sgap_cirla_enabled === 'yes'` |
+| `plugins/steamgears-autopilot/assets/` | CSS/JS + `pages/` | `admin.css/js`, `forum.css`, `menu.css/js` og `7` side-scripts i `assets/pages/` |
+| `plugins/tests/` | `41` filer (`38` PHP) | `smoke.php`, `integration.php`/`integration.sh`, `router.php`, `fixtures/` og modul-tests (bl.a. `openrouter.php`, `cc-login.php`, `keys.php`, `channel-setup-all.php`) |
+| `tools/` | `73` filer | Status-, GSD-, fejlscan-, release-, MCP-, WP E2E- (`wp_*_e2e.py`), backup- og PDF-værktøjer samt `natlige-vaern.sh` |
+| `docs/` | `360` filer | Hoveddokumenter, `library/` (`257` filer, `197` `.md`), `daily-briefs/`, `relaunch-artikler/`, `site-checks/`, `superpowers/specs/` |
+| `reports/` | `238` filer | PDF-eksporter og projektrapporter (Markdown-kilden er sandheden) |
+| `wordpress/` | `11` mu-plugins, `3` tests | Deploybare mu-plugins (`wordpress/mu-plugins/`) og deres enhedstests (`wordpress/tests/`) |
+| `mu-plugins/` | `2` PHP-filer | Sæson- og layout-mu-plugins (`sga-season.php`, `sgap-layout-fix.php`) |
+| `css/` | `5` filer | `sg-design-system.css`, `sg-season.css` og tre template parts |
+| `.github/workflows/` | `13` workflows | CI, natlig push/værn, status, plugin-CI, release, commit-værn, backup-øvelse, Novamira keep-alive, niche-scan, SEO-audit |
+| `.agents/skills/` | `projektstatus` | Repoets projektstatus-skill (`/skill:projektstatus`) |
 
-Rodfiler: `AGENTS.md`, `README.md`, `design.md`, `projektstatus.json`, `projektstatus.py`,
-`seo_agent.py`, `seo_harvester.py`, `seo_sources.txt`, `.env.example`, `.mcp.json`.
+Øvrige topmapper/rodfiler: `AGENTS.md`, `README.md`, `design.md`, `projektstatus.json` (`13` projekter), `projektstatus.py`, `seo_agent.py`, `seo_harvester.py`, `seo_sources.txt`, `.env.example`, `.mcp.json`, `adsense-kopi/`, `deploy/`, `knowledge_base/`, `ai-chat/`, `backup-2026-10-23/`, `backup-2026-10-27/`.
 
-## Pluginnets 60 includes, grupperet efter filnavn
+## Pluginnets `64` includes efter område
 
-Grupperingen er en læsevejledning, ikke en arkitekturdom — flere filer rører to områder.
-
-| Område | Filer (udvalg) |
+| Område | Filer |
 | --- | --- |
-| **Kerneg og boot** | `core.php`, `setup.php`, `assets.php`, `admin-menu.php`, `admin-ui.php`, `admin-tools.php` |
-| **AI og indhold** | `generator.php`, `editor.php`, `chat.php`, `studio.php`, `text.php`, `locales.php`, `profiles.php`, `coach.php`, `campaign-agent.php`, `evergreen.php`, `keywords.php` |
-| **Kanaler** | `pinterest.php`, `instagram.php`, `ig-image.php`, `facebook.php`, `bluesky.php`, `mastodon.php`, `telegram.php`, `reddit.php`, `rss.php`, `publer.php`, `direct.php`, `channel-health.php`, `channel-setup.php` |
+| **Kerne og UI** | `core.php`, `setup.php`, `assets.php`, `admin-menu.php`, `admin-ui.php`, `admin-tools.php` |
+| **AI og indhold** | `generator.php`, `openrouter-free.php`, `mwapi.php`, `editor.php`, `chat.php`, `studio.php`, `text.php`, `locales.php`, `profiles.php`, `coach.php`, `campaign-agent.php`, `evergreen.php`, `keywords.php` |
+| **Kanaler og kort** | `pinterest.php`, `instagram.php`, `ig-image.php`, `social-card.php`, `facebook.php`, `threads.php`, `twitter.php`, `linkedin.php`, `bluesky.php`, `mastodon.php`, `telegram.php`, `reddit.php`, `rss.php`, `publer.php`, `direct.php`, `channel-health.php`, `channel-setup.php` |
 | **Kø og publicering** | `scheduler.php`, `automation.php`, `quality.php`, `preflight.php`, `blackout.php`, `duplicate.php`, `reminder.php`, `engagement.php`, `audit.php`, `priorities.php` |
-| **MCP og evner** | `abilities.php`, `mcp-auth.php`, `mcp-tools.php`, `command-center.php`, `cc-pair.php`, `ai-access.php` |
+| **MCP, CC og adgang** | `abilities.php`, `mcp-auth.php`, `mcp-tools.php`, `command-center.php`, `cc-pair.php`, `deploy-requests.php`, `ai-access.php` |
 | **SEO** | `site-seo.php`, `meta-audit.php` |
-| **Drift og sikkerhed** | `keys.php`, `keycheck.php`, `diagnostics.php`, `updater.php`, `alerts.php`, `git.php`, `forum.php`, `mwapi.php`, `site.php` |
+| **Drift og sikkerhed** | `keys.php`, `keycheck.php`, `diagnostics.php`, `php-fatals.php`, `updater.php`, `alerts.php`, `git.php`, `forum.php`, `site.php` |
 
 ## Hvor sandheden bor
 
-| Spørgsmål | Fil |
+| Emne | Autoritative fil |
 | --- | --- |
-| Procenter og blokeringer | `projektstatus.json` (beregnet videre til `docs/projektstatus.md`) |
-| Hvorfor beslutningerne blev taget | `docs/samtalepunkter.md` |
-| Site-roadmap S0–S5 | `docs/roadmap.md` |
-| Plugin-roadmap P0–P30 | `plugins/steamgears-autopilot/ROADMAP.md` |
-| Patch notes pr. version | `plugins/steamgears-autopilot/CHANGELOG.md` |
-| Adgang og fælder | `docs/agent-profil.md`, `docs/mcp-auth.md` |
+| Procenter, moduler (`P0`–`P45`, `R0`–`R5`, `S0`–`S5`) og `blocked_by` | `projektstatus.json` (renderet til `docs/projektstatus.md`) |
+| GSD arbejdskø og gates | `tools/gsd_manager.py` (læser `projektstatus.json`) |
+| Beslutninger, målinger og fælder | `docs/samtalepunkter.md` + `docs/agent-profil.md` |
+| Site-roadmap (`S0`–`S5`) og relaunch-plan | `docs/roadmap.md` + `docs/library/steamgears-relaunch-plan-2026-12-08.md` |
+| Plugin-roadmap (`P0`–`P45`) | `plugins/steamgears-autopilot/ROADMAP.md` |
+| Patch notes (`7.65.0`–`7.118.0`) | `plugins/steamgears-autopilot/CHANGELOG.md` |
 | Dokumentindeks | `docs/library/README.md` |
+
+---
+
+*Strukturanalyse: 2026-12-10 · plugin 7.118.0 (99,6 %)*

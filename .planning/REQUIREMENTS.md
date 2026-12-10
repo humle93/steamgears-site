@@ -82,7 +82,7 @@ workflow — så det kan efterprøves uden at huske samtalen._
 
 | Krav | Blokering | Bevis |
 | --- | --- | --- |
-| Plugin på live (REQ-10/11) | Historisk live 7.88.2, repo 7.109.0; genmål før eventuel opdatering | `docs/samtalepunkter.md` (målt 16/11) |
+| Plugin på live (REQ-10/11) | Live 7.115.0 (målt 10/12), repo 7.118.0; opdatér før P43–P45-livekontrol | `docs/library/relaunch-fase1-2-og-p40-live-2026-12-10.md` |
 | Kanal-tokens (REQ-16) | Pinterest `boards:read`, fem andre kanaler, Reddit-app | `projektstatus.json` → `blocked_by` |
 | Backup-øvelse i CI (REQ-18) | Fire `DB_*`-secrets og fjernadgang hos værten | `backup-doelse.yml` |
 

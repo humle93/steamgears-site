@@ -1,73 +1,80 @@
 # PROJECT — steamgears-site
 
-_Skrevet ved GSD-onboarding 2026-12-02 og opdateret samme dag, da WooCommerce blev fjernet fra repo; live er ikke genmålt.
-Kilder: `AGENTS.md`, `docs/agent-profil.md`, `projektstatus.json`, `docs/roadmap.md`,
-`plugins/steamgears-autopilot/ROADMAP.md` og filsystemet. Hvor dokumenterne er uenige, vinder den målte fil —
-ikke README's påstand._
+_Opdateret 2026-12-10 efter lukning af `P38`, `P39`, `P40` (live), `P42`, Relaunch Fase 0–2 (`66,7 %`) samt plugin `7.116.0` (`P43`), `7.117.0` (`P44`) og `7.118.0` (`P45`, **99,6 %**). Kilder: `AGENTS.md`, `docs/agent-profil.md`, `projektstatus.json`, `docs/roadmap.md`, `plugins/steamgears-autopilot/ROADMAP.md` og filsystemet. Hvor dokumenterne er uenige, vinder den målte fil — ikke README's påstand._
 
-## Hvad dette er
+## What This Is
 
-Et **dokumentations-, asset- og værktøjsrepo** for **steamgears.eu** — et dansk indholdssite om
-steampunk/dark academia, bygget på WordPress hos Simply. Repoet indeholder også kildekoden til og
-release-værktøjerne for WordPress-pluginnet **Steamgears Autopilot**.
+Et **dokumentations-, asset- og værktøjsrepo** for **steamgears.eu** — et indholds- og passive income-site om steampunk/dark academia på WordPress hos Simply.com (`WP 7.2`, `PHP 8.5.13`). Repoet indeholder også kildekoden og release-/E2E-værktøjerne til WordPress-pluginnet **Steamgears Autopilot** (`7.118.0`), som desuden bruges på `brygguiden.dk`, `warpstorm.online` og `photonsleep.com`.
 
-Butiksdelen er **fjernet 2/12 2026**: WooCommerce, print-on-demand, priser, betalinger og alle
-butiksdokumenter er slettet efter ejerens beslutning. Sitet er herefter et indholdssite; der sælges ikke
-varer.
+Butiksdelen er **fjernet**: WooCommerce, print-on-demand, priser, betalinger og alle butiksdokumenter blev slettet fra repoet 2/12 2026, og den 10/12 2026 blev alle `37` efterladte WooCommerce-databasetabeller droppet på `steamgears.eu` (UpdraftPlus-backup `7,38 MB` verificeret, HTTP `200`, `0` `/go/`-links, `0` `/shop/`-links, `0` `Uncategorized`).
 
-Repoet er **ikke** den kørende WordPress-installation. Kernen, databasen og de aktive plugins ligger hos
-Simply. Ændringer på selve sitet sker over MCP eller WordPress-admin, ikke ved at pushe dette repo.
+Repoet er **ikke** den kørende WordPress-installation. Kernen, databasen og de aktive plugins ligger hos Simply. Ændringer på selve sitet sker over autoriseret MCP eller WordPress-admin, ikke ved at pushe dette repo.
+
+## Core Value
+
+**Målt sandhed og sikker automatisering uden gæt:** Procenter beregnes maskinelt af `projektstatus.py` ud fra `projektstatus.json`, viden dokumenteres i `docs/library/` med PDF i `reports/`, plugin-leverancer bygges deterministisk med SHA-256 på GitHub Releases uden zip i `plugins/`, og intet publiceres automatisk på et live site uden ejerens godkendelse (`draft-first`).
+
+## Requirements
+
+De nummererede projektkrav `REQ-1` til `REQ-24` (med tilhørende værn og åbne ejer-blokeringer) ligger i [`.planning/REQUIREMENTS.md`](REQUIREMENTS.md) og spænder over fem områder:
+
+- **Status og procenter (`REQ-1`–`REQ-6`):** Beregnet fremgang i `projektstatus.json`, nul håndredigering i `AUTO:`-blokke, `verified: true` ved `100 %`, samt `Modul / Før / Efter / Δ / Grundlag` i alle commits (`tools/commit_check.py`).
+- **Dokumentation (`REQ-7`–`REQ-9`):** Dansk med engelske tekniske termer, daterede dokumenter i `docs/library/` registreret i `docs/library/README.md` og PDF i `reports/`.
+- **Plugin (`REQ-10`–`REQ-15`):** `0` zip i `plugins/`, matchende `CHANGELOG.md` (`tools/patch_notes.py --check`), PHP `8.2+`, grøn `smoke.php` + `integration.sh`, nonce/capability/escaping og streng `draft-first`-politik.
+- **Drift og adgang (`REQ-16`–`REQ-21`):** Kun autoriseret MCP/WP-adgang, måling før påstand, månedlig backup-øvelse (`<= 31` dage, RTO `< 300 s`), push til `main` i samme tur og ingen hemmeligheder i repoet.
+- **GSD-laget (`REQ-22`–`REQ-24`):** Opdateret `STATE.md`, `CONTEXT.md`/`PLAN.md`/`VERIFICATION.md`/`SUMMARY.md` samt `tools/gsd_manager.py` der springer blokerede/pausede projekter over (`KABINE`) og udpeger næste ublokerede arbejde.
 
 ## Hvem det er for
 
-Ejeren af steamgears.eu (og de øvrige sites pluginnet kører på: brygguiden.dk, warpstorm.online).
-Arbejdet udføres af ejeren og af AI-agenter, ofte i friske sandkasser uden hukommelse om tidligere
-samtaler. Derfor er dokumentation, målte tal og automatiserede værn en del af produktet.
+Ejeren af `steamgears.eu` (samt `brygguiden.dk`, `warpstorm.online` og `photonsleep.com`) og AI-agenter i friske sandkasser uden samtalehukommelse. Derfor er automatiserede værn, målte fakta og `.planning/`-kontinuitet en del af produktet.
 
 ## Hvad det skal gøre
 
-1. **Holde status sand**: procenter beregnes af `projektstatus.py` ud fra `projektstatus.json`, skrives i
-   `docs/projektstatus.md` og kan ikke håndredigeres i AUTO-blokke.
-2. **Bevare viden**: audits, diagnoser og opskrifter i `docs/library/`, med PDF-eksport i `reports/` og en
-   post i dokumentindekset.
-3. **Levere pluginnet sikkert**: deterministisk zip og SHA-256 på GitHub Releases, ingen zip i `plugins/`, med patch notes og
-   grønne smoke-/integrations-tests.
-4. **Automatisere driften**: natlig status, push, værn, MCP keep-alive og månedlig backup-øvelse via
-   GitHub Actions.
-5. **Måle før det påstås**: live-tal hentes fra sitet eller REST; et dokumenteret workflow er ikke bevis
-   for en vellykket kørsel.
+1. **Holde status sand:** `projektstatus.py` beregner procenter fra `projektstatus.json` til `docs/projektstatus.md` og `docs/daily-briefs/`.
+2. **Bevare viden:** Audits, E2E-rapporter og opskrifter i `docs/library/` med PDF-eksport i `reports/` og indeks i `docs/library/README.md`.
+3. **Levere pluginnet sikkert:** Deterministisk zip + SHA-256 på GitHub Releases (`tools/release.py`), `0` zip i `plugins/`, patch notes og grønne smoke-/WP E2E-/integrationstests.
+4. **Automatisere driften:** Natlig status, push, fulde værn (`tools/natlige-vaern.sh`), Novamira MCP keep-alive og månedlig backup-øvelse via GitHub Actions.
+5. **Måle før det påstås:** Live-tal hentes fra sitet eller REST; et dokumenteret workflow er ikke bevis for en vellykket kørsel.
 
 ## Hvad det ikke er
 
 - Ikke et deployments-repo: et push rører ikke det levende site.
-- Ikke en app med en build: der er **ingen** `package.json` eller `composer.json`, ingen bundler og intet
-  Node-build. Runtime er Python 3 (stdlib) og PHP.
-- Ikke et sted for hemmeligheder: `.env` og tokens er gitignored og hører i miljøvariabler eller
-  repository-secrets.
+- Ikke en app med en build: der er **ingen** `package.json` eller `composer.json`, ingen bundler og intet Node-build. Runtime er Python 3 (stdlib) og PHP (`8.2+`).
+- Ikke et sted for hemmeligheder: `.env` og tokens er gitignored og hører i miljøvariabler eller repository-secrets.
 - Ikke en kilde til ejerens forretningsdata: CVR, tokens og aftaler må ikke gættes.
-- **Ikke en butik**: WooCommerce er fjernet, og butikkens tal i `projektstatus.json` er historik.
+- **Ikke en butik:** WooCommerce er fjernet fra både repoet og live-databasen (2/12 + 10/12 2026), og butikkens tal i `projektstatus.json` er historik.
 
-## Tilstand 2026-12-04 (repo; live uverificeret)
+## Arbejdsregler og repo-konfiguration
+
+_(Flyttet fra tidligere ikke-skema-nøgler i `.planning/config.json`, så `config.json` udelukkende bruger gyldige GSD-skemanøgler.)_
+
+- **Konfigurationsversion / sprog:** Tidligere v1-opsætning; dansk dokumentation og commit-sprog med engelske tekniske termer (`response_language: "da"`).
+- **TDD-tilstand:** `false` (dog skrives regressionstests i `plugins/tests/` og `tools/wp_*_e2e.py` for alle nye funktioner og fejlrettelser).
+- **Commit-konvention:** `AGENTS.md §1 — Modul / Før / Efter / Δ / Grundlag`, håndhævet af `python3 tools/commit_check.py`.
+- **Værn-kommando:** `python3 projektstatus.py --check && bash tools/natlige-vaern.sh`.
+- **Dokumentindeks og statuskilde:** `docs/library/README.md` og `projektstatus.json`.
+- **Arbejdskø / manager:** `python3 tools/gsd_manager.py` (med `skip_blocked: true`, pauset projekt `bilinterioer` / `KABINE`, samt politikken `publish_policy: "draft-first"`).
+
+## Tilstand 2026-12-10
 
 | Måling | Værdi |
 | --- | --- |
-| Registrerede projekter i `projektstatus.json` | **12**, inklusive historik og pause |
-| Historik-rækker | 407 ved tidligere onboarding; ikke genmålt med --check |
-| Plugin i repo | **7.109.0** (header og SGAP_VERSION); pakke bygges til GitHub Releases |
-| Plugin live | **7.88.2**, målt 16/11 2026 — historisk måling; aktuelt live-tal ukendt |
-| Butik | **fjernet 2/12 2026** — WooCommerce, katalog, priser og betalinger er ikke længere en del af repoet |
-| PHP-filer i `plugins/` | 97 ved tidligere onboarding; ikke gentalt |
-| GitHub Actions | 3/3 grønne på commit 397770e |
-| PHP i denne sandkasse | findes ikke som standard; brug `tools/setup-agent-tools.sh` → `.tools/php` |
-
-`projektstatus.json` indeholder stadig de historiske butiksprocenter og `blocked_by`-tekster. De er den
-målte historik og må ikke genberegnes i hånden; butikken er ikke længere arbejde, der kan fortsættes.
+| Registrerede projekter i `projektstatus.json` | **13** (`530` historik-rækker, inkl. `relaunch`, historik og pause) |
+| Plugin i repo (`SGAP_VERSION`) | **7.118.0** (**99,6 %**, `48,16 af 48,35 d`; `P38`–`P40` og `P42` lukket, `P41` + `P43`–`P45` mangler live-verifikation) |
+| Plugin smoke-checks (`smoke.php`) | **1 821 PASS / 0 FAIL** (målt 2026-12-10 på PHP `8.3.6`) |
+| Seneste WordPress E2E (`7.2` + SQLite) | `wp_key_stop_e2e.py` **26/26 PASS**, `wp_meta_fit_e2e.py` **18/18 PASS** (Rank Math `1.0.284`) |
+| Plugin live på `steamgears.eu` | **7.115.0** (målt 2026-12-10 på WordPress `7.2`, PHP `8.5.13`; `P40` OpenRouter `:free` målt live) |
+| Butik / database | **Ryddet:** `37` WooCommerce-tabeller droppet live 10/12 (`0` fejl); `4` `actionscheduler_*`-tabeller bevaret |
+| PHP-filer i `plugins/` | **107** (`68` i `steamgears-autopilot/`, `64` includes, `38` PHP-testfiler) |
+| Zip-filer i `plugins/` | **0** (`fejlscan.py` grøn; pakke bygges til GitHub Releases) |
+| Relaunch (`steamgears.eu`) | **4 af 6 faser** (`66,7 %`; Plan + Fase 0 + Fase 1 + Fase 2 lukket; `20/20` kladder `#2399–#2418` live; `R4` & `R5` åbne) |
+| PHP i denne VM | PHP `8.3.6` findes (`/usr/bin/php`); i frisk sandkasse uden PHP bruges `tools/setup-agent-tools.sh` |
 
 ## Succeskriterier
 
 Et arbejdspas er kun færdigt, når:
 
-- den relevante kommando er kørt, og dens exit-kode er grøn (ikke kun "koden er skrevet"),
-- procenterne i svaret kan genberegnes ud fra et grundlag,
-- nye dokumenter står i indekset og har en PDF, hvis de er viden,
+- den relevante kontrolkommando er kørt, og dens exit-kode er grøn (ikke kun "koden er skrevet"),
+- procenterne i svaret og commit-beskeden kan genberegnes ud fra et grundlag (`projektstatus.py --check` og `commit_check.py`),
+- nye vidensdokumenter i `docs/library/` står i `docs/library/README.md` og har PDF i `reports/`,
 - ændringer er committet og pushet til `main` i samme tur.

@@ -1,15 +1,61 @@
 {
-  "version": 1,
-  "language": "da",
-  "tdd_mode": false,
-  "commit_convention": "AGENTS.md §1 — Modul/Før/Efter/Δ/Grundlag",
-  "guards": "python3 projektstatus.py --check && bash tools/natlige-vaern.sh",
-  "docs_index": "docs/library/README.md",
-  "status_source": "projektstatus.json",
-  "manager": "python3 tools/gsd_manager.py",
-  "skip_blocked": true,
-  "paused_projects": [
-    "bilinterioer"
-  ],
-  "publish_policy": "draft-first"
+  "mode": "interactive",
+  "granularity": "standard",
+  "response_language": "da",
+  "model_profile": "balanced",
+  "commit_docs": true,
+  "parallelization": {
+    "enabled": true,
+    "plan_level": true,
+    "task_level": false,
+    "skip_checkpoints": true,
+    "max_concurrent_agents": 3,
+    "min_plans_for_parallel": 2
+  },
+  "workflow": {
+    "research": true,
+    "plan_check": true,
+    "verifier": true,
+    "auto_advance": false,
+    "nyquist_validation": true,
+    "ai_integration_phase": true,
+    "security_enforcement": true,
+    "security_asvs_level": 1,
+    "security_block_on": "high",
+    "discuss_mode": "discuss",
+    "research_before_questions": false,
+    "code_review_command": null,
+    "plan_bounce": false,
+    "plan_bounce_script": null,
+    "plan_bounce_passes": 2,
+    "cross_ai_execution": false,
+    "cross_ai_command": "",
+    "cross_ai_timeout": 300,
+    "test_gate_timeout": 600,
+    "test_command": "php plugins/tests/smoke.php"
+  },
+  "ship": {
+    "pr_body_sections": []
+  },
+  "planning": {
+    "commit_docs": true,
+    "search_gitignored": false,
+    "sub_repos": []
+  },
+  "git": {
+    "branching_strategy": "none",
+    "create_tag": true,
+    "repo_tagging": "single"
+  },
+  "gates": {
+    "execute_next_plan": true,
+    "confirm_transition": true,
+    "confirm_milestone_scope": true
+  },
+  "hooks": {
+    "context_warnings": true
+  },
+  "project_code": null,
+  "agent_skills": {},
+  "claude_md_path": "./.claude/CLAUDE.md"
 }

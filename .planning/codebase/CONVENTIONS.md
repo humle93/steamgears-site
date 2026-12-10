@@ -1,68 +1,55 @@
 # Conventions
 
-_Reglerne er ikke stilvalg; de er håndhævet af scripts eller CI. Kilden er `AGENTS.md`._
+**Analysedato:** 2026-12-10
+
+_Reglerne nedenfor håndhæves maskinelt af `projektstatus.py`, `tools/commit_check.py`, `tools/fejlscan.py`, `tools/patch_notes.py`, `tools/release.py` og GitHub Actions (`AGENTS.md` §1–§8)._
 
 ## Sprog
 
-- Dokumentation og commits: **dansk**, med tekniske termer på engelsk.
-- Sitet selv er på engelsk. Kodekommentarer i pluginnet er engelske.
+- Dokumentation, GSD-filer og commits: **dansk**, med tekniske termer på engelsk.
+- Sitet (`steamgears.eu`) og kodekommentarer/UI i pluginnet: engelsk (dansk UI i pluginnets nyere beskrivelser hvor angivet).
 
-## Procenter (hårdt krav)
+## Procenter og `projektstatus.json` (obligatorisk)
 
-Hvert pas melder:
+Hvert arbejdspas og hver commit skal melde sin fremgang i det præcise format:
 
-```
+```text
 Modul: <navn>
-Før: 55,4 %  →  Efter: 56,3 %  (Δ +0,9)
-Grundlag: 12,25 af 21,75 d (...)
+Før: 99,6 %  →  Efter: 99,8 %  (Δ +0,2)
+Grundlag: 47,44 af 47,55 d
 ```
 
-- Første måling: `% før: —`.
-- Δ skal være `Efter − Før`.
-- Grundlaget skal kunne genberegnes (tal eller `ingen ændring`).
-- Blokeret arbejde tæller ikke som fremgang.
+- Et pas uden ændring i `projektstatus.json` bruger:
+  ```text
+  Modul: <navn>
+  Før: —  →  Efter: —  (Δ —)
+  Grundlag: ingen ændring
+  ```
+- `tools/commit_check.py` validerer format, `Δ = Efter − Før` og krydstjekker mod `projektstatus.json` (både som lokal `commit-msg`-hook og i CI via `commit-vaern.yml`).
+- `projektstatus.json` er eneste sandhedskilde til procenter (`done`/`total`/`unit`). Manuel redigering i `AUTO:`-blokke i `docs/projektstatus.md` eller `docs/samtalepunkter.md` afvises af `--check`.
+- `100 %` kræver `"verified": true`. Procent må ikke falde uden `"scope_change": true` + forklaring.
 
-## Statusfiler
+## Dokumenter og PDF-eksport
 
-- `projektstatus.json` er sandheden; `docs/projektstatus.md` skrives kun mellem `AUTO:`-markører.
-- 100 % kræver `"verified": true`.
-- Procent må ikke falde uden `scope_change: true` + forklaring.
-- `--check` melder med vilje **drift** efter en manuel JSON-ændring, indtil `--update` er kørt.
+- Audits, E2E-rapporter og ny viden lægges i `docs/library/` med dato i filnavnet og skal indekseres i `docs/library/README.md` (`tools/fejlscan.py` afviser forældreløse dokumenter fra `2026-11-01` og frem).
+- Ny viden renderes til PDF i `reports/` via `PYTHONPATH=tools/_deps python3 tools/md_to_pdf.py ...`. Brug `###` i stedet for `####` i Markdown (rendereren understøtter ikke `####`).
 
-## Dokumenter
+## WordPress-plugin (`plugins/steamgears-autopilot/`)
 
-- Nye dokumenter i `docs/`, audits/research i `docs/library/`.
-- De skal i `docs/library/README.md` (eller refereres fra README/roadmap), ellers er de forældreløse.
-- Viden skal også ud som PDF i `reports/`, og **begge** skal stå i indekset.
-- `####` renderer ikke i husets PDF-renderer — brug `###`.
-- Slet filer med `git rm`, ikke `rm`.
+- **PHP 8.2+-kompatibilitet:** OOP/statiske `SGAP_*`-klasser, `if (!defined('ABSPATH')) exit;` i hoved- og include-filer.
+- **Sikkerhed (`AGENTS.md` §7.2):** `current_user_can('manage_options')`, `check_admin_referer()` / `check_ajax_referer()`, `sanitize_*` på input, `esc_html()` / `esc_attr()` / `esc_url()` på output, `$wpdb->prepare()` ved custom SQL.
+- **Ingen døde markører eller hemmeligheder:** `tools/fejlscan.py` afviser `TODO`/`FIXME`/`XXX` i PHP-filer og token-mønstre i sporede tekstfiler.
+- **Includes-konsistens:** Alle filer i `includes/` skal indlæses fra `steamgears-autopilot.php`, og alle `SGAP_*::KONSTANT`-referencer verificeres statisk af `fejlscan.py`.
+- **Ingen zip i `plugins/`:** `tools/release.py --check` og `tools/fejlscan.py` kræver **0** zip-filer i `plugins/` ved commit/push; release-zip bygges deterministisk med `tools/release.py --build-zip` til GitHub Releases.
+- **Patch notes ved hvert versionsbump:** Øverste overskrift i `plugins/steamgears-autopilot/CHANGELOG.md` skal matche `SGAP_VERSION` og header `Version:` (`python3 tools/patch_notes.py --check`).
 
-## Plugin
+## Git og agent-workflow (`AGENTS.md` §5–§6)
 
-- PHP 8.2+, namespacede klasser eller klar OO-struktur.
-- `if ( ! defined( 'ABSPATH' ) ) exit;` i hovedfilen.
-- Nonce/capability på handlers; `sanitize_*` ind, `esc_*` ud; `$wpdb->prepare()` ved custom SQL.
-- Ingen placeholders eller `// TODO` i en leveret fil.
-- Præcis én zip i `plugins/`, byte-identisk med kilden, navngivet `steamgears-autopilot-v<version>.zip`.
-- Patch note i `CHANGELOG.md` i samme commit som versionsbumpet.
+1. **Læs `AGENTS.md` i første værktøjs-batch** af hver tur (instruktions-gate).
+2. **Skriv først, verificér i næste kald** — kør aldrig filskrivning og dens efterkontrol parallelt.
+3. **Commit og push til `main` i samme tur** (aldrig force-push, aldrig hemmeligheder eller `.tools/`/`tools/_deps/` i git).
+4. **Draft-first:** Agenten må aldrig publicere live-indhold eller ændre produktionssitet uden eksplicit autorisation.
 
-## Git
+---
 
-- Commit-beskeden skal indeholde `Modul:`, `Før:`, `Efter:`, `Δ:` og `Grundlag:` — også når felterne
-  står på én linje.
-- `tools/commit_check.py` krydstjekker tallene mod `projektstatus.json`; et opdigtet regnestykke afvises.
-- Et pas der ikke flytter noget kan skrive `ingen ændring` uden en historik-række.
-- Alt arbejde skal ende på `main`, pushet i samme tur. Natlig auto-push er sikkerhedsnet.
-- Commit-fod: `🤖 Generated with Codebuff` + `Co-Authored-By` (repoet har ikke frabedt sig det).
-
-## Rækkefølgen i et pas (fra AGENTS.md §6)
-
-1. Læs `AGENTS.md` i samme batch som det første arbejde.
-2. **Skriv først, verificér i næste kald** — en skrivning og dens efterkontrol må ikke køre parallelt.
-3. Kør den mindste relevante kontrol, ikke hele suiten, medmindre ændringen rører flere lag.
-
-## Sikkerhed
-
-- Rør ikke site-data, nøgler eller `.mcp.json`-hemmeligheder.
-- Nøgler hører i miljøvariabler eller secrets — aldrig i repo, commit eller svar.
-- Publicér aldrig ejerafhængige data på et gæt.
+*Konventionsanalyse: 2026-12-10 · plugin 7.118.0 (99,6 %)*

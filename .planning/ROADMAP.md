@@ -1,139 +1,131 @@
 # ROADMAP — steamgears-site
 
-_GSD-roadmap skrevet ved onboarding 2026-12-02 og opdateret samme dag, da WooCommerce blev fjernet. Den
-gentager **ikke** de to autoritative roadmaps: [`docs/roadmap.md`](../docs/roadmap.md) (site, S0–S5,
-historik) og [`plugins/steamgears-autopilot/ROADMAP.md`](../plugins/steamgears-autopilot/ROADMAP.md)
-(plugin, P0–P37). Denne fil ordner det **næste arbejde** i faser, så en frisk session kan tage ét skridt ad
-gangen._
+_Opdateret 2026-12-10 og afstemt mod `projektstatus.json`, plugin-kilden (`7.118.0`, **99,6 %**) og `tools/gsd_manager.py`. Denne fil gentager **ikke** de to detaljerede modul-roadmaps ([`docs/roadmap.md`](../docs/roadmap.md) for S0–S5 og [`plugins/steamgears-autopilot/ROADMAP.md`](../plugins/steamgears-autopilot/ROADMAP.md) for P0–P45), men ordner næste GSD-arbejde i faser med målbare acceptkriterier._
 
-Tallene kommer fra `projektstatus.json` (opdateret 2026-12-04). Et milestone er ikke færdigt, før
-`projektstatus.json` siger det og `python3 projektstatus.py --check` er grøn. Butikkens projekter i filen
-er **historik** og indgår ikke i rækkefølgen nedenfor.
+Tallene kommer fra `projektstatus.json` (opdateret 2026-12-10). Et milestone er ikke færdigt, før `projektstatus.json` siger det og `python3 projektstatus.py --check` er grøn. Butikkens historiske projekter (`site`, `rebrand`, `niche`) samt det pausede projekt `bilinterioer` (`KABINE`) indgår ikke i den aktive udførelseskø.
 
 ## Rækkefølgen og hvorfor
 
-WooCommerce er fjernet fra repoet 2/12; live-status er ukendt. Den historiske live-version er 7.88.2; begge forhold skal genmåles. Derfor kommer de to ejerhandlinger først — de kræver et klik, ikke kode — og derefter de
-spor der kan arbejdes på uden ejerens konti.
+Den 10/12 2026 blev `P38`, `P39`, `P40` (live på `steamgears.eu` `7.115.0` mod `openrouter.ai`) og `P42` lukket, Relaunch Fase 0–2 blev lukket (`37` WooCommerce-tabeller droppet, `0` `/go/`-links, `0` `Uncategorized`, `20/20` kladder `#2399–#2418` live → **66,7 %**, `4 af 6 faser`), og pluginnet fik `P43` (`7.116.0`), `P44` (`7.117.0`) og `P45` (`7.118.0`, hvor `SGAP_OpenRouter::check()` lukkede `SGAP_KeyCheck`-gappet). Pluginnet står nu på **99,6 %** (`48,16 af 48,35 d`) med `0,19 d` tilbage fordelt på `review`-posterne `P41` (`0,025 d`, næste), `P43` (`0,045 d`), `P44` (`0,05 d`) og `P45` (`0,01 d`) samt de CC-blokerede `P9.8` (`0,05 d`) og `P33` (`0,01 d`).
 
-| # | Milestone | Status | Ejer/agent |
+| # | Milestone | Status (2026-12-10) | Ejer/agent |
 | --- | --- | --- | --- |
-| M1 | Grundlag og styring | **Fase 01 færdig 2/12** | agent |
-| M2 | Plugin i mål og på sitet | 99,2 % · live ikke genmålt | ejer (klik/tokens) + agent |
-| M3 | Forum og Reddit i drift | 96,7 % | ejer (Reddit-app) |
-| M4 | KABINE som butik | 97,5 % · på pause | ingen handling |
-| M5 | Miljø, server og sandbox | 60,3 % | ejer (paneler) |
-| M6 | Cirla C7-overvågning | 98,3 % | automation |
+| M1 | Grundlag og styring | **Phase 1 færdig (2/12); `.planning/` synkroniseret 10/12 til `7.118.0`** | agent |
+| M2 | Plugin i mål og på sitet (`7.118.0`) | **99,6 %** (`48,16 af 48,35 d`) · `P38`–`P40`/`P42` lukket; `0,19 d` tilbage (`P41`, `P43`–`P45`, `P9.8`, `P33`) | agent (WP E2E) + ejer (live/CC) |
+| M7 | Passive income-relaunch (`R0`–`R5`) | **66,7 %** (`4 af 6 faser`) · Fase 0–2 lukket 10/12; `R4` & `R5` udestår | ejer (`R4`/`R5` konti) |
+| M3 | Forum og Reddit i drift (`P5`) | **96,7 %** (`2,9 af 3 d`) | ejer (Reddit script-app) |
+| M4 | KABINE som butik | **97,5 %** (`19,5 af 20 t`) · på pause 2/12 | ingen handling (spring over) |
+| M5 | Miljø, server og sandbox (`S5`) | **60,3 %** (`1,9 af 3,15 d`) | ejer (paneler/secrets) |
+| M6 | Cirla C7-overvågning (`C7`) | **98,3 %** (`2,95 af 3 d`) · slukket af ejeren 28/11 | kun ved ejerønske |
 
----
+## Phases
 
-## M1 — Grundlag og styring
+- [x] **Phase 1: Onboarding og kodebasekort** — Kortlægning af repoets indgange, moduler, testlag og initialisering af `.planning/` (færdig 2026-12-02, opdateret til `7.118.0` 2026-12-10)
+- [ ] **Phase 2: P41–P45 acceptkriterier og P40 live-evidens** — Fastlæg målbare WP E2E- og live-acceptkriterier for `P41` (Command Center keys-knap `0,075/0,1 d`, næste i `gsd_manager.py --state review`) samt opfølgning på `P40` (lukket live `0,2/0,2 d`) og `P43`/`P44`/`P45` (`7.116.0`–`7.118.0`)
+- [ ] **Phase 3: Plugin live-verifikation og Command Center-bro** — Luk `P41` (`0,025 d`), `P43` (`0,045 d`), `P44` (`0,05 d`), `P45` (`0,01 d`), `P9.8` (`0,05 d`) og `P33` (`0,01 d`) fra `48,16` til `48,35 d` (`100 %` med `verified: true`)
+- [ ] **Phase 4: Passive income-relaunch (R4 og R5)** — Afslut de sidste to faser efter ejerens kontogodkendelser: monetisering med Awin, Amazon og annoncer (`R4`) samt Pinterest (`R5`) fra `4 af 6 faser` (`66,7 %`) til `6 af 6 faser`
+- [ ] **Phase 5: Forum og Reddit i drift (F6)** — Opret ejerens Reddit script-app og verificér første rigtige link post samt token-rotation (`2,9 af 3 d`)
+- [ ] **Phase 6: Miljø, server og sandbox (S5)** — Etablér staging (`S5.1`), DKIM/DMARC (`S5.7`), backup-politik (`S5.8`), GitHub branch protection (`S5.9`) og `DB_*`-secrets (`S5.12`)
+- [ ] **Phase 7: Cirla C7-overvågning** — Kun hvis ejeren genaktiverer Cirla: bekræft 24-timers-vinduet i `reports/cirla-c7-observationer.json` uden tilbagefald (`2,95 af 3 d`)
 
-**Mål:** GSD-loopet har en kortlagt kodebase og en state-fil, så næste session ikke skal gætte repoet.
+## Phase Details
 
-### Fase 01 — onboarding (færdig)
+### Phase 1: Onboarding og kodebasekort
+**Goal**: Kortlæg repoets indgange, moduler, tests og værn i `.planning/`, og udled `PROJECT`, `REQUIREMENTS`, `ROADMAP` og `STATE` fra målt indhold.
+**Depends on**: Nothing (first phase)
+**Requirements**: REQ-1, REQ-7, REQ-22
+**Success Criteria** (what must be TRUE):
+  1. `.planning/codebase/` indeholder samtlige 7 standardiserede GSD-dokumenter på dansk og afstemt mod `7.118.0` (`99,6 %`).
+  2. `python3 projektstatus.py --check` består uden drift på alle `13` registrerede projekter.
+  3. Phase 1 onboarding-resumé findes i `.planning/phases/01-onboarding/SUMMARY.md`.
+**Plans**: 1 plan
 
-**Mål i én sætning:** Kortlæg repoets indgange, moduler, tests og kommandoer i `.planning/`, og udled
-PROJECT/REQUIREMENTS/ROADMAP fra det målte indhold.
+Plans:
+- [x] 01-01: Onboarding og kodebasekort (dokumenteret i `01-onboarding/SUMMARY.md` 2026-12-02)
 
-- Status: **færdig og verificeret 2/12 2026**, opdateret samme dag efter butikkens fjernelse.
-- Bevis: `.planning/codebase/`, `python3 projektstatus.py --check` → 11 projekter, 0 drift.
-- Begrænsning: PHP findes ikke i en frisk sandkasse; hent den med `tools/setup-agent-tools.sh`.
-- Næste: M2.
+### Phase 2: P41–P45 acceptkriterier og P40 live-evidens
+**Goal**: Planlæg de konkrete, målbare acceptkriterier og WP E2E-/live-trin for næste ublokerede review-post `P41` (`0,025 d` rest), afstemt med at `P40` er lukket live (`0,2/0,2 d`) og `SGAP_KeyCheck`-gappet er lukket i kode af `P45` (`7.118.0`), samt opsummér acceptkriterierne for `P43`–`P45`.
+**Depends on**: Phase 1
+**Requirements**: REQ-16, REQ-17, REQ-23, REQ-24
+**Success Criteria** (what must be TRUE):
+  1. `CONTEXT.md` og `02-01-PLAN.md` i `.planning/phases/02-p40-p41-acceptkriterier/` afspejler den målte `origin/main`-sandhed (`P40` lukket live `0,2/0,2 d`, `P45` implementerer `SGAP_OpenRouter::check()`, og `P41`/`P43`–`P45` mangler live-/E2E-verifikation).
+  2. Planen adskiller agent-eksekverbar WordPress `7.2` E2E-verifikation (`tools/wp_e2e_env.py`) fra ejer-/CC-afhængige live-kald (`CC 7.98+`, opgradering fra `7.115.0` til `7.118.0`), så procenter og `verified: true` ikke påstås uden måling.
+  3. `gsd-tools query roadmap.analyze` og `gsd-tools smart-entry --json` læser Phase 2 med `0` advarsler og planlagt `02-01-PLAN.md`.
+**Plans**: 1 plan
 
----
+Plans:
+- [ ] 02-01: WP `7.2` E2E- og live-acceptkriterier for `P41` (Command Center keys-knap), `P40`/`P45` (OpenRouter-nøgletest & regression) samt `P43`/`P44`-oversigt
 
-## M2 — Plugin i mål og på sitet
+### Phase 3: Plugin live-verifikation og Command Center-bro
+**Goal**: Opgradér live-sites til `7.118.0`, udfør WP E2E + live-tjek fra Phase 2, og luk de sidste `0,19 d` i pluginnet (`P41` `0,025 d`, `P43` `0,045 d`, `P44` `0,05 d`, `P45` `0,01 d`, `P9.8` `0,05 d`, `P33` `0,01 d`).
+**Depends on**: Phase 2
+**Requirements**: REQ-10, REQ-11, REQ-12, REQ-13, REQ-16, REQ-17
+**Success Criteria** (what must be TRUE):
+  1. Live-versionen på `steamgears.eu` (og søstersites) er opdateret fra `7.115.0` til `7.118.0+` via release-zip med verificeret SHA-256.
+  2. `P41`, `P9.8` og `P33` er verificeret mod et kørende Command Center `7.98+` / `7.103.0` (`CC_PUBLIC_URL` sat, SSO-landing på *Moduler → Forbindelser*, engangs-`jti`-afvisning samt live `/priorities`- og `/deploy-requests`-poll).
+  3. `P43` (*Settings → Keys* med `15` guide-kort vist live), `P44` (direkte kanaler/GD-kort/`apply_preset` målt på 4 domæner) og `P45` (`SGAP_OpenRouter::check()` vist live på site med `7.118.0`) når `100 %` med `verified: true`.
+**Plans**: TBD
 
-**Mål:** Det installerede plugin er samme version som repoet, og de resterende 0,38 d er lukket.
+### Phase 4: Passive income-relaunch (R4 og R5)
+**Goal**: Afslut relaunch-planens sidste to faser (`R4` monetisering og `R5` Pinterest) fra `4 af 6 faser` (`66,7 %`) til `6 af 6 faser`, inkl. eventuel `noindex`-beslutning for `#2261`, `#2259` og 5 *Short Stories*.
+**Depends on**: Phase 3
+**Requirements**: REQ-15, REQ-16, REQ-17
+**Success Criteria** (what must be TRUE):
+  1. Ejerens Awin- og Amazon Associates-konti, Search Console/GA4-tilkobling samt eventuelle reklamescripts (`R4`) er sat op og verificeret med korrekte `rel="sponsored nofollow noopener"`-links.
+  2. Pinterest `boards:read`-scope + billednøgle (`R5`) leverer pins med verificerede sporingstal uden brud på `draft-first`.
+**Plans**: TBD
 
-### Fase 02 — installér 7.109.0 på live
+### Phase 5: Forum og Reddit i drift (F6)
+**Goal**: Luk `F6` (`0,1 d` tilbage af `3 d`), så Reddit-sporet er prøvet med en rigtig link post og to målte token-rotationer.
+**Depends on**: Phase 3
+**Requirements**: REQ-16, REQ-17
+**Success Criteria** (what must be TRUE):
+  1. Ejerens Reddit script-app er oprettet og gemt i *Settings → Keys* og *Forum & Reddit*.
+  2. `sgap_reddit_posts` har en rigtig publiceret række, og `refresh_token`-rotationen er målt over to kørsler.
+**Plans**: TBD
 
-**Mål i én sætning:** Genmål live-versionen og opdatér om nødvendigt til repoets 7.109.0 og verificér versionen.
+### Phase 6: Miljø, server og sandbox (S5)
+**Goal**: Luk `S5`'s fire ejerposter (`S5.1`, `S5.7`, `S5.8`, `S5.9`) samt `S5.12` `DB_*`-secrets i CI, så `miljoe` går fra `60,3 %` (`1,9 af 3,15 d`) til `100 %`.
+**Depends on**: Phase 1
+**Requirements**: REQ-17, REQ-18, REQ-21
+**Success Criteria** (what must be TRUE):
+  1. Staging-subdomæne med certifikat (`S5.1`) samt DKIM/DMARC-TXT i DNS (`S5.7`) er verificeret udefra.
+  2. GitHub branch protection (`S5.9`), hostens backup-politik (`S5.8`) og `DB_*`-secrets til `backup-doelse.yml` (`S5.12`, RTO `< 300 s`) er grønne.
+**Plans**: TBD
 
-- Vej: zip uploades via MCP (`create-upload-link` + `run-wp-cli` med `args` som **array**) eller
-  ejerens *Plugins → Tilføj nyt → Upload*.
-- Efterkontrol: `steamgears-autopilot/status` viser `version: 7.109.0`; REST og admin svarer 200.
-- Fælde: første request efter installation kan dø i `dbDelta` på W3TC's DB-cache — se
-  `docs/library/plugin-installation-via-mcp-2026-11-09.md`.
-- Definition of done: live-version = repo-version, målt gennem MCP.
+### Phase 7: Cirla C7-overvågning
+**Goal**: Saml en sammenhængende 24-timers live-serie i `reports/cirla-c7-observationer.json` uden tilbagefald (`2,95 af 3 d`, `98,3 %`) — kun hvis ejeren vælger at genaktivere Cirla (slukket 28/11).
+**Depends on**: Phase 3
+**Requirements**: REQ-17
+**Success Criteria** (what must be TRUE):
+  1. `tools/cirla_watch.py` har dokumenteret mindst to live-observationer over 24 timer på opdateret pluginversion uden deaktivering eller fejl.
+**Plans**: TBD
 
-### Fase 03 — de sidste 0,38 d (P9.8/P11/P31–P37)
+## Progress
 
-**Mål i én sætning:** Luk P9.8 (et rigtigt Command Center-kald), P11 (ét rigtigt opslag pr. kanal) og øvrige åbne moduler i projektstatus.json.
-
-- Kræver ejerens WP-oplysninger i Command Centers `.env` og tokens til Facebook, Instagram og
-  Pinterest.
-- Definition of done: alle ni moduler står 100 % i `projektstatus.json` med `verified: true`.
-
----
-
-## M3 — Forum og Reddit i drift
-
-**Mål:** F6 lukkes, så Reddit-sporet er prøvet med en rigtig post.
-
-### Fase 04 — Reddit script-app og første post
-
-**Mål i én sætning:** Opret ejerens Reddit script-app, gem de fire værdier, og mål ét rigtigt link-post
-samt refresh-token-rotationen over to kørsler.
-
-- Guide: `docs/library/reddit-opsaetning-2026-11-09.md` (+ PDF); spor A (manuel post) virker i dag.
-- Definition of done: `sgap_reddit_posts` har en rigtig række, og token-rotationen er målt to gange.
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 1. Onboarding og kodebasekort | 1/1 | Complete | 2026-12-02 |
+| 2. P41–P45 acceptkriterier og P40 live-evidens | 0/1 | Planned | - |
+| 3. Plugin live-verifikation og Command Center-bro | 0/0 | Not started | - |
+| 4. Passive income-relaunch (R4 og R5) | 0/0 | Not started | - |
+| 5. Forum og Reddit i drift (F6) | 0/0 | Not started | - |
+| 6. Miljø, server og sandbox (S5) | 0/0 | Not started | - |
+| 7. Cirla C7-overvågning | 0/0 | Not started | - |
 
 ---
 
 ## M4 — KABINE (på pause; spring over)
 
-**Status:** 19,5 af 20 t. På pause efter ejerens beslutning 2/12; nedenstående fase er historik, ikke en aktiv opgave.
+**Status:** `19,5 af 20 t` (`97,5 %`). På pause efter ejerens beslutning 2/12 2026; indgår **ikke** i GSD-faserne og springes altid over af `tools/gsd_manager.py`.
 
-### Fase 05 — historik (må ikke udføres)
+## Historik og øvrige spor uden for faserne
 
-**Mål i én sætning:** Omsæt de færdige forberedelser (jura, annoncer, mails, 30-dages plan) til en
-kørende Shopify-butik.
-
-- Ejer: CVR/telefon/adresse/bank (E1), leverandør + GPSR (E2), emballageregistrering (E3), domæne +
-  Shopify (E4), startdato (E5), annoncekonto (E6).
-- Rækkefølge og tal: `docs/publiceringskoersel-2026-11-09.md` §7.
-- Definition of done: butikken kan tage en ordre, og B6/B7/B9 er målt.
-
----
-
-## M5 — Miljø, server og sandbox
-
-**Mål:** S5's fire ejerposter lukkes, så ændringer kan prøves uden at ramme produktion.
-
-### Fase 06 — staging, DKIM/DMARC og branch protection
-
-**Mål i én sætning:** Etablér et staging-miljø og luk de fire ejerposter i S5.
-
-- Sandkasse + certifikat (S5.1), DKIM/DMARC hos Simply (S5.7), værtens backup-politik (S5.8),
-  GitHub-beskyttelse (S5.9), DB-secrets til øvelsen (S5.12).
-- Bevis: `docs/roadmap.md` §4c og `docs/mcp-auth.md`.
-- Definition of done: `miljoe` går fra 60,3 % til 100 % med `verified: true`.
-
----
-
-## M6 — Cirla C7-overvågning
-
-**Mål:** C7's 24-timers-vindue bliver dækket af en målt serie uden tilbagefald.
-
-### Fase 07 — bekræft vinduet
-
-**Mål i én sætning:** Lad `tools/cirla_watch.py` samle mindst to målinger over 24 timer og afgør, om
-modulet blev ved med at være tændt.
-
-- Status: overvågningen er sat i drift 12/11; rapporten indeholder pr. 4/12 kun én observation (12/11); vinduet er **ikke** dækket endnu.
-- Definition of done: `reports/cirla-c7-observationer.json` viser et dækket vindue uden tilbagefald.
-
----
-
-## Uden for denne roadmap
-
+- `P38` (`7.112.0`), `P39` (`7.113.0`), `P40` (`7.114.0`, live 10/12 mod `openrouter.ai`) og `P42` (`7.115.1`) er **lukket og verificeret 10/12 2026**.
+- Relaunch `R0` (Plan), `R1` (Fase 0: `37` WC-tabeller ryddet), `R2` (Fase 1) og `R3` (Fase 2: `4` søjler, `20/20` kladder `#2399–#2418` live) er **lukket og verificeret 10/12 2026**.
+- `site` (`S0`–`S3`), `seo`, `links`, `gscseo` og historiske butiksprojekter (`site` S4, `niche`, `rebrand`) er `100 %` i `projektstatus.json`.
 - Alt der kræver en konto, et panel eller en underskrift, står i `projektstatus.json` → `blocked_by`.
-  Roadmappen gentager dem ikke som agent-opgaver.
-- Site-projektet (S0–S3) og SEO/links/GSC er 100 % og kræver kun vedligehold.
-- Butikkens projekter (`site` S4, `niche`, rebrandens mockups) er historik efter 2/12 2026 og har ingen
-  fase her.
 
 ## Manager
 
-Kør `python3 tools/gsd_manager.py` for næste arbejdsordre. Blokeringer må ikke standse uafhængigt arbejde. Ingen automatisk publicering, deploy eller procentændring. KABINE springes over.
+Kør `python3 tools/gsd_manager.py` (eller `--state review`) for næste arbejdsordre. Blokeringer må ikke standse uafhængigt arbejde. Ingen automatisk publicering, deploy eller procentændring. `KABINE` springes over.

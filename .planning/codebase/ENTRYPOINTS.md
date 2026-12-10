@@ -1,75 +1,37 @@
 # Entry points
 
-_Hvor arbejdet faktisk starter. Målt 2026-12-02._
+_Opdateret 2026-12-10 på plugin-kilden `7.118.0` (**99,6 %**). Se også [`ARCHITECTURE.md`](ARCHITECTURE.md) og [`STACK.md`](STACK.md)._
 
-## 1. Status og procenter
+## 1. Status, samtalepunkter og GSD-kø
 
 | Indgang | Kommando | Virkning |
 | --- | --- | --- |
 | Statusberegner | `python3 projektstatus.py --check` | Læser `projektstatus.json` + `docs/projektstatus.md`, fejler på drift, fald og 100 % uden `verified` |
 | Opdatering | `python3 projektstatus.py --update` | Skriver §1/§2, dagens brief og historik-rækken |
-| Selftest | `python3 projektstatus.py --selftest` | 22 fixtures, der beviser at værnene fanger fejl |
-| Samtalepunkter | `python3 tools/samtalepunkter.py --update` | Skriver AUTO-blokken ud fra JSON + git |
+| Samtalepunkter | `python3 tools/samtalepunkter.py --check` | Kontrollerer AUTO-blok i `docs/samtalepunkter.md` |
+| GSD Manager | `python3 tools/gsd_manager.py --state review` | Viser ublokeret arbejdskø (`P41` næste) uden at mutere status |
 
-`projektstatus.json` er den eneste kilde til `done`/`total`/`unit` og `blocked_by`.
-
-## 2. Værn (kør før push)
+## 2. Værn og plugin
 
 ```bash
-bash tools/natlige-vaern.sh
+bash tools/natlige-vaern.sh          # fuld værn-suite som i CI
+php plugins/tests/smoke.php          # 1 821 PASS / 0 FAIL (2026-12-10)
+python3 tools/fejlscan.py            # version, 0 zips i plugins/, includes, bibliotek, secrets, markører
+python3 tools/patch_notes.py --check # CHANGELOG matcher SGAP_VERSION (7.118.0)
 ```
 
-Rækkefølgen er billig → dyr: `php -l` på alle plugin-filer, `projektstatus --selftest/--check`,
-commit-besked-selftest, plugin-smoke, updater-cache, MCP-tests, live-tilstand, niche-scanner,
-PDF-render. Hvert værn afgøres på **exit-koden**, ikke på teksten.
+- **Plugin-indgang:** `plugins/steamgears-autopilot/steamgears-autopilot.php` (`SGAP_VERSION = '7.118.0'`, `64` includes, modul `modules/cirla/`).
+- **Release:** `python3 tools/release.py --check --guards` og `python3 tools/release.py --build-zip --out dist` (pakken hører på GitHub Releases, ikke i `plugins/`).
 
-## 3. Pluginnet
-
-| Indgang | Fil | Bemærkning |
-| --- | --- | --- |
-| Plugin-header og bootstrap | `plugins/steamgears-autopilot/steamgears-autopilot.php` | Version 7.102.2; kræver WP 6.4 / PHP 8.0 i headeren, men repoets regel er PHP 8.2+ |
-| Klasser | `plugins/steamgears-autopilot/includes/` | 60 filer, grupperet i `STRUCTURE.md` |
-| Moduler | `plugins/steamgears-autopilot/modules/cirla/` | Slås til/fra; indlæses ikke når det er slukket |
-| Assets | `plugins/steamgears-autopilot/assets/` | `admin.css/js`, `forum.css`, `menu.css/js`, `pages/` |
-| Uninstall | `plugins/steamgears-autopilot/uninstall.php` | Rydder tabeller, options, transients og cron |
-| Release-zip | `plugins/steamgears-autopilot-v7.102.2.zip` | Skal være byte-identisk med kilden |
-
-Pluginnet eksponerer også REST under `/wp-json/sgap/v1/` og WordPress-abilities til MCP. Det er
-**den vej**, en agent kan ændre sitet — ikke gennem dette repo.
-
-## 4. Release og patch notes
+## 3. WordPress E2E & site-målinger
 
 ```bash
-python3 tools/release.py --check --guards   # preflight + værn
-python3 tools/patch_notes.py --check        # note matcher version, header og zip
+python3 tools/wp_key_stop_e2e.py --fresh --json /tmp/wp_key_stop.json
+python3 tools/wp_meta_fit_e2e.py --fresh --json /tmp/wp_meta_fit.json
+python3 tools/waf_check.sh
+python3 tools/live_state.py
 ```
 
-`release.py --tag` kræver `main`. Zip-reglen: præcis én zip i `plugins/`, navngivet med versionen.
-Selvopdateringen henter pakken fra GitHub-releasen (`releases/latest`, zip + `.sha256`) gennem
-`SGAP_Updater::release()`. Den daværende `main`-vej (`raw.githubusercontent.com/.../main/plugins/…`) blev
-afløst 2/12 2026 og svarede 404 i den private periode; se [docs/roadmap.md](../../docs/roadmap.md) §2c.
+---
 
-## 5. Automation (GitHub Actions)
-
-| Workflow | Hvornår | Hvad |
-| --- | --- | --- |
-| `projektstatus.yml` | dagligt | selftest → check → update → efterkontrol |
-| `natlig-push.yml` | 02 dansk tid | status + brief, commit alt, push til `main`, kør alle værn |
-| `plugin-ci.yml` | push/PR | lint, smoke, zip-paritet, WP+MySQL-integration |
-| `commit-vaern.yml` | push | `commit_check.py --range` |
-| `backup-doelse.yml` | 1. i måneden | DB-øvelse + frist-måling |
-| `novamira-keepalive.yml` | dagligt 03 | fornyer MCP-token, måler live-tilstand |
-
-| `seo_audit.yml` | ugentligt | kører `seo_agent.py` og committer planen |
-| `docs-pdf.yml`, `release.yml`, `cron-tick.yml`, `rebrand-apply.yml`, `promote-vaern.yml`, `backup-doelse-bevis.yml` | øvrige | PDF, release, cron, rebrand, promovering, bevis |
-
-## 6. Måling af det levende site (uden for repoet)
-
-```bash
-curl -sS 'https://steamgears.eu/wp-json/wc/store/v1/products?per_page=1' | head -c 200
-python3 tools/waf_check.sh          # neutral UA skal give 200
-python3 tools/live_state.py         # kræver CI-token
-```
-
-MCP-fladerne (AI Engine `/wp-json/mcp/v1/http`, Novamira `/wp-json/mcp/novamira-oauth`) kræver et
-token, som kun ejeren kan godkende i en ny sandkasse. Se `docs/mcp-auth.md`.
+*Se også: [`INTEGRATIONS.md`](INTEGRATIONS.md) og [`TESTING.md`](TESTING.md).*
