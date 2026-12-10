@@ -43,8 +43,16 @@ if (!class_exists('WP_Post')) { class WP_Post {
 } }
 class WP_Error{ function __construct(public $code,public $msg,public $data=[]){} function get_error_message(){return $this->msg;} function get_error_code(){return $this->code;} function get_error_data(){return $this->data;} function get_error_messages(){return [$this->msg];} }
 class WP_REST_Response{ function __construct(public $data,public $status=200){} }
-class WP_REST_Request implements ArrayAccess{ function __construct(public array $p){} function get_param($k){return $this->p[$k]??null;}
- function offsetGet($k):mixed{return $this->p[$k]??null;} function offsetExists($k):bool{return isset($this->p[$k]);} function offsetSet($k,$v):void{} function offsetUnset($k):void{} }
+class WP_REST_Request implements ArrayAccess{
+ public array $headers=[];
+ function __construct(public array $p=[], array $headers=[]){ foreach($headers as $k=>$v){ $this->set_header($k,$v); } }
+ function get_param($k){return $this->p[$k]??null;}
+ function set_param($k,$v):void{$this->p[$k]=$v;}
+ function get_params():array{return $this->p;}
+ function get_json_params():array{return $this->p;}
+ function set_header($k,$v):void{$this->headers[strtr(strtolower((string)$k),'-','_')]=(string)$v;}
+ function get_header($k){return $this->headers[strtr(strtolower((string)$k),'-','_')]??null;}
+ function offsetGet($k):mixed{return $this->p[$k]??null;} function offsetExists($k):bool{return isset($this->p[$k]);} function offsetSet($k,$v):void{$this->p[$k]=$v;} function offsetUnset($k):void{unset($this->p[$k]);} }
 function wp_next_scheduled($h){return (int)($GLOBALS['next_scheduled'][$h]??0);} function wp_schedule_event(...$a){$GLOBALS['cron'][]=$a[2];} function flush_rewrite_rules($h=true){$GLOBALS['flushed']=1;} function add_rewrite_rule(...$a){$GLOBALS['rules'][]=$a[0];} function wp_set_option_autoload_values($a){$GLOBALS['noauto']=$a;}
 class W{ public $prefix='wp_'; public $posts='wp_posts'; public $postmeta='wp_postmeta'; public $options='wp_options'; public $comments='wp_comments'; function get_charset_collate(){return '';} public $insert_id=0; public $log=[]; public $next=null; public $row=null;
  function get_var($q){$this->log[]=$q; return is_array($this->next)?array_shift($this->next):$this->next;} function prepare($q,...$a){ if(count($a)==1&&is_array($a[0]))$a=$a[0]; return vsprintf(str_replace(['%s','%d','%f'],["'%s'",'%d','%F'],$q),$a);} function esc_like($s){return $s;}
@@ -67,8 +75,8 @@ function wp_registration_url(){ return 'https://steamgears.eu/wp-login.php?actio
 function wp_safe_redirect($u,$s=302){ $GLOBALS['redirects'][]=$u; return true; }
 function wp_kses_post($s){ return (string)$s; }
 function wp_unslash($v){ return $v; }
-function wp_insert_post($a,$e=false){ $GLOBALS['inserted_posts'][]=$a; return 123; }
-function wp_insert_term($n,$t,$a=[]){ $GLOBALS['inserted_terms'][]=[$n,$t]; return ['term_id'=>7]; }
+function wp_insert_post($a,$e=false){ $GLOBALS['inserted_posts'][]=$a; if(!empty($GLOBALS['test_post_store'])){ $id=($GLOBALS['test_post_seq']=($GLOBALS['test_post_seq']??2000)+1); $p=new WP_Post(['ID'=>$id,'post_type'=>$a['post_type']??'post','post_status'=>$a['post_status']??'draft','post_title'=>$a['post_title']??'','post_content'=>$a['post_content']??'','post_name'=>$a['post_name']??sanitize_title($a['post_title']??'')]); $GLOBALS['test_posts'][$id]=$p; $GLOBALS['post_by_id'][$id]=$p; $GLOBALS['poststatus'][$id]=$p->post_status; return $id; } return 123; }
+function wp_insert_term($n,$t,$a=[]){ $GLOBALS['inserted_terms'][]=[$n,$t]; if(!empty($GLOBALS['test_term_store'])){ $id=($GLOBALS['test_term_seq']=($GLOBALS['test_term_seq']??100)+1); $slug=$a['slug']??sanitize_title($n); $term=(object)['term_id'=>$id,'name'=>(string)$n,'slug'=>(string)$slug,'description'=>(string)($a['description']??''),'taxonomy'=>(string)$t]; $GLOBALS['test_terms'][$t][$id]=$term; return ['term_id'=>$id,'term_taxonomy_id'=>$id]; } return ['term_id'=>7]; }
 function term_exists($t,$tax=''){ return $GLOBALS['existing_terms'][$t]??null; }
 function wp_set_object_terms($id,$terms,$tax,$append=false){ $GLOBALS['object_terms'][(int)$id]=$terms; return $terms; }
 function get_terms($a=[]){ return $GLOBALS['terms']??[]; }
@@ -84,6 +92,80 @@ function get_comments($a=[]){ return $GLOBALS['comments']??[]; }
 function get_comments_number($id){ return (int)($GLOBALS['comments_for'][(int)$id]??0); }
 function sanitize_title($s){ return trim(preg_replace('/[^a-z0-9]+/','-',strtolower((string)$s)),'-'); }
 function paginate_links($a=[]){ return ''; }
+if (!defined('OBJECT')) { define('OBJECT', 'OBJECT'); }
+if (!function_exists('is_ssl')) { function is_ssl(){ return empty($GLOBALS['p24_insecure']); } }
+if (!function_exists('get_term_by')) {
+ function get_term_by($field,$value,$taxonomy=''){
+  foreach($GLOBALS['test_terms'][$taxonomy]??[] as $term){
+   if($field==='slug' && ($term->slug??'')===(string)$value) return $term;
+   if($field==='name' && ($term->name??'')===(string)$value) return $term;
+   if($field==='id' && (int)($term->term_id??0)===(int)$value) return $term;
+  }
+  return false;
+ }
+}
+if (!function_exists('wp_update_term')) {
+ function wp_update_term($term_id,$taxonomy,$args=[]){
+  $GLOBALS['updated_terms'][]=[$term_id,$taxonomy,$args];
+  if(isset($GLOBALS['test_terms'][$taxonomy][(int)$term_id])){
+   $t=$GLOBALS['test_terms'][$taxonomy][(int)$term_id];
+   if(isset($args['name'])) $t->name=(string)$args['name'];
+   if(isset($args['slug'])) $t->slug=(string)$args['slug'];
+   if(isset($args['description'])) $t->description=(string)$args['description'];
+  }
+  return ['term_id'=>(int)$term_id,'term_taxonomy_id'=>(int)$term_id];
+ }
+}
+if (!function_exists('wp_delete_term')) {
+ function wp_delete_term($term_id,$taxonomy){
+  $GLOBALS['deleted_terms'][]=[(int)$term_id,$taxonomy];
+  if(isset($GLOBALS['test_terms'][$taxonomy][(int)$term_id])){
+   unset($GLOBALS['test_terms'][$taxonomy][(int)$term_id]);
+   return true;
+  }
+  return false;
+ }
+}
+if (!function_exists('get_page_by_path')) {
+ function get_page_by_path($page_path,$output='OBJECT',$post_type='page'){
+  $slug=trim((string)$page_path,'/');
+  if(isset($GLOBALS['test_pages_by_path'][$slug])) return $GLOBALS['test_pages_by_path'][$slug];
+  foreach($GLOBALS['test_posts']??[] as $p){
+   if(($p->post_type??'')===$post_type && ($p->post_name??'')===$slug && ($p->post_status??'')!=='trash') return $p;
+  }
+  return null;
+ }
+}
+if (!function_exists('wp_delete_post')) {
+ function wp_delete_post($post_id,$force_delete=false){
+  $GLOBALS['deleted_posts'][]=[(int)$post_id,(bool)$force_delete];
+  $p=$GLOBALS['test_posts'][(int)$post_id]??$GLOBALS['post_by_id'][(int)$post_id]??null;
+  unset($GLOBALS['test_posts'][(int)$post_id],$GLOBALS['post_by_id'][(int)$post_id],$GLOBALS['poststatus'][(int)$post_id]);
+  return $p;
+ }
+}
+if (!class_exists('WP_Application_Passwords')) {
+ class WP_Application_Passwords{
+  public static function create_new_application_password($uid,$args){
+   $GLOBALS['p20_app_made'][]=[$uid,$args['name']??''];
+   $uuid='app_'.count($GLOBALS['p20_app_made']);
+   $GLOBALS['test_app_passwords'][(int)$uid][]=['uuid'=>$uuid,'name'=>(string)($args['name']??'')];
+   return ['abcd efgh ijkl mnop qrst uvwx',['uuid'=>'x']];
+  }
+  public static function get_user_application_passwords($uid){
+   return $GLOBALS['test_app_passwords'][(int)$uid]??[];
+  }
+  public static function delete_application_password($uid,$uuid){
+   $kept=[]; $found=false;
+   foreach($GLOBALS['test_app_passwords'][(int)$uid]??[] as $item){
+    if((string)($item['uuid']??'')===(string)$uuid){ $found=true; continue; }
+    $kept[]=$item;
+   }
+   $GLOBALS['test_app_passwords'][(int)$uid]=$kept;
+   return $found;
+  }
+ }
+}
 class WP_Query {
     public $posts=[]; public $found_posts=0; public $max_num_pages=1;
     function __construct($a=[]){ $this->posts=$GLOBALS['query_posts']??[]; $this->found_posts=count($this->posts); }
@@ -2143,5 +2225,6 @@ check('7.102 ig-image: a file that cannot be read leaves the URL as it was, so t
 check('7.102.1 ig-image: dimensions of a file that is not there are 0x0', SGAP_IGImage::dimensions($ig)===[0,0] && SGAP_IGImage::dimensions('https://cdn.example.com/a.png')===[0,0]);
 $r1=['channel'=>'facebook','image_url'=>$ig]; $r2=['channel'=>'instagram','image_url'=>'']; 
 check('7.102 ig-image: only Instagram rows with an image are touched', SGAP_IGImage::row($r1)===$r1 && SGAP_IGImage::row($r2)===$r2);
+require __DIR__.'/cc-bridge-contract.php';
 // P3.2/P3.5-slut
 exit(empty($GLOBALS['fail'])?0:1);

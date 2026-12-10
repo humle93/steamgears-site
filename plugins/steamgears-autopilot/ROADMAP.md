@@ -37,6 +37,20 @@ and how long each missing piece takes.
 
 ---
 
+## P47 — Tværgående Command Center REST-bro (10/12/2026, 7.118.3)
+
+**Mål:** fuld Command Center ↔ WordPress REST-bro uden WooCommerce og med `draft-first`-sikkerhed: idempotente operationer (`X-Op-Id`), niche-udrulning og rollback, sikker `/unpair`, `manage-plugin` `slug`-alias med idempotent aktivering samt `site_url`/`request_id` i `/snapshot`.
+
+**Filstruktur:** `includes/operations.php` (`SGAP_Operations`, `GET /operations/{op_id}`) · `includes/niche-deploy.php` (`SGAP_Niche_Deploy`, `POST /niche`, `POST /niche/rollback`, `GET /niche/runs`) · `includes/cc-pair.php` (`POST /unpair`, `SGAP_CC_Pair::unpair()`) · `includes/admin-tools.php` (`manage-plugin` `slug`/`op_id`/idempotens) · `includes/core.php` (`SGAP_REST::snapshot()` `site_url`/`request_id`) · `steamgears-autopilot.php` · `plugins/tests/cc-bridge-contract.php` · `plugins/tests/integration.php`.
+
+| Trin | Andel | Kumuleret |
+| --- | --- | --- |
+| `SGAP_Operations` + `SGAP_Niche_Deploy` + `/unpair` + `manage-plugin`-alias + `snapshot` | 55 % | 55 % |
+| `cc-bridge-contract.php` (30 smoke-checks), `integration.php`-tjek, CHANGELOG, release-zip | 35 % | 90 % |
+| Live-verifikation mod Command Center på et site med 7.118.3 | 10 % | 100 % |
+
+**Status:** 90 %: kode, tests, docs og release-zip færdige; live-verifikation mod Command Center udestår. (`projektstatus.json` er urørt for at undgå konflikt med sideløbende `P46`/`7.119.0`-arbejde.)
+
 ## P45 — AI-nøgletesten følger den valgte udbyder (10/12/2026, 7.118.0)
 
 **Mål:** en site på OpenRouter må ikke få at vide, at MWAPI-nøglen er afvist. Målt live 10/12: steamgears.eu kører OpenRouter, men `key_test.ai` viste MWAPI HTTP 401.

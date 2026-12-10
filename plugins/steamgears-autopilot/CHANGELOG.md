@@ -10,6 +10,17 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.118.3 — 2026-12-10
+
+**Tilføjet og udvidet: P47 tværgående Command Center REST-bro (`/operations`, `/niche`, `/unpair`, `manage-plugin` slug-alias og `snapshot` `site_url`/`request_id`).**
+
+- Ny `SGAP_Operations` (`includes/operations.php`): persistent idempotenslog i `sgap_cc_operations` (`autoload = false`, maks. 100 poster i ringbuffer, 7 dages TTL), validering af `op_id` (`/^[A-Za-z0-9._:-]{1,96}$/`), `header_op_id()` og `GET /wp-json/sgap/v1/operations/{op_id}` (adgang for `manage_options` eller `edit_posts`).
+- Ny `SGAP_Niche_Deploy` (`includes/niche-deploy.php`): WooCommerce-fri, draft-first niche-udrulning på `POST /wp-json/sgap/v1/niche`, `POST /wp-json/sgap/v1/niche/rollback` og `GET /wp-json/sgap/v1/niche/runs` med dry-run (`apply: false`), snapshot + rollback i `sgap_niche_runs` (maks. 10 kørsler, `autoload = false`), sanerede designtokens i `sgap_niche_design` (`autoload = false`), idempotente `category`-termer, tillidssider strengt som `draft` (dansk/engelsk efter `get_locale()` eller eksplicit `pages`), `X-Op-Id`-replay og sikker rollback der kun sletter nyoprettede termer og sider der stadig er `draft`.
+- Udvidet `SGAP_CC_Pair` (`includes/cc-pair.php`): `POST /wp-json/sgap/v1/unpair` med HTTPS-krav (`403` over ren HTTP), `SGAP_CC_Pair::unpair()` der kun tilbagekalder application passwords med navnet `Command Center`, rydder `command_center_url`, `sgap_cc_sso_secret`, `sgap_cc_link` og ventende kode, samt fyrer `sgap_cc_unpaired`.
+- Udvidet `SGAP_AdminTools::manage_plugin()` (`includes/admin-tools.php`): valgfrit `slug`- og `op_id`-alias i `manage-plugin`-skemaet (`required = []`), validering af gyldige handlinger (`sgap_invalid_plugin_action`), `SGAP_Operations`-replay, idempotent aktivering når pluginnet allerede er installeret og `activate=true` (mens `activate=false` bevarer `WP_Error('sgap_installed')`), samt `ok` og `status` ved frisk installation.
+- Udvidet `SGAP_REST::snapshot()` (`includes/core.php`): topniveau-felterne `site_url` og saneret `request_id` fra `X-Request-Id` uden at ændre eksisterende felter.
+- Målt lokalt: `+30` smoke-checks i `plugins/tests/cc-bridge-contract.php` (`plugins/tests/smoke.php` `1 884 PASS, 0 FAIL`), PHP-syntakstjek (`php -l`), `tools/patch_notes.py --check`, `tools/fejlscan.py`, `tools/release.py --build-zip` og P47-integrationstjek tilføjet i `plugins/tests/integration.php`. Ikke målt lokalt: live-installation på WordPress-sites.
+
 ## 7.118.2 — 2026-12-10
 
 **Rettet: `SGAP_MCP_Tools` forside-Rank Math-bro på friske WordPress-installationer + planer for admin-oprydning og Phase 3.**

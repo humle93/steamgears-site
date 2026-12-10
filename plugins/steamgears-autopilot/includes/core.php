@@ -1647,6 +1647,8 @@ class SGAP_REST {
 
         return [
             'generated_at' => current_time('mysql'),
+            'site_url' => home_url('/'),
+            'request_id' => sanitize_text_field((string) (method_exists($r, 'get_header') ? $r->get_header('x_request_id') : '')),
             'site' => [
                 'name' => get_bloginfo('name'),
                 'url' => home_url('/'),
