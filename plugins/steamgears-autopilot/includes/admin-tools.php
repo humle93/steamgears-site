@@ -77,8 +77,10 @@ class SGAP_AdminTools {
                 [
                     'action' => ['type' => 'string', 'enum' => ['install', 'activate', 'deactivate', 'update']],
                     'plugin' => ['type' => 'string', 'minLength' => 1, 'description' => 'Slug (query-monitor) or plugin file (query-monitor/query-monitor.php).'],
-                    'activate' => ['type' => 'boolean', 'default' => false, 'description' => 'install only: activate afterwards.']
-                ], ['action', 'plugin'], [__CLASS__, 'manage_plugin'], false, false, true
+                    'slug' => ['type' => 'string', 'minLength' => 1, 'description' => 'Alias for plugin when installing via Command Center.'],
+                    'activate' => ['type' => 'boolean', 'default' => false, 'description' => 'install only: activate afterwards.'],
+                    'op_id' => ['type' => 'string', 'maxLength' => 96, 'description' => 'Optional operation id for idempotent replay.']
+                ], [], [__CLASS__, 'manage_plugin'], false, false, true
             ],
             'run-cron' => [
                 'Run a scheduled task now',
@@ -353,11 +355,12 @@ class SGAP_AdminTools {
     /* ---- plugins ---- */
 
     private static function load_plugin_admin(): void {
-        require_once ABSPATH . 'wp-admin/includes/plugin.php';
-        require_once ABSPATH . 'wp-admin/includes/file.php';
-        require_once ABSPATH . 'wp-admin/includes/misc.php';
-        require_once ABSPATH . 'wp-admin/includes/plugin-install.php';
-        require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+        foreach (['plugin.php', 'file.php', 'misc.php', 'plugin-install.php', 'class-wp-upgrader.php'] as $inc) {
+            $path = ABSPATH . 'wp-admin/includes/' . $inc;
+            if (is_file($path)) {
+                require_once $path;
+            }
+        }
     }
 
     public static function list_plugins($input = null): array {
@@ -391,10 +394,27 @@ class SGAP_AdminTools {
     }
 
     /** @return array|WP_Error */
-    public static function manage_plugin($input) {
+    public static function manage_plugin($input = null) {
+        $input = is_array($input) ? $input : [];
+        $plugin = trim((string) ($input['plugin'] ?? $input['slug'] ?? ''));
+        $action = (string) ($input['action'] ?? ($plugin !== '' && isset($input['slug']) ? 'install' : ''));
+        if (!in_array($action, ['install', 'activate', 'deactivate', 'update'], true)) {
+            return new WP_Error('sgap_invalid_plugin_action', 'action must be install, activate, deactivate or update.', ['status' => 400]);
+        }
+        if ($plugin === '') {
+            return new WP_Error('sgap_invalid_plugin_action', 'plugin or slug is required.', ['status' => 400]);
+        }
+        $op_id = class_exists('SGAP_Operations')
+            ? SGAP_Operations::header_op_id($input['op_id'] ?? '')
+            : '';
+        if ($op_id !== '' && class_exists('SGAP_Operations')) {
+            $existing_op = SGAP_Operations::get($op_id);
+            if (is_array($existing_op) && ($existing_op['status'] ?? '') === 'completed' && ($existing_op['action'] ?? '') === 'manage-plugin') {
+                return array_merge((array) ($existing_op['result'] ?? []), ['replayed' => true, 'op_id' => $op_id]);
+            }
+        }
+
         self::load_plugin_admin();
-        $action = (string) $input['action'];
-        $plugin = trim((string) $input['plugin']);
         $skin = new WP_Ajax_Upgrader_Skin();
         $errors = static function ($result) use ($skin): string {
             if (is_wp_error($result)) {
@@ -406,8 +426,32 @@ class SGAP_AdminTools {
         };
 
         if ($action === 'install') {
-            $slug = sanitize_key(strtok($plugin, '/'));
-            if (self::resolve($slug) !== '') {
+            $raw_slug = strtok($plugin, '/');
+            $slug = sanitize_key($raw_slug === false ? '' : $raw_slug);
+            if ($slug === '') {
+                return new WP_Error('sgap_invalid_plugin_action', 'plugin or slug is required.', ['status' => 400]);
+            }
+            $existing = self::resolve($slug);
+            if ($existing !== '') {
+                if (!empty($input['activate'])) {
+                    if (!is_plugin_active($existing)) {
+                        $activated = activate_plugin($existing);
+                        if (is_wp_error($activated)) {
+                            return $activated;
+                        }
+                    }
+                    $report = [
+                        'ok' => true,
+                        'status' => 'active',
+                        'installed' => $existing,
+                        'active' => true,
+                        'already_installed' => true
+                    ];
+                    if ($op_id !== '' && class_exists('SGAP_Operations')) {
+                        SGAP_Operations::record($op_id, 'manage-plugin', 'completed', $report);
+                    }
+                    return $report;
+                }
                 return new WP_Error('sgap_installed', "{$slug} is already installed; use activate or update.");
             }
             $info = plugins_api('plugin_information', ['slug' => $slug, 'fields' => ['sections' => false]]);
@@ -420,13 +464,23 @@ class SGAP_AdminTools {
             }
             wp_clean_plugins_cache();
             $file = self::resolve($slug);
-            $report = ['installed' => $file, 'name' => $info->name, 'version' => $info->version];
+            $report = [
+                'ok' => true,
+                'installed' => $file,
+                'name' => $info->name,
+                'version' => $info->version,
+                'active' => false
+            ];
             if (!empty($input['activate'])) {
                 $activated = activate_plugin($file);
                 $report['active'] = !is_wp_error($activated);
                 if (is_wp_error($activated)) {
                     $report['activate_error'] = $activated->get_error_message();
                 }
+            }
+            $report['status'] = !empty($report['active']) ? 'active' : 'installed';
+            if ($op_id !== '' && class_exists('SGAP_Operations')) {
+                SGAP_Operations::record($op_id, 'manage-plugin', 'completed', $report);
             }
             return $report;
         }
@@ -437,14 +491,25 @@ class SGAP_AdminTools {
         }
         if ($action === 'activate') {
             $result = activate_plugin($file);
-            return is_wp_error($result) ? $result : ['plugin' => $file, 'active' => true];
+            if (is_wp_error($result)) {
+                return $result;
+            }
+            $report = ['plugin' => $file, 'active' => true];
+            if ($op_id !== '' && class_exists('SGAP_Operations')) {
+                SGAP_Operations::record($op_id, 'manage-plugin', 'completed', $report);
+            }
+            return $report;
         }
         if ($action === 'deactivate') {
             if (in_array($file, self::LIFELINES, true)) {
                 return new WP_Error('sgap_lifeline', "{$file} carries this connection; deactivate it in wp-admin if you really mean to.");
             }
             deactivate_plugins($file);
-            return ['plugin' => $file, 'active' => is_plugin_active($file)];
+            $report = ['plugin' => $file, 'active' => is_plugin_active($file)];
+            if ($op_id !== '' && class_exists('SGAP_Operations')) {
+                SGAP_Operations::record($op_id, 'manage-plugin', 'completed', $report);
+            }
+            return $report;
         }
         // update
         $was_active = is_plugin_active($file);
@@ -452,7 +517,11 @@ class SGAP_AdminTools {
         wp_update_plugins();
         $updates = get_site_transient('update_plugins');
         if (!isset($updates->response[$file])) {
-            return ['plugin' => $file, 'updated' => false, 'message' => 'Already the newest version.'];
+            $report = ['plugin' => $file, 'updated' => false, 'message' => 'Already the newest version.'];
+            if ($op_id !== '' && class_exists('SGAP_Operations')) {
+                SGAP_Operations::record($op_id, 'manage-plugin', 'completed', $report);
+            }
+            return $report;
         }
         $before = get_plugins()[$file]['Version'] ?? '';
         $result = (new Plugin_Upgrader($skin))->upgrade($file);
@@ -463,7 +532,11 @@ class SGAP_AdminTools {
         if ($result !== true) {
             return new WP_Error('sgap_update_failed', 'Update failed: ' . ($errors($result) ?: 'unknown error'));
         }
-        return ['plugin' => $file, 'updated' => true, 'from' => $before, 'to' => get_plugins()[$file]['Version'] ?? ''];
+        $report = ['plugin' => $file, 'updated' => true, 'from' => $before, 'to' => get_plugins()[$file]['Version'] ?? ''];
+        if ($op_id !== '' && class_exists('SGAP_Operations')) {
+            SGAP_Operations::record($op_id, 'manage-plugin', 'completed', $report);
+        }
+        return $report;
     }
 
     /* ---- cron ---- */

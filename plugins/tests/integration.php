@@ -847,6 +847,99 @@ sgci_check('ig-image: other channels keep their image as it was', ($fb_row['imag
 @unlink($ig_png);
 @unlink($ig_path);
 
+/* --- P47 (7.118.3): Command Center REST bridge contract on real WordPress + MySQL --- */
+wp_set_current_user((int) $admin[0]);
+$p47_prev_blogname = get_option('blogname');
+$p47_prev_blogdesc = get_option('blogdescription');
+
+$p47_op_missing = sgci_rest('GET', '/operations/nonexistent-op-1');
+sgci_check('p47 operations: unknown op returns found=false', $p47_op_missing->get_status() === 200
+    && ($p47_op_missing->get_data()['found'] ?? true) === false
+    && ($p47_op_missing->get_data()['status'] ?? '') === 'unknown', $p47_op_missing->get_data());
+
+$p47_dry = sgci_rest('POST', '/niche', [
+    'apply' => false,
+    'site_name' => 'CI Niche Dry',
+    'categories' => [['name' => 'CI Dry Cat', 'slug' => 'ci-dry-cat']]
+]);
+sgci_check('p47 niche: dry-run does not modify site name or terms', $p47_dry->get_status() === 200
+    && ($p47_dry->get_data()['applied'] ?? true) === false
+    && get_option('blogname') === $p47_prev_blogname
+    && !get_term_by('slug', 'ci-dry-cat', 'category'), $p47_dry->get_data());
+
+$p47_niche_req = new WP_REST_Request('POST', '/sgap/v1/niche');
+$p47_niche_req->set_header('X-Op-Id', 'ci-niche-op-1');
+$p47_niche_req->set_param('apply', true);
+$p47_niche_req->set_param('site_name', 'CI Niche Live');
+$p47_niche_req->set_param('tagline', 'CI Niche Tagline');
+$p47_niche_req->set_param('categories', [['name' => 'CI Niche Cat', 'slug' => 'ci-niche-cat', 'description' => 'CI desc']]);
+$p47_niche_req->set_param('design', ['primary_color' => '#123456', 'heading_font' => 'Georgia']);
+$p47_niche_res = rest_do_request($p47_niche_req);
+$p47_nd = $p47_niche_res->get_data();
+$p47_pid0 = (int) ($p47_nd['created_page_ids'][0] ?? 0);
+sgci_check('p47 niche: apply creates category + draft trust pages and records operation', $p47_niche_res->get_status() === 200
+    && ($p47_nd['applied'] ?? false) === true && ($p47_nd['categories_created'] ?? 0) === 1
+    && (($p47_nd['pages_created'] ?? 0) + ($p47_nd['pages_existing'] ?? 0)) === 3
+    && ($p47_nd['pages_created'] ?? 0) >= 2 && ($p47_nd['pages_status'] ?? '') === 'draft'
+    && $p47_pid0 > 0 && get_post_status($p47_pid0) === 'draft'
+    && get_option('blogname') === 'CI Niche Live', $p47_nd);
+
+$p47_replay_req = new WP_REST_Request('POST', '/sgap/v1/niche');
+$p47_replay_req->set_header('X-Op-Id', 'ci-niche-op-1');
+$p47_replay_req->set_param('apply', true);
+$p47_replay_res = rest_do_request($p47_replay_req);
+sgci_check('p47 niche: X-Op-Id replay returns cached response with replayed=true', ($p47_replay_res->get_data()['replayed'] ?? false) === true
+    && ($p47_replay_res->get_data()['run_id'] ?? '') === ($p47_nd['run_id'] ?? 'x'), $p47_replay_res->get_data());
+
+$p47_op_found = sgci_rest('GET', '/operations/ci-niche-op-1');
+sgci_check('p47 operations: GET /operations/ci-niche-op-1 returns completed status', $p47_op_found->get_status() === 200
+    && ($p47_op_found->get_data()['found'] ?? false) === true && ($p47_op_found->get_data()['status'] ?? '') === 'completed', $p47_op_found->get_data());
+
+$p47_runs = sgci_rest('GET', '/niche/runs');
+sgci_check('p47 niche: GET /niche/runs lists the run', $p47_runs->get_status() === 200
+    && count((array) ($p47_runs->get_data()['runs'] ?? [])) >= 1, $p47_runs->get_data());
+
+$p47_rb = sgci_rest('POST', '/niche/rollback', ['run_id' => $p47_nd['run_id'] ?? '']);
+sgci_check('p47 niche: rollback restores blogname and deletes created term + draft pages', $p47_rb->get_status() === 200
+    && ($p47_rb->get_data()['rolled_back'] ?? false) === true
+    && get_option('blogname') === $p47_prev_blogname
+    && get_option('blogdescription') === $p47_prev_blogdesc
+    && !get_term_by('slug', 'ci-niche-cat', 'category')
+    && !get_post($p47_pid0), $p47_rb->get_data());
+
+$p47_snap_req = new WP_REST_Request('GET', '/sgap/v1/snapshot');
+$p47_snap_req->set_header('X-Request-Id', 'ci-snap-99');
+$p47_snap_res = rest_do_request($p47_snap_req);
+sgci_check('p47 snapshot: returns top-level site_url and request_id', $p47_snap_res->get_status() === 200
+    && ($p47_snap_res->get_data()['site_url'] ?? '') === home_url('/')
+    && ($p47_snap_res->get_data()['request_id'] ?? '') === 'ci-snap-99', $p47_snap_res->get_status());
+
+if (class_exists('WP_Application_Passwords')) {
+    $cc_pw = WP_Application_Passwords::create_new_application_password((int) $admin[0], ['name' => SGAP_CC_Pair::APP_NAME]);
+    $other_pw = WP_Application_Passwords::create_new_application_password((int) $admin[0], ['name' => 'CI Keep Me']);
+    $unpair_res = sgci_rest('POST', '/unpair');
+    $remaining = WP_Application_Passwords::get_user_application_passwords((int) $admin[0]);
+    $names_left = array_column($remaining, 'name');
+    sgci_check('p47 unpair: revokes Command Center password and preserves others', $unpair_res->get_status() === 200
+        && ($unpair_res->get_data()['revoked'] ?? 0) >= 1
+        && !in_array(SGAP_CC_Pair::APP_NAME, $names_left, true)
+        && in_array('CI Keep Me', $names_left, true), $unpair_res->get_data());
+    if (is_array($other_pw) && !empty($other_pw[1]['uuid'])) {
+        WP_Application_Passwords::delete_application_password((int) $admin[0], (string) $other_pw[1]['uuid']);
+    }
+}
+
+if (function_exists('wp_get_ability')) {
+    $mp_ability = wp_get_ability('steamgears-autopilot/manage-plugin');
+    $mp_idemp = $mp_ability ? $mp_ability->execute(['slug' => 'steamgears-autopilot', 'activate' => true]) : null;
+    sgci_check('p47 manage-plugin: {slug, activate: true} passes ability schema and returns idempotent active', is_array($mp_idemp)
+        && ($mp_idemp['ok'] ?? false) === true && ($mp_idemp['already_installed'] ?? false) === true
+        && ($mp_idemp['status'] ?? '') === 'active', $mp_idemp);
+    $mp_err = $mp_ability ? $mp_ability->execute(['action' => 'install', 'plugin' => 'steamgears-autopilot', 'activate' => false]) : null;
+    sgci_check('p47 manage-plugin: already installed with activate=false preserves sgap_installed error', is_wp_error($mp_err)
+        && $mp_err->get_error_code() === 'sgap_installed');
+}
+
 if ($GLOBALS['sgci_failed']) {
     WP_CLI::error('Integration checks failed.');
 }

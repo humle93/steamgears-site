@@ -41,12 +41,21 @@ class SGAP_CC_Pair {
         add_action('admin_post_' . self::MAKE_ACTION, [__CLASS__, 'make_from_admin']);
     }
 
+    public static function can_unpair(): bool {
+        return is_user_logged_in() && current_user_can('manage_options');
+    }
+
     public static function routes(): void {
         register_rest_route(SGAP_REST::NS, '/pair', [
             'methods' => 'POST',
             'callback' => [__CLASS__, 'rest_pair'],
             // The one-time code is the credential: Command Center has no account here yet.
             'permission_callback' => '__return_true'
+        ]);
+        register_rest_route(SGAP_REST::NS, '/unpair', [
+            'methods' => 'POST',
+            'callback' => [__CLASS__, 'rest_unpair'],
+            'permission_callback' => [__CLASS__, 'can_unpair']
         ]);
     }
 
@@ -216,6 +225,51 @@ class SGAP_CC_Pair {
             'app_password' => (string) $created[0],
             'plugin_version' => defined('SGAP_VERSION') ? SGAP_VERSION : '',
             'info' => self::site_info()
+        ];
+    }
+
+    /** POST /unpair: revoke Command Center application passwords and clear CC connection state. */
+    public static function rest_unpair(WP_REST_Request $request) {
+        if (!self::request_secure()) {
+            return new WP_Error('sgap_unpair', 'Unpairing only works over https.', ['status' => 403]);
+        }
+        return self::unpair();
+    }
+
+    /** Revokes Command Center application passwords for the user and clears CC pairing state. */
+    public static function unpair(?int $user_id = null): array {
+        $uid = ($user_id !== null && $user_id > 0) ? $user_id : (int) get_current_user_id();
+        $revoked = 0;
+        if ($uid > 0 && class_exists('WP_Application_Passwords')) {
+            foreach ((array) WP_Application_Passwords::get_user_application_passwords($uid) as $item) {
+                if (!is_array($item)) {
+                    continue;
+                }
+                if ((string) ($item['name'] ?? '') === self::APP_NAME && !empty($item['uuid'])) {
+                    $deleted = WP_Application_Passwords::delete_application_password($uid, (string) $item['uuid']);
+                    if (!is_wp_error($deleted) && $deleted) {
+                        $revoked++;
+                    }
+                }
+            }
+        }
+        if (class_exists('SGAP_Settings')) {
+            SGAP_Settings::set('command_center_url', '');
+        } else {
+            delete_option('sgap_command_center_url');
+        }
+        delete_option('sgap_cc_sso_secret');
+        if (class_exists('SGAP_CC')) {
+            delete_option(SGAP_CC::LINK);
+        }
+        delete_option(self::CODE);
+        if (function_exists('do_action')) {
+            do_action('sgap_cc_unpaired', $uid, $revoked);
+        }
+        return [
+            'ok' => true,
+            'revoked' => $revoked,
+            'site' => home_url('/')
         ];
     }
 
