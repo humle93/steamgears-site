@@ -1,30 +1,39 @@
-# Relaunch-kladder (fase 2) — 13 af 20 artikler, ikke publiceret
+# Relaunch-kladder (fase 2) — 20 af 20 artikler
 
-Alle er kladder med `[[AFFILIATE: …]]`-pladsholdere, uden priser/provisionssatser og med interne links kun til eksisterende indlæg. Intet er lagt på steamgears.eu.
+Alle 20 artikler fra [relaunch-planen](../library/steamgears-relaunch-plan-2026-12-08.md) §4 Fase 2 er
+skrevet med `[[AFFILIATE: …]]`-pladsholdere, affiliate-oplysning, uden opdigtede priser/specifikationer
+eller fiktive tests, og med samtlige interne links kontrolleret mod live publicerede URL'er på
+`steamgears.eu`. Alle 20 er oprettet som **kladder (`draft`)** på `steamgears.eu` med søjlekategori
+og Rank Math SEO-meta (`<= 60` tegn titel / `70–155` tegn beskrivelse) — intet er publiceret.
 
-| Fil | Ord |
-|---|---|
-| gifts-for-steampunk-lovers | 1.337 |
-| gifts-for-clock-and-gear-lovers | 1.268 |
-| what-is-atompunk | 1.230 |
-| steampunk-vs-dieselpunk-vs-atompunk | 1.211 |
-| best-mechanical-model-kits-for-adults | 1.272 |
-| rokr-vs-ugears | 1.403 |
-| easiest-3d-wooden-puzzle-kits-for-beginners | 1.414 |
-| mechanical-kits-that-actually-move | 1.274 |
-| best-steampunk-desk-lamps | 1.486 |
-| steampunk-desk-setup-ideas | 1.271 |
-| steampunk-bookshelf-and-shelf-decor | 1.329 |
-| steampunk-ideas-to-save | 1.002 |
-| steampunk-festival-outfit-on-a-budget | 1.004 |
-
-De tre seneste (9/12) er idé- og stilartikler uden produktspecifikationer og uden eksterne kilder; alle interne links er tjekket mod de 62 publicerede indlæg og sider (læst over MCP 9/12). Tilbage af de 20: Best mechanical wooden puzzles, Best gifts for people who like building, Best steampunk wall clocks, Steampunk gifts under $50, Gifts for mechanical-puzzle fans, Steampunk Halloween outfit: shop the look, Steampunk accessories checklist with links. De kræver verificerede produktdata (eller overlapper eksisterende indlæg) og er ikke skrevet endnu.
+| # | Fil | Søjle | Ord |
+| --- | --- | --- | --- |
+| 1 | `best-mechanical-model-kits-for-adults.html` | Mechanical Kits | 1.272 |
+| 2 | `best-mechanical-wooden-puzzles.html` | Mechanical Kits | 1.236 |
+| 3 | `rokr-vs-ugears.html` | Mechanical Kits | 1.403 |
+| 4 | `easiest-3d-wooden-puzzle-kits-for-beginners.html` | Mechanical Kits | 1.414 |
+| 5 | `mechanical-kits-that-actually-move.html` | Mechanical Kits | 1.274 |
+| 6 | `best-gifts-for-people-who-like-building.html` | Mechanical Kits | 1.175 |
+| 7 | `best-steampunk-desk-lamps.html` | Home Decor | 1.486 |
+| 8 | `steampunk-desk-setup-ideas.html` | Home Decor | 1.271 |
+| 9 | `best-steampunk-wall-clocks.html` | Home Decor | 1.215 |
+| 10 | `steampunk-bookshelf-and-shelf-decor.html` | Home Decor | 1.329 |
+| 11 | `gifts-for-steampunk-lovers.html` | Gift Guides | 1.337 |
+| 12 | `steampunk-gifts-under-50.html` | Gift Guides | 1.144 |
+| 13 | `gifts-for-clock-and-gear-lovers.html` | Gift Guides | 1.268 |
+| 14 | `gifts-for-mechanical-puzzle-fans.html` | Gift Guides | 1.105 |
+| 15 | `steampunk-halloween-outfit-shop-the-look.html` | Costume Ideas | 1.134 |
+| 16 | `steampunk-festival-outfit-on-a-budget.html` | Costume Ideas | 1.004 |
+| 17 | `steampunk-accessories-checklist-with-links.html` | Costume Ideas | 1.127 |
+| 18 | `what-is-atompunk.html` | Subgenres & History | 1.230 |
+| 19 | `steampunk-vs-dieselpunk-vs-atompunk.html` | Subgenres & History | 1.211 |
+| 20 | `steampunk-ideas-to-save.html` | Subgenres & History / Home Decor | 1.002 |
 
 ## Ejerpunkter før publicering
+
+- Indsæt rigtige affiliate-links for `[[AFFILIATE: …]]`, når Awin (Etsy/Ugears/Robotime) og Amazon Associates er godkendt (Fase 3).
 - Atompunk: kilderne er mest Wikipedia; stærkere primærkilder ønskes. Ophavsmand til ordet er udeladt.
-- Kits: nøgletal (dele, timer, sværhedsgrad) er hentet fra producent-/forhandlersider, delvist via opsummering — tjek stikprøver. Ugears-kataloget er fra 2022 (1–15 timer, 24–726 dele kan være forældet).
-- ROKR Steam Engine: produktsiden siger batteri, en ROKR-blog siger fjeder; artiklen følger produktsiden. Bekræft at ROKR er et Robotime-mærke.
-- Robotime-stjerneskala (1 stjerne = "one star out of five"?) er antaget. WoodTrick Hot Rod har selvmodsigende byggetid (flagget i teksten).
-- Lamper: kun 5 verificeret. Forefathers Art-listen er én af ca. 35 næsten ens; vælg hvilken der skal fremhæves. Anglepoise-sikkerhedsdata er kun US-ark.
-- Tilføj interne links mellem de nye artikler, når de er live (fx desk setup → desk lamps, bookshelf → desk setup).
-- "Accessories checklist" og "Halloween outfit" overlapper /steampunk-accessories/, /steampunk-accessories-for-men-…/ og /steampunk-halloween/: overvej at opdatere de eksisterende i stedet for nye URL'er.
+- Kits (nr. 1, 3, 4, 5): nøgletal (dele, timer, sværhedsgrad) er hentet fra producent-/forhandlersider — tjek stikprøver; WoodTrick Hot Rod har selvmodsigende byggetid (flagget i teksten).
+- Lamper (nr. 7): kun 5 verificeret; vælg hvilken Forefathers Art-lampe der fremhæves.
+- Nr. 15 og 17 (`steampunk-halloween-outfit-shop-the-look`, `steampunk-accessories-checklist-with-links`) overlapper eksisterende `/steampunk-halloween/` og `/steampunk-accessories/`: ligger som kladder, så ejeren kan vælge om de publiceres selvstændigt eller flettes ind.
+- Tilføj krydslinks mellem de 20 nye artikler, når de publiceres.

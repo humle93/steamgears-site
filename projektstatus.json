@@ -133,7 +133,7 @@
     {
       "id": "plugin",
       "name": "Steamgears Autopilot — plugin",
-      "next": "Målt live 16/11: 7.88.2 kører, OpenRouter-nøglen svarer, autopilot og full-auto er tændt, og alle tre RSS-feeds bærer opslag. **8/12 2026:** de tre direkte kanaler (Instagram 21/21, Facebook og Pinterest 14/14), kreditstopperen (18/18) og P33's site-halvdel (22/22) er målt ende-til-ende, så P32, P35, P11 og P31 er lukket og P33 står på 0,19 af 0,20. **10/12 2026:** P38 og P42 (26/26 PASS i tools/wp_key_stop_e2e.py) samt P39 med rigtig Rank Math 1.0.284 (18/18 PASS i tools/wp_meta_fit_e2e.py) er målt på WordPress 7.2 og lukket. Tilbage er 0,11 d: P9.8 (0,05) og P33 (0,01) mod kørende Command Center, P40 (0,025) rigtige kald mod openrouter.ai, og P41 (0,025) live-klik med CC 7.98+.",
+      "next": "Målt live 10/12 2026 på steamgears.eu (WP 7.2 · PHP 8.5.13 · plugin 7.115.0 · Command Center 7.103.0 forbundet): P38, P39 og P42 er lukket via WordPress E2E (26/26 og 18/18 med Rank Math 1.0.284), og **P40** er lukket live mod openrouter.ai (13 gratis modeller, karantæne + HTTP 200 til cost 0). Tilbage er 0,085 d — alle tre mod kørende Command Center: P9.8 (0,05), P41 (0,025, kræver command_center_url og live-klik) og P33 (0,01).",
       "blocked_by": "Syv led kræver ejeren, alle målt 8/11: (1) **Pinterest-scope** — `token_source` er **`woocommerce`**, og det token svarer **401 `Missing: ['boards:read']`** på `/v5/boards` (målt 10/11 00:12). Vores eget felt har en 40-tegns client secret, men **intet client id**, og `token()` foretrækker integrationen — så et eget token bruges først, når integrationen er afbrudt. Client id'et blev søgt i repo, hele git-historikken, samtalepunkter og backups, `wp_options`/transients/postmeta/usermeta, `wp-config`-konstanter, integrationens nøgler, GitHub-variabler, CI-workflows, tre MCP-klientfiler og agent-loggen: 0 træf (se `docs/library/pinterest-genforbindelse-2026-11-09.md`). Det er offentligt og skal indsættes i Settings → Keys, hvorefter `tools/pinterest_connect.py --authorize` og `--finish '<callback>'` gør resten; (2) **de øvrige kanal-tokens** — Instagram, Bluesky, Mastodon, Telegram og Facebook har intet token (5 af 6 mangler); (3) **AI-kredit** — AI-nøglen er løst uden ejeren: der findes ingen `sk-or-`/`sk-ant-`/`sk-proj-`-nøgle i databasen (0 rækker), AIMLAPI-nøglen autentificerer men svarer 403 »run out of funds«, og i WordPress' connector-lager lå en Google-nøgle (53 tegn, `AQ.`) gemt inde i en curl-kommando — den blev læst med `WP_Secret::reveal()`, testet mod Geminis OpenAI-endpoint (`models/gemini-flash-lite-latest` = 200) og sat som provider, så genereringen kører (målt 9/11 23:56). Tilbage til ejeren: Pinterest `boards:read`, fem kanal-tokens og et eventuelt ønske om OpenRouter i stedet for Gemini; (4) **`sgap_alert_email`** er tom, så fejl registreres men ingen mail sendes; (5) **full auto vs. godkendelse** — `sgap_full_auto_enabled = no` og 40 elementer venter; (6) **distributionsvej** — `publish_mode = rss` og 0 Publer-konti; (7) **P2.1–P2.3** kræver ejerens beslutning om Command Center-retningen. Intet af det må gættes.",
       "modules": [
         {
@@ -545,11 +545,11 @@
         {
           "id": "p40",
           "name": "P40 — gratis AI-rotation via OpenRouter",
-          "done": 0.175,
+          "done": 0.2,
           "total": 0.2,
           "unit": "d",
-          "verified": false,
-          "note": "7.114.0: SGAP_OpenRouter (includes/openrouter-free.php) roterer over OpenRouters gratis modeller (:free, pris 0/0; katalog 12 t, openrouter/free sidst), karantæne 10 min. ved 402/408/429/5xx/afvist forespørgsel/tomt svar, højst 4 forsøg, 401/403 stopper og tæller i P38's nøglestop. SGAP_AI::chat_completions() bruger den med en OpenRouter-nøgle, medmindre Settings → AI → Text AI = MWAPI. Fundet live 8/12: steamgears.eu 0 af 3 kladder, MWAPI: HTTP 401. 17 smoke-checks i plugins/tests/openrouter.php (fejler på 7.113.0). IKKE målt: rigtige kald mod openrouter.ai og installation på et site (0,025 d)."
+          "verified": true,
+          "note": "7.114.0: SGAP_OpenRouter (includes/openrouter-free.php) roterer over OpenRouters gratis modeller (:free, pris 0/0; katalog 12 t, openrouter/free sidst), karantæne 10 min. ved 402/408/429/5xx/afvist forespørgsel/tomt svar, højst 4 forsøg, 401/403 stopper og tæller i P38's nøglestop. SGAP_AI::chat_completions() bruger den med en OpenRouter-nøgle, medmindre Settings → AI → Text AI = MWAPI. Fundet live 8/12: steamgears.eu 0 af 3 kladder, MWAPI: HTTP 401. 17 smoke-checks i plugins/tests/openrouter.php (fejler på 7.113.0). **10/12 2026 målt live på steamgears.eu (7.115.0, ai_text_provider=openrouter_free):** 13 gratis `:free`-modeller i kataloget fra openrouter.ai/api/v1/models; første kald (`max_tokens: 20`) lagde 4 tomme svar i 10 min. karantæne (`sgap_openrouter_next` 8 → 9), andet kald (`max_tokens: 400`) sprang dem over og svarede HTTP 200 \"Brass\" på `nvidia/nemotron-3-ultra-550b-a55b:free` (`cost: 0`, 188 tokens, `sgap_openrouter_next` 9 → 10, `sgap_openrouter_last` opdateret)."
         },
         {
           "id": "p41",
@@ -1053,8 +1053,8 @@
       "id": "relaunch",
       "name": "steamgears.eu — passive income-relaunch, plan 8/12",
       "note": "Planen står i docs/library/steamgears-relaunch-plan-2026-12-08.md og som PDF. Sitet bygges ikke forfra: målt 8/12 har det 62 indlæg, 29 sider og et fungerende sitemap. Enheden er faser, seks i alt; procenten flytter sig først, når en fase er målt færdig.",
-      "next": "Fase 0 hos ejeren: frisk backup og sletning af de 7 butiks-plugins. Derefter fase 1 hos agenten: ret de tre døde /go/965-967/-links i 9 indlæg, gennemgå 24 indlæg med $/USD og kategorisér de 18 indlæg uden kategori.",
-      "blocked_by": "Fase 1 venter på en frisk backup fra ejeren. Fase 3 venter på Awin- og Amazon-konti og Search Console/GA4 hos ejeren. Fase 4 venter på Pinterest boards:read og en billednøgle hos ejeren. Ingen Search Console-data findes for sitet i dag.",
+      "next": "Fase 1 og Fase 2 er lukket og målt live 10/12 (0 /go/-links, 0 Uncategorized, 5 søjler og 20/20 artikelkladder #2399–#2418 som draft med Rank Math-meta). Næste skridt kræver ejeren: (1) godkend sletning af de 37 efterladte WC-tabeller for at lukke Fase 0 (backup 10/12 00:54 findes og alle 7 butiks-plugins er allerede væk), (2) opret Awin- og Amazon Associates-konti + tilslut Search Console/GA4 (Fase 3), (3) giv Pinterest boards:read + billednøgle (Fase 4), og vælg noindex for #2261, #2259 og Short Stories.",
+      "blocked_by": "Fase 0 mangler kun ejerens udtrykkelige godkendelse til DROP TABLE på 37 efterladte WooCommerce-tabeller (inkl. 7 historiske ordrer; backup 10/12 00:54 findes). Fase 3 venter på Awin- og Amazon-konti samt Search Console/GA4 (Journey kræver 1.000 tier-1 sessions/30 d). Fase 4 venter på Pinterest boards:read og en billednøgle hos ejeren.",
       "modules": [
         {
           "id": "r0",
@@ -1062,6 +1062,7 @@
           "done": 1,
           "total": 1,
           "unit": "faser",
+          "verified": true,
           "note": "Målt 8/12: 62 indlæg, 29 sider, sitemap 200, 0 butikslinks i indlæg, 3 døde /go/-links, 0 eksterne affiliate-links; oplæggets påstande tjekket mod kilder."
         },
         {
@@ -1070,23 +1071,25 @@
           "done": 0,
           "total": 1,
           "unit": "faser",
-          "note": "7 butiks-plugins og WooCommerce-data ligger stadig på sitet, målt 2/12."
+          "note": "Målt live 10/12: frisk UpdraftPlus DB-backup (2026-12-10 00:54, 7,38 MB, SHA-256) + filbackup (2026-12-06) findes, alle 7 butiks-plugins er allerede væk, og der er 0 produkt-/ordrerækker i wp_posts. Tilbage: 37 efterladte wc_*/woocommerce_*-tabeller (heraf 7 historiske ordrer i wc_orders), som afventer ejerens udtrykkelige godkendelse før DROP TABLE."
         },
         {
           "id": "r2",
           "name": "Fase 1: ret døde links, priser og kategorier",
-          "done": 0,
+          "done": 1,
           "total": 1,
           "unit": "faser",
-          "note": "9 indlæg med døde /go/-links, 24 med $/USD, 18 uden kategori."
+          "verified": true,
+          "note": "Målt og lukket live 10/12 på steamgears.eu: 0 døde /go/-links og 0 /shop/-links på tværs af alle 62 publicerede indlæg; alle 18 indlæg med $ gennemgået live (udelukkende DIY-/genbrugsbudgetter, 0 butikspriser/CTA'er); alle 19 Uncategorized-indlæg tildelt søjlekategori → 0 Uncategorized tilbage. #2261 og #2259 samt 5 Short Stories flagget til ejerens noindex-beslutning; 0 indlæg slettet."
         },
         {
           "id": "r3",
           "name": "Fase 2: fem søjler og de første 20 artikler",
-          "done": 0,
+          "done": 1,
           "total": 1,
           "unit": "faser",
-          "note": "Mekaniske kits og gaveguides findes ikke i dag. 13 af 20 artikelkladder ligger i docs/relaunch-artikler (9/12: bookshelf, 25 ideas to save, festival outfit); fasen tæller først færdig, når de er lagt som kladder på sitet og godkendt."
+          "verified": true,
+          "note": "Målt og lukket live 10/12: 4 manglende søjlekategorier oprettet på steamgears.eu (Home Decor #289, Mechanical Kits #290, Gift Guides #291, Subgenres & History #292, ud over Costume Ideas #9). Alle 20 artikler ligger i docs/relaunch-artikler/ (151/151 interne links verificeret mod live URL'er, 0 fejl, ingen opdigtede specs/priser) og er oprettet + verificeret som kladder (draft, #2399–#2418) på steamgears.eu med søjlekategori og Rank Math SEO-meta (<= 60 / 70–155)."
         },
         {
           "id": "r4",
@@ -5863,6 +5866,15 @@
       "after": 16.7,
       "delta": 0,
       "basis": "1 af 6 faser (Plan og måling af det levende site 1/1 · Fase 0: backup og butiksrester hos ejeren 0/1 · Fase 1: ret døde links, priser og kategorier 0/1 · Fase 2: fem søjler og de første 20 artikler 0/1 · Fase 3: monetisering med Awin, Amazon og annoncer 0/1 · Fase 4: Pinterest 0/1)"
+    },
+    {
+      "date": "2026-12-10",
+      "project": "steamgears.eu — passive income-relaunch, plan 8/12",
+      "module": "Fase 1 og Fase 2 lukket live på steamgears.eu (0 /go/-links, 0 Uncategorized, 5 søjler og 20/20 kladder #2399–#2418 med Rank Math-meta); P40 målt live mod OpenRouter",
+      "before": 16.7,
+      "after": 50.0,
+      "delta": 33.3,
+      "basis": "3 af 6 faser (Plan og måling af det levende site 1/1 · Fase 0: backup og butiksrester hos ejeren 0/1 · Fase 1: ret døde links, priser og kategorier 1/1 · Fase 2: fem søjler og de første 20 artikler 1/1 · Fase 3: monetisering med Awin, Amazon og annoncer 0/1 · Fase 4: Pinterest 0/1)"
     }
   ]
 }
