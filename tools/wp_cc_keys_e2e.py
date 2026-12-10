@@ -329,7 +329,8 @@ def main() -> int:
             details["setup"] = {k: v for k, v in setup.items() if k != "admin_password"}
             admin_auth = (env.ADMIN_USER, str(setup["admin_password"]))
             expected_site = f"{base}/"
-            dashboard_url = f"{base}/wp-admin/admin.php?page=steamgears-autopilot"
+            status_url = f"{base}/wp-admin/admin.php?page=steamgears-autopilot"
+            system_url = f"{base}/wp-admin/admin.php?page=sgap-system"
             admin_post_url = f"{base}/wp-admin/admin-post.php"
             cc_link_rest = f"{base}/?rest_route=/sgap/v1/cc-link"
             snapshot_rest = f"{base}/?rest_route=/sgap/v1/snapshot"
@@ -353,10 +354,10 @@ def main() -> int:
             )
 
             # ---- Scenarie 1: Fallback uden CC-link ----
-            st, _hdrs, dash_fallback = opener_http(admin_opener, "GET", dashboard_url)
+            st, _hdrs, dash_fallback = opener_http(admin_opener, "GET", system_url)
             expected_href = f'href="{CC_FALLBACK_URL}/?tab=moduler#forbindelser"'
             record(
-                "fallback-dashboard viser Open Command Center og Command Center keys uden cc-sso/sgap_cc_login",
+                "fallback-systemside viser Open Command Center og Command Center keys uden cc-sso/sgap_cc_login",
                 st == 200
                 and "Open Command Center" in dash_fallback
                 and "Command Center keys" in dash_fallback
@@ -419,8 +420,8 @@ def main() -> int:
                 "2_register_link_rest",
             )
 
-            # ---- Scenarie 3: Admin-dashboard-formular med link ----
-            st_dash, _hdrs, dash_linked = opener_http(admin_opener, "GET", dashboard_url)
+            # ---- Scenarie 3: Admin-systemside-formular med link ----
+            st_dash, _hdrs, dash_linked = opener_http(admin_opener, "GET", system_url)
             forms, extracted_nonce = extract_cc_form(dash_linked)
             form_html = forms[0] if forms else ""
             has_primary = "Log ind i Command Center" in form_html
@@ -433,7 +434,7 @@ def main() -> int:
             )
             has_action = bool(re.search(r'<input\b[^>]*\bname=["\']action["\'][^>]*\bvalue=["\']sgap_cc_login["\']', form_html, re.I))
             record(
-                "dashboard indeholder præcis én SSO-formular med nonce, primærknap og Command Center keys (to=forbindelser)",
+                "systemside indeholder præcis én SSO-formular med nonce, primærknap og Command Center keys (to=forbindelser)",
                 st_dash == 200
                 and len(forms) == 1
                 and bool(extracted_nonce)
@@ -503,12 +504,15 @@ def main() -> int:
                     "5_security_gates",
                 )
 
-            st_sub_dash, _hdrs_sd, body_sub_dash = opener_http(sub_opener, "GET", dashboard_url)
+            st_sub_status, _hdrs_ss, body_sub_status = opener_http(sub_opener, "GET", status_url)
+            st_sub_dash, _hdrs_sd, body_sub_dash = opener_http(sub_opener, "GET", system_url)
             st_sub_idx, _hdrs_si, body_sub_idx = opener_http(sub_opener, "GET", f"{base}/wp-admin/")
             sub_btn = str(inspect_linked.get("sub_button", ""))
             record(
-                "subscriber blokeres på dashboard (403) og ser ikke SSO-knappen",
-                st_sub_dash == 403
+                "subscriber blokeres på Status/System (403) og ser ikke SSO-knappen",
+                st_sub_status == 403
+                and st_sub_dash == 403
+                and "sgap_cc_login" not in body_sub_status
                 and "sgap_cc_login" not in body_sub_dash
                 and "Command Center keys" not in body_sub_dash
                 and st_sub_idx == 200
@@ -516,7 +520,7 @@ def main() -> int:
                 and "sgap_cc_login" not in sub_btn
                 and "Log ind i Command Center" not in sub_btn
                 and "cc-sso" not in sub_btn,
-                f"dash={st_sub_dash} · index={st_sub_idx} · sso_in_btn={'sgap_cc_login' in sub_btn}",
+                f"status={st_sub_status} · system={st_sub_dash} · index={st_sub_idx} · sso_in_btn={'sgap_cc_login' in sub_btn}",
                 "5_security_gates",
             )
 
@@ -584,9 +588,9 @@ def main() -> int:
                 "6_reset_link_fallback",
             )
 
-            st_fb2, _hdrs_fb2, dash_fb2 = opener_http(admin_opener, "GET", dashboard_url)
+            st_fb2, _hdrs_fb2, dash_fb2 = opener_http(admin_opener, "GET", system_url)
             record(
-                "dashboardet falder efter nulstilling tilbage til fallback-linket uden cc-sso/sgap_cc_login",
+                "systemside falder efter nulstilling tilbage til fallback-linket uden cc-sso/sgap_cc_login",
                 st_fb2 == 200
                 and "Open Command Center" in dash_fb2
                 and "Command Center keys" in dash_fb2

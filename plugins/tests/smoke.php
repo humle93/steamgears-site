@@ -708,8 +708,43 @@ $tools=array_filter($GLOBALS['abilities'],fn($k)=>str_starts_with($k,'steamgears
 check('tools: category registered', isset($GLOBALS['ability_categories']['steamgears-tools']));
 check('tools: full catalogue registered', count($tools)===29);
 
+if (!function_exists('is_multisite')) { function is_multisite(){ return false; } }
+if (!function_exists('wp_get_theme')) { function wp_get_theme(){ return new class { function get($k){ return $k === 'Name' ? 'Extendable' : '2.1.9'; } }; } }
+if (!function_exists('wp_count_posts')) { function wp_count_posts($t='post'){ return (object)['publish'=>0]; } }
+
+unset($opts['show_on_front'], $opts['rank-math-options-titles']);
+check('tools: site_info defaults unset show_on_front to posts', (SGAP_MCP_Tools::site_info()['front_page']['show_on_front'] ?? null) === 'posts');
+$opts['show_on_front'] = '';
+check('tools: site_info normalizes empty show_on_front to posts', (SGAP_MCP_Tools::site_info()['front_page']['show_on_front'] ?? null) === 'posts');
+$opts['show_on_front'] = 'page';
+check('tools: site_info preserves static page show_on_front', (SGAP_MCP_Tools::site_info()['front_page']['show_on_front'] ?? null) === 'page');
+unset($opts['show_on_front']);
+
 check('tools: blog homepage metadata requires Rank Math', is_wp_error(SGAP_MCP_Tools::get_blog_home_meta()));
 define('RANK_MATH_VERSION', 'test');
+$opts['show_on_front'] = '';
+$fresh_read = SGAP_MCP_Tools::get_blog_home_meta();
+check('tools: fresh unset rank-math-options-titles with empty show_on_front returns empty strings', $fresh_read === ['title' => '', 'description' => '']);
+$fresh_apply = SGAP_MCP_Tools::update_blog_home_meta(['expected_title' => '', 'expected_description' => '', 'title' => 'Fresh Title', 'description' => 'Fresh Desc']);
+check('tools: fresh unset rank-math-options-titles writes cleanly', $fresh_apply === ['title' => 'Fresh Title', 'description' => 'Fresh Desc']
+    && ($opts['rank-math-options-titles'] ?? null) === ['homepage_title' => 'Fresh Title', 'homepage_description' => 'Fresh Desc']);
+$fresh_stale = SGAP_MCP_Tools::update_blog_home_meta(['expected_title' => '', 'expected_description' => '', 'title' => 'Stale']);
+check('tools: fresh optimistic-lock rejects stale expected values', is_wp_error($fresh_stale) && $fresh_stale->get_error_code() === 'sgap_blog_home_changed'
+    && $opts['rank-math-options-titles']['homepage_title'] === 'Fresh Title');
+$fresh_undo = SGAP_MCP_Tools::update_blog_home_meta(['expected_title' => 'Fresh Title', 'expected_description' => 'Fresh Desc', 'title' => '', 'description' => '']);
+check('tools: fresh optimistic-lock restores back to empty strings', $fresh_undo === ['title' => '', 'description' => '']
+    && SGAP_MCP_Tools::get_blog_home_meta() === ['title' => '', 'description' => '']);
+$opts['rank-math-options-titles'] = ['homepage_title' => null, 'keep' => 'x'];
+check('tools: partial/null rank-math-options-titles defaults missing fields to empty string', SGAP_MCP_Tools::get_blog_home_meta() === ['title' => '', 'description' => '']);
+$opts['rank-math-options-titles'] = 'not-an-array';
+$err_scalar = SGAP_MCP_Tools::get_blog_home_meta();
+check('tools: non-array scalar rank-math-options-titles returns sgap_blog_home_missing (409)', is_wp_error($err_scalar)
+    && $err_scalar->get_error_code() === 'sgap_blog_home_missing' && ($err_scalar->get_error_data()['status'] ?? 0) === 409);
+$opts['rank-math-options-titles'] = ['homepage_title' => 123, 'homepage_description' => ''];
+$err_type = SGAP_MCP_Tools::get_blog_home_meta();
+check('tools: non-string non-null field returns sgap_blog_home_missing (409)', is_wp_error($err_type)
+    && $err_type->get_error_code() === 'sgap_blog_home_missing' && ($err_type->get_error_data()['status'] ?? 0) === 409);
+
 $opts['rank-math-options-titles'] = ['homepage_title' => '%sitename%', 'homepage_description' => '', 'keep' => 'other setting'];
 $opts['show_on_front'] = 'posts';
 $read_home = SGAP_MCP_Tools::get_blog_home_meta();

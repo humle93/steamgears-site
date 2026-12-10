@@ -1,17 +1,17 @@
 # ROADMAP — steamgears-site
 
-_Opdateret 2026-12-10 og afstemt mod `projektstatus.json`, plugin-kilden (`7.118.0`, **99,6 %**) og `tools/gsd_manager.py`. Denne fil gentager **ikke** de to detaljerede modul-roadmaps ([`docs/roadmap.md`](../docs/roadmap.md) for S0–S5 og [`plugins/steamgears-autopilot/ROADMAP.md`](../plugins/steamgears-autopilot/ROADMAP.md) for P0–P45), men ordner næste GSD-arbejde i faser med målbare acceptkriterier._
+_Opdateret 2026-12-10 og afstemt mod `projektstatus.json`, plugin-kilden (`7.118.2`, **98,1 %** efter `P46` Fase A–C `b417e57`) og `tools/gsd_manager.py`. Denne fil gentager **ikke** de to detaljerede modul-roadmaps ([`docs/roadmap.md`](../docs/roadmap.md) for S0–S5 og [`plugins/steamgears-autopilot/ROADMAP.md`](../plugins/steamgears-autopilot/ROADMAP.md) for P0–P46), men ordner næste GSD-arbejde i faser med målbare acceptkriterier._
 
 Tallene kommer fra `projektstatus.json` (opdateret 2026-12-10). Et milestone er ikke færdigt, før `projektstatus.json` siger det og `python3 projektstatus.py --check` er grøn. Butikkens historiske projekter (`site`, `rebrand`, `niche`) samt det pausede projekt `bilinterioer` (`KABINE`) indgår ikke i den aktive udførelseskø.
 
 ## Rækkefølgen og hvorfor
 
-Den 10/12 2026 blev `P38`, `P39`, `P40` (live på `steamgears.eu` `7.115.0` mod `openrouter.ai`) og `P42` lukket, Relaunch Fase 0–2 blev lukket (`37` WooCommerce-tabeller droppet, `0` `/go/`-links, `0` `Uncategorized`, `20/20` kladder `#2399–#2418` live → **66,7 %**, `4 af 6 faser`), og pluginnet fik `P43` (`7.116.0`), `P44` (`7.117.0`) og `P45` (`7.118.0`, hvor `SGAP_OpenRouter::check()` lukkede `SGAP_KeyCheck`-gappet). Pluginnet står nu på **99,6 %** (`48,16 af 48,35 d`) med `0,19 d` tilbage fordelt på `review`-posterne `P41` (`0,025 d`, næste), `P43` (`0,045 d`), `P44` (`0,05 d`) og `P45` (`0,01 d`) samt de CC-blokerede `P9.8` (`0,05 d`) og `P33` (`0,01 d`).
+Den 10/12 2026 blev `P38`, `P39`, `P40` (live på `steamgears.eu` `7.115.0` mod `openrouter.ai`) og `P42` lukket, Relaunch Fase 0–2 blev lukket (`37` WooCommerce-tabeller droppet, `0` `/go/`-links, `0` `Uncategorized`, `20/20` kladder `#2399–#2418` live → **66,7 %**, `4 af 6 faser`), og pluginnet fik `P43` (`7.116.0`), `P44` (`7.117.0`), `P45` (`7.118.0`–`7.118.1`), `P46` Fase A–C (`b417e57`, `0,75/1,5 d`) samt `7.118.2` (hærdet `SGAP_MCP_Tools` forside-Rank Math-bro på frisk WP). Pluginnet står nu på **98,1 %** (`48,91 af 49,85 d`) med `0,19 d` tilbage før `P46` fordelt på `review`-posterne `P41` (`0,025 d`, næste), `P43` (`0,045 d`), `P44` (`0,05 d`) og `P45` (`0,01 d`), de CC-blokerede `P9.8` (`0,05 d`) og `P33` (`0,01 d`), samt `P46` Fase D–F (`0,75 d`, `7.119.0`).
 
 | # | Milestone | Status (2026-12-10) | Ejer/agent | GSD-fase |
 | --- | --- | --- | --- | --- |
-| M1 | Grundlag og styring | **Phase 1–2 færdig**; `.planning/` synkroniseret 10/12 til `7.118.0` | agent | 1–2 |
-| M2 | Plugin i mål og på sitet (`7.118.0`) | **99,6 %** (`48,16 af 48,35 d`) · `P38`–`P40`/`P42` lukket; `P41`/`P45` WP E2E grøn (`17/17`, `24/24`); `0,19 d` tilbage live (`P41`, `P43`–`P45`, `P9.8`, `P33`) | agent (WP E2E) + ejer (live/CC) | 3 |
+| M1 | Grundlag og styring | **Phase 1–2 færdig**; `.planning/` synkroniseret 10/12 til `7.118.2` | agent | 1–2 |
+| M2 | Plugin i mål og på sitet (`7.118.2`) | **98,1 %** (`48,91 af 49,85 d`) · `P38`–`P40`/`P42` lukket; `P41`/`P45`/blog-home WP E2E grøn (`17/17`, `26/26`, `17/17`); `0,19 d` tilbage live (`P41`, `P43`–`P45`, `P9.8`, `P33`) + `P46` Fase D–F (`0,75 d`) | agent (WP E2E) + ejer (live/CC) | 3 |
 | M3 | Passive income-relaunch (`R0`–`R5`) | **66,7 %** (`4 af 6 faser`) · Fase 0–2 lukket 10/12; `R4` og `R5` udestår | ejer (`R4`/`R5` konti) + agent | 4 |
 | M4 | Forum og Reddit i drift (`P5`) | **96,7 %** (`2,9 af 3 d`) | ejer (Reddit script-app) | 5 |
 | M5 | Miljø, server og sandbox (`S5`) | **60,3 %** (`1,9 af 3,15 d`) | ejer (paneler/secrets) | 6 |
@@ -25,8 +25,8 @@ for alle åbne projekter, også uden for dette repo, er
 ## Phases
 
 - [x] **Phase 1: Onboarding og kodebasekort** — Kortlægning af repoets indgange, moduler, testlag og initialisering af `.planning/` (færdig 2026-12-02, opdateret til `7.118.0` 2026-12-10)
-- [x] **Phase 2: P41–P45 acceptkriterier og P40 live-evidens** — Fastlæg målbare WP E2E- og live-acceptkriterier for `P41` (Command Center keys-knap `0,075/0,1 d`) samt opfølgning på `P40` (lukket live `0,2/0,2 d`) og `P43`/`P44`/`P45` (`7.116.0`–`7.118.0`) — WP `7.2` E2E bestået 2026-12-10 (`17/17` og `24/24` ×2); live-checkpoint i Phase 3
-- [ ] **Phase 3: Plugin live-verifikation og Command Center-bro** — Luk `P41` (`0,025 d`), `P43` (`0,045 d`), `P44` (`0,05 d`), `P45` (`0,01 d`), `P9.8` (`0,05 d`) og `P33` (`0,01 d`) fra `48,16` til `48,35 d` (`100 %` med `verified: true`)
+- [x] **Phase 2: P41–P45 acceptkriterier og P40 live-evidens** — Fastlæg målbare WP E2E- og live-acceptkriterier for `P41` (Command Center keys-knap `0,075/0,1 d`) samt opfølgning på `P40` (lukket live `0,2/0,2 d`) og `P43`/`P44`/`P45` (`7.116.0`–`7.118.0`) — WP `7.2` E2E bestået 2026-12-10 (`17/17` og `26/26` ×2); live-checkpoint i Phase 3
+- [ ] **Phase 3: Plugin live-verifikation og Command Center-bro** — Opgradér live `7.115.0 -> 7.118.2`, verificér Command Center `7.115.0+`, og luk `P41` (`0,025 d`), `P43` (`0,045 d`), `P44` (`0,05 d`), `P45` (`0,01 d`), `P9.8` (`0,05 d`) og `P33` (`0,01 d`) (`0,19 d` til `verified: true`)
 - [ ] **Phase 4: Passive income-relaunch (R4 og R5)** — Afslut de sidste to faser efter ejerens kontogodkendelser: monetisering med Awin, Amazon og annoncer (`R4`) samt Pinterest (`R5`) fra `4 af 6 faser` (`66,7 %`) til `6 af 6 faser`
 - [ ] **Phase 5: Forum og Reddit i drift (F6)** — Opret ejerens Reddit script-app og verificér første rigtige link post samt token-rotation (`2,9 af 3 d`)
 - [ ] **Phase 6: Miljø, server og sandbox (S5)** — Etablér staging (`S5.1`), DKIM/DMARC (`S5.7`), backup-politik (`S5.8`), GitHub branch protection (`S5.9`) og `DB_*`-secrets (`S5.12`)
@@ -53,7 +53,7 @@ Plans:
 **Requirements**: REQ-16, REQ-17, REQ-23, REQ-24
 **Success Criteria** (what must be TRUE):
   1. `CONTEXT.md` og `02-01-PLAN.md` i `.planning/phases/02-p40-p41-acceptkriterier/` afspejler den målte `origin/main`-sandhed (`P40` lukket live `0,2/0,2 d`, `P45` implementerer `SGAP_OpenRouter::check()`, og `P41`/`P43`–`P45` mangler live-/E2E-verifikation).
-  2. Planen adskiller agent-eksekverbar WordPress `7.2` E2E-verifikation (`tools/wp_e2e_env.py`) fra ejer-/CC-afhængige live-kald (`CC 7.98+`, opgradering fra `7.115.0` til `7.118.0`), så procenter og `verified: true` ikke påstås uden måling.
+  2. Planen adskiller agent-eksekverbar WordPress `7.2` E2E-verifikation (`tools/wp_e2e_env.py`) fra ejer-/CC-afhængige live-kald (`CC 7.98+`, opgradering fra `7.115.0` til `7.118.0+`), så procenter og `verified: true` ikke påstås uden måling.
   3. `gsd-tools query roadmap.analyze` og `gsd-tools smart-entry --json` læser Phase 2 med `0` advarsler og planlagt `02-01-PLAN.md`.
 **Plans**: 1 plan
 
@@ -61,14 +61,17 @@ Plans:
 - [x] 02-01: WP `7.2` E2E- og live-acceptkriterier for `P41` (Command Center keys-knap), `P40`/`P45` (OpenRouter-nøgletest & regression) samt `P43`/`P44`-oversigt (WP E2E færdig 2026-12-10; live-checkpoint overført til Phase 3)
 
 ### Phase 3: Plugin live-verifikation og Command Center-bro
-**Goal**: Opgradér live-sites til `7.118.0`, udfør WP E2E + live-tjek fra Phase 2, og luk de sidste `0,19 d` i pluginnet (`P41` `0,025 d`, `P43` `0,045 d`, `P44` `0,05 d`, `P45` `0,01 d`, `P9.8` `0,05 d`, `P33` `0,01 d`).
+**Goal**: Opgradér live-sites fra `7.115.0` til `7.118.2`, verificér Command Center `7.115.0+`-broen (`P41`, `P9.8`, `P33`), og luk de sidste `0,19 d` i pre-P46-sporet (`P41` `0,025 d`, `P43` `0,045 d`, `P44` `0,05 d`, `P45` `0,01 d`, `P9.8` `0,05 d`, `P33` `0,01 d`) samt forside-Rank Math-broen.
 **Depends on**: Phase 2
 **Requirements**: REQ-10, REQ-11, REQ-12, REQ-13, REQ-16, REQ-17
 **Success Criteria** (what must be TRUE):
-  1. Live-versionen på `steamgears.eu` (og søstersites) er opdateret fra `7.115.0` til `7.118.0+` via release-zip med verificeret SHA-256.
-  2. `P41`, `P9.8` og `P33` er verificeret mod et kørende Command Center `7.98+` / `7.103.0` (`CC_PUBLIC_URL` sat, SSO-landing på *Moduler → Forbindelser*, engangs-`jti`-afvisning samt live `/priorities`- og `/deploy-requests`-poll).
-  3. `P43` (*Settings → Keys* med `15` guide-kort vist live), `P44` (direkte kanaler/GD-kort/`apply_preset` målt på 4 domæner) og `P45` (`SGAP_OpenRouter::check()` vist live på site med `7.118.0`) når `100 %` med `verified: true`.
-**Plans**: TBD
+  1. Live-versionen på `steamgears.eu` (og søstersites) er opdateret fra `7.115.0` til `7.118.2` via release-zip med verificeret SHA-256 og tømt W3TC-cache.
+  2. `P41`, `P9.8` og `P33` er verificeret mod et kørende Command Center `7.98+` / `7.103.0` (`CC_PUBLIC_URL` sat, SSO-landing på *Moduler → Forbindelser* fra `page=sgap-system`, engangs-`jti`-afvisning samt live `/priorities`- og `/deploy-requests`-poll).
+  3. `P43` (*Settings → Keys* med `15` guide-kort vist live), `P44` (direkte kanaler/GD-kort/`apply_preset` målt på 4 domæner), `P45` (`SGAP_OpenRouter::check()` + inline `Last test`-pille vist live på `7.118.2`) samt `7.118.2` forside-Rank Math-bro når `100 %` med `verified: true`.
+**Plans**: 1 plan
+
+Plans:
+- [ ] 03-01: Live-opgradering `7.115.0 -> 7.118.2`, Command Center `7.115.0+` bro-verifikation og lukning af de sidste `0,19 d` (`P41`, `P43`, `P44`, `P45`, `P9.8`, `P33`) — beskrevet i `.planning/phases/03-plugin-live-og-cc-bro/03-01-PLAN.md`
 
 ### Phase 4: Passive income-relaunch (R4 og R5)
 **Goal**: Afslut relaunch-planens sidste to faser (`R4` monetisering og `R5` Pinterest) fra `4 af 6 faser` (`66,7 %`) til `6 af 6 faser`, inkl. eventuel `noindex`-beslutning for `#2261`, `#2259` og 5 *Short Stories*.
@@ -111,7 +114,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Onboarding og kodebasekort | 1/1 | Complete | 2026-12-02 |
 | 2. P41–P45 acceptkriterier og P40 live-evidens | 1/1 | Complete | 2026-12-10 |
-| 3. Plugin live-verifikation og Command Center-bro | 0/0 | Not started | - |
+| 3. Plugin live-verifikation og Command Center-bro | 0/1 | Planned (awaiting live upgrade/CC) | - |
 | 4. Passive income-relaunch (R4 og R5) | 0/0 | Not started | - |
 | 5. Forum og Reddit i drift (F6) | 0/0 | Not started | - |
 | 6. Miljø, server og sandbox (S5) | 0/0 | Not started | - |

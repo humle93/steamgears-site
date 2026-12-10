@@ -503,7 +503,7 @@ class SGAP_MCP_Tools {
             'theme' => wp_get_theme()->get('Name') . ' ' . wp_get_theme()->get('Version'),
             'permalink_structure' => (string) get_option('permalink_structure'),
             'timezone' => function_exists('wp_timezone_string') ? wp_timezone_string() : (string) get_option('timezone_string'),
-            'front_page' => ['show_on_front' => get_option('show_on_front'), 'page_on_front' => (int) get_option('page_on_front')],
+            'front_page' => ['show_on_front' => (string) (get_option('show_on_front', 'posts') ?: 'posts'), 'page_on_front' => (int) get_option('page_on_front')],
             'sitemaps' => [
                 'index' => home_url('/sitemap_index.xml'),
                 'pages' => home_url('/page-sitemap.xml'),
@@ -530,12 +530,22 @@ class SGAP_MCP_Tools {
     private const BLOG_HOME_FIELDS = ['title' => 'homepage_title', 'description' => 'homepage_description'];
 
     private static function blog_home_settings() {
-        if (!defined('RANK_MATH_VERSION') || get_option('show_on_front', 'posts') !== 'posts') {
+        $show = (string) get_option('show_on_front', 'posts');
+        $show = empty($show) ? 'posts' : $show;
+        if (!defined('RANK_MATH_VERSION') || $show !== 'posts') {
             return new WP_Error('sgap_blog_home_unavailable', 'Rank Math must be active and the homepage must show latest posts.', ['status' => 409]);
         }
         $settings = get_option(self::BLOG_HOME_OPTION);
+        if ($settings === false) {
+            $settings = [];
+        }
+        if (!is_array($settings)) {
+            return new WP_Error('sgap_blog_home_missing', 'The existing homepage metadata could not be read.', ['status' => 409]);
+        }
         foreach (self::BLOG_HOME_FIELDS as $key) {
-            if (!is_array($settings) || !is_string($settings[$key] ?? null)) {
+            if (!array_key_exists($key, $settings) || $settings[$key] === null) {
+                $settings[$key] = '';
+            } elseif (!is_string($settings[$key])) {
                 return new WP_Error('sgap_blog_home_missing', 'The existing homepage metadata could not be read.', ['status' => 409]);
             }
         }
@@ -575,7 +585,7 @@ class SGAP_MCP_Tools {
         if (!$changes) {
             return new WP_Error('sgap_blog_home_empty', 'Provide a title or a description.', ['status' => 400]);
         }
-        $updated = array_replace($settings, $changes);
+        $updated = array_replace($settings ?: [], $changes);
         if ($updated !== $settings) {
             update_option(self::BLOG_HOME_OPTION, $updated);
         }

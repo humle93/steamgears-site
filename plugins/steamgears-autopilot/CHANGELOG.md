@@ -10,6 +10,15 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.118.2 — 2026-12-10
+
+**Rettet: `SGAP_MCP_Tools` forside-Rank Math-bro på friske WordPress-installationer + planer for admin-oprydning og Phase 3.**
+
+- Normalisering af `show_on_front` til `'posts'` i `SGAP_MCP_Tools::site_info()` og `blog_home_settings()` på friske WordPress-installationer, hvor *Settings → Reading* endnu ikke er gemt eksplicit (eller returnerer tom/unset).
+- Fallback til `''` i `SGAP_MCP_Tools::blog_home_settings()` og `update_blog_home_meta()` når `rank-math-options-titles` endnu ikke eksisterer (`false`) eller mangler `homepage_title`/`homepage_description` (inkl. `null`), så Command Centers 1-klik titel/meta på forsiden kan læse, skrive (via `array_replace($settings ?: [], $changes)`) og fortryde tilbage til `''` på friske sites — mens ugyldige ikke-array skalarer og ikke-streng/ikke-null værdier fortsat afvises med `sgap_blog_home_missing` (`409`).
+- Designplan [`docs/superpowers/plans/2026-12-10-admin-oprydning-plan.md`](../../docs/superpowers/plans/2026-12-10-admin-oprydning-plan.md) og Phase 3-plan (`.planning/phases/03-plugin-live-og-cc-bro/CONTEXT.md` + `03-01-PLAN.md`) klargjort uden at ændre admin-UI i denne version (eksisterende `P46` Fase A–C fra `b417e57` er bevaret urørt, og `tools/wp_cc_keys_e2e.py` opdateret til `page=sgap-system`).
+- Målt lokalt: `+10` smoke-checks i `plugins/tests/smoke.php` (`1 854 PASS, 0 FAIL`), `tools/wp_blog_home_meta_e2e.py --fresh` (`17/17 PASS` på WordPress `7.2` inkl. `/wp-abilities/v1/.../run` over HTTP), `tools/wp_cc_keys_e2e.py --fresh` (`17/17 PASS`) og `tools/wp_openrouter_e2e.py --fresh` (`26/26 PASS`). Ikke målt: live-installation på `steamgears.eu` eller friske søstersites med `7.118.2`.
+
 ## 7.118.1 — 2026-12-10
 
 **Tilføjet og rettet: inline `Last test ✓ / ✗`-statuspille på OpenRouter-kortet under *Settings → Keys* og skjul af falsk `Last test ✗` på tomme nøglekort (P45).**
