@@ -27,7 +27,7 @@ _Opdateret 2026-12-10 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 | **Forum + Reddit — trafikaccelerator (P5)** | **96,7 %** | 2,9 af 3 d (F1 1,2/1,2 · F2 0,8/0,8 · F3 0,3/0,3 · F4 0,3/0,3 · F5 0,3/0,3 · F6 0/0,1) |
 | **steamgears.eu — site-optimering** | **100 %** | 20,95 af 20,95 d (S0 2,35/2,35 · S1 3,6/3,6 · S2 6,9/6,9 · S3 4,05/4,05 · S4 4,05/4,05) |
 | **steamgears.eu — miljø, server og sandbox (S5)** | **60,3 %** | 1,9 af 3,15 d (S5 1,9/3,15) |
-| **Steamgears Autopilot — plugin** | **99,8 %** | 47,46 af 47,55 d (P0 4,65/4,65 · P1 14,45/14,45 · P2 4,75/4,75 · P3 2/2 · P0S 1/1 · P0C 0,25/0,25 · P1D 0,25/0,25 · P1E 0,25/0,25 · P1F 0,25/0,25 · P1G 0,5/0,5 · P2F 1,5/1,5 · P3OPT 0,6/0,6 · P3JS 0,3/0,3 · P3LIVE 0,25/0,25 · P1KEYDIAGNOSE 0,15/0,15 · P1FALLBACK 0,35/0,35 · P1OR 0,25/0,25 · P6 0,9/0,9 · P7 0,3/0,3 · P8 0,8/0,8 · P9 0,35/0,35 · P91 0,3/0,3 · P92 0,2/0,2 · P93 0,25/0,25 · P94 0,2/0,2 · P10 0,5/0,5 · P95 0,25/0,25 · P96 0,25/0,25 · P97 0,15/0,15 · P98 0,35/0,4 · P99 0,3/0,3 · P11 0,6/0,6 · P12 4/4 · P13 0,25/0,25 · P14 0,2/0,2 · P15 0,6/0,6 · P16 0,15/0,15 · P17 0,3/0,3 · P18 0,4/0,4 · P19 0,15/0,15 · P22 0,15/0,15 · P23 0,5/0,5 · P24 0,3/0,3 · P25 0,3/0,3 · P31 0,15/0,15 · P38 0,1/0,1 · P39 0,1/0,1 · P40 0,2/0,2 · P41 0,07/0,1 · P42 0,1/0,1 · P26 0,3/0,3 · P27 0,3/0,3 · P28 0,25/0,25 · P29 0,15/0,15 · P30 0,2/0,2 · P32 0,2/0,2 · P33 0,19/0,2 · P34 0,1/0,1 · P35 0,1/0,1 · P36 0,1/0,1 · P37 0,1/0,1) |
+| **Steamgears Autopilot — plugin** | **99,7 %** | 47,72 af 47,85 d (P0 4,65/4,65 · P1 14,45/14,45 · P2 4,75/4,75 · P3 2/2 · P0S 1/1 · P0C 0,25/0,25 · P1D 0,25/0,25 · P1E 0,25/0,25 · P1F 0,25/0,25 · P1G 0,5/0,5 · P2F 1,5/1,5 · P3OPT 0,6/0,6 · P3JS 0,3/0,3 · P3LIVE 0,25/0,25 · P1KEYDIAGNOSE 0,15/0,15 · P1FALLBACK 0,35/0,35 · P1OR 0,25/0,25 · P6 0,9/0,9 · P7 0,3/0,3 · P8 0,8/0,8 · P9 0,35/0,35 · P91 0,3/0,3 · P92 0,2/0,2 · P93 0,25/0,25 · P94 0,2/0,2 · P10 0,5/0,5 · P95 0,25/0,25 · P96 0,25/0,25 · P97 0,15/0,15 · P98 0,35/0,4 · P99 0,3/0,3 · P11 0,6/0,6 · P12 4/4 · P13 0,25/0,25 · P14 0,2/0,2 · P15 0,6/0,6 · P16 0,15/0,15 · P17 0,3/0,3 · P18 0,4/0,4 · P19 0,15/0,15 · P22 0,15/0,15 · P23 0,5/0,5 · P24 0,3/0,3 · P25 0,3/0,3 · P31 0,15/0,15 · P38 0,1/0,1 · P39 0,1/0,1 · P40 0,2/0,2 · P41 0,07/0,1 · P42 0,1/0,1 · P43 0,26/0,3 · P26 0,3/0,3 · P27 0,3/0,3 · P28 0,25/0,25 · P29 0,15/0,15 · P30 0,2/0,2 · P32 0,2/0,2 · P33 0,19/0,2 · P34 0,1/0,1 · P35 0,1/0,1 · P36 0,1/0,1 · P37 0,1/0,1) |
 | **Dark academia-rebrand** | **100 %** | 12,4 af 12,4 t (TEKSTER 8,5/8,5 · BATCH4 0,5/0,5 · GENTILDELING 0,4/0,4 · MOBIL-OG-SAESON 3/3) |
 | **SEO-indholdsproduktion** | **100 %** | 14 af 14 guides (BATCH 3/3 · COPY 4/4 · CORSET 1/1 · DKK 6/6) |
 | **Døde internlinks** | **100 %** | 39 af 39 links (FIX 39/39) |
@@ -36,7 +36,7 @@ _Opdateret 2026-12-10 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 | **Cirla — AI-indholdsmodul** | **98,3 %** | 2,95 af 3 d (C1 0,35/0,35 · C2 0,2/0,2 · C3 0,4/0,4 · C4 0,25/0,25 · C5 0,2/0,2 · C6 0,8/0,8 · C7 0,55/0,6 · C8 0,2/0,2) |
 | **Steamgears.eu — GSC SEO-strategi** | **100 %** | 0,5 af 0,5 d (PLAN 0,5/0,5) |
 | **Brygguiden.dk — affiliate-site om kaffegrej** | **61,4 %** | 62 af 101 sider (BG1 23/23 · BG2 39/39 · BG3 0/39) |
-| **steamgears.eu — passive income-relaunch, plan 8/12** | **50 %** | 3 af 6 faser (R0 1/1 · R1 0/1 · R2 1/1 · R3 1/1 · R4 0/1 · R5 0/1) |
+| **steamgears.eu — passive income-relaunch, plan 8/12** | **66,7 %** | 4 af 6 faser (R0 1/1 · R1 1/1 · R2 1/1 · R3 1/1 · R4 0/1 · R5 0/1) |
 
 ### Åbne blokeringer
 
@@ -50,7 +50,7 @@ _Opdateret 2026-12-10 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 - **KABINE — bil-interiør som ny butik** — På pause efter ejerens beslutning 2/12 — ikke blokeret af en mangel. De sidste 0,5 t juridiske sider venter på, at projektet genåbnes.
 - **Cirla — AI-indholdsmodul** — Ingen WordPress-installation har kørt modulet: indstillingsformularen, dbDelta-opgraderingen af en kørende installation og et rigtigt AI-kald er ikke målt, og sitet kører 7.70.1 (målt 10/11). Kræver ejerens adgang til Plugins → Tilføj nyt og MCP-adgang til sitet.
 - **Brygguiden.dk — affiliate-site om kaffegrej** — Billederne kræver en billednøgle: AI Engine har intet OpenAI-nøgle på brygguiden.dk (målt 2/12) eller på steamgears.eu (mwai_image: »No API Key provided«), og MWAPI har kun tekstmodeller. Ejeren lægger en OpenAI-nøgle i AI Engine → Settings på brygguiden.dk.
-- **steamgears.eu — passive income-relaunch, plan 8/12** — Fase 0 mangler kun ejerens udtrykkelige godkendelse til DROP TABLE på 37 efterladte WooCommerce-tabeller (inkl. 7 historiske ordrer; backup 10/12 00:54 findes). Fase 3 venter på Awin- og Amazon-konti samt Search Console/GA4 (Journey kræver 1.000 tier-1 sessions/30 d). Fase 4 venter på Pinterest boards:read og en billednøgle hos ejeren.
+- **steamgears.eu — passive income-relaunch, plan 8/12** — Fase 3 venter på Awin- og Amazon-konti samt Search Console/GA4 (Journey kræver 1.000 tier-1 sessions/30 d). Fase 4 venter på Pinterest boards:read og en billednøgle hos ejeren.
 
 ### Næste skridt
 
@@ -66,16 +66,16 @@ _Opdateret 2026-12-10 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 - **Cirla — AI-indholdsmodul** — Mål 24-timers-vinduet: cirla-status tidligst 17/11 07:13 skal vise modulet tændt, cron planlagt og intet tilbagefald. Tilbagefaldet før 16/11 er ikke forklaret; hvis ejeren slukkede det med vilje, skal det slukkes igen og C7 blive stående.
 - **Steamgears.eu — GSC SEO-strategi** — Implementér prioriteringerne i docs/library/gsc-seo-growth-plan-2026-11-17.md (estimat 1,20 d), og mål Search Console igen efter 28 dage. Denne pakke ændrer ikke live WordPress.
 - **Brygguiden.dk — affiliate-site om kaffegrej** — Udvalgt billede på de 39 publicerede artikler (planen §5: AI-illustrationer med »Illustration (AI)« i billedteksten, uden mærker). Det fjerner også de 23 fejlede Pinterest-opslag (»needs a photo«).
-- **steamgears.eu — passive income-relaunch, plan 8/12** — Fase 1 og Fase 2 er lukket og målt live 10/12 (0 /go/-links, 0 Uncategorized, 5 søjler og 20/20 artikelkladder #2399–#2418 som draft med Rank Math-meta). Næste skridt kræver ejeren: (1) godkend sletning af de 37 efterladte WC-tabeller for at lukke Fase 0 (backup 10/12 00:54 findes og alle 7 butiks-plugins er allerede væk), (2) opret Awin- og Amazon Associates-konti + tilslut Search Console/GA4 (Fase 3), (3) giv Pinterest boards:read + billednøgle (Fase 4), og vælg noindex for #2261, #2259 og Short Stories.
+- **steamgears.eu — passive income-relaunch, plan 8/12** — Fase 0, 1 og 2 er lukket og målt live 10/12 (0/7 butiks-plugins, 37/37 efterladte WC-tabeller droppet med backup på disk, 0 /go/-links, 0 Uncategorized, 5 søjler og 20/20 artikelkladder #2399–#2418 som draft med Rank Math-meta). Næste skridt kræver ejeren: (1) opret Awin- og Amazon Associates-konti + tilslut Search Console/GA4 (Fase 3), (2) giv Pinterest boards:read + billednøgle (Fase 4), og (3) vælg noindex for #2261, #2259 og Short Stories.
 
 ### Seneste commits
 
-- `3ab762b Merge pull request #83 from humle93/docs/relaunch-fase2-tre-kladder`
-- `05904cd Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
-- `733eca2 Merge pull request #84 from humle93/e2e/p38-p39-p42-wp-verifikation`
-- `4b636ce Modul: Steamgears Autopilot — P38, P39 og P42 lukket: nøglestop og SEO-meta 60/155 målt på WordPress Før: 99,6 %  →  Efter: 99,8 %  (Δ +0,2) Grundlag: 47,44 af 47,55 d`
-- `0fe84c9 Relaunch fase 2: tre artikelkladder mere (13 af 20)`
-- `7881acc chore(status): daglig projektstatus 2026-12-09`
+- `dc4a89d Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
+- `2557603 S5-måling 10/12 fra værn-kørslen`
+- `3087266 Autopilot 7.116.0: trin-for-trin-guide på hvert nøglekort (P43)`
+- `039cd40 docs(plugin): design for admin-oprydning — Status + Settings`
+- `6ff962d Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
+- `260ac11 Nøgle-guides til fuld automatik (alle fire sites)`
 <!-- AUTO:SAMTALEPUNKTER:END -->
 
 ## Beslutninger og fund (nyeste først)
@@ -84,7 +84,7 @@ _Opdateret 2026-12-10 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 
 - **Live-tilstand målt over Novamira CLI (`steamgears.eu`):** WordPress **7.2**, PHP **8.5.13**, **Steamgears Autopilot 7.115.0** aktiv, Rank Math SEO **1.0.284** aktiv, Command Center **7.103.0** forbundet (`last_seen: 26 min`), frisk UpdraftPlus DB-backup (`2026-12-10 00:54`, 7,38 MB), og alle **7 butiks-plugins er allerede slettet** (`0` produkt-rækker).
 - **P40 lukket (`0,175 → 0,20 d`, `verified: true`):** OpenRouter `:free`-kataloget har **13** gratis modeller; første kald (`max_tokens: 20`) lagde 4 tomme modeller i 10 min. karantæne (`sgap_openrouter_next` `8 → 9`), næste kald (`max_tokens: 400`) sprang dem over og returnerede HTTP `200` `"Brass"` på `nvidia/nemotron-3-ultra-550b-a55b:free` (`cost: 0`, `188` tokens, `sgap_openrouter_next` `9 → 10`).
-- **Relaunch Fase 0 (`0/1` uændret):** 37 efterladte `wc_*`/`woocommerce_*`-tabeller rummer 7 historiske ordrer i `wc_orders` (bogføring); bevidst ikke droppet uden ejerens eksplicitte ja (4 `actionscheduler_*`-tabeller bruges fortsat af aktive plugins).
+- **Relaunch Fase 0 (`0 → 1`, `verified: true`):** Efter ejerens eksplicitte ja og kontrol af UpdraftPlus DB-backuppen på disk (`backup_2026-12-10-0054_Steamgears_53e9d6097824-db.gz`, 7.377.802 B) blev alle 37 efterladte `wc_*`/`woocommerce_*`-tabeller droppet (`0` fejl, `0` WC-tabeller tilbage, 4 `actionscheduler_*`-tabeller bevaret, `/` og `/sitemap_index.xml` HTTP `200`, `62` indlæg + `20` kladder urørte). Relaunch **50,0 → 66,7 %** (`4 af 6 faser`).
 - **Relaunch Fase 1 (`0 → 1`):** `0` `/go/`-links og `0` `/shop/`-links på live; alle 18 `$`-indlæg verificeret som DIY-budgetter (0 butikspriser); alle 19 `Uncategorized`-indlæg tildelt søjlekategori (`0` tilbage). `#2261` og `#2259` + 5 `Short Stories` flagget til ejerens `noindex`-beslutning.
 - **Relaunch Fase 2 (`0 → 1`):** 4 manglende søjlekategorier oprettet (`Home Decor`, `Mechanical Kits`, `Gift Guides`, `Subgenres & History`), PR #83 flettet, sidste 7 artikler skrevet (`20/20` i `docs/relaunch-artikler/`, 151/151 interne links gyldige), og alle 20 oprettet + verificeret live som `draft` (`#2399–#2418`) med Rank Math SEO-meta (`<= 60` / `70–155`).
 
