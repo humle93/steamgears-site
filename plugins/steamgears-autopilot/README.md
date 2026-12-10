@@ -37,6 +37,10 @@ release from 7.65.0 onwards, newest first. The top entry always matches the vers
 header and the release package name, and `python3 tools/patch_notes.py --check` fails the check when a
 version ships without notes.
 
+## AI key test follows the provider (7.118)
+
+The key test on the dashboard, the admin notice and the status ability test the provider the AI really uses: with an OpenRouter key (and *OpenRouter free* chosen under *Settings → AI*) it asks `GET openrouter.ai/api/v1/key`, which spends nothing; with MWAPI chosen it lists MWAPI's models as before. Saving the OpenRouter key or the provider choice runs the test again.
+
 ## OpenRouter only, and the Command Center login (7.85)
 
 **OpenRouter is the only AI provider.** *Settings → AI* has one key card and one model dropdown; the model

@@ -111,6 +111,41 @@ update_option('sgap_ai_text_provider', 'openrouter_free');
 check('7.114 openrouter: a refused OpenRouter key names OpenRouter in the stop line',
     str_contains(SGAP_Generator::key_stop_message('2'), 'openrouter.ai/keys'));
 
+// ---- P45 (7.118.0): the AI key test follows the provider ----
+// Measured live 10/12 on steamgears.eu: provider openrouter, but key_test.ai said "MWAPI refused the key (HTTP 401)".
+$p40_reset();
+update_option('sgap_ai_text_provider', 'openrouter_free');
+$GLOBALS['http_queue'] = [sgap_http(200, ['data' => ['label' => 'sk-or-v1-fix...', 'limit' => null, 'usage' => 0, 'is_free_tier' => true]])];
+$p45 = SGAP_KeyCheck::check_ai();
+check('7.118 keycheck: with OpenRouter as provider the AI key test asks OpenRouter /key, not MWAPI',
+    ($p45['ok'] ?? null) === true && count($GLOBALS['http_calls']) === 1
+    && ($GLOBALS['http_calls'][0][0] ?? '') === 'https://openrouter.ai/api/v1/key'
+    && str_contains((string) ($p45['message'] ?? ''), 'OpenRouter'), [$p45, $GLOBALS['http_calls']]);
+check('7.118 keycheck: the OpenRouter key test sends the key, no redirects',
+    ($GLOBALS['http_calls'][0][1]['headers']['Authorization'] ?? '') === 'Bearer sk-or-v1-fixture'
+    && ($GLOBALS['http_calls'][0][1]['redirection'] ?? 1) === 0);
+$p40_reset();
+$GLOBALS['http_queue'] = [sgap_http(401, ['error' => ['message' => 'No auth credentials found']])];
+$p45 = SGAP_KeyCheck::check_ai();
+check('7.118 keycheck: a refused OpenRouter key names OpenRouter and openrouter.ai/keys',
+    ($p45['ok'] ?? null) === false && str_contains((string) $p45['message'], 'OpenRouter refused the key (HTTP 401)')
+    && str_contains((string) $p45['message'], 'openrouter.ai/keys') && !str_contains((string) $p45['message'], 'MWAPI'), $p45);
+$p40_reset();
+$GLOBALS['http_queue'] = [];
+$p45 = SGAP_KeyCheck::check_ai();
+check('7.118 keycheck: an unreachable OpenRouter is "could not check", not a refused key',
+    ($p45['ok'] ?? null) === false && str_contains((string) $p45['message'], 'Could not check the OpenRouter key'), $p45);
+$p40_reset();
+update_option('sgap_ai_text_provider', 'mwapi');
+$GLOBALS['http_queue'] = [sgap_http(401, ['message' => 'Missing Authentication header'])];
+$p45 = SGAP_KeyCheck::check_ai();
+check('7.118 keycheck: with MWAPI chosen the AI key test still asks MWAPI',
+    ($p45['ok'] ?? null) === false && str_contains((string) $p45['message'], 'MWAPI refused the key')
+    && str_contains((string) ($GLOBALS['http_calls'][0][0] ?? ''), 'api.mwapi.dev'), $p45);
+update_option('sgap_ai_text_provider', 'openrouter_free');
+check('7.118 keycheck: saving the OpenRouter key or the provider choice triggers a new key test',
+    in_array('openrouter_api_key', SGAP_KeyCheck::WATCH, true) && in_array('ai_text_provider', SGAP_KeyCheck::WATCH, true));
+
 [$GLOBALS['opts'], $GLOBALS['http_queue'], $GLOBALS['transients'], $GLOBALS['transient_store']] = $p40_saved;
 $GLOBALS['http_calls'] = [];
 check('7.114 openrouter: the module is loaded by the plugin', str_contains(file_get_contents(__DIR__.'/../steamgears-autopilot/steamgears-autopilot.php'), "require_once __DIR__ . '/includes/openrouter-free.php';") && class_exists('SGAP_OpenRouter'));

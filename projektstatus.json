@@ -588,6 +588,15 @@
           "note": "7.117.0: SGAP_Threads, SGAP_Twitter, SGAP_LinkedIn (+ step-by-step guides i SGAP_Keys::GUIDES), verify()+$transport på alle 11 kanaler, Instagram DIRECT_MAP, SGAP_Social_Card (lokale GD JPEG-kort + fallback_for_post), SGAP_Site::PRESETS for 4 domæner, direkte preset/åbn-knapper i Channels uden chat og auto_indexnow i on_publish(). Checks i plugins/tests/channel-setup-all.php. IKKE målt: live-kørsel på de 4 sites (0,05 d)."
         },
         {
+          "id": "p45",
+          "name": "P45 — AI-nøgletesten følger den valgte udbyder (OpenRouter)",
+          "done": 0.09,
+          "total": 0.1,
+          "unit": "d",
+          "verified": false,
+          "note": "7.118.0: målt live 10/12 på steamgears.eu: udbyder openrouter, men key_test.ai sagde »MWAPI refused the key (HTTP 401)«. SGAP_OpenRouter::check() (GET /key, gratis) og SGAP_KeyCheck::check_ai() vælger efter SGAP_AI::provider(); WATCH har openrouter_api_key og ai_text_provider. 6 smoke-checks i plugins/tests/openrouter.php (5 fejler på 7.117.0); smoke 1821 PASS / 0 FAIL. Rest 0,01 d = nøgletesten vist på et site med 7.118.0."
+        },
+        {
           "id": "p26",
           "name": "P26 — MWAPI (api.mwapi.dev) som anden AI-udbyder (tekst + billeder)",
           "done": 0.3,
@@ -5923,6 +5932,15 @@
       "delta": -0.1,
       "basis": "48,07 af 48,25 d (P0 4,65/4,65 · P1 14,45/14,45 · P2 4,75/4,75 · P3 2/2 · P0.7 1/1 · P0.7c 0,25/0,25 · P1.19 0,25/0,25 · P1.20 0,25/0,25 · P1.21 0,25/0,25 · P1.22 0,5/0,5 · P2.6 1,5/1,5 · P3.7 0,6/0,6 · P3.8 0,3/0,3 · P3.9 0,25/0,25 · P1.25 0,15/0,15 · P1.24 0,35/0,35 · P1.23 0,25/0,25 · P6 0,9/0,9 · P7 0,3/0,3 · P8 0,8/0,8 · P9 0,35/0,35 · P9.1 0,3/0,3 · P9.2 0,2/0,2 · P9.3 0,25/0,25 · P9.4 0,2/0,2 · P10 0,5/0,5 · P9.5 0,25/0,25 · P9.6 0,25/0,25 · P9.7 0,15/0,15 · P9.8 0,35/0,4 · P9.9 0,3/0,3 · P11 0,6/0,6 · P12 4/4 · P13 0,25/0,25 · P14 0,2/0,2 · P15 0,6/0,6 · P16 0,15/0,15 · P17 0,3/0,3 · P18 0,4/0,4 · P19 0,15/0,15 · P22 0,15/0,15 · P23 0,5/0,5 · P24 0,3/0,3 · P25 0,3/0,3 · P31 0,15/0,15 · P38 0,1/0,1 · P39 0,1/0,1 · P40 0,2/0,2 · P41 0,07/0,1 · P42 0,1/0,1 · P43 0,26/0,3 · P44 0,35/0,4 · P26 0,3/0,3 · P27 0,3/0,3 · P28 0,25/0,25 · P29 0,15/0,15 · P30 0,2/0,2 · P32 0,2/0,2 · P33 0,19/0,2 · P34 0,1/0,1 · P35 0,1/0,1 · P36 0,1/0,1 · P37 0,1/0,1)",
       "scope_change": true
+    },
+    {
+      "date": "2026-12-10",
+      "project": "Steamgears Autopilot — plugin",
+      "module": "P45 tilføjet og lavet: AI-nøgletesten følger den valgte udbyder (OpenRouter) (+0,1 d i scope, 0,09 d lavet)",
+      "before": 99.6,
+      "after": 99.6,
+      "delta": 0.0,
+      "basis": "48,16 af 48,35 d (P0 4,65/4,65 · P1 14,45/14,45 · P2 4,75/4,75 · P3 2/2 · P0.7 1/1 · P0.7c 0,25/0,25 · P1.19 0,25/0,25 · P1.20 0,25/0,25 · P1.21 0,25/0,25 · P1.22 0,5/0,5 · P2.6 1,5/1,5 · P3.7 0,6/0,6 · P3.8 0,3/0,3 · P3.9 0,25/0,25 · P1.25 0,15/0,15 · P1.24 0,35/0,35 · P1.23 0,25/0,25 · P6 0,9/0,9 · P7 0,3/0,3 · P8 0,8/0,8 · P9 0,35/0,35 · P9.1 0,3/0,3 · P9.2 0,2/0,2 · P9.3 0,25/0,25 · P9.4 0,2/0,2 · P10 0,5/0,5 · P9.5 0,25/0,25 · P9.6 0,25/0,25 · P9.7 0,15/0,15 · P9.8 0,35/0,4 · P9.9 0,3/0,3 · P11 0,6/0,6 · P12 4/4 · P13 0,25/0,25 · P14 0,2/0,2 · P15 0,6/0,6 · P16 0,15/0,15 · P17 0,3/0,3 · P18 0,4/0,4 · P19 0,15/0,15 · P22 0,15/0,15 · P23 0,5/0,5 · P24 0,3/0,3 · P25 0,3/0,3 · P31 0,15/0,15 · P38 0,1/0,1 · P39 0,1/0,1 · P40 0,2/0,2 · P41 0,07/0,1 · P42 0,1/0,1 · P43 0,26/0,3 · P44 0,35/0,4 · P45 0,09/0,1 · P26 0,3/0,3 · P27 0,3/0,3 · P28 0,25/0,25 · P29 0,15/0,15 · P30 0,2/0,2 · P32 0,2/0,2 · P33 0,19/0,2 · P34 0,1/0,1 · P35 0,1/0,1 · P36 0,1/0,1 · P37 0,1/0,1)"
     }
   ]
 }

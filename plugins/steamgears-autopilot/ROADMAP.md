@@ -37,6 +37,20 @@ and how long each missing piece takes.
 
 ---
 
+## P45 — AI-nøgletesten følger den valgte udbyder (10/12/2026, 7.118.0)
+
+**Mål:** en site på OpenRouter må ikke få at vide, at MWAPI-nøglen er afvist. Målt live 10/12: steamgears.eu kører OpenRouter, men `key_test.ai` viste MWAPI HTTP 401.
+
+**Filstruktur:** `includes/openrouter-free.php` (`SGAP_OpenRouter::check()`, `GET /key`) · `includes/keycheck.php` (`check_ai()` efter `SGAP_AI::provider()`, `WATCH` + `openrouter_api_key`/`ai_text_provider`) · `plugins/tests/openrouter.php` (6 checks) · `plugins/tests/smoke.php` (stub for `/key`).
+
+| Trin | Andel | Kumuleret |
+| --- | --- | --- |
+| `SGAP_OpenRouter::check()` + routing i `check_ai()` + WATCH | 60 % | 60 % |
+| 6 smoke-checks (5 fejler på 7.117.0), CHANGELOG, status | 30 % | 90 % |
+| Nøgletesten vist på et site med 7.118.0 | 10 % | 100 % |
+
+**Status:** 90 % (`0,09 af 0,1 d`): kode og tests færdige; live-visning udestår (kræver at ejeren installerer 7.118.0).
+
 ## P44 — alle direkte kanaler, lokale social-kort, domæne-presets & kanalopsætning uden chat (10/12/2026, 7.117.0)
 
 **Mål:** Gør pluginnet klar til fuld drift uden Publer på tværs af alle fire domæner (`steamgears.eu`, `brygguiden.dk`, `warpstorm.online`, `photonsleep.com`): Threads, X / Twitter og LinkedIn som direkte kanaler, ægte `verify()` på alle 11 kanaler, Instagram Direct Insights-mapping, deterministisk lokalt GD social-kort ved manglende billede, 1-kliks site-preset + åbn-knapper i *Channels* uden chat-omvej, samt automatisk IndexNow-ping ved publicering.

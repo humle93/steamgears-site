@@ -10,6 +10,15 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.118.0 — 2026-12-10
+
+**Rettet: AI-nøgletesten tester den udbyder, AI'en faktisk bruger (P45).**
+
+- Målt live 10/12 2026 på steamgears.eu (7.115.0, kun læsning): udbyderen er OpenRouter (`openrouter/free`), men `key_test.ai` sagde »MWAPI refused the key (HTTP 401)«. `SGAP_KeyCheck::check_ai()` spurgte altid MWAPI, så dashboardet, admin-beskeden og status-evnen pegede på den forkerte nøgle.
+- Ny `SGAP_OpenRouter::check()`: `GET https://openrouter.ai/api/v1/key` med nøglen, ingen redirects, bruger ingen tokens. 401/403 siger »OpenRouter refused the key« og peger på openrouter.ai/keys; en værtsfejl siger »Could not check«, ikke afvist nøgle. Med MWAPI valgt under *Settings → AI* testes MWAPI som før.
+- At gemme OpenRouter-nøglen eller udbydervalget starter nu også en ny nøgletest (`SGAP_KeyCheck::WATCH`).
+- 6 nye checks i `plugins/tests/openrouter.php` (5 fejler på 7.117.0). Hele `smoke.php`: 1821 PASS, 0 FAIL. Ikke målt: installation og nøgletesten på et site med 7.118.0.
+
 ## 7.117.0 — 2026-12-10
 
 **Tilføjet: Threads, X / Twitter og LinkedIn som direkte kanaler, lokalt GD social-kort fallback, 4-domæne presets, ægte nøgletest på alle 11 kanaler og automatisk IndexNow-ping ved publicering (P44).**
