@@ -101,7 +101,7 @@ $kh_docs = ob_get_clean();
 check('keys: the card spells out owner and reason', substr_count($kh_docs, '<dt>Belongs to</dt>') >= count(SGAP_Keys::PROVIDERS)
     && substr_count($kh_docs, '<dt>Why it is here</dt>') >= count(SGAP_Keys::PROVIDERS));
 check('keys: the owner table lists every key exactly once', substr_count($kh_docs, 'sgap-key-owner-row') === count(SGAP_Settings::SECRET_KEYS));
-check('keys: the owner table repeats the documented reason, not a paraphrase', str_contains($kh_docs, 'your Pinterest developer app') && str_contains($kh_docs, 'Reads impressions, saves and outbound clicks'));
+check('keys: the owner table repeats the documented reason, not a paraphrase', str_contains($kh_docs, 'your Pinterest developer app') && str_contains($kh_docs, 'Creates pins directly when pinterest_direct is on'));
 check('keys: ownership documentation never prints a stored key', !str_contains($kh_docs, 'PUBLER-SECRET-VALUE'));
 
 // 7. A key change is recorded without the key: length, hash, time and actor only.
@@ -156,3 +156,34 @@ $css = SGAP_UI::stylesheet();
 foreach (['.sgap-keycard', '.sgap-keys{display:grid', '.sgap-key-owner{', '.sgap-key-owners{', '.sgap-key-history{', '.sgap-tab.on{background:var(--brass)', 'position:sticky;bottom:12px', '.sgap-dirty', ':focus-visible'] as $needle) {
     check('keys: css carries ' . $needle, str_contains($css, $needle));
 }
+
+// 10. Every card carries a step-by-step guide (7.116.0, P43), and the direct channels no longer say
+//     that Publer does their publishing.
+$no_guide = [];
+foreach (SGAP_Keys::PROVIDERS as $id => $p) {
+    $steps = SGAP_Keys::guide((string) $id);
+    $blank = array_filter($steps, fn($s) => trim((string) $s) === '');
+    if (count($steps) < 3 || $blank) $no_guide[] = $id;
+}
+check('keys: every card has a guide of at least three non-empty steps', $no_guide === []);
+check('keys: no guide exists for a card that does not', array_diff(array_keys(SGAP_Keys::GUIDES), array_keys(SGAP_Keys::PROVIDERS)) === []);
+check('keys: an unknown card has no guide', SGAP_Keys::guide('no-such-card') === []);
+$doc = SGAP_Keys::documentation();
+check('keys: documentation() carries the guide steps for every row', $doc !== [] && count(array_filter($doc, fn($r) => is_array($r['steps'] ?? null) && count($r['steps']) >= 3)) === count($doc));
+ob_start();
+do_action('page_sgap-settings');
+$kh_guide = ob_get_clean();
+check('keys: the page renders one collapsible guide per card', substr_count($kh_guide, '<details class="sgap-key-guide">') === count(SGAP_Keys::PROVIDERS));
+check('keys: the guide summary says how many steps there are', str_contains($kh_guide, 'Step-by-step guide (' . count(SGAP_Keys::guide('facebook')) . ' steps)'));
+check('keys: guide steps are escaped, not raw HTML', !preg_match('#<ol class="sgap-key-steps">.*<script#s', $kh_guide));
+$stale = [];
+foreach (['facebook', 'instagram', 'pinterest'] as $id) {
+    $p = SGAP_Keys::PROVIDERS[$id];
+    $text = $p['why'] . ' ' . $p['body'] . ' ' . $p['hint'];
+    if (preg_match('/(goes|stays) (through|with) Publer|never post anything|publishes nothing/i', $text)) $stale[] = $id;
+    if (!preg_match('/direct/i', $text . ' ' . implode(' ', SGAP_Keys::guide($id)))) $stale[] = $id . ':no-direct';
+}
+check('keys: Facebook, Instagram and Pinterest cards describe direct publishing, not Publer', $stale === []);
+check('keys: the Pinterest guide asks for the board scopes it needs to post', str_contains(implode(' ', SGAP_Keys::guide('pinterest')), 'boards:write') && str_contains(implode(' ', SGAP_Keys::guide('pinterest')), 'pins:write'));
+check('keys: the Instagram guide points at Instagram Login, the token that renews itself', str_contains(implode(' ', SGAP_Keys::guide('instagram')), 'graph.instagram.com'));
+check('keys: css carries .sgap-key-guide{', str_contains(SGAP_UI::stylesheet(), '.sgap-key-guide{'));

@@ -17,13 +17,17 @@ kun i WP-admin.
 | Sted i WP-admin | Hvad der står der |
 | --- | --- |
 | **Autopilot → Settings → Keys** (`admin.php?page=sgap-settings#keys`) | Ét kort pr. tjeneste med feltet til nøglen, et link til hvor den hentes, og status: *Saved*, *Not set* eller *wp-config.php*. Selve nøglen vises aldrig igen efter gem |
-| **Autopilot → Settings → Publer** (`#publishing`) | Konto-id'erne (side-id, Instagram-id, board-id), `publish_mode` og de tre `*_direct`-kontakter |
+| **Autopilot → Settings → Publishing** (`#publishing`) | Konto-id'erne (side-id, Instagram-id, board-id), `publish_mode` og de tre `*_direct`-kontakter |
 | **Autopilot → Settings → AI** | Tekstudbyder (`ai_text_provider`), OpenRouter- og MWAPI-nøglen og billedmodellen (`mwapi_image_model`) |
 | **Dashboard → Direct social connections** | Én linje pr. kanal: hvad der mangler, eller »Account details saved« |
 | **Nøgletesten** på Keys-siden | Prøver AI- og publiceringsnøglerne og viser ✓ eller fejlen. Testen slettes når en nøgle skiftes, så et gammelt ✓ aldrig står tilbage |
 
 Hver ændring af en nøgle logges med længde og et 8-tegns fingeraftryk, aldrig værdien
 ([`noegler-et-sted-2026-11-08.md`](noegler-et-sted-2026-11-08.md)).
+
+**Fra 7.116.0 (P43)** har hvert kort på Keys-siden en sammenklappelig *Step-by-step guide* med de samme trin som
+nedenfor, på engelsk. Teksten står i `SGAP_Keys::GUIDES` og kan også læses som data med
+`SGAP_Keys::documentation()` (feltet `steps`).
 
 ## 2. Rækkefølgen — og hvorfor
 
@@ -88,7 +92,7 @@ Uden den fejler en kanal uden at nogen opdager det.
 3. Skriv en besked (fx »hej«) til din nye bot.
 4. Åbn `https://api.telegram.org/bot<TOKEN>/getUpdates` i browseren og find `"chat":{"id":…}`. Tallet er dit
    chat-id.
-5. **Keys → Telegram** → tokenet. **Settings → Publer → `telegram_chat_id`** → tallet.
+5. **Keys → Telegram** → tokenet. **Settings → Publishing → `telegram_chat_id`** → tallet.
 6. Samme bot kan bruges på alle sites. Det er chat-id'et der bestemmer hvor beskederne lander.
 
 ## 6. Facebook-siden
@@ -105,7 +109,7 @@ Mål: et **Page access token der ikke udløber**.
 5. Tilbage i Explorer med det forlængede token: kør `GET /me/accounts`. Svaret har én række pr. side med
    `access_token` og `id`. **Et side-token hentet fra et forlænget bruger-token udløber ikke.** Tjek det i
    debuggeren: *Expires: Never*.
-6. **Keys → Facebook page** → side-tokenet. **Settings → Publer → `facebook_page_id`** → `id`.
+6. **Keys → Facebook page** → side-tokenet. **Settings → Publishing → `facebook_page_id`** → `id`.
    `facebook_graph_version` står på `v21.0`.
 7. Slå **`facebook_direct = yes`** til, når første opslag skal ud (§10).
 
@@ -121,7 +125,7 @@ Facebook Login kan ikke fornyes og skal skiftes i hånden.
 3. Tilføj kontoen under *Generate access tokens* og log ind med den. Scopes: `instagram_business_basic`,
    `instagram_business_content_publish` og `instagram_business_manage_insights`.
 4. Kopiér tokenet og konto-id'et (begynder med `1784…`).
-5. **Keys → Instagram** → tokenet. **Settings → Publer**: `instagram_user_id` → id'et,
+5. **Keys → Instagram** → tokenet. **Settings → Publishing**: `instagram_user_id` → id'et,
    `instagram_graph_host` → `graph.instagram.com`.
 6. Tokenet lever 60 dage og fornyes ved hver kørsel, så længe pluginnet kører mindst én gang i perioden.
 7. **Ikke verificeret herfra:** om Meta kræver app-gennemgang for at poste til din *egen* konto mens appen er
@@ -139,7 +143,7 @@ klikbare. Derfor skal §4 være på plads først.
 1. **developers.pinterest.com/apps → Connect app** (kræver en business-konto). Redirect URI:
    den adresse `tools/pinterest_connect.py --authorize` viser.
 2. Kopiér **App ID** og **App secret**.
-3. **Settings → Publer → `pinterest_client_id`** → App ID. **Keys → Pinterest** → App secret i
+3. **Settings → Publishing → `pinterest_client_id`** → App ID. **Keys → Pinterest** → App secret i
    `pinterest_client_secret`.
 4. Autorisér med scopes `boards:read`, `boards:write`, `pins:read`, `pins:write` — enten med
    `python3 tools/pinterest_connect.py --authorize` og `--finish '<callback-URL>'` (se
@@ -173,7 +177,7 @@ det roterede par selv. Den natlige niche-scanning bruger samme app via repositor
 | 2 | `facebook_direct = yes` | Et opslag på siden og `external_id` i køen |
 | 3 | `instagram_direct = yes` | Et opslag på kontoen og media-id i køen |
 | 4 | `pinterest_direct = yes` | En pin på boardet og pin-id i køen |
-| 5 | Kanaler der ikke kan postes direkte, slås fra under *Settings → Publer → Channels* | Dashboardet viser kun direkte kanaler |
+| 5 | Kanaler der ikke kan postes direkte, slås fra under *Settings → Publishing → Channels* | Dashboardet viser kun direkte kanaler |
 | 6 | `publish_mode = direct` | Et døgns opslag går ud, og Telegram har været stille |
 | 7 | Fjern feedsene i Publer og opsig abonnementet | `SGAP_Direct::publer_free()` er sand |
 

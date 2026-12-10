@@ -10,6 +10,16 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.116.0 — 2026-12-10
+
+**Tilføjet: trin-for-trin-guide på hvert nøglekort (P43). Rettet: Facebook-, Instagram- og Pinterest-kortene beskriver direkte udgivelse.**
+
+- Ejeren 9/12: »vi fokuserer 100 % på automatik … lav guides til nøglerne i pluginnet«. Hvert af de 12 kort under *Settings → Keys* har nu en sammenklappelig *Step-by-step guide (N steps)*: hvor nøglen hentes, hvilke rettigheder den skal have, og hvor hver del indsættes. Teksten står i `SGAP_Keys::GUIDES`, hentes med `SGAP_Keys::guide($id)`, escapes ved visning og udstilles også i `documentation()` (`steps`), så skærm og `docs/library/noegle-guides-automatik-2026-12-10.md` følger samme kilde.
+- Guiderne vælger de tokens der fornyer sig selv: Facebook-sidetoken fra et forlænget brugertoken (udløber ikke), Instagram Login (`graph.instagram.com`, fornyes ved hver kørsel) og egen Pinterest-app med refresh token og `boards:read`/`boards:write`/`pins:read`/`pins:write`.
+- Rettet: kortene for Facebook, Instagram og Pinterest sagde stadig at Publer står for udgivelsen (»Publishing stays with Publer«, »publishes nothing«). Det har ikke passet siden 7.84.0 (P11); de siger nu at kanalen poster direkte, når `*_direct` er slået til. Titlerne er »Instagram« og »Pinterest« i stedet for »… insights/analytics«, og Facebook-kortet linker også til Graph API Explorer og Access Token Debugger.
+- Felthenvisningerne i hints og guides peger på fanen *Publishing* og bruger feltnavnene på skærmen (fx »Pinterest App ID«, »Instagram account ID«).
+- 11 nye smoke-checks i `plugins/tests/keys.php` (fejler på 7.115.1); én eksisterende check peger på den nye Pinterest-tekst. Hele `smoke.php`: 1772 PASS, 0 FAIL. Ikke målt: siden vist på et site med 7.116.0.
+
 ## 7.115.1 — 2026-12-09
 
 **Rettet: nye indlæg stopper ved afvist AI-nøgle eller manglende kredit (P42).**

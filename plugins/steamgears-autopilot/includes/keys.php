@@ -106,25 +106,25 @@ class SGAP_Keys {
             'instance_link' => 'mastodon_instance'
         ],
         'pinterest' => [
-            'title' => 'Pinterest analytics',
+            'title' => 'Pinterest',
             'icon' => 'chart-line',
             'keys' => ['pinterest_access_token', 'pinterest_refresh_token', 'pinterest_client_secret'],
             'owner' => 'You — your Pinterest developer app, authorised by the account that owns the pins.',
-            'why' => 'Reads impressions, saves and outbound clicks for your own pins. Publishing stays with Publer, so the key can never post anything.',
-            'body' => 'Reads impressions, saves and outbound clicks for the pins the account owns. Publishing still goes through Publer.',
+            'why' => 'Creates pins directly when pinterest_direct is on, and reads impressions, saves and outbound clicks for your own pins.',
+            'body' => 'Direct pins (board, title, text, alt text, image and tracking link) plus pin analytics. Needs your own app; the Pinterest for WooCommerce token cannot post.',
             'links' => [['Pinterest developers', 'https://developers.pinterest.com/apps/']],
-            'hint' => 'The App ID lives under Publishing. Scopes: boards:read and pins:read. The access token lives 30 days; with the app secret and a refresh token it renews itself on every run, and the rotated token is saved here automatically.',
+            'hint' => 'The App ID and the board id live under Settings → Publishing. Scopes: boards:read, boards:write, pins:read and pins:write. The access token lives 30 days; with the app secret and a refresh token it renews itself on every run, and the rotated token is saved here automatically.',
             'optional' => true
         ],
         'instagram' => [
-            'title' => 'Instagram insights',
+            'title' => 'Instagram',
             'icon' => 'instagram',
             'keys' => ['instagram_access_token'],
             'owner' => 'You — the professional Instagram account you manage, reached through your own Meta app.',
-            'why' => 'Reads views, likes, comments, shares and saves for your own posts. It publishes nothing; that goes through Publer.',
-            'body' => 'Reads views, likes, comments, shares and saves for the posts the account owns. Publishing still goes through Publer.',
+            'why' => 'Publishes posts directly when instagram_direct is on, and reads views, likes, comments, shares and saves for your own posts.',
+            'body' => 'Direct posts (image + caption, no link) and post insights. Instagram only accepts a post with a public JPEG, so an image source has to be in place first.',
             'links' => [['Meta app dashboard', 'https://developers.facebook.com/apps/']],
-            'hint' => 'The professional account id and the Graph host live under Publishing. The long-lived token lasts 60 days and refreshes itself on every run with Instagram Login; Facebook Login tokens have to be replaced by hand.',
+            'hint' => 'The professional account id and the Graph host live under Settings → Publishing. The long-lived token lasts 60 days and refreshes itself on every run with Instagram Login; Facebook Login tokens have to be replaced by hand.',
             'optional' => true
         ],
         'facebook' => [
@@ -132,10 +132,10 @@ class SGAP_Keys {
             'icon' => 'facebook-alt',
             'keys' => ['facebook_access_token'],
             'owner' => 'You — the Facebook Page you administer, through your own Meta app.',
-            'why' => 'Reads the page and its posts and can answer or hide a comment. Publishing only moves here if you turn that on under Publishing.',
-            'body' => 'Reads the page and its posts, and can answer or hide a comment. Publishing goes through Publer unless you switch it on under Publishing.',
-            'links' => [['Meta app dashboard', 'https://developers.facebook.com/apps/']],
-            'hint' => 'A Page access token, not a user token. The page id and the Graph version live under Publishing. Scopes: pages_show_list, pages_read_engagement, pages_manage_posts, pages_manage_engagement.',
+            'why' => 'Publishes link posts to the page directly when facebook_direct is on, reads the page and its posts, and can answer or hide a comment.',
+            'body' => 'Direct link posts with the tracking link, page insights and comment moderation, with one Page access token.',
+            'links' => [['Meta app dashboard', 'https://developers.facebook.com/apps/'], ['Graph API Explorer', 'https://developers.facebook.com/tools/explorer/'], ['Access Token Debugger', 'https://developers.facebook.com/tools/debug/accesstoken/']],
+            'hint' => 'A Page access token, not a user token. The page id and the Graph version live under Settings → Publishing. Scopes: pages_show_list, pages_read_engagement, pages_manage_posts, pages_manage_engagement.',
             'optional' => true
         ],
         'reddit' => [
@@ -172,6 +172,99 @@ class SGAP_Keys {
             'optional' => true
         ]
     ];
+
+    /**
+     * Step-by-step guide per card (7.116.0, P43): where the owner clicks to get the key, which
+     * permissions it needs and where each part is pasted. Plain text only; the card escapes it.
+     * Every card has one (checked by plugins/tests/keys.php), and the same steps are exposed by
+     * documentation() so docs/library/noegle-guides-automatik-2026-12-10.md can follow the screen.
+     */
+    const GUIDES = [
+        'mwapi' => [
+            'Sign in at api.mwapi.dev and top up the balance — a key without balance is refused, and the run stops at the first refusal without losing a post.',
+            'Open api.mwapi.dev/keys, create a key named after this site, and copy it.',
+            'Paste it in the MWAPI field on this card and save.',
+            'Under Settings → AI pick a text model in "MWAPI text model". For images pick an image model in "MWAPI image model"; if the list only has text models, put an OpenAI key in AI Engine → Settings instead.',
+            'Press "Test connections" below. The test only lists the models and spends nothing.'
+        ],
+        'openrouter' => [
+            'Sign in at openrouter.ai and open Settings → Keys.',
+            'Create a key named after this site, so it can be revoked on its own, and copy it (it starts with sk-or-).',
+            'Paste it in the OpenRouter field on this card and save.',
+            'Under Settings → AI set "Text AI" to OpenRouter, or keep MWAPI and let OpenRouter be the fallback.',
+            'Optional: 10 USD of credit on the account raises the free-model limit from about 50 to about 1 000 calls a day.'
+        ],
+        'publer' => [
+            'Only needed while Publer still posts for you. With facebook_direct, instagram_direct and pinterest_direct on, publish_mode can be set to direct and Publer cancelled.',
+            'In Publer open Settings → API (needs Publer Business) and create a key.',
+            'Paste it in the Publer field on this card; the workspace id goes under Settings → Publishing.',
+            'Before switching a channel to direct, stop Publer\'s own automations for that account so nothing is posted twice.'
+        ],
+        'search' => [
+            'Create a free account at serpapi.com.',
+            'Open Dashboard → Your API key and copy the key.',
+            'Paste it in the SerpApi field on this card and save. Articles are still written without it, only without live search data.'
+        ],
+        'bluesky' => [
+            'In Bluesky open Settings → Privacy and security → App passwords and add one named after this site.',
+            'Copy the app password (four groups of letters). Never use the account\'s own password.',
+            'Paste it in the field on this card, and set the handle (name.bsky.social) under Settings → Publishing.',
+            'An app password does not expire; revoke it in Bluesky if it ever leaks.'
+        ],
+        'mastodon' => [
+            'On your instance open Preferences → Development → New application.',
+            'Give it a name, tick the write:statuses and write:media scopes, and submit.',
+            'Open the application and copy "Your access token".',
+            'Paste it in the field on this card, and set the instance address under Settings → Publishing.'
+        ],
+        'pinterest' => [
+            'The account must be a Pinterest business account. Open developers.pinterest.com/apps and choose Connect app.',
+            'Copy the App ID and the App secret. The App ID goes in "Pinterest App ID" under Settings → Publishing; the secret goes in the client secret field on this card.',
+            'Authorise the app with the scopes boards:read, boards:write, pins:read and pins:write (tools/pinterest_connect.py --authorize and --finish in the site repo does it). Paste the access token and the refresh token on this card.',
+            'Find the board id (tools/pinterest_connect.py --verify lists the boards) and save it in "pinterest_board_id" under Settings → Publishing. One board per site.',
+            'If an old integration token is still on the site, set "Pinterest connection to use" to the plugin\'s own token.',
+            'Apply for Standard access on the app page at once — new apps start on Trial access, which may limit pins.',
+            'When the first pin should go out, turn on pinterest_direct under Settings → Publishing. From then on the token renews itself with the refresh token.'
+        ],
+        'instagram' => [
+            'Make the Instagram account professional: Instagram → Settings → Account type → Business or Creator.',
+            'In your Meta app (developers.facebook.com/apps) add the product Instagram → API setup with Instagram login.',
+            'Under "Generate access tokens" add the account and sign in with it. Grant instagram_business_basic, instagram_business_content_publish and instagram_business_manage_insights.',
+            'Copy the token and the account id (it starts with 1784).',
+            'Paste the token on this card. Under Settings → Publishing set "Instagram account ID" to the id and the Graph host to graph.instagram.com — that token renews itself; a Facebook Login token does not.',
+            'Make sure posts have an image source first (the post\'s own images, or an image model), then turn on instagram_direct.'
+        ],
+        'facebook' => [
+            'At developers.facebook.com/apps create an app of type Business (one app can serve every site) and add Facebook Login for Business.',
+            'In Graph API Explorer pick the app, choose a User token and tick pages_show_list, pages_read_engagement, pages_manage_posts and pages_manage_engagement. Generate and approve the page.',
+            'In Access Token Debugger paste that token and choose Extend Access Token — it now lives 60 days.',
+            'Back in Graph API Explorer, with the extended token, run GET /me/accounts. Each page has an access_token and an id. A page token taken from an extended user token does not expire — the debugger shows "Expires: Never".',
+            'Paste the page token on this card, and the page id in "Facebook page id" under Settings → Publishing.',
+            'When the first post should go out, turn on facebook_direct under Settings → Publishing.'
+        ],
+        'reddit' => [
+            'Sign in to the Reddit account that should post and open reddit.com/prefs/apps.',
+            'Choose "create app", type script, redirect uri http://localhost:8080, and create it.',
+            'Copy the secret into the client secret field on this card. The app id (under the app name) and the username go under Forum & Reddit.',
+            'Paste the account password here, or let the plugin write the refresh token itself after the first authorisation.'
+        ],
+        'telegram' => [
+            'In Telegram message @BotFather, send /newbot and choose a name and a username ending in "bot".',
+            'Copy the token BotFather replies with and paste it on this card.',
+            'Send any message to your new bot, then open https://api.telegram.org/bot<TOKEN>/getUpdates in a browser and find "chat":{"id":…}.',
+            'Save that number in "telegram_chat_id" under Settings → Publishing. One bot can serve every site.'
+        ],
+        'mcp' => [
+            'Approve the MCP client for this site once in the browser (the client prints the address to open).',
+            'Copy the refresh token from the client, or use the renew button under MCP access.',
+            'Paste it on this card. For the nightly keep-alive in the site repo, save the same token as the repository secret NOVAMIRA_REFRESH_TOKEN.'
+        ]
+    ];
+
+    /** The steps for one card, or [] when the card has none. */
+    public static function guide(string $id): array {
+        return array_values(array_map('strval', (array) (self::GUIDES[$id] ?? [])));
+    }
 
     public static function init(): void {
         // The Settings form and the wizard write through options.php, not through SGAP_Settings::set(),
@@ -299,6 +392,7 @@ class SGAP_Keys {
                     'owner' => trim((string) ($provider['owner'] ?? '')),
                     'why' => trim((string) ($provider['why'] ?? '')),
                     'optional' => !empty($provider['optional']),
+                    'steps' => self::guide((string) $id),
                     'state' => $state['state'],
                     'source' => $state['state'] === 'empty' ? 'not set' : ($state['state'] === 'constant' ? 'wp-config.php' : 'database')
                 ];
@@ -392,6 +486,14 @@ class SGAP_Keys {
                 $host = preg_replace('#^https?://#', '', $instance);
                 $links[] = '<a href="' . esc_url('https://' . $host . '/settings/applications') . '" target="_blank" rel="noopener">Your instance <span class="dashicons dashicons-external" aria-hidden="true"></span></a>';
             }
+        }
+        $steps = self::guide($id);
+        if ($steps) {
+            $html .= '<details class="sgap-key-guide"><summary>' . esc_html('Step-by-step guide (' . count($steps) . ' steps)') . '</summary><ol class="sgap-key-steps">';
+            foreach ($steps as $step) {
+                $html .= '<li>' . esc_html($step) . '</li>';
+            }
+            $html .= '</ol></details>';
         }
         $owner = trim((string) ($provider['owner'] ?? ''));
         $why = trim((string) ($provider['why'] ?? ''));

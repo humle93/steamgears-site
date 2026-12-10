@@ -570,6 +570,15 @@
           "note": "7.115.1: SGAP_Auto::promote_new() stopper ved første afviste nøgle (401/403) eller manglende kredit, som den daglige kørsel gør siden P31/P38. Før sendte hvert nyt indlæg (højst 5) ét kald mere, der blev afvist på samme måde. De ikke-nåede indlæg bliver på listen (sgap_new_content), og et nyt forsøg planlægges om 6 timer. 6 smoke-checks i plugins/tests/promote-stop.php (4 fejler på 7.115.0). **10/12 2026 målt ende-til-ende (`tools/wp_key_stop_e2e.py`, 26/26 PASS to gange inkl. `--fresh` på WordPress 7.2 + plugin 7.115.1):** `wp_insert_post()` → `transition_post_status` → `SGAP_Auto::on_publish()` køede alle 4 nye indlæg og planlagde `NEW_CONTENT_CRON`; mod HTTP 401 sendtes præcis 1 kald (`stop_reason: key`, `credit_stop: 4`), alle 4 id'er blev i `sgap_new_content` med det afviste først og nyt forsøg 6 t frem (`21600` s); mod HTTP 500 prøvedes alle postene (2/2 kald); mod HTTP 200 behandledes alle 4 indlæg (12 kladder, kø tømt, `_sgap_promoted_at` sat)."
         },
         {
+          "id": "p43",
+          "name": "P43 — trin-for-trin-guide på hvert nøglekort",
+          "done": 0.255,
+          "total": 0.3,
+          "unit": "d",
+          "verified": false,
+          "note": "7.116.0: SGAP_Keys::GUIDES/guide() — sammenklappelig Step-by-step guide på alle 12 kort under Settings → Keys, også i documentation() (steps); Facebook/Instagram/Pinterest-kortene beskriver direkte udgivelse i stedet for Publer. 11 smoke-checks i plugins/tests/keys.php (fejler på 7.115.1); smoke 1772 PASS / 0 FAIL. Rest 0,045 d = Keys-siden vist på et site med 7.116.0."
+        },
+        {
           "id": "p26",
           "name": "P26 — MWAPI (api.mwapi.dev) som anden AI-udbyder (tekst + billeder)",
           "done": 0.3,
@@ -5875,6 +5884,16 @@
       "after": 50.0,
       "delta": 33.3,
       "basis": "3 af 6 faser (Plan og måling af det levende site 1/1 · Fase 0: backup og butiksrester hos ejeren 0/1 · Fase 1: ret døde links, priser og kategorier 1/1 · Fase 2: fem søjler og de første 20 artikler 1/1 · Fase 3: monetisering med Awin, Amazon og annoncer 0/1 · Fase 4: Pinterest 0/1)"
+    },
+    {
+      "date": "2026-12-10",
+      "project": "Steamgears Autopilot — plugin",
+      "module": "P43 tilføjet (+0,3 d): trin-for-trin-guide på nøglekortene efter ejerens ønske 9/12 om 100 % automatik",
+      "before": 99.8,
+      "after": 99.7,
+      "delta": -0.1,
+      "basis": "47,72 af 47,85 d (P0 4,65/4,65 · P1 14,45/14,45 · P2 4,75/4,75 · P3 2/2 · P0.7 1/1 · P0.7c 0,25/0,25 · P1.19 0,25/0,25 · P1.20 0,25/0,25 · P1.21 0,25/0,25 · P1.22 0,5/0,5 · P2.6 1,5/1,5 · P3.7 0,6/0,6 · P3.8 0,3/0,3 · P3.9 0,25/0,25 · P1.25 0,15/0,15 · P1.24 0,35/0,35 · P1.23 0,25/0,25 · P6 0,9/0,9 · P7 0,3/0,3 · P8 0,8/0,8 · P9 0,35/0,35 · P9.1 0,3/0,3 · P9.2 0,2/0,2 · P9.3 0,25/0,25 · P9.4 0,2/0,2 · P10 0,5/0,5 · P9.5 0,25/0,25 · P9.6 0,25/0,25 · P9.7 0,15/0,15 · P9.8 0,35/0,4 · P9.9 0,3/0,3 · P11 0,6/0,6 · P12 4/4 · P13 0,25/0,25 · P14 0,2/0,2 · P15 0,6/0,6 · P16 0,15/0,15 · P17 0,3/0,3 · P18 0,4/0,4 · P19 0,15/0,15 · P22 0,15/0,15 · P23 0,5/0,5 · P24 0,3/0,3 · P25 0,3/0,3 · P31 0,15/0,15 · P38 0,1/0,1 · P39 0,1/0,1 · P40 0,2/0,2 · P41 0,07/0,1 · P42 0,1/0,1 · P43 0,26/0,3 · P26 0,3/0,3 · P27 0,3/0,3 · P28 0,25/0,25 · P29 0,15/0,15 · P30 0,2/0,2 · P32 0,2/0,2 · P33 0,19/0,2 · P34 0,1/0,1 · P35 0,1/0,1 · P36 0,1/0,1 · P37 0,1/0,1)",
+      "scope_change": true
     }
   ]
 }

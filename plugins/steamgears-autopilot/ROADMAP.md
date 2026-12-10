@@ -37,6 +37,22 @@ and how long each missing piece takes.
 
 ---
 
+## P43 — trin-for-trin-guide på hvert nøglekort (10/12/2026, 7.116.0)
+
+**Mål:** ejeren vil køre 100 % automatisk og bad om guides til nøglerne inde i pluginnet. Hvert kort under *Settings → Keys* får en sammenklappelig guide, og de tre direkte kanaler (Facebook, Instagram, Pinterest) holder op med at sige at Publer poster for dem. Ejerens samlede guide: `docs/library/noegle-guides-automatik-2026-12-10.md`.
+
+**Filstruktur:** `includes/keys.php` (`GUIDES`, `guide()`, `documentation()['steps']`, kortets `<details class="sgap-key-guide">`, rettede kort-tekster) · `assets/admin.css` (`.sgap-key-guide`, `.sgap-key-steps`) · `plugins/tests/keys.php` (11 checks) · `steamgears-autopilot.php` · `CHANGELOG.md` · denne fil.
+
+| Trin | Andel | Kumuleret |
+| --- | --- | --- |
+| Trin-tekster til alle 12 kort, rettede tekster for Facebook/Instagram/Pinterest | 40 % | 40 % |
+| Visning på kortet + styling | 20 % | 60 % |
+| 11 smoke-checks (`plugins/tests/keys.php`) | 15 % | 75 % |
+| Versionsbump, CHANGELOG, ROADMAP, release-pakke | 10 % | 85 % |
+| Live-verifikation: Keys-siden vist på et site med 7.116.0 | 15 % | 100 % |
+
+**Status:** 85 %: kode, test og pakke færdige; live-verifikation udestår.
+
 ## P42 — nye indlæg stopper ved afvist AI-nøgle (9/12/2026, 7.115.1)
 
 **Mål:** P31/P38 stopper den daglige kørsel ved første afviste nøgle eller manglende kredit. `SGAP_Auto::promote_new()` (nye indlæg) gjorde ikke: hvert nyt indlæg, højst 5, sendte ét kald mere, der blev afvist på samme måde (brygguiden.dk afviser MWAPI-nøglen, målt 9/12).
