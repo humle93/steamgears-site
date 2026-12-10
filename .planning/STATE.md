@@ -5,36 +5,46 @@ milestone_name: Relaunch & drift (steamgears.eu)
 current_phase: '3'
 current_phase_name: Plugin live-verifikation og Command Center-bro
 current_plan: '03-01'
-status: planned
-last_updated: '2026-12-10T15:55:00Z'
-last_activity: 2026-12-10 — Autopilot 7.119.0 (P46 admin-oprydning Fase A–F færdigkodet, 99,4 %, 49,56 af 49,85 d; P47 CC REST-bro med i pakken)
+status: verification_deferred_human
+last_updated: '2026-12-10T16:10:00Z'
+last_activity: 2026-12-10 — GSD Phase 1–2 normaliseret (2/7 complete), Phase 3 7.119.0 pre-flight bestået (1 895 smoke PASS, SHA-256 f902aabbd9e03dbbe04256c07e7ddbb4530eff5bfd4d907438b15a329b7ed82e) og Phase 4–7 planlagt op til ejer-gates
 progress:
   total_phases: 7
   completed_phases: 2
-  total_plans: 3
+  total_plans: 7
   completed_plans: 2
-  percent: 67
+  percent: 29
 ---
 
 # STATE
 
-_Sidst opdateret: 2026-12-10, afstemt mod `projektstatus.json` (`99,4 %`, `49,56 af 49,85 d` efter `P46` Fase A–F `8ff943c`), plugin-kilden (`7.119.0`), lokal WP `7.2` E2E (`P41`, `P45`/`P40`, `7.118.2` forside-Rank Math-bro, `P47` CC REST-bro) og live-måling på `steamgears.eu` (WordPress `7.2`, PHP `8.5.13`, live plugin `7.115.0`)._
+_Sidst opdateret: 2026-12-10, afstemt mod `projektstatus.json` (`99,4 %`, `49,56 af 49,85 d` efter `P46` Fase A–F `8ff943c`), plugin-kilden (`7.119.0`, `1 895 PASS / 0 FAIL` i `smoke.php`, deterministisk zip SHA-256 `f902aabbd9e03dbbe04256c07e7ddbb4530eff5bfd4d907438b15a329b7ed82e`), Command Center `v7.118.0` (`55df3ed`), lokal WP `7.2` E2E (`P41`, `P45`/`P40`, `7.118.2` forside-Rank Math-bro, `P47` CC REST-bro) og live-måling på `steamgears.eu` (WordPress `7.2`, PHP `8.5.13`, live plugin `7.115.0`)._
 
 ## Project Reference
 
 See: .planning/PROJECT.md (updated 2026-12-10)
 
 **Core value:** Målt sandhed og sikker automatisering (`projektstatus.py`, `fejlscan.py`, GitHub Releases, `draft-first`).
-**Current focus:** Phase 3 (`03-01-PLAN.md`) — ejerens live-opgradering af `steamgears.eu` (`7.115.0` → `7.119.0`) og Command Center (`7.103.0` → `7.116.0+`) samt live-verifikation af `P41` (`0,025 d`), `P43` (`0,045 d`), `P44` (`0,05 d`), `P45` (`0,01 d`), `P46` (`0,10 d`), `P9.8` (`0,05 d`), `P33` (`0,01 d`) og `P47` CC REST-bro (`0,29 d` i alt).
+**Current focus:** Phase 3 (`03-01-PLAN.md` / `03-VERIFICATION.md`) + Phase 6 AKUT DB-drill (`06-01-PLAN.md`, dag `31/31` pr. 2026-12-10) — alt autonomt agent-arbejde og planlægning for Phase 1–7 er udført; udestående skridt afventer ejerens live-gates.
 
 ## Current Position
 
 Phase: 3 of 7 (Plugin live-verifikation og Command Center-bro)
-Plan: 1 planned (`03-01-PLAN.md`)
-Status: Ready for Phase 3 execution (live-checkpoint afventer ejer)
-Last activity: 2026-12-10 — Autopilot 7.119.0 (P46 admin-oprydning Fase A–F + P47 CC REST-bro)
+Plan: 7 planned (`01-01` til `07-01`), 2 completed (`01-01`, `02-01`)
+Status: `verification_deferred_human` — Phase 3 pre-flight grøn på `7.119.0`; Phase 3–7 afventer ejer-gates (OBS: Phase 6 DB-drill er på dag 31/31 i dag)
+Last activity: 2026-12-10 — GSD autonom gennemførelse af Phase 1–7 (normalisering, `7.119.0` pre-flight og `04-01`..`07-01` planer)
 
-Progress: [███████░░░] 67% (2/3 planer afsluttet; Phase 3 planlagt)
+Progress: [███░░░░░░░] 29% (2/7 faser og 2/7 planer fuldt afsluttet; alle 5 resterende faser er planlagt op til ejer-gates)
+
+## Deferred Verification
+
+| Phase | Plan / Artifact | Status | Blokerende ejer-handling |
+| --- | --- | --- | --- |
+| Phase 3 (`03-plugin-live-og-cc-bro`) | `03-01-PLAN.md` / `03-VERIFICATION.md` | `verification_deferred_human` (`human_needed`) | Udrul `steamgears-autopilot-v7.119.0.zip` (`575 317 B`, SHA-256 `f902aabbd9e03dbbe04256c07e7ddbb4530eff5bfd4d907438b15a329b7ed82e`) på `steamgears.eu` (`7.115.0 → 7.119.0`) + søstersites, opgradér produktions-Command Center (`v7.103.0 → v7.118.0` med `CC_PUBLIC_URL`), og gennemfør live-verifikation af `P41`, `P47`, `P9.8`, `P33`, `P43`, `P44`, `P45`, `P46` og `7.118.2` (`0,29 d` rest) |
+| Phase 6 (`06-miljoe-server-og-sandbox`) | `06-01-PLAN.md` (Task 1 — **AKUT P0**) | `planned` (owner gate) | **Frist 2026-12-10/11 (dag 31 af 31):** Læg `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` i GitHub Secrets (`S5.12`) eller godkend MCP-kørsel af `tools/wp_db_drill.py` (`S5.8`/`S5.11`), plus Simply staging/DNS (`S5.1`, `S5.7`) og GitHub branch protection (`S5.9`) |
+| Phase 4 (`04-passive-income-relaunch`) | `04-01-PLAN.md` | `planned` (owner gate) | Awin/Amazon Associates tracking-ID'er, GSC/GA4, `noindex`-valg, publicerings-ja for `#2399–#2418` (`R4`) samt Pinterest `boards:read` + billednøgle (`R5`) |
+| Phase 5 (`05-forum-og-reddit`) | `05-01-PLAN.md` | `planned` (owner gate) | Godkend `[steamgears_forum]`-side og vælg Spor B (Reddit script-app i *Settings → Keys*) eller Spor A (manuel UTM med scope-ændring) (`F6`, `0,1 d`) |
+| Phase 7 (`07-cirla-c7-overvaagning`) | `07-01-PLAN.md` | `planned` (conditional) | Kun hvis ejeren aktivt ønsker at genaktivere Cirla (slukket 28/11); ellers forbliver Cirla urørt på `98,3 %` |
 
 ## Status lige nu (beregnet, ikke skrevet i hånden)
 
@@ -58,32 +68,31 @@ Kilde: `projektstatus.json` (opdateret 2026-12-10). Summer beregnet fra `done`/`
 
 ## Seneste pas (10/12 2026)
 
+- **GSD Autonomous Phase 1–7:** Phase 1 (`01-onboarding`) og Phase 2 (`02-p40-p41-acceptkriterier`) normaliseret så `gsd-tools.cjs` måler `completed_count: 2` (`2/7`). Phase 3 opdateret til **`7.119.0`** + Command Center **`v7.118.0`** med målt lokal pre-flight i `03-VERIFICATION.md` (`smoke.php` **`1 895 PASS / 0 FAIL`**, deterministisk zip `575 317 bytes`, SHA-256 `f902aabbd9e03dbbe04256c07e7ddbb4530eff5bfd4d907438b15a329b7ed82e`). Phase 4–7 udarbejdet med fulde `CONTEXT.md` + `PLAN.md` (`autonomous: false`) op til hver ejer-gate.
 - **7.119.0 (P46 Fase A–F admin-oprydning færdigkodet, `8ff943c`):** Butiksrester slettet, `status.css` + minimal menu (*Status* + *Settings*, skjult `sgap-system`) færdigbygget og pakket som `7.119.0` (`1,4/1,5 d`; sidste `0,10 d` afventer live-verifikation; plugin **99,4 %**, `49,56 af 49,85 d`).
-- **7.118.3 (P47 Command Center REST-bro):** Ny `SGAP_Operations` (`includes/operations.php`, `GET /operations/{op_id}`, ringbuffer på 100 poster, 7 dages TTL, `autoload = false`), ny WooCommerce-fri `SGAP_Niche_Deploy` (`includes/niche-deploy.php`, `POST /niche` dry-run/apply/replay, `POST /niche/rollback`, `GET /niche/runs`, `draft`-tillidssider), `POST /unpair` + `SGAP_CC_Pair::unpair()` (`includes/cc-pair.php`, HTTPS-krav, bevarer øvrige app passwords), `manage-plugin` `slug`/`op_id`-alias + idempotent aktivering (`includes/admin-tools.php`), samt topniveau `site_url` + `request_id` i `SGAP_REST::snapshot()` (`includes/core.php`). Verificeret lokalt: `smoke.php` **1 884 PASS / 0 FAIL** (inkl. 30 nye checks i `plugins/tests/cc-bridge-contract.php`), `fejlscan.py`, `patch_notes.py --check`.
-- **7.118.2 (Hærdet `SGAP_MCP_Tools` forside-Rank Math-bro + planer):** `SGAP_MCP_Tools::site_info()` og `blog_home_settings()` normaliserer tom/unset `show_on_front` til `'posts'`; `blog_home_settings()` og `update_blog_home_meta()` håndterer friske Rank Math-sites hvor `rank-math-options-titles` er `false` eller mangler `homepage_title`/`homepage_description` (inkl. `null`). Verificeret lokalt: `tools/wp_blog_home_meta_e2e.py --fresh` **17/17 PASS**, `tools/wp_cc_keys_e2e.py --fresh` **17/17 PASS**, `tools/wp_openrouter_e2e.py --fresh` **26/26 PASS**.
-- **7.118.1 (Option 4 — inline `Last test ✓ / ✗`-pill på OpenRouter-kortet):** `SGAP_Keys::PROVIDERS['openrouter']['test'] = 'openrouter'`, `SGAP_KeyCheck::run()` gemmer `'openrouter'`, `SGAP_KeyCheck::notices()` melder OpenRouter når `mwapi` er valgt, og `SGAP_Keys::card()` ignorerer `ok === null`.
-- **Phase 2 WP `7.2` E2E (`P41` + `P45`/`P40`):** `tools/wp_cc_keys_e2e.py` (**17/17 PASS**) og `tools/wp_openrouter_e2e.py` (**24/24 → 26/26 PASS**). Rapport + PDF: `docs/library/p41-p45-wp-e2e-2026-12-10.md`.
+- **7.118.3 (P47 Command Center REST-bro):** Ny `SGAP_Operations` (`includes/operations.php`, `GET /operations/{op_id}`), WooCommerce-fri `SGAP_Niche_Deploy` (`POST /niche`, `POST /niche/rollback`, `GET /niche/runs`, `draft`-tillidssider), `POST /unpair` + `SGAP_CC_Pair::unpair()`, `manage-plugin` `slug`/`op_id`-alias + idempotent aktivering, samt topniveau `site_url` + `request_id` i `SGAP_REST::snapshot()`.
+- **7.118.2 (Hærdet `SGAP_MCP_Tools` forside-Rank Math-bro):** Verificeret i `tools/wp_blog_home_meta_e2e.py --fresh` **17/17 PASS**, `tools/wp_cc_keys_e2e.py --fresh` **17/17 PASS**, `tools/wp_openrouter_e2e.py --fresh` **26/26 PASS**.
 - **P40 + Relaunch Fase 0, 1 & 2 (live på `steamgears.eu`):** `37` WC-tabeller droppet, `0` `/go/`-links, `0` `Uncategorized`, `20/20` kladder `#2399–#2418` live, OpenRouter `:free` rotation verificeret mod `openrouter.ai/api/v1` (`P40` lukket `0,2/0,2 d`, `verified: true`).
 
 ## Blokeringer (afventer ejeren / eksterne konti)
 
-- **Relaunch Fase 3–4 (`r4`, `r5`):** Awin- og Amazon Associates-konti, Search Console/GA4-tilkobling, Pinterest `boards:read`-scope + billednøgle (samt `noindex`-valg for `#2261`, `#2259` og 5 `Short Stories`).
-- **Plugin (`0,29 d` tilbage af `49,85 d`):**
-  - `review`: `P41` (`0,075/0,1 d`, rest `0,025 d`, live-klik mod CC `7.116+`), `P43` (`0,255/0,3 d`, rest `0,045 d`), `P44` (`0,35/0,4 d`, rest `0,05 d`), `P45` (`0,09/0,1 d`, rest `0,01 d`), `P46` (`1,4/1,5 d`, rest `0,10 d` live-verifikation af `7.119.0`).
-  - `blocked` (live Command Center): `P9.8` (`0,35/0,4 d`, rest `0,05 d`) og `P33` (`0,19/0,2 d`, rest `0,01 d`).
-- **Reddit (`P5`, `0,1 d`):** script-app (`app-id`, `secret`, brugernavn, adgangskode) + live-kørsel.
-- **Brygguiden (`BG3` `0/39`):** mangler OpenAI-billednøgle på `brygguiden.dk`.
-- **Miljø (`S5`, `60,3 %`):** Simply subdomæne/certifikat, DNS-panel (`_dmarc`/DKIM), GitHub Pro, fire `DB_*`-secrets.
-- **Cirla (`C7`, `98,3 %`):** slukket af ejeren 28/11 (må ikke tændes igen uden ejerens ønske).
+- **AKUT Miljø (`S5`, `60,3 %`, Phase 6):** Månedlig DB-backup-øvelse fra `2026-11-09` er på dag `31 af 31` pr. `2026-12-10` (`DB_*`-secrets til `S5.12` eller MCP `wp_db_drill.py`), plus Simply subdomæne/certifikat (`S5.1`), DNS (`_dmarc`/DKIM, `S5.7`), backup-politik `≥ 14 d` (`S5.8`) og GitHub Pro branch protection (`S5.9`).
+- **Plugin (`0,29 d` tilbage af `49,85 d`, Phase 3):** Live-udrulning `7.115.0 → 7.119.0` + Command Center `v7.103.0 → v7.118.0` for `P41` (`0,025 d`), `P43` (`0,045 d`), `P44` (`0,05 d`), `P45` (`0,01 d`), `P46` (`0,10 d`), `P9.8` (`0,05 d`), `P33` (`0,01 d`) og `P47` REST-bro.
+- **Relaunch Fase 3–4 (`r4`, `r5`, Phase 4):** Awin- og Amazon Associates-konti, Search Console/GA4-tilkobling, `noindex`-valg, publicerings-ja for `#2399–#2418` samt Pinterest `boards:read`-scope + billednøgle.
+- **Reddit (`P5`, `0,1 d`, Phase 5):** `[steamgears_forum]`-side + Spor B Reddit script-app (eller Spor A manuel UTM).
+- **Brygguiden (`BG3` `0/39`):** mangler OpenAI-billednøgle og WP App Password på `brygguiden.dk`.
+- **Cirla (`C7`, `98,3 %`, Phase 7):** slukket af ejeren 28/11 (må ikke tændes igen uden ejerens ønske).
 - **KABINE (`97,5 %`):** på pause efter ejerens beslutning 2/12.
 
 ## Sådan genoptages
 
 ```bash
 python3 projektstatus.py --check
-python3 tools/gsd_manager.py --state review
+node /home/antigravity/humle93/command-center/.agents/gsd-core/bin/gsd-tools.cjs query init.manager --raw
+python3 tools/db_drill_check.py --due
 php plugins/tests/smoke.php
 ```
 
-- Næste planlagte opgave: **Phase 3 (`.planning/phases/03-plugin-live-og-cc-bro/03-01-PLAN.md` — live-checkpoint afventer ejer)** — opgradér `steamgears.eu` fra `7.115.0` til `7.119.0` (og Command Center `7.103.0` → `7.116.0+`), og luk `P41`, `P43`, `P44`, `P45`, `P46`, `P9.8` og `P33` (`0,29 d`).
+- Næste akutte driftsgate: **Phase 6 Task 1 (`06-01-PLAN.md`)** — kør månedlig DB-backup-øvelse inden dag 32 (`2026-12-11`).
+- Næste kerneudrulning: **Phase 3 (`03-01-PLAN.md` / `03-VERIFICATION.md`)** — opgradér `steamgears.eu` fra `7.115.0` til `7.119.0` og Command Center `v7.103.0` → `v7.118.0`, og luk `P41`, `P43`–`P46`, `P9.8` og `P33` (`0,29 d`).
 - Retter du et tal, retter du `projektstatus.json` og kører `python3 projektstatus.py --update` — skriv aldrig i hånden i `AUTO:`-blokke.
