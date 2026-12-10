@@ -2,13 +2,14 @@
 """wp_openrouter_e2e.py — P45 (/key nøgletest) og P40-regression (OpenRouter gratis-rotation) på WordPress 7.2.
 
 Bygger et engangs-WordPress 7.2 + SQLite med `tools/wp_e2e_env.py` og den byggede release-zip
-af `Steamgears Autopilot` (7.118.0). Kun værtsnavnene `openrouter.ai` og `api.mwapi.dev`
+af `Steamgears Autopilot` (7.118.1). Kun værtsnavnene `openrouter.ai` og `api.mwapi.dev`
 omdirigeres via `pre_http_request` til lokal `ThreadingHTTPServer`:
 
   1. p45_keycheck         — `SGAP_OpenRouter::check()` + `SGAP_KeyCheck::run()` (`200`, `401`, `403`,
                             timeout, `SGAP_KeyCheck::WATCH`, `mwapi`-valg -> `/v1/models`) samt
-                            HTML-kontrol af *Settings → Keys* (`#sgap-test-keys-out` + manglende
-                            inline `Last test`-pill på OpenRouter-kortet).
+                            HTML-kontrol af *Settings → Keys* (`#sgap-test-keys-out`, inline
+                            `sgap-key-test` `Last test ✓ / ✗`-pill på OpenRouter-kortet og ingen
+                            falsk `Last test ✗` på tomme kort med `ok === null`).
   2. p40_catalog          — `/api/v1/models` filtrerer ikke-`:free`/betalte fra, sorterer alfabetisk
                             med `openrouter/free` sidst, cacher 12 t i DB-transient og genbruger
                             uden nye HTTP-kald.
@@ -122,6 +123,28 @@ if ($phase === 'p45_key_200') {
     SGAP_Settings::set('publish_mode', 'rss');
     SGAP_Settings::set('ai_text_provider', 'openrouter_free');
 
+    // Tom tilstand: ingen nøgler gemt -> ok === null med 0 HTTP-kald og ingen falsk Last test ✗-pill.
+    $empty_res = SGAP_KeyCheck::run();
+    ob_start();
+    SGAP_Keys::panel();
+    $empty_html = (string) ob_get_clean();
+    $empty_cards = preg_split('/(?=<section class="sgap-keycard\b)/', $empty_html) ?: [];
+    $empty_or_card = '';
+    foreach ($empty_cards as $card_chunk) {
+        if (str_contains($card_chunk, '<h3>OpenRouter (free models)</h3>')) {
+            $empty_or_card = $card_chunk;
+        }
+    }
+    e2e('p45 empty keys: ok=null for openrouter/mwapi/publer, 0 HTTP-kald og ingen falsk Last test ✗-pill',
+        array_key_exists('ok', $empty_res['openrouter'] ?? []) && $empty_res['openrouter']['ok'] === null
+        && array_key_exists('ok', $empty_res['mwapi'] ?? []) && $empty_res['mwapi']['ok'] === null
+        && array_key_exists('ok', $empty_res['publer'] ?? []) && $empty_res['publer']['ok'] === null
+        && count($e2e_traces) === 0
+        && $empty_or_card !== ''
+        && !str_contains($empty_or_card, 'class="sgap-key-test"')
+        && !str_contains($empty_or_card, 'Last test'),
+        wp_json_encode(['res' => $empty_res, 'calls' => count($e2e_traces)]));
+
     // WATCH-tjek for både openrouter_api_key og ai_text_provider
     delete_transient(SGAP_KeyCheck::PENDING);
     SGAP_Settings::set('openrouter_api_key', $dirty_or_key);
@@ -140,16 +163,18 @@ if ($phase === 'p45_key_200') {
 
     $res = SGAP_KeyCheck::run();
     $ai = $res['ai'] ?? [];
+    $or_res = $res['openrouter'] ?? null;
     $pending_cleared = get_transient(SGAP_KeyCheck::PENDING) === false;
     $trace0 = $e2e_traces[0] ?? [];
-    e2e('p45 key 200: SGAP_KeyCheck::run() kalder GET /api/v1/key med redirection=0 og svarer ok=true',
+    e2e('p45 key 200: SGAP_KeyCheck::run() kalder GET /api/v1/key én gang med redirection=0 og genbruger resultatet i openrouter',
         ($ai['ok'] ?? null) === true
+        && $or_res === $ai
         && str_contains((string) ($ai['message'] ?? ''), 'OpenRouter')
         && $pending_cleared
         && count($e2e_traces) === 1
         && ($trace0['url'] ?? '') === 'https://openrouter.ai/api/v1/key'
         && ($trace0['redirection'] ?? null) === 0,
-        wp_json_encode(['ai' => $ai, 'traces' => $e2e_traces]));
+        wp_json_encode(['ai' => $ai, 'openrouter' => $or_res, 'traces' => $e2e_traces]));
 
     ob_start();
     SGAP_Keys::panel();
@@ -158,27 +183,35 @@ if ($phase === 'p45_key_200') {
     $cards = preg_split('/(?=<section class="sgap-keycard\b)/', $keys_html) ?: [];
     $or_card_html = '';
     $mw_card_html = '';
+    $pb_card_html = '';
     foreach ($cards as $card_chunk) {
         if (str_contains($card_chunk, '<h3>OpenRouter (free models)</h3>')) {
             $or_card_html = $card_chunk;
         } elseif (str_contains($card_chunk, '<h3>MWAPI</h3>')) {
             $mw_card_html = $card_chunk;
+        } elseif (str_contains($card_chunk, '<h3>Publer</h3>')) {
+            $pb_card_html = $card_chunk;
         }
     }
-    $or_has_inline_pill = str_contains($or_card_html, 'sgap-key-test') || str_contains($or_card_html, 'Last test');
-    $mw_has_inline_pill = str_contains($mw_card_html, 'sgap-key-test') && str_contains($mw_card_html, 'Last test');
-    $or_provider_has_test = isset(SGAP_Keys::PROVIDERS['openrouter']['test']);
-    $mw_provider_has_test = (SGAP_Keys::PROVIDERS['mwapi']['test'] ?? '') === 'mwapi';
+    $or_has_inline_pill = str_contains($or_card_html, 'class="sgap-key-test"')
+        && str_contains($or_card_html, 'Last test ✓')
+        && str_contains($or_card_html, 'OpenRouter key works');
+    $mw_has_inline_pill = str_contains($mw_card_html, 'sgap-key-test') || str_contains($mw_card_html, 'Last test');
+    $pb_has_inline_pill = str_contains($pb_card_html, 'sgap-key-test') || str_contains($pb_card_html, 'Last test');
+    $or_provider_test = SGAP_Keys::PROVIDERS['openrouter']['test'] ?? null;
+    $mw_provider_test = SGAP_Keys::PROVIDERS['mwapi']['test'] ?? null;
 
     $out['extra']['keys_ui'] = [
         'test_keys_out_has_ai' => $has_out_line,
-        'openrouter_provider_has_test' => $or_provider_has_test,
+        'openrouter_provider_test' => $or_provider_test,
         'openrouter_card_has_inline_pill' => $or_has_inline_pill,
         'mwapi_card_has_inline_pill' => $mw_has_inline_pill,
-        'mwapi_provider_test' => SGAP_Keys::PROVIDERS['mwapi']['test'] ?? null,
+        'publer_card_has_inline_pill' => $pb_has_inline_pill,
+        'mwapi_provider_test' => $mw_provider_test,
     ];
-    e2e('p45 Keys UI: #sgap-test-keys-out viser AI-svar og OpenRouter-kortet mangler inline Last test-pill (i modsætning til MWAPI)',
-        $has_out_line && $or_card_html !== '' && !$or_provider_has_test && !$or_has_inline_pill && $mw_provider_has_test && $mw_has_inline_pill,
+    e2e('p45 Keys UI: Settings → Keys viser inline sgap-key-test (Last test ✓) på OpenRouter-kortet og ingen Last test ✗ på tom MWAPI/Publer',
+        $has_out_line && $or_card_html !== '' && $or_provider_test === 'openrouter' && $or_has_inline_pill
+        && $mw_provider_test === 'mwapi' && !$mw_has_inline_pill && !$pb_has_inline_pill,
         wp_json_encode($out['extra']['keys_ui']));
 }
 
@@ -186,12 +219,27 @@ if ($phase === 'p45_key_401' || $phase === 'p45_key_403') {
     $expected_code = $phase === 'p45_key_401' ? 401 : 403;
     $res = SGAP_KeyCheck::run();
     $ai = $res['ai'] ?? [];
+    $or_res = $res['openrouter'] ?? null;
     $msg = (string) ($ai['message'] ?? '');
-    e2e("p45 key {$expected_code}: ai.ok=false, nævner OpenRouter refused the key og openrouter.ai/keys (ikke MWAPI)",
+    ob_start();
+    SGAP_Keys::panel();
+    $keys_html = (string) ob_get_clean();
+    $or_card_html = '';
+    foreach (preg_split('/(?=<section class="sgap-keycard\b)/', $keys_html) ?: [] as $card_chunk) {
+        if (str_contains($card_chunk, '<h3>OpenRouter (free models)</h3>')) {
+            $or_card_html = $card_chunk;
+        }
+    }
+    e2e("p45 key {$expected_code}: ai.ok=false, 1 /api/v1/key-kald, openrouter matcher ai og viser inline Last test ✗",
         ($ai['ok'] ?? null) === false
+        && $or_res === $ai
+        && count($e2e_traces) === 1
         && str_contains($msg, "OpenRouter refused the key (HTTP {$expected_code})")
         && str_contains($msg, 'openrouter.ai/keys')
-        && !str_contains($msg, 'MWAPI'),
+        && !str_contains($msg, 'MWAPI')
+        && str_contains($or_card_html, 'class="sgap-key-test"')
+        && str_contains($or_card_html, 'Last test ✗')
+        && str_contains($or_card_html, "OpenRouter refused the key (HTTP {$expected_code})"),
         $msg);
 }
 
@@ -213,13 +261,23 @@ if ($phase === 'p45_switch_mwapi') {
     $e2e_traces = [];
     $res = SGAP_KeyCheck::run();
     $ai = $res['ai'] ?? [];
-    $urls_run = array_column($e2e_traces, 'url');
-    e2e('p45 mwapi-skift: check_ai() og run() kalder GET https://api.mwapi.dev/v1/models (0 kald til openrouter)',
+    $or_with_key = $res['openrouter'] ?? [];
+    $urls_run_with_or = array_column($e2e_traces, 'url');
+
+    // Uden gemt OpenRouter-nøgle giver run() 0 kald til openrouter.ai og openrouter.ok === null.
+    delete_option('sgap_openrouter_api_key');
+    $e2e_traces = [];
+    $res_no_or = SGAP_KeyCheck::run();
+    $urls_run_no_or = array_column($e2e_traces, 'url');
+    e2e('p45 mwapi-skift: check_ai() kalder kun MWAPI, run() tester OpenRouter-kortet hvis nøgle findes og ellers 0 openrouter-kald',
         ($ai_only['ok'] ?? null) === true
         && ($ai['ok'] ?? null) === true
+        && ($or_with_key['ok'] ?? null) === true
         && $urls_check_ai === ['https://api.mwapi.dev/v1/models']
-        && $urls_run === ['https://api.mwapi.dev/v1/models', 'https://api.mwapi.dev/v1/models'],
-        wp_json_encode(['ai' => $ai, 'check_ai_urls' => $urls_check_ai, 'run_urls' => $urls_run]));
+        && $urls_run_with_or === ['https://api.mwapi.dev/v1/models', 'https://api.mwapi.dev/v1/models', 'https://openrouter.ai/api/v1/key']
+        && array_key_exists('ok', $res_no_or['openrouter'] ?? []) && $res_no_or['openrouter']['ok'] === null
+        && $urls_run_no_or === ['https://api.mwapi.dev/v1/models', 'https://api.mwapi.dev/v1/models'],
+        wp_json_encode(['ai' => $ai, 'or_with_key' => $or_with_key, 'check_ai_urls' => $urls_check_ai, 'run_with_or' => $urls_run_with_or, 'run_no_or' => $urls_run_no_or]));
 }
 
 if ($phase === 'p40_catalog') {
@@ -499,6 +557,9 @@ class Stand_In(BaseHTTPRequestHandler):
         if Stand_In.mode == "p45_switch_mwapi" and self.path == "/v1/models":
             self._answer(200, {"data": [{"id": MWAPI_MODEL}, {"id": "e2e/other-model"}]})
             return
+        if Stand_In.mode == "p45_switch_mwapi" and self.path == "/api/v1/key":
+            self._answer(200, {"data": {"label": "e2e-key", "limit": 10, "usage": 1.25, "is_free_tier": True}})
+            return
         if Stand_In.mode == "p40_catalog" and self.path == "/api/v1/models":
             self._answer(200, {
                 "data": [
@@ -719,18 +780,30 @@ def main() -> int:
         "p45_key_200",
     )
 
-    rmw = by_mode["p45_switch_mwapi"]
+    r401 = by_mode["p45_key_401"]
     add(
-        "HTTP p45_switch_mwapi: check_ai() (1) + run() (2) sender kun GET /v1/models til api.mwapi.dev (0 openrouter.ai)",
-        len(rmw) == 3
-        and all(
-            r["method"] == "GET"
-            and r["orig_host"] == "api.mwapi.dev"
-            and r["path"] == "/v1/models"
-            and r["token"] == MWAPI_KEY
-            for r in rmw
-        ),
-        f"kald={len(rmw)} hosts={sorted({r['orig_host'] for r in rmw})} paths={sorted({r['path'] for r in rmw})}",
+        "HTTP p45_key_401: præcis 1 GET /api/v1/key (ingen dobbelt-test)",
+        len(r401) == 1
+        and r401[0]["method"] == "GET"
+        and r401[0]["orig_host"] == "openrouter.ai"
+        and r401[0]["path"] == "/api/v1/key",
+        f"kald={len(r401)}",
+        "p45_key_401",
+    )
+
+    rmw = by_mode["p45_switch_mwapi"]
+    rmw_mw = [r for r in rmw if r["orig_host"] == "api.mwapi.dev"]
+    rmw_or = [r for r in rmw if r["orig_host"] == "openrouter.ai"]
+    add(
+        "HTTP p45_switch_mwapi: 5 GET /v1/models til api.mwapi.dev og kun 1 GET /api/v1/key (kun mens OR-nøgle er gemt)",
+        len(rmw) == 6
+        and len(rmw_mw) == 5
+        and all(r["method"] == "GET" and r["path"] == "/v1/models" and r["token"] == MWAPI_KEY for r in rmw_mw)
+        and len(rmw_or) == 1
+        and rmw_or[0]["method"] == "GET"
+        and rmw_or[0]["path"] == "/api/v1/key"
+        and rmw_or[0]["token"] == OR_KEY,
+        f"kald={len(rmw)} mw={len(rmw_mw)} or={len(rmw_or)}",
         "p45_switch_mwapi",
     )
 

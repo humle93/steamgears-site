@@ -187,3 +187,22 @@ check('keys: Facebook, Instagram and Pinterest cards describe direct publishing,
 check('keys: the Pinterest guide asks for the board scopes it needs to post', str_contains(implode(' ', SGAP_Keys::guide('pinterest')), 'boards:write') && str_contains(implode(' ', SGAP_Keys::guide('pinterest')), 'pins:write'));
 check('keys: the Instagram guide points at Instagram Login, the token that renews itself', str_contains(implode(' ', SGAP_Keys::guide('instagram')), 'graph.instagram.com'));
 check('keys: css carries .sgap-key-guide{', str_contains(SGAP_UI::stylesheet(), '.sgap-key-guide{'));
+
+// 11. Inline Last test pill: OpenRouter has a test slot, and ok === null never shows Last test ✗.
+check('keys: OpenRouter card declares test => openrouter', (SGAP_Keys::PROVIDERS['openrouter']['test'] ?? '') === 'openrouter');
+$prev_key_res = $GLOBALS['opts'][SGAP_KeyCheck::RESULT] ?? null;
+$GLOBALS['opts'][SGAP_KeyCheck::RESULT] = [
+    'mwapi' => ['ok' => null, 'message' => 'No MWAPI key saved.'],
+    'openrouter' => ['ok' => null, 'message' => 'No OpenRouter key saved.'],
+    'publer' => ['ok' => null, 'message' => 'RSS mode: no Publer API key needed.'],
+];
+ob_start();
+SGAP_Keys::panel();
+$kh_null = (string) ob_get_clean();
+check('keys: ok === null never renders a false Last test badge on MWAPI, OpenRouter or Publer cards',
+    !str_contains($kh_null, 'class="sgap-key-test"') && !str_contains($kh_null, 'Last test'));
+if ($prev_key_res === null) {
+    unset($GLOBALS['opts'][SGAP_KeyCheck::RESULT]);
+} else {
+    $GLOBALS['opts'][SGAP_KeyCheck::RESULT] = $prev_key_res;
+}

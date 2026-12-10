@@ -58,7 +58,8 @@ class SGAP_Keys {
             'why' => 'Writes posts, articles and SEO text with free models in rotation, so a refused MWAPI key does not stop the autopilot.',
             'body' => 'One key for OpenRouter\'s free models (id ending in :free, price 0). A busy model waits 10 minutes and the next one is tried; images still use MWAPI.',
             'links' => [['OpenRouter keys', 'https://openrouter.ai/keys'], ['Free models', 'https://openrouter.ai/models?max_price=0']],
-            'hint' => 'openrouter.ai/keys → create a key and paste it here. Without credit the free models allow about 50 calls a day; 10 USD on the account raises it to about 1 000.'
+            'hint' => 'openrouter.ai/keys → create a key and paste it here. Without credit the free models allow about 50 calls a day; 10 USD on the account raises it to about 1 000.',
+            'test' => 'openrouter'
         ],
         'publer' => [
             'title' => 'Publer',
@@ -521,7 +522,7 @@ class SGAP_Keys {
         $test = $provider['test'] ?? '';
         if ($test !== '') {
             $result = self::last_test()[$test] ?? null;
-            if (is_array($result) && array_key_exists('ok', $result)) {
+            if (is_array($result) && ($result['ok'] ?? null) !== null) {
                 $ok = !empty($result['ok']);
                 $html .= '<p class="sgap-key-test">' . SGAP_UI::pill('Last test ' . ($ok ? '✓' : '✗'), $ok ? 'ok' : 'bad')
                     . ' <span>' . esc_html((string) ($result['message'] ?? '')) . '</span></p>';

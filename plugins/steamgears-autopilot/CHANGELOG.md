@@ -10,6 +10,15 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.118.1 — 2026-12-10
+
+**Tilføjet og rettet: inline `Last test ✓ / ✗`-statuspille på OpenRouter-kortet under *Settings → Keys* og skjul af falsk `Last test ✗` på tomme nøglekort (P45).**
+
+- Tilføjet inline `Last test ✓ / ✗`-statuspille (`sgap-key-test`) på OpenRouter-kortet under *Settings → Keys* (`SGAP_Keys::PROVIDERS['openrouter']['test'] = 'openrouter'`), svarende til MWAPI og Publer.
+- `SGAP_KeyCheck::run()` gemmer nu `'openrouter'` sammen med `'mwapi'`, `'ai'` og `'publer'`, og genbruger det aktive AI-tjek når `ai_text_provider` er `openrouter_free` (`SGAP_AI::provider() === 'openrouter'`), så `GET /api/v1/key` aldrig kaldes to gange i samme nøgletest; `SGAP_KeyCheck::notices()` melder ligeledes `'openrouter'` når `mwapi` er valgt.
+- `SGAP_Keys::card()` ignorerer `ok === null` (`No ... key saved` samt RSS-/Direct-tilstand), så ukonfigurerede kort aldrig viser en falsk rød `Last test ✗`-pille.
+- Målt lokalt: `7` nye smoke-checks i `plugins/tests/openrouter.php` og `plugins/tests/keys.php` (`smoke.php` `1 828 PASS, 0 FAIL`), `tools/wp_openrouter_e2e.py --fresh` (`26/26 PASS` på WordPress `7.2`) og `tools/wp_cc_keys_e2e.py --fresh` (`17/17 PASS`). Ikke målt: installation og visning på et levende site med `7.118.1`.
+
 ## 7.118.0 — 2026-12-10
 
 **Rettet: AI-nøgletesten tester den udbyder, AI'en faktisk bruger (P45).**

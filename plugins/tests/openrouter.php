@@ -146,6 +146,85 @@ update_option('sgap_ai_text_provider', 'openrouter_free');
 check('7.118 keycheck: saving the OpenRouter key or the provider choice triggers a new key test',
     in_array('openrouter_api_key', SGAP_KeyCheck::WATCH, true) && in_array('ai_text_provider', SGAP_KeyCheck::WATCH, true));
 
+// ---- 7.118.1: inline Last test pill on OpenRouter card and no false badge on ok === null ----
+check('7.118.1 keys: OpenRouter card registers inline test slot',
+    (SGAP_Keys::PROVIDERS['openrouter']['test'] ?? '') === 'openrouter');
+
+$p45_card = static function (string $heading): string {
+    ob_start();
+    SGAP_Keys::panel();
+    $html = (string) ob_get_clean();
+    foreach (preg_split('/(?=<section class="sgap-keycard\b)/', $html) ?: [] as $chunk) {
+        if (str_contains($chunk, '<h3>' . $heading . '</h3>')) {
+            return $chunk;
+        }
+    }
+    return '';
+};
+
+unset($GLOBALS['opts']['sgap_openrouter_api_key'], $GLOBALS['opts']['sgap_mwapi_api_key'], $GLOBALS['opts']['sgap_publer_api_key'], $GLOBALS['opts'][SGAP_KeyCheck::RESULT]);
+update_option('sgap_publish_mode', 'rss');
+$p40_reset();
+$GLOBALS['http_queue'] = [];
+$p45_run = SGAP_KeyCheck::run();
+$p45_or_empty = $p45_card('OpenRouter (free models)');
+$p45_mw_empty = $p45_card('MWAPI');
+check('7.118.1 keys: without an OpenRouter key run() sets ok=null with 0 HTTP calls and no Last test ✗ pill',
+    array_key_exists('openrouter', $p45_run) && $p45_run['openrouter']['ok'] === null
+    && $p45_run['mwapi']['ok'] === null && $p45_run['publer']['ok'] === null
+    && $GLOBALS['http_calls'] === []
+    && $p45_or_empty !== '' && !str_contains($p45_or_empty, 'sgap-key-test') && !str_contains($p45_or_empty, 'Last test')
+    && $p45_mw_empty !== '' && !str_contains($p45_mw_empty, 'sgap-key-test') && !str_contains($p45_mw_empty, 'Last test'),
+    [$p45_run, $GLOBALS['http_calls']]);
+
+update_option('sgap_openrouter_api_key', 'sk-or-v1-fixture');
+update_option('sgap_ai_text_provider', 'openrouter_free');
+$p40_reset();
+$GLOBALS['http_queue'] = [sgap_http(200, ['data' => ['label' => 'sk-or-v1-fix...', 'limit' => 10, 'usage' => 2.5, 'is_free_tier' => true]])];
+$p45_run = SGAP_KeyCheck::run();
+$p45_or_ok = $p45_card('OpenRouter (free models)');
+$p45_mw_none = $p45_card('MWAPI');
+check('7.118.1 keys: saved OpenRouter key (200) calls /api/v1/key once, populates openrouter, and renders Last test ✓',
+    count($GLOBALS['http_calls']) === 1
+    && ($GLOBALS['http_calls'][0][0] ?? '') === 'https://openrouter.ai/api/v1/key'
+    && ($p45_run['openrouter'] ?? null) === ($p45_run['ai'] ?? null)
+    && ($p45_run['openrouter']['ok'] ?? null) === true
+    && str_contains($p45_or_ok, 'sgap-key-test') && str_contains($p45_or_ok, 'Last test ✓')
+    && str_contains($p45_or_ok, 'OpenRouter key works')
+    && !str_contains($p45_mw_none, 'Last test'),
+    [$p45_run, $GLOBALS['http_calls']]);
+
+$p40_reset();
+$GLOBALS['http_queue'] = [sgap_http(401, ['error' => ['message' => 'No auth credentials found']])];
+$p45_run = SGAP_KeyCheck::run();
+$p45_or_bad = $p45_card('OpenRouter (free models)');
+check('7.118.1 keys: refused OpenRouter key (401) calls /api/v1/key once and renders Last test ✗',
+    count($GLOBALS['http_calls']) === 1
+    && ($p45_run['openrouter'] ?? null) === ($p45_run['ai'] ?? null)
+    && ($p45_run['openrouter']['ok'] ?? null) === false
+    && str_contains($p45_or_bad, 'sgap-key-test') && str_contains($p45_or_bad, 'Last test ✗')
+    && str_contains($p45_or_bad, 'OpenRouter refused the key (HTTP 401)'),
+    [$p45_run, $GLOBALS['http_calls']]);
+
+update_option('sgap_ai_text_provider', 'mwapi');
+update_option('sgap_mwapi_api_key', 'mw-fixture');
+update_option('sgap_mwapi_model', 'vendor/model');
+$p40_reset();
+$GLOBALS['http_queue'] = [
+    sgap_http(200, ['data' => [['id' => 'vendor/model']]]),
+    sgap_http(200, ['data' => [['id' => 'vendor/model']]]),
+    sgap_http(200, ['data' => ['label' => 'sk-or-v1-fix...', 'limit' => null, 'usage' => 0, 'is_free_tier' => true]]),
+];
+$p45_run = SGAP_KeyCheck::run();
+$p45_or_mw_mode = $p45_card('OpenRouter (free models)');
+check('7.118.1 keys: when ai_text_provider=mwapi with a saved OpenRouter key, run() tests OpenRouter too and renders Last test ✓',
+    count($GLOBALS['http_calls']) === 3
+    && ($GLOBALS['http_calls'][2][0] ?? '') === 'https://openrouter.ai/api/v1/key'
+    && ($p45_run['ai']['ok'] ?? null) === true
+    && ($p45_run['openrouter']['ok'] ?? null) === true
+    && str_contains($p45_or_mw_mode, 'Last test ✓'),
+    [$p45_run, $GLOBALS['http_calls']]);
+
 [$GLOBALS['opts'], $GLOBALS['http_queue'], $GLOBALS['transients'], $GLOBALS['transient_store']] = $p40_saved;
 $GLOBALS['http_calls'] = [];
 check('7.114 openrouter: the module is loaded by the plugin', str_contains(file_get_contents(__DIR__.'/../steamgears-autopilot/steamgears-autopilot.php'), "require_once __DIR__ . '/includes/openrouter-free.php';") && class_exists('SGAP_OpenRouter'));

@@ -37,8 +37,11 @@ class SGAP_KeyCheck {
             return;
         }
         $result = self::run();
-        foreach (['publer' => 'Publer', 'ai' => SGAP_AI::provider_name(), 'mwapi' => 'MWAPI'] as $part => $label) {
+        foreach (['publer' => 'Publer', 'ai' => SGAP_AI::provider_name(), 'mwapi' => 'MWAPI', 'openrouter' => 'OpenRouter'] as $part => $label) {
             if ($part === 'mwapi' && SGAP_AI::provider() === 'mwapi') {
+                continue; // already reported as the AI check
+            }
+            if ($part === 'openrouter' && SGAP_AI::provider() === 'openrouter') {
                 continue; // already reported as the AI check
             }
             $check = $result[$part] ?? ['ok' => null, 'message' => ''];
@@ -54,12 +57,16 @@ class SGAP_KeyCheck {
         }
     }
 
-    /** Runs both checks, stores the result for the dashboard and status tool, and returns it. */
+    /** Runs all key checks, stores the result for the dashboard and status tool, and returns it. */
     public static function run(): array {
+        $ai = self::check_ai();
         $result = [
             'publer' => self::check_publer(),
-            'ai' => self::check_ai(),
+            'ai' => $ai,
             'mwapi' => class_exists('SGAP_MWAPI') ? SGAP_MWAPI::check() : ['ok' => null, 'message' => ''],
+            'openrouter' => SGAP_AI::provider() === 'openrouter'
+                ? $ai
+                : (class_exists('SGAP_OpenRouter') ? SGAP_OpenRouter::check() : ['ok' => null, 'message' => '']),
             'checked_at' => current_time('mysql')
         ];
         update_option(self::RESULT, $result, false);
