@@ -10,8 +10,16 @@ Den 10/12 2026 blev `P38`, `P39`, `P40` (live på `steamgears.eu` `7.115.0` mod 
 
 | # | Milestone | Status (2026-12-10) | Ejer/agent |
 | --- | --- | --- | --- |
-| M1 | Grundlag og styring | **Phase 1 færdig (2/12); `.planning/` synkroniseret 10/12 til `7.118.0`** | agent |
-| M2 | Plugin i mål og på sitet (`7.118.0`) | **99,6 %** (`48,16 af 48,35 d`) · `P38`–`P40`/`P42` lukket; `0,19 d` tilbage (`P41`, `P43`–`P45`, `P9.8`, `P33`) | agent (WP E2E) + ejer (live/CC) |
+| M1 | Grundlag og styring | **Phase 1–2 WP E2E færdig; `.planning/` synkroniseret 10/12 til `7.118.0`** | agent |
+| M2 | Plugin i mål og på sitet (`7.118.0`) | **99,6 %** (`48,16 af 48,35 d`) · `P38`–`P40`/`P42` lukket; `P41`/`P45` WP E2E grøn (`17/17`, `24/24`); `0,19 d` tilbage live (`P41`, `P43`–`P45`, `P9.8`, `P33`) | agent (WP E2E) + ejer (live/CC) |
+| M3 | Relaunch på `steamgears.eu` | **66,7 %** (`4 af 6 faser` — Fase 0–2 gennemført; **Fase 3–5 udestår**) | ejer + agent |
+| M4 | Automation & driftsværn | **Løbende drift** (`natlige-vaern`, `db-drill`, `keep-alive`, `niche-scan`) | automatisk / CI |
+
+## Phases
+
+- [x] **Phase 1: Onboarding og kodebasekort** — Kortlægning af repoets indgange, moduler, testlag og initialisering af `.planning/` (færdig 2026-12-02, opdateret til `7.118.0` 2026-12-10)
+- [x] **Phase 2: P41–P45 acceptkriterier og P40 live-evidens** — Fastlæg målbare WP E2E- og live-acceptkriterier for `P41` (Command Center keys-knap `0,075/0,1 d`) samt opfølgning på `P40` (lukket live `0,2/0,2 d`) og `P43`/`P44`/`P45` (`7.116.0`–`7.118.0`) — WP `7.2` E2E bestået 2026-12-10 (`17/17` og `24/24` ×2); live-checkpoint i Phase 3
+- [ ] **Phase 3: Plugin live-verifikation og Command Center-bro** — Luk `P41` (`0,025 d`), `P43` (`0,045 d`), `P44` (`0,05 d`), `P45` (`0,01 d`), `P9.8` (`0,05 d`) og `P33` (`0,01 d`) fra `48,16` til `48,35 d` (`100 %` med `verified: true`)
 | M7 | Passive income-relaunch (`R0`–`R5`) | **66,7 %** (`4 af 6 faser`) · Fase 0–2 lukket 10/12; `R4` & `R5` udestår | ejer (`R4`/`R5` konti) |
 | M3 | Forum og Reddit i drift (`P5`) | **96,7 %** (`2,9 af 3 d`) | ejer (Reddit script-app) |
 | M4 | KABINE som butik | **97,5 %** (`19,5 af 20 t`) · på pause 2/12 | ingen handling (spring over) |
@@ -54,7 +62,7 @@ Plans:
 **Plans**: 1 plan
 
 Plans:
-- [ ] 02-01: WP `7.2` E2E- og live-acceptkriterier for `P41` (Command Center keys-knap), `P40`/`P45` (OpenRouter-nøgletest & regression) samt `P43`/`P44`-oversigt
+- [x] 02-01: WP `7.2` E2E- og live-acceptkriterier for `P41` (Command Center keys-knap), `P40`/`P45` (OpenRouter-nøgletest & regression) samt `P43`/`P44`-oversigt (WP E2E færdig 2026-12-10; live-checkpoint overført til Phase 3)
 
 ### Phase 3: Plugin live-verifikation og Command Center-bro
 **Goal**: Opgradér live-sites til `7.118.0`, udfør WP E2E + live-tjek fra Phase 2, og luk de sidste `0,19 d` i pluginnet (`P41` `0,025 d`, `P43` `0,045 d`, `P44` `0,05 d`, `P45` `0,01 d`, `P9.8` `0,05 d`, `P33` `0,01 d`).
@@ -106,7 +114,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Onboarding og kodebasekort | 1/1 | Complete | 2026-12-02 |
-| 2. P41–P45 acceptkriterier og P40 live-evidens | 0/1 | Planned | - |
+| 2. P41–P45 acceptkriterier og P40 live-evidens | 1/1 | Complete | 2026-12-10 |
 | 3. Plugin live-verifikation og Command Center-bro | 0/0 | Not started | - |
 | 4. Passive income-relaunch (R4 og R5) | 0/0 | Not started | - |
 | 5. Forum og Reddit i drift (F6) | 0/0 | Not started | - |
