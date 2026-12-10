@@ -19,7 +19,7 @@ The whole social autopilot runs inside WordPress (Command Center is retired):
 2. **Approve** – posts wait under *Steamgears → AI Drafts* (Approve / Reject), or go
    straight to the queue when **Full auto** is on.
 3. **Publish** – every 15 minutes due posts follow the selected method in *Settings → Publishing*:
-   - **Direct** sends Facebook, Instagram, Pinterest, Bluesky, Mastodon and Telegram posts from WordPress without Publer. Add each platform's account ID, token and required publishing permissions under *Settings → Publishing* and *Settings → Keys*. Pinterest also needs its destination board ID; Instagram needs a publicly accessible JPEG and a professional account. Saving account details does not verify platform permissions. LinkedIn, X, Threads and Google Business are not available in direct mode: their posts remain queued.
+   - **Direct** sends Facebook, Instagram, Pinterest, Threads, X / Twitter, LinkedIn, Bluesky, Mastodon and Telegram posts from WordPress without Publer. Add each platform's account ID, token and required publishing permissions under *Steamgears → Channels* (via the preset/open buttons) or under *Settings → Publishing* and *Settings → Keys*. Pinterest needs its destination board ID and scopes `boards:read, boards:write, pins:read, pins:write`; Instagram needs a publicly accessible JPEG and a professional account (or local social card fallback). Saving keys in *Channels* runs the provider verification test automatically and enables `<channel>_direct = yes`. Google Business stays in Publer mode.
    - **RSS** and **Publer API** keep the existing Publer workflows. Before switching, stop the corresponding Publer automations to avoid posting twice. Existing feed entries and previously submitted Publer jobs remain separate.
    - In direct mode, posts wait without spending attempts while their account is not configured. A lost response or server error can mean a post was already published, so the queue stops that post for review instead of sending it again automatically. Check the platform before retrying.
 4. **Measure** – every post links via `/go/<id>/`, so clicks
@@ -442,20 +442,17 @@ Gemini), the role (editor or author, never administrator) and whether it may pub
 
 ## Updates
 
-From 7.6 the plugin updates itself from GitHub (`humle93/steamgears-site`, branch `main`):
+From 7.6 the plugin updates itself from GitHub (`humle93/steamgears-site`):
 a newer version shows up under *Plugins* and *Dashboard → Updates* like any plugin (auto-updates
 can be switched on there), and the Steamgears dashboard has an **Update now** button. Claude can
-run it too (`steamgears-autopilot/update`). The installed zip is
-`plugins/steamgears-autopilot-v<version>.zip` from `main`, so a release is: bump the version, rebuild
-the zip, merge to `main` — and then click update. The click is the deploy; nothing changes on the site
-before it, because the MCP surface can read plugins but cannot install or activate them.
+run it too (`steamgears-autopilot/update`). Release zips live on GitHub Releases (`dist/steamgears-autopilot-v<version>.zip` locally — never commit `.zip` files under `plugins/`), so a release is: bump the version, update `CHANGELOG.md` and `ROADMAP.md`, merge to `main`, and publish the release zip — then click update. The click is the deploy; nothing changes on the site before it, because the MCP surface can read plugins but cannot install or activate them.
 
 ### Shipping a release
 
-1. Bump `Version:` in `steamgears-autopilot.php` and `SGAP_VERSION` — they must agree, CI fails otherwise.
-2. Rebuild the zip from the folder so the name and the contents match:
-   `cd plugins && rm -f steamgears-autopilot-*.zip && zip -qr steamgears-autopilot-v<version>.zip steamgears-autopilot`
-3. `php plugins/tests/smoke.php` (1563 checks) and `diff -r` the zipped copy against the source. CI repeats
+1. Bump `Version:` in `steamgears-autopilot.php` and `SGAP_VERSION`, and add the top entry in `CHANGELOG.md` (`python3 tools/patch_notes.py --check`).
+2. Build the release archive locally into `dist/` (never in `plugins/`):
+   `python3 tools/release.py --build-zip --out dist`
+3. Run `php plugins/tests/smoke.php` (1800+ checks, 0 PHP warnings) and `python3 tools/fejlscan.py`. CI repeats
    both, plus `php -l` on PHP 8.0–8.5 and WordPress 6.4 / 7.1 / latest. The plugin is also exercised inside
    a real WordPress: `bash plugins/tests/integration.sh` (needs `php` with `mysqli`, `wp-cli`, `curl` and a
    reachable MySQL; 254 checks, including the model rules, the OpenRouter key checks and evergreen recycling) — it installs
@@ -465,7 +462,7 @@ before it, because the MCP surface can read plugins but cannot install or activa
    against the real catalogue with `curl -s -o /tmp/models.json https://openrouter.ai/api/v1/models` and
    `SGAP_LIVE_CATALOG=/tmp/models.json php plugins/tests/smoke.php` — every `<option>` must match an id
    OpenRouter actually offers.
-4. Commit code, zip, README and `ROADMAP.md` together and push to `main`.
+4. Commit code, tests, `CHANGELOG.md`, `README.md` and `ROADMAP.md` together (without any `.zip` in git) and push to `main`.
 5. **Click *Plugins → Update*** (or *Dashboard → Updates*). Auto-updates can be switched on in the same
    screen, which makes step 5 happen on its own after the next WP-Cron run.
 

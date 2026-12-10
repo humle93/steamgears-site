@@ -23,7 +23,10 @@ class SGAP_Direct {
         $checks = [
             'facebook' => ['Facebook', 'Add a Page ID and Page token with pages_manage_posts.', SGAP_Facebook::configured()],
             'instagram' => ['Instagram', 'Add a professional account ID and token with content-publishing permission.', SGAP_Instagram::configured()],
-            'pinterest' => ['Pinterest', 'Add a token with boards:read and pins:write, plus a destination board ID.', SGAP_Pinterest::configured() && SGAP_Pinterest::board_id() !== ''],
+            'pinterest' => ['Pinterest', 'Add a token with boards:read, boards:write, pins:read and pins:write, plus a destination board ID.', SGAP_Pinterest::configured() && SGAP_Pinterest::board_id() !== ''],
+            'threads' => ['Threads', 'Add a Threads user ID and token with threads_basic and threads_content_publish.', SGAP_Threads::configured()],
+            'twitter' => ['X / Twitter', 'Add an X / Twitter OAuth 2.0 user token (tweet.write, users.read).', SGAP_Twitter::configured()],
+            'linkedin' => ['LinkedIn', 'Add a LinkedIn author URN/ID and token with w_member_social.', SGAP_LinkedIn::configured()],
             'bluesky' => ['Bluesky', 'Add a Bluesky handle and app password.', SGAP_Bluesky::configured()],
             'mastodon' => ['Mastodon', 'Add the Mastodon server and access token.', SGAP_Mastodon::configured()],
             'telegram' => ['Telegram', 'Add the bot token and chat ID.', SGAP_Telegram::configured()]
@@ -62,7 +65,10 @@ class SGAP_Direct {
         'SGAP_Telegram' => 'Telegram message ',
         'SGAP_Facebook' => 'Facebook post ',
         'SGAP_Instagram' => 'Instagram media ',
-        'SGAP_Pinterest' => 'Pinterest pin '
+        'SGAP_Pinterest' => 'Pinterest pin ',
+        'SGAP_Threads' => 'Threads post ',
+        'SGAP_Twitter' => 'X / Twitter post ',
+        'SGAP_LinkedIn' => 'LinkedIn post '
     ];
 
     /** The module class that posts this channel directly, or ''. */

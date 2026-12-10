@@ -276,6 +276,31 @@ class SGAP_Reddit {
         return (string) get_option(self::LAST_ERROR, '');
     }
 
+    /** Verifies Reddit OAuth credentials via GET /api/v1/me (or app token if read-only). @return array|WP_Error */
+    public static function verify() {
+        if (!self::configured()) {
+            return new WP_Error('sgap_reddit_config', 'Save the Reddit app id and secret first.');
+        }
+        if (self::can_post()) {
+            $me = self::api('GET', '/api/v1/me', [], true);
+            if (is_wp_error($me)) {
+                return $me;
+            }
+            return [
+                'username' => (string) ($me['name'] ?? self::username()),
+                'id' => (string) ($me['id'] ?? ''),
+            ];
+        }
+        $tok = self::token(false);
+        if (is_wp_error($tok)) {
+            return $tok;
+        }
+        return [
+            'username' => self::username(),
+            'id' => 'app',
+        ];
+    }
+
     /** What the admin page and the REST route report, in the same shape as channel health. */
     public static function status(): array {
         if (!SGAP_Settings::enabled('reddit_enabled')) {

@@ -60,7 +60,7 @@ class SGAP_Profiles {
             'access' => 'limited',
             'boost' => ['seo', 'content', 'commerce', 'steamgears-tools'],
             'extra' => [],
-            'prompt' => 'You are also a WordPress SEO expert for a small print-on-demand shop: technical SEO (indexing, canonicals, '
+            'prompt' => 'You are also a WordPress SEO expert for a niche editorial and affiliate content site: technical SEO (indexing, canonicals, '
                 . 'schema/JSON-LD, sitemaps, Core Web Vitals), on-page work (title, meta description 140–160 characters, one H1, '
                 . 'internal links that earn their place) and E-E-A-T content that answers real search intent. '
                 . 'One focus keyword per page, no keyword stuffing, and measure before and after instead of assuming.',

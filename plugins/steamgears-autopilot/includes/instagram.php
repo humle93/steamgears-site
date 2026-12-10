@@ -80,6 +80,7 @@ class SGAP_Instagram {
     const MEDIA = 'sgap_instagram_media';
     const CURSOR = 'sgap_instagram_after';
     const STATE = 'sgap_instagram_state';
+    const DIRECT_MAP = 'sgap_instagram_direct_map';
 
     /** Refresh this long before the 60-day token runs out, so a failed refresh has room. */
     const MARGIN = 7 * DAY_IN_SECONDS;
@@ -305,13 +306,18 @@ class SGAP_Instagram {
                 return $body;
             }
             $pages++;
+            $direct = self::direct_map();
             foreach ((array) ($body['data'] ?? []) as $item) {
                 $id = (string) ($item['id'] ?? '');
                 if ($id === '') {
                     continue;
                 }
+                $queue = self::queue_id((string) ($item['caption'] ?? ''));
+                if ($queue === 0 && isset($direct[$id])) {
+                    $queue = (int) $direct[$id];
+                }
                 $map[$id] = [
-                    'queue' => self::queue_id((string) ($item['caption'] ?? '')),
+                    'queue' => $queue,
                     'permalink' => (string) ($item['permalink'] ?? ''),
                     'created_at' => (string) ($item['timestamp'] ?? ''),
                     'synced_at' => (int) ($map[$id]['synced_at'] ?? 0)
@@ -571,6 +577,40 @@ class SGAP_Instagram {
         return $state;
     }
 
+    /** @return array<string,int> media_id => queue_id map saved by direct publish(). */
+    public static function direct_map(): array {
+        $raw = get_option(self::DIRECT_MAP, []);
+        return is_array($raw) ? $raw : [];
+    }
+
+    /** Records a media_id -> queue_id link for direct posts whose caption omits r=<queue>. */
+    public static function remember_direct(int $queue, string $media_id): void {
+        if ($queue <= 0 || $media_id === '') {
+            return;
+        }
+        $map = self::direct_map();
+        $map[$media_id] = $queue;
+        if (count($map) > self::KEEP_MEDIA) {
+            $map = array_slice($map, -self::KEEP_MEDIA, null, true);
+        }
+        update_option(self::DIRECT_MAP, $map, false);
+    }
+
+    /** Verifies Instagram token/account via GET /{user_id}?fields=id,username. @return array|WP_Error */
+    public static function verify() {
+        if (!self::configured()) {
+            return new WP_Error('sgap_instagram_no_token', self::token_problem());
+        }
+        $account = self::request('/' . rawurlencode(self::user_id()), ['fields' => 'id,username']);
+        if (is_wp_error($account)) {
+            return $account;
+        }
+        return [
+            'username' => (string) ($account['username'] ?? ''),
+            'id' => (string) ($account['id'] ?? self::user_id()),
+        ];
+    }
+
     /** Everything an operator or an MCP client needs to judge the connection. */
     public static function status(): array {
         $state = self::state();
@@ -816,6 +856,9 @@ class SGAP_Instagram {
             return $done;
         }
         $media = (string) ($done['id'] ?? '');
+        if ($media !== '' && !empty($row['id'])) {
+            self::remember_direct((int) $row['id'], $media);
+        }
         return $media !== '' ? $media : new WP_Error('sgap_instagram', 'Instagram published nothing (no media id in the answer).');
     }
 
