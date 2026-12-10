@@ -42,6 +42,35 @@ class SGAP_OpenRouter {
         ];
     }
 
+    /**
+     * 7.118.0 (P45): key test for the dashboard, the notices and the status ability. GET /key reads
+     * the key's own record (label, limit, usage) and spends nothing. Before this the AI key test
+     * always asked MWAPI, so a site on OpenRouter showed "MWAPI refused the key" (measured 10/12).
+     * @return array{ok: ?bool, message: string}
+     */
+    public static function check(): array {
+        $key = self::api_key();
+        if ($key === '') {
+            return ['ok' => null, 'message' => 'No OpenRouter key saved.'];
+        }
+        $response = wp_remote_get(self::URL . '/key', ['timeout' => 20, 'redirection' => 0, 'headers' => self::headers($key)]);
+        if (is_wp_error($response)) {
+            return ['ok' => false, 'message' => 'Could not check the OpenRouter key: ' . $response->get_error_message()];
+        }
+        $code = (int) wp_remote_retrieve_response_code($response);
+        if ($code === 401 || $code === 403) {
+            return ['ok' => false, 'message' => 'OpenRouter refused the key (HTTP ' . $code . '). Create a new key at openrouter.ai/keys and paste it alone in Settings → Keys.'];
+        }
+        $body = json_decode((string) wp_remote_retrieve_body($response), true);
+        if ($code !== 200 || !is_array($body) || !is_array($body['data'] ?? null)) {
+            return ['ok' => false, 'message' => 'Could not check the OpenRouter key: OpenRouter answered HTTP ' . $code . '.'];
+        }
+        $data = $body['data'];
+        $limit = $data['limit'] ?? null;
+        $left = is_numeric($limit) ? ' Credit left: ' . round((float) $limit - (float) ($data['usage'] ?? 0), 2) . '.' : '';
+        return ['ok' => true, 'message' => 'OpenRouter key works; the free models rotate.' . $left];
+    }
+
     /** A free model: the id ends in :free and both prices are 0. */
     public static function is_free(array $row): bool {
         $id = (string) ($row['id'] ?? '');

@@ -10,7 +10,8 @@ if (!defined('ABSPATH')) exit;
 
 class SGAP_KeyCheck {
     /** Saving any of these settings triggers a check. */
-    const WATCH = ['publer_api_key', 'publer_workspace_id', 'channels', 'mwapi_api_key', 'mwapi_model'];
+    const WATCH = ['publer_api_key', 'publer_workspace_id', 'channels', 'mwapi_api_key', 'mwapi_model',
+        'openrouter_api_key', 'ai_text_provider'];
     const PENDING = 'sgap_keycheck_pending';
     const RESULT = 'sgap_key_status';
 
@@ -117,6 +118,10 @@ class SGAP_KeyCheck {
 
     /** @return array{ok: ?bool, message: string} ok is null when no key is saved. */
     public static function check_ai(): array {
+        // 7.118.0 (P45): test the provider the AI actually uses, not always MWAPI.
+        if (SGAP_AI::provider() === 'openrouter') {
+            return SGAP_OpenRouter::check();
+        }
         return SGAP_MWAPI::check();
     }
 }
