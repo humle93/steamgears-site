@@ -77,9 +77,9 @@ Kilde: `projektstatus.json` (opdateret 2026-12-10). Summer beregnet fra `done`/`
 ## Blokeringer (afventer ejeren / eksterne konti)
 
 - **AKUT Miljø (`S5`, `60,3 %`, Phase 6):** Månedlig DB-backup-øvelse fra `2026-11-09` er på dag `31 af 31` pr. `2026-12-10` (`DB_*`-secrets til `S5.12` eller MCP `wp_db_drill.py`), plus Simply subdomæne/certifikat (`S5.1`), DNS (`_dmarc`/DKIM, `S5.7`), backup-politik `≥ 14 d` (`S5.8`) og GitHub Pro branch protection (`S5.9`).
-- **Plugin (`0,29 d` tilbage af `49,85 d`, Phase 3):** Live-udrulning `7.115.0 → 7.119.0` + Command Center `v7.103.0 → v7.118.0` for `P41` (`0,025 d`), `P43` (`0,045 d`), `P44` (`0,05 d`), `P45` (`0,01 d`), `P46` (`0,10 d`), `P9.8` (`0,05 d`), `P33` (`0,01 d`) og `P47` REST-bro.
+- **Plugin (`0,29 d` tilbage af `49,85 d`, Phase 3):** GitHub Release `v7.119.0` er tagget/udgivet; afventer kun live-udrulning `7.115.0 → 7.119.0` + Command Center `v7.103.0 → v7.118.0` for `P41` (`0,025 d`), `P43` (`0,045 d`), `P44` (`0,05 d`), `P45` (`0,01 d`), `P46` (`0,10 d`), `P9.8` (`0,05 d`), `P33` (`0,01 d`) og `P47` REST-bro.
 - **Relaunch Fase 3–4 (`r4`, `r5`, Phase 4):** Awin- og Amazon Associates-konti, Search Console/GA4-tilkobling, `noindex`-valg, publicerings-ja for `#2399–#2418` samt Pinterest `boards:read`-scope + billednøgle.
-- **Reddit (`P5`, `0,1 d`, Phase 5):** `[steamgears_forum]`-side + Spor B Reddit script-app (eller Spor A manuel UTM).
+- **Forum + Reddit (`P5`, `0,1 d`, Phase 5):** **Spor A låst af ejeren 10/12** (manuel 14-dages UTM-deling uden Reddit API-nøgler); afventer kun live-aktivering af `[steamgears_forum]`-siden på `7.119.0+`.
 - **Brygguiden (`BG3` `0/39`):** mangler OpenAI-billednøgle og WP App Password på `brygguiden.dk`.
 - **Cirla (`C7`, `98,3 %`, Phase 7):** slukket af ejeren 28/11 (må ikke tændes igen uden ejerens ønske).
 - **KABINE (`97,5 %`):** på pause efter ejerens beslutning 2/12.

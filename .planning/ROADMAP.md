@@ -13,7 +13,7 @@ Den 10/12 2026 blev `P38`, `P39`, `P40` (live på `steamgears.eu` `7.115.0` mod 
 | M1 | Grundlag og styring | **Phase 1–2 færdig (`2/7`)**; `.planning/` normaliseret 10/12 til `7.119.0` + CC `v7.118.0` | agent | 1–2 |
 | M2 | Plugin i mål og på sitet (`7.119.0`) | **99,4 %** (`49,56 af 49,85 d`) · pre-flight grøn (`1 895` smoke PASS, SHA-256 verificeret); `0,29 d` tilbage live (`P41`, `P43`–`P46`, `P9.8`, `P33`) + `P47` CC REST-bro | agent (pre-flight klar) + ejer (live/CC `v7.118.0`) | 3 |
 | M3 | Passive income-relaunch (`R0`–`R5`) | **66,7 %** (`4 af 6 faser`) · Fase 0–2 lukket 10/12; `04-01-PLAN.md` klar for `R4` og `R5` | ejer (`R4`/`R5` konti) + agent | 4 |
-| M4 | Forum og Reddit i drift (`P5`) | **96,7 %** (`2,9 af 3 d`) · `05-01-PLAN.md` klar for `F6` (Spor A/B) | ejer (`[steamgears_forum]` + Spor A/B) | 5 |
+| M4 | Forum og Reddit i drift (`P5`) | **96,7 %** (`2,9 af 3 d`) · **Spor A låst 10/12** (`05-01-PLAN.md`, ingen Reddit API-nøgler) | ejer (`[steamgears_forum]` live) + agent | 5 |
 | M5 | Miljø, server og sandbox (`S5`) | **60,3 %** (`1,9 af 3,15 d`) · `06-01-PLAN.md` klar (**AKUT** DB-drill dag `31/31` + `S5.1`/`S5.7`/`S5.8`/`S5.9`/`S5.12`) | ejer (secrets/paneler) + agent | 6 |
 | M6 | Cirla C7-overvågning (`C7`) | **98,3 %** (`2,95 af 3 d`) · slukket af ejeren 28/11; `07-01-PLAN.md` betinget | kun ved ejerønske | 7 |
 | M7 | Automation og driftsværn | **Løbende drift** (`natlige-vaern`, `db-drill`, `keep-alive`, `niche-scan`) | automatisk / CI | — |
@@ -26,9 +26,9 @@ for alle åbne projekter, også uden for dette repo, er
 
 - [x] **Phase 1: Onboarding og kodebasekort** — Kortlægning af repoets indgange, moduler, testlag og initialisering af `.planning/` (færdig 2026-12-02, GSD-normaliseret til `7.119.0` 2026-12-10)
 - [x] **Phase 2: P41–P45 acceptkriterier og P40 live-evidens** — Fastlæg målbare WP E2E- og live-acceptkriterier for `P41` (Command Center keys-knap `0,075/0,1 d`) samt opfølgning på `P40` (lukket live `0,2/0,2 d`) og `P43`/`P44`/`P45` (`7.116.0`–`7.118.1`) — WP `7.2` E2E bestået 2026-12-10 (`17/17` og `26/26` ×2); Lag B overført til Phase 3
-- [ ] **Phase 3: Plugin live-verifikation og Command Center-bro** — Opgradér live `7.115.0 -> 7.119.0` (lokal pre-flight `1 895` smoke PASS + SHA-256 klar), verificér Command Center `v7.118.0` (`P41`, `P47`, `P9.8`, `P33`), og luk de sidste `0,29 d` (`P41` `0,025 d`, `P43` `0,045 d`, `P44` `0,05 d`, `P45` `0,01 d`, `P46` `0,10 d`, `P9.8` `0,05 d`, `P33` `0,01 d`)
+- [ ] **Phase 3: Plugin live-verifikation og Command Center-bro** — Opgradér live `7.115.0 -> 7.119.0` (GitHub Release `v7.119.0` + lokal pre-flight `1 895` smoke PASS), verificér Command Center `v7.118.0` (`P41`, `P47`, `P9.8`, `P33`), og luk de sidste `0,29 d` (`P41` `0,025 d`, `P43` `0,045 d`, `P44` `0,05 d`, `P45` `0,01 d`, `P46` `0,10 d`, `P9.8` `0,05 d`, `P33` `0,01 d`)
 - [ ] **Phase 4: Passive income-relaunch (R4 og R5)** — Afslut de sidste to faser efter ejerens kontogodkendelser: monetisering med Awin, Amazon, GSC/GA4 og publicering af `#2399–#2418` (`R4`) samt Pinterest `boards:read` & billednøgle (`R5`) fra `4 af 6 faser` (`66,7 %`) til `6 af 6 faser`
-- [ ] **Phase 5: Forum og Reddit i drift (F6)** — Aktivér `[steamgears_forum]` og luk `F6` (`0,1 d` tilbage af `3 d`) via Spor B (Reddit script-app, første link post og 2 token-rotationer) eller Spor A (manuel UTM med eksplicit scope-ændring)
+- [ ] **Phase 5: Forum og Reddit i drift (F6)** — Aktivér `[steamgears_forum]` på `7.119.0+` og luk `F6` (`0,1 d` tilbage af `3 d`) på **Spor A** (manuel 14-dages UTM-deling valgt af ejeren 10/12, med eksplicit `scope_change_pending`)
 - [ ] **Phase 6: Miljø, server og sandbox (S5)** — **AKUT** DB-backup-øvelse (`S5.8`/`S5.11`, dag 31/31) + `DB_*`-secrets (`S5.12`) samt Simply staging (`S5.1`), DKIM/DMARC (`S5.7`) og GitHub branch protection (`S5.9`)
 - [ ] **Phase 7: Cirla C7-overvågning** — Betinget af at ejeren aktivt ønsker at genaktivere Cirla (ellers urørt): bekræft 24-timers-vinduet i `reports/cirla-c7-observationer.json` uden tilbagefald (`2,95 af 3 d`)
 
@@ -65,13 +65,13 @@ Plans:
 **Depends on**: Phase 2
 **Requirements**: REQ-10, REQ-11, REQ-12, REQ-13, REQ-16, REQ-17
 **Success Criteria** (what must be TRUE):
-  1. Live-versionen på `steamgears.eu` (og søstersites) er opdateret fra `7.115.0` til `7.119.0` via release-zip med verificeret SHA-256 (`f902aabbd9e03dbbe04256c07e7ddbb4530eff5bfd4d907438b15a329b7ed82e`) og tømt W3TC-cache.
+  1. Live-versionen på `steamgears.eu` (og søstersites) er opdateret fra `7.115.0` til `7.119.0` via GitHub Release `v7.119.0` med verificeret SHA-256 (`f902aabbd9e03dbbe04256c07e7ddbb4530eff5bfd4d907438b15a329b7ed82e`) og tømt W3TC-cache.
   2. `P41`, `P47`, `P9.8` og `P33` er verificeret mod et kørende Command Center `v7.118.0` (`CC_PUBLIC_URL` sat, SSO-landing på *Moduler → Forbindelser* fra `page=sgap-system`, engangs-`jti`-afvisning, `/operations` + `/niche` + `/unpair` + `manage-plugin` samt live `/priorities`- og `/deploy-requests`-poll).
   3. `P43` (*Settings → Keys* med `15` guide-kort vist live), `P44` (direkte kanaler/GD-kort/`apply_preset` målt på 4 domæner), `P45` (`SGAP_OpenRouter::check()` + inline `Last test`-pille), `P46` (*Status* + *Settings* uden butiksrester) samt `7.118.2` forside-Rank Math-bro når `100 %` med `verified: true`.
 **Plans**: 1 plan
 
 Plans:
-- [ ] 03-01: Live-opgradering `7.115.0 -> 7.119.0`, Command Center `v7.118.0` bro-verifikation (`P41`, `P47`, `P9.8`, `P33`) og lukning af de sidste `0,29 d` (`P41`, `P43`–`P46`, `P9.8`, `P33`) — lokal pre-flight bestået i `.planning/phases/03-plugin-live-og-cc-bro/03-VERIFICATION.md` (`human_needed`)
+- [ ] 03-01: Live-opgradering `7.115.0 -> 7.119.0` (tag `v7.119.0` udgivet), Command Center `v7.118.0` bro-verifikation (`P41`, `P47`, `P9.8`, `P33`) og lukning af de sidste `0,29 d` (`P41`, `P43`–`P46`, `P9.8`, `P33`) — lokal pre-flight bestået i `.planning/phases/03-plugin-live-og-cc-bro/03-VERIFICATION.md` (`human_needed`)
 
 ### Phase 4: Passive income-relaunch (R4 og R5)
 **Goal**: Afslut relaunch-planens sidste to faser (`R4` monetisering og `R5` Pinterest) fra `4 af 6 faser` (`66,7 %`) til `6 af 6 faser`, inkl. `noindex`-beslutning for `#2261`, `#2259` og 5 *Short Stories* samt publicering af `#2399–#2418`.
@@ -86,16 +86,16 @@ Plans:
 - [ ] 04-01: Monetisering med Awin/Amazon/GSC/GA4 + publicering af `#2399–#2418` (`R4`) samt Pinterest `boards:read` & AI-billedkørsel (`R5`) — beskrevet i `.planning/phases/04-passive-income-relaunch/04-01-PLAN.md`
 
 ### Phase 5: Forum og Reddit i drift (F6)
-**Goal**: Luk `F6` (`0,1 d` tilbage af `3 d`), så `[steamgears_forum]` er i drift og Reddit-sporet er gennemført via Spor B (rigtig link post og to målte token-rotationer) eller Spor A (manuel UTM med eksplicit scope-ændring).
+**Goal**: Luk `F6` (`0,1 d` tilbage af `3 d`), så `[steamgears_forum]` er i drift og Reddit-sporet kører på **Spor A** (manuel 14-dages UTM-deling uden Reddit API-nøgler, valgt af ejeren 10/12, med eksplicit `scope_change_pending`).
 **Depends on**: Phase 3
 **Requirements**: REQ-16, REQ-17
 **Success Criteria** (what must be TRUE):
-  1. `[steamgears_forum]`-siden er aktiv med gyldig `DiscussionForumPosting` JSON-LD og `reddit_sub` term meta, og ejerens Reddit script-app (Spor B) eller Spor A-valg er konfigureret.
-  2. Ved Spor B har `sgap_reddit_posts` en rigtig publiceret række og `refresh_token`-rotationen er målt over to kørsler (eller Spor A UTM-attribution er målt og scope-ændring registreret).
+  1. `[steamgears_forum]`-siden er aktiv på `7.119.0+` med gyldig `DiscussionForumPosting` JSON-LD, isoleret `assets/forum.css` og `reddit_sub` term meta.
+  2. Spor A radar (`/wp-json/sgap/v1/reddit/radar`) og UTM-delingslinks er verificeret live uden Reddit API-nøgler, og scope-ændring er registreret eksplicit i `projektstatus.json`.
 **Plans**: 1 plan
 
 Plans:
-- [ ] 05-01: Aktivering af `[steamgears_forum]` og lukning af `F6` (`0,1 d`) via Spor B (Reddit script-app + 2 token-rotationer) eller Spor A (manuel UTM) — beskrevet i `.planning/phases/05-forum-og-reddit/05-01-PLAN.md`
+- [ ] 05-01: Aktivering af `[steamgears_forum]` på `7.119.0+` og lukning af `F6` (`0,1 d`) på **Spor A** (manuel 14-dages UTM-deling valgt 10/12) — beskrevet i `.planning/phases/05-forum-og-reddit/05-01-PLAN.md`
 
 ### Phase 6: Miljø, server og sandbox (S5)
 **Goal**: Nulstil den **AKUTTE** 31-dages DB-backup-gate (`S5.8`/`S5.11`) og luk `S5`'s fire ejerposter (`S5.1`, `S5.7`, `S5.8`, `S5.9`) samt `S5.12` `DB_*`-secrets i CI, så `miljoe` går fra `60,3 %` (`1,9 af 3,15 d`) til `100 %`.
