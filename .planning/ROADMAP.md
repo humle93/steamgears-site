@@ -8,28 +8,24 @@ Tallene kommer fra `projektstatus.json` (opdateret 2026-12-10). Et milestone er 
 
 Den 10/12 2026 blev `P38`, `P39`, `P40` (live på `steamgears.eu` `7.115.0` mod `openrouter.ai`) og `P42` lukket, Relaunch Fase 0–2 blev lukket (`37` WooCommerce-tabeller droppet, `0` `/go/`-links, `0` `Uncategorized`, `20/20` kladder `#2399–#2418` live → **66,7 %**, `4 af 6 faser`), og pluginnet fik `P43` (`7.116.0`), `P44` (`7.117.0`) og `P45` (`7.118.0`, hvor `SGAP_OpenRouter::check()` lukkede `SGAP_KeyCheck`-gappet). Pluginnet står nu på **99,6 %** (`48,16 af 48,35 d`) med `0,19 d` tilbage fordelt på `review`-posterne `P41` (`0,025 d`, næste), `P43` (`0,045 d`), `P44` (`0,05 d`) og `P45` (`0,01 d`) samt de CC-blokerede `P9.8` (`0,05 d`) og `P33` (`0,01 d`).
 
-| # | Milestone | Status (2026-12-10) | Ejer/agent |
-| --- | --- | --- | --- |
-| M1 | Grundlag og styring | **Phase 1–2 WP E2E færdig; `.planning/` synkroniseret 10/12 til `7.118.0`** | agent |
-| M2 | Plugin i mål og på sitet (`7.118.0`) | **99,6 %** (`48,16 af 48,35 d`) · `P38`–`P40`/`P42` lukket; `P41`/`P45` WP E2E grøn (`17/17`, `24/24`); `0,19 d` tilbage live (`P41`, `P43`–`P45`, `P9.8`, `P33`) | agent (WP E2E) + ejer (live/CC) |
-| M3 | Relaunch på `steamgears.eu` | **66,7 %** (`4 af 6 faser` — Fase 0–2 gennemført; **Fase 3–5 udestår**) | ejer + agent |
-| M4 | Automation & driftsværn | **Løbende drift** (`natlige-vaern`, `db-drill`, `keep-alive`, `niche-scan`) | automatisk / CI |
+| # | Milestone | Status (2026-12-10) | Ejer/agent | GSD-fase |
+| --- | --- | --- | --- | --- |
+| M1 | Grundlag og styring | **Phase 1–2 færdig**; `.planning/` synkroniseret 10/12 til `7.118.0` | agent | 1–2 |
+| M2 | Plugin i mål og på sitet (`7.118.0`) | **99,6 %** (`48,16 af 48,35 d`) · `P38`–`P40`/`P42` lukket; `P41`/`P45` WP E2E grøn (`17/17`, `24/24`); `0,19 d` tilbage live (`P41`, `P43`–`P45`, `P9.8`, `P33`) | agent (WP E2E) + ejer (live/CC) | 3 |
+| M3 | Passive income-relaunch (`R0`–`R5`) | **66,7 %** (`4 af 6 faser`) · Fase 0–2 lukket 10/12; `R4` og `R5` udestår | ejer (`R4`/`R5` konti) + agent | 4 |
+| M4 | Forum og Reddit i drift (`P5`) | **96,7 %** (`2,9 af 3 d`) | ejer (Reddit script-app) | 5 |
+| M5 | Miljø, server og sandbox (`S5`) | **60,3 %** (`1,9 af 3,15 d`) | ejer (paneler/secrets) | 6 |
+| M6 | Cirla C7-overvågning (`C7`) | **98,3 %** (`2,95 af 3 d`) · slukket af ejeren 28/11 | kun ved ejerønske | 7 |
+| M7 | Automation og driftsværn | **Løbende drift** (`natlige-vaern`, `db-drill`, `keep-alive`, `niche-scan`) | automatisk / CI | — |
+
+KABINE (`19,5 af 20 t`, `97,5 %`) er på pause og står nederst; den har ingen GSD-fase. Den samlede portefølje-roadmap
+for alle åbne projekter, også uden for dette repo, er
+[`docs/library/samlet-roadmap-aabne-projekter-2026-12-10.md`](../docs/library/samlet-roadmap-aabne-projekter-2026-12-10.md).
 
 ## Phases
 
 - [x] **Phase 1: Onboarding og kodebasekort** — Kortlægning af repoets indgange, moduler, testlag og initialisering af `.planning/` (færdig 2026-12-02, opdateret til `7.118.0` 2026-12-10)
 - [x] **Phase 2: P41–P45 acceptkriterier og P40 live-evidens** — Fastlæg målbare WP E2E- og live-acceptkriterier for `P41` (Command Center keys-knap `0,075/0,1 d`) samt opfølgning på `P40` (lukket live `0,2/0,2 d`) og `P43`/`P44`/`P45` (`7.116.0`–`7.118.0`) — WP `7.2` E2E bestået 2026-12-10 (`17/17` og `24/24` ×2); live-checkpoint i Phase 3
-- [ ] **Phase 3: Plugin live-verifikation og Command Center-bro** — Luk `P41` (`0,025 d`), `P43` (`0,045 d`), `P44` (`0,05 d`), `P45` (`0,01 d`), `P9.8` (`0,05 d`) og `P33` (`0,01 d`) fra `48,16` til `48,35 d` (`100 %` med `verified: true`)
-| M7 | Passive income-relaunch (`R0`–`R5`) | **66,7 %** (`4 af 6 faser`) · Fase 0–2 lukket 10/12; `R4` & `R5` udestår | ejer (`R4`/`R5` konti) |
-| M3 | Forum og Reddit i drift (`P5`) | **96,7 %** (`2,9 af 3 d`) | ejer (Reddit script-app) |
-| M4 | KABINE som butik | **97,5 %** (`19,5 af 20 t`) · på pause 2/12 | ingen handling (spring over) |
-| M5 | Miljø, server og sandbox (`S5`) | **60,3 %** (`1,9 af 3,15 d`) | ejer (paneler/secrets) |
-| M6 | Cirla C7-overvågning (`C7`) | **98,3 %** (`2,95 af 3 d`) · slukket af ejeren 28/11 | kun ved ejerønske |
-
-## Phases
-
-- [x] **Phase 1: Onboarding og kodebasekort** — Kortlægning af repoets indgange, moduler, testlag og initialisering af `.planning/` (færdig 2026-12-02, opdateret til `7.118.0` 2026-12-10)
-- [ ] **Phase 2: P41–P45 acceptkriterier og P40 live-evidens** — Fastlæg målbare WP E2E- og live-acceptkriterier for `P41` (Command Center keys-knap `0,075/0,1 d`, næste i `gsd_manager.py --state review`) samt opfølgning på `P40` (lukket live `0,2/0,2 d`) og `P43`/`P44`/`P45` (`7.116.0`–`7.118.0`)
 - [ ] **Phase 3: Plugin live-verifikation og Command Center-bro** — Luk `P41` (`0,025 d`), `P43` (`0,045 d`), `P44` (`0,05 d`), `P45` (`0,01 d`), `P9.8` (`0,05 d`) og `P33` (`0,01 d`) fra `48,16` til `48,35 d` (`100 %` med `verified: true`)
 - [ ] **Phase 4: Passive income-relaunch (R4 og R5)** — Afslut de sidste to faser efter ejerens kontogodkendelser: monetisering med Awin, Amazon og annoncer (`R4`) samt Pinterest (`R5`) fra `4 af 6 faser` (`66,7 %`) til `6 af 6 faser`
 - [ ] **Phase 5: Forum og Reddit i drift (F6)** — Opret ejerens Reddit script-app og verificér første rigtige link post samt token-rotation (`2,9 af 3 d`)
@@ -123,7 +119,7 @@ Plans:
 
 ---
 
-## M4 — KABINE (på pause; spring over)
+## KABINE (på pause; spring over)
 
 **Status:** `19,5 af 20 t` (`97,5 %`). På pause efter ejerens beslutning 2/12 2026; indgår **ikke** i GSD-faserne og springes altid over af `tools/gsd_manager.py`.
 
