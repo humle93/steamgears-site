@@ -70,15 +70,25 @@ _Opdateret 2026-12-10 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 
 ### Seneste commits
 
-- `05553d5 Merge pull request #90 from humle93/feat/p47-cc-bridge-contract`
-- `037e75e feat(plugin): P47 Command Center REST bridge (/niche, /operations, /unpair, manage-plugin alias, snapshot site_url) (7.118.3)`
-- `b1af0b2 Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
-- `9ba9f4b feat(seo): tilføj fuld-site REST-audit og udførelsesværktøj til GSC-vækstplanen`
-- `88dc37b autopilot 7.118.2: forside-Rank Math-bro på frisk WP + admin-oprydningsplan`
-- `81655a1 Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
+- `50873dc Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
+- `acfe3d0 Modul: GSD-autonomous — portefølje-roadmap ajourført efter 4 udførte ejerbeslutninger Før: —  →  Efter: —  (Δ —) Grundlag: 4 af 4 ejerbeslutninger udført (v7.119.0 release, pub-6018, Spor A, APP-08) + 1 PDF — ingen ændring i projektstatus`
+- `0556aac chore(status): live-tilstand 2026-12-10`
+- `c19ad25 Modul: GSD-checkpoint — Forum/Reddit Spor A låst og klargøring til v7.119.0 release-tag Før: —  →  Efter: —  (Δ —) Grundlag: 1 ejerbeslutning (Spor A på F6) registreret i Phase 5 — ingen ændring i projektstatus`
+- `61d8f47 Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
+- `ccd83ad Modul: GSD-autonomous — samlet portefølje-roadmap opdateret efter 39/39 faseplaner Før: —  →  Efter: —  (Δ —) Grundlag: 39 af 39 GSD-faser planlagt på tværs af 6 repoer + 1 PDF — ingen ændring i projektstatus`
 <!-- AUTO:SAMTALEPUNKTER:END -->
 
 ## Beslutninger og fund (nyeste først)
+
+### 10/12 — Komplet indholds-, billede- og video-backup på tværs af 4 sites + GSD-pakke
+
+- **GSD-pakke (`antigravity-gsd-pakke.zip`) installeret:** `GEMINI.md` (`~/.gemini/GEMINI.md`, 2.871 B), `gsd` skill (`~/.gemini/config/skills/gsd/SKILL.md`, 679 B) og flettet `~/.gemini/config/GEMINI.md` (4.280 B) med bevaret global Novamira-opsætning; originale filer gemt med `*.bak.*`-backup.
+- **Komplet `draft-first`-korpus og medieproduktion (0 live WP-ændringer):**
+  - `steamgears.eu`: 10 butiksfri opgraderede guides i `docs/relaunch-artikler/opgraderinger/` (`>= 1.100` ord, 5 FAQ hver, 0 døde links), 21 `1200x675` WebP + 21 `1000x1500` pins + `MANIFEST.{json,md}`.
+  - `brygguiden.dk`: `63` sider (`build_site.py --check`), 39 AI-illustrationer (11 fra `wip/ai-illustrations-pakke1` + 28 nye), 25 redaktionelle kort (`assets/illustrations/cards/`), 39 danske pins (`assets/pins/`) og `assets/illustrations/manifest.json` (uden at røre `wip`-branchen).
+  - `warpstorm.online`: 8 GW-IP-fri filer (`docs/digital-products-catalog.md`, 3 guides i `docs/digital-guides/`, 2×2 `docs/backup-guides/`, `0` hits på alle 27 `GW_FORBIDDEN_PATTERNS`, ingen 40K-generering på `ID 231`), 5 WebP `<= 97 KB` + 14 GW-IP-fri pins kun i backup-træet.
+  - `photonsleep.com`: 16 live `1000x1500` pins (`assets/pins/`, strikt `PhotonSleep`-casing) + 45 pins total i backup-træet.
+- **85 MP4-videoer + 85 `.srt` + Google Drive:** Generator og værn i `tools/build_portfolio_media_backup.py` (`6/6` `--selftest` PASS; `85/85` `ffprobe` OK, `12,0s` H.264 `yuv420p` `+faststart` + stereo `AAC`); pakket uden for git i `/home/antigravity/portfolio-content-backup-2026-12-10/` (`1.515` kildefiler, `168.448.774` B, 4 `tar -tzf`-verificerede `.tar.gz`-arkiver) og uploadet til Drive-undermappen `1OnGKygDBgFoNvpuZQ5-5dX4gmtbYELlF` (`https://drive.google.com/drive/folders/1OnGKygDBgFoNvpuZQ5-5dX4gmtbYELlF`). `projektstatus.json` er urørt (`S5.11`-øvelsen rammer dag 31 i dag d. 10/12).
 
 ### 10/12 — Autopilot 7.119.0: P46 admin-oprydning færdigkodet (1,40 af 1,50 d)
 
