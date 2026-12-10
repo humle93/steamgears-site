@@ -98,6 +98,95 @@ class SGAP_Site {
         return self::label() . ', ' . self::about();
     }
 
+    /** Recommended defaults per site domain (P43). */
+    const PRESETS = [
+        'steamgears.eu' => [
+            'language' => 'English',
+            'about' => self::HOME_ABOUT,
+            'voice' => self::HOME_VOICE,
+            'channels' => ['pinterest', 'instagram', 'facebook', 'threads', 'bluesky'],
+            'reddit_default_sub' => 'steampunk',
+            'reddit_radar_subs' => 'steampunk,cosplay',
+            'reddit_keywords' => 'steampunk,cosplay,goggles,top hat,brass',
+        ],
+        'brygguiden.dk' => [
+            'language' => 'Danish',
+            'about' => 'en dansk guide og testblog om kaffe, kaffemaskiner, kværne og bryggeudstyr til hjemmebaristaer',
+            'voice' => 'saglig, nørdet på den rolige måde og jordnær på dansk, uden tom reklamesnak',
+            'channels' => ['pinterest', 'instagram', 'facebook', 'threads', 'linkedin'],
+            'reddit_default_sub' => 'espresso',
+            'reddit_radar_subs' => 'espresso,Coffee,pourover',
+            'reddit_keywords' => 'espresso,kaffekværn,kaffemaskine,pour over,bønner',
+        ],
+        'warpstorm.online' => [
+            'language' => 'English',
+            'about' => 'a miniatures, tabletop wargaming, lore, hobby painting and sci-fi gaming guide site',
+            'voice' => 'sharp, practical and enthusiastic like an experienced tabletop hobbyist, never cheesy or clickbaity',
+            'channels' => ['pinterest', 'instagram', 'twitter', 'threads', 'bluesky'],
+            'reddit_default_sub' => 'Warhammer40k',
+            'reddit_radar_subs' => 'Warhammer40k,minipainting,killteam',
+            'reddit_keywords' => 'miniatures,painting,terrain,army list,tabletop,sci-fi',
+        ],
+        'photonsleep.com' => [
+            'language' => 'English',
+            'about' => 'an evidence-based sleep science, circadian lighting, red light therapy and bedroom recovery guide',
+            'voice' => 'calm, clear, evidence-grounded and practical without medical hype or exaggerated claims',
+            'channels' => ['pinterest', 'instagram', 'facebook', 'threads', 'linkedin'],
+            'reddit_default_sub' => 'sleep',
+            'reddit_radar_subs' => 'sleep,insomnia,HubermanLab',
+            'reddit_keywords' => 'sleep,circadian,red light,melatonin,blue light,recovery',
+        ],
+    ];
+
+    /** Returns the preset for the active or given domain, or [] when unknown. */
+    public static function preset(?string $domain = null): array {
+        $host = strtolower(trim((string) ($domain !== null && $domain !== '' ? $domain : self::domain())));
+        $host = (string) preg_replace('/^www\./', '', $host);
+        if ($host === '' || !isset(self::PRESETS[$host])) {
+            return [];
+        }
+        return ['domain' => $host] + self::PRESETS[$host];
+    }
+
+    /**
+     * Applies the preset for the current site. With $overwrite = false only empty or untouched
+     * install-default fields are written so existing custom owner edits are preserved.
+     */
+    public static function apply_preset(bool $overwrite = false, ?string $domain = null): array {
+        $preset = self::preset($domain);
+        if (!$preset) {
+            return ['domain' => self::domain(), 'applied' => [], 'skipped' => [], 'channels' => []];
+        }
+        $map = [
+            'content_language' => (string) $preset['language'],
+            'site_about' => (string) $preset['about'],
+            'site_voice' => (string) $preset['voice'],
+            'channels' => implode(',', (array) $preset['channels']),
+            'reddit_default_sub' => (string) $preset['reddit_default_sub'],
+            'reddit_radar_subs' => (string) $preset['reddit_radar_subs'],
+            'reddit_keywords' => (string) $preset['reddit_keywords'],
+        ];
+        $defaults = class_exists('SGAP_Install') ? SGAP_Install::DEFAULTS : [];
+        $applied = [];
+        $skipped = [];
+        foreach ($map as $key => $value) {
+            $current = trim((string) SGAP_Settings::get($key, ''));
+            $default = trim((string) ($defaults['sgap_' . $key] ?? ''));
+            if ($overwrite || $current === '' || $current === $default) {
+                SGAP_Settings::set($key, $value);
+                $applied[] = $key;
+            } else {
+                $skipped[] = $key;
+            }
+        }
+        return [
+            'domain' => (string) $preset['domain'],
+            'applied' => $applied,
+            'skipped' => $skipped,
+            'channels' => (array) $preset['channels'],
+        ];
+    }
+
     /** Snapshot for the self-check, the REST snapshot and Command Center. */
     public static function info(): array {
         return [

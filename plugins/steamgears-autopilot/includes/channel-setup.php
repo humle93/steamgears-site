@@ -29,6 +29,8 @@ class SGAP_Channel_Setup {
     const DECIDE = 'sgap_channel_decide';
     const SAVE_KEYS = 'sgap_channel_key';
     const MARK_DONE = 'sgap_channel_done';
+    const PRESET = 'sgap_channel_preset';
+    const OPEN = 'sgap_channel_open';
     const NOTICE = 'sgap_channel_notice_';
     const TESTS = 'sgap_channel_tests';
 
@@ -43,11 +45,15 @@ class SGAP_Channel_Setup {
         'bluesky_handle' => '/^[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/',
         'instagram_user_id' => '/^\d{5,}$/',
         'facebook_page_id' => '/^\d{5,}$/',
+        'threads_user_id' => '/^\d{5,}$/',
+        'twitter_username' => '/^@?[A-Za-z0-9_]{1,30}$/',
+        'linkedin_author_urn' => '/^(urn:li:(person|organization):)?[A-Za-z0-9_-]{3,}$/',
         'mastodon_instance' => '#^https?://[A-Za-z0-9.-]+#',
     ];
     /** Keys without a fixed shape still cannot be shorter than this. */
     const MIN_LENGTH = [
         'instagram_access_token' => 40, 'facebook_access_token' => 40,
+        'threads_access_token' => 20, 'twitter_access_token' => 20, 'linkedin_access_token' => 20,
         'mastodon_token' => 20, 'pinterest_access_token' => 20, 'pinterest_refresh_token' => 20,
         'pinterest_client_id' => 10, 'pinterest_client_secret' => 10, 'pinterest_board_id' => 5,
         'publer_api_key' => 20, 'publer_workspace_id' => 1,
@@ -75,8 +81,26 @@ class SGAP_Channel_Setup {
         'pinterest' => [
             'label' => 'Pinterest',
             'create' => 'https://www.pinterest.com/business/create/',
-            'needs' => 'En business-konto, en app med boards:read og pins:read, og et board.',
+            'needs' => 'En business-konto, en app med scopes: boards:read, boards:write, pins:read og pins:write, samt et board.',
             'keys' => ['pinterest_client_id', 'pinterest_client_secret', 'pinterest_access_token', 'pinterest_refresh_token', 'pinterest_board_id'],
+        ],
+        'threads' => [
+            'label' => 'Threads',
+            'create' => 'https://developers.facebook.com/apps/',
+            'needs' => 'En Threads-konto, bruger-ID og token med scopes: threads_basic og threads_content_publish.',
+            'keys' => ['threads_user_id', 'threads_access_token'],
+        ],
+        'twitter' => [
+            'label' => 'X / Twitter',
+            'create' => 'https://developer.x.com/en/portal/dashboard',
+            'needs' => 'En X / Twitter OAuth 2.0-app med tweet.write og users.read, samt brugernavn og access token.',
+            'keys' => ['twitter_username', 'twitter_access_token'],
+        ],
+        'linkedin' => [
+            'label' => 'LinkedIn',
+            'create' => 'https://www.linkedin.com/developers/apps',
+            'needs' => 'En LinkedIn-app med w_member_social (og openid/profile), samt author-URN/ID og access token.',
+            'keys' => ['linkedin_author_urn', 'linkedin_access_token'],
         ],
         'bluesky' => [
             'label' => 'Bluesky',
@@ -115,6 +139,8 @@ class SGAP_Channel_Setup {
         add_action('admin_post_' . self::DECIDE, [__CLASS__, 'handle_decide']);
         add_action('admin_post_' . self::SAVE_KEYS, [__CLASS__, 'handle_keys']);
         add_action('admin_post_' . self::MARK_DONE, [__CLASS__, 'handle_done']);
+        add_action('admin_post_' . self::PRESET, [__CLASS__, 'handle_preset']);
+        add_action('admin_post_' . self::OPEN, [__CLASS__, 'handle_open']);
         add_action('wp_abilities_api_init', [__CLASS__, 'register']);
     }
 
@@ -298,11 +324,26 @@ class SGAP_Channel_Setup {
             return $result;
         }
         $provider = null;
-        if ($channel === 'pinterest' && class_exists('SGAP_Pinterest') && method_exists('SGAP_Pinterest', 'verify')) {
-            $who = SGAP_Pinterest::verify();
-            $provider = is_wp_error($who)
-                ? ['ok' => false, 'message' => 'Pinterest refused the token: ' . $who->get_error_message()]
-                : ['ok' => true, 'message' => 'Pinterest accepted the token' . (!empty($who['username']) ? ' as ' . $who['username'] : '') . '.'];
+        $verifiers = [
+            'pinterest' => ['SGAP_Pinterest', 'Pinterest'],
+            'instagram' => ['SGAP_Instagram', 'Instagram'],
+            'facebook'  => ['SGAP_Facebook',  'Facebook'],
+            'threads'   => ['SGAP_Threads',   'Threads'],
+            'twitter'   => ['SGAP_Twitter',   'X / Twitter'],
+            'linkedin'  => ['SGAP_LinkedIn',  'LinkedIn'],
+            'bluesky'   => ['SGAP_Bluesky',   'Bluesky'],
+            'mastodon'  => ['SGAP_Mastodon',  'Mastodon'],
+            'telegram'  => ['SGAP_Telegram',  'Telegram'],
+            'reddit'    => ['SGAP_Reddit',    'Reddit'],
+        ];
+        if (isset($verifiers[$channel])) {
+            [$class, $label] = $verifiers[$channel];
+            if (class_exists($class) && method_exists($class, 'verify')) {
+                $who = call_user_func([$class, 'verify']);
+                $provider = is_wp_error($who)
+                    ? ['ok' => false, 'message' => $label . ' refused the token: ' . $who->get_error_message()]
+                    : ['ok' => true, 'message' => $label . ' accepted the token' . (!empty($who['username']) ? ' as ' . $who['username'] : '') . '.'];
+            }
         } elseif ($channel === 'publer' && class_exists('SGAP_KeyCheck')) {
             // The same guard as "Test connections", run now: it stores its result for the Keys screen.
             $run = SGAP_KeyCheck::run();
@@ -487,29 +528,153 @@ class SGAP_Channel_Setup {
         exit;
     }
 
+    /**
+     * Saves non-empty allowed keys for an approved request, runs test(), and automatically enables
+     * <channel>_direct = 'yes' plus adds $channel to sgap_channels when verification passes.
+     */
+    public static function save_keys_for_request(string $id, array $raw_keys): array {
+        $row = self::find($id);
+        if (!$row || $row['status'] !== 'approved') {
+            return ['status' => 'denied', 'saved' => 0, 'test' => ['ok' => null], 'channel' => ''];
+        }
+        $channel = (string) $row['channel'];
+        $saved = 0;
+        foreach (self::allowed_keys($channel) as $key) {
+            $value = trim(sanitize_text_field(wp_unslash((string) ($raw_keys[$key] ?? ''))));
+            if ($value !== '') {
+                SGAP_Settings::set($key, $value);
+                $saved++;
+            }
+        }
+        $test = $saved ? self::test($channel) : ['ok' => null];
+        if ($saved > 0 && ($test['ok'] ?? null) === true) {
+            $direct_key = $channel . '_direct';
+            if (isset(SGAP_Settings::CHOICE_KEYS[$direct_key])) {
+                SGAP_Settings::set($direct_key, 'yes');
+            }
+            if (class_exists('SGAP_Publer') && in_array($channel, SGAP_Publer::CHANNELS, true)) {
+                $existing = array_values(array_filter(array_map('trim', explode(',', strtolower((string) SGAP_Settings::get('channels', ''))))));
+                if (!in_array($channel, $existing, true)) {
+                    $existing[] = $channel;
+                    SGAP_Settings::set('channels', implode(',', $existing));
+                }
+            }
+        }
+        $status = !$saved ? 'empty' : (($test['ok'] ?? null) === false ? 'tested-fail' : 'saved');
+        return ['status' => $status, 'saved' => $saved, 'test' => $test, 'channel' => $channel];
+    }
+
+    /** Opens (or approves) a channel setup card directly from wp-admin without needing a chat request. */
+    public static function open_direct(string $channel, string $goal = '', int $user_id = 0): ?array {
+        $channel = strtolower(trim($channel));
+        if (!isset(self::CHANNELS[$channel])) {
+            return null;
+        }
+        $rows = self::requests();
+        foreach ($rows as $row) {
+            if (($row['channel'] ?? '') !== $channel) {
+                continue;
+            }
+            if (($row['status'] ?? '') === 'approved') {
+                return $row;
+            }
+            if (($row['status'] ?? '') === 'pending') {
+                return self::decide((string) $row['id'], true, $user_id);
+            }
+        }
+        $now = current_time('mysql');
+        $row = [
+            'id' => 'ch_' . substr(md5($channel . '|' . microtime(true) . '|' . (function_exists('wp_rand') ? wp_rand() : mt_rand())), 0, 8),
+            'channel' => $channel,
+            'goal' => trim(sanitize_text_field($goal)),
+            'fields' => self::CHANNELS[$channel]['keys'],
+            'status' => 'approved',
+            'at' => $now,
+            'by' => $user_id,
+            'decided_at' => $now,
+            'decided_by' => $user_id,
+            'done_at' => '',
+        ];
+        $all = get_option(self::OPTION, []);
+        $all = is_array($all) ? $all : [];
+        $all[] = $row;
+        update_option(self::OPTION, array_slice(self::prune($all), -self::MAX), false);
+        return $row;
+    }
+
+    /** Applies the current domain's site preset and opens approved cards for recommended channels. */
+    public static function prepare_preset(?string $domain = null, bool $overwrite = false, int $user_id = 0): array {
+        $site = class_exists('SGAP_Site') ? SGAP_Site::apply_preset($overwrite, $domain) : ['domain' => '', 'applied' => [], 'skipped' => [], 'channels' => []];
+        $targets = (array) ($site['channels'] ?? []);
+        $preset = class_exists('SGAP_Site') ? SGAP_Site::preset($domain) : [];
+        if (!empty($preset['reddit_default_sub'])) {
+            $targets[] = 'reddit';
+        }
+        if (!$targets) {
+            $targets = ['pinterest', 'instagram', 'facebook', 'threads', 'bluesky'];
+        }
+        $opened = [];
+        $goal = 'Anbefalet kanal fra site-preset' . (!empty($site['domain']) ? ' (' . $site['domain'] . ')' : '');
+        foreach (array_values(array_unique($targets)) as $ch) {
+            if (!isset(self::CHANNELS[$ch])) {
+                continue;
+            }
+            $existing_done = false;
+            foreach (self::requests('done') as $r) {
+                if (($r['channel'] ?? '') === $ch) {
+                    $existing_done = true;
+                    break;
+                }
+            }
+            if ($existing_done) {
+                continue;
+            }
+            $card = self::open_direct($ch, $goal, $user_id);
+            if ($card) {
+                $opened[] = $ch;
+            }
+        }
+        return ['site' => $site, 'opened' => $opened];
+    }
+
     public static function handle_keys(): void {
         if (!current_user_can('manage_options')) {
             wp_die('Forbidden');
         }
         check_admin_referer(self::SAVE_KEYS);
         $id = sanitize_text_field(wp_unslash((string) ($_POST['id'] ?? '')));
-        $row = self::find($id);
-        if (!$row || $row['status'] !== 'approved') {
+        $res = self::save_keys_for_request($id, (array) ($_POST['key'] ?? []));
+        if ($res['status'] === 'denied') {
             self::notice('denied');
             wp_safe_redirect(admin_url('admin.php?page=' . self::PAGE));
             exit;
         }
-        $saved = 0;
-        foreach (self::allowed_keys((string) $row['channel']) as $key) {
-            $value = trim(sanitize_text_field(wp_unslash((string) ($_POST['key'][$key] ?? ''))));
-            if ($value !== '') {
-                SGAP_Settings::set($key, $value);
-                $saved++;
-            }
-        }
-        $test = $saved ? self::test((string) $row['channel']) : ['ok' => null];
-        self::notice(!$saved ? 'empty' : (($test['ok'] ?? null) === false ? 'tested-fail' : 'saved'));
+        self::notice((string) $res['status']);
         wp_safe_redirect(admin_url('admin.php?page=' . self::PAGE . '#' . $id));
+        exit;
+    }
+
+    public static function handle_preset(): void {
+        if (!current_user_can('manage_options')) {
+            wp_die('Forbidden');
+        }
+        check_admin_referer(self::PRESET);
+        self::prepare_preset(null, false, get_current_user_id());
+        self::notice('preset');
+        wp_safe_redirect(admin_url('admin.php?page=' . self::PAGE));
+        exit;
+    }
+
+    public static function handle_open(): void {
+        if (!current_user_can('manage_options')) {
+            wp_die('Forbidden');
+        }
+        check_admin_referer(self::OPEN);
+        $channel = sanitize_key(wp_unslash((string) ($_POST['channel'] ?? '')));
+        $row = self::open_direct($channel, '', get_current_user_id());
+        self::notice($row ? 'opened' : 'missing');
+        $anchor = $row && !empty($row['id']) ? '#' . (string) $row['id'] : '';
+        wp_safe_redirect(admin_url('admin.php?page=' . self::PAGE . $anchor));
         exit;
     }
 
@@ -531,28 +696,47 @@ class SGAP_Channel_Setup {
     }
 
     public static function page(): void {
-        SGAP_Admin::open('Channels', 'Opret og forbind sociale konti. Chatten kan forberede det, men intet bliver oprettet eller gemt, før du godkender her.');
+        SGAP_Admin::open('Channels', 'Opret og forbind sociale konti. Klargør direkte med knapperne herunder — eller lad chatten foreslå en kanal.');
         $flash = (string) get_transient(self::NOTICE . get_current_user_id());
         if ($flash !== '') {
             delete_transient(self::NOTICE . get_current_user_id());
             $text = [
                 'approved' => 'Godkendt. Opret kontoen hos udbyderen, og indsæt derefter nøglerne nedenfor.',
                 'rejected' => 'Afvist. Der er ikke oprettet eller gemt noget.',
-                'saved' => 'Nøglerne er gemt og testet. De vises kun som sat/ikke sat.',
+                'saved' => 'Nøglerne er gemt og testet. Direct publishing er slået til for kanalen.',
                 'tested-fail' => 'Nøglerne er gemt, men testen dumpede — se fejlen ved den pågældende nøgle. Den står ikke som »set«, før den rettes.',
                 'empty' => 'Ingen felter var udfyldt — der er ikke gemt noget.',
                 'done' => 'Kontoen er markeret som oprettet.',
                 'denied' => 'Det kan kun gøres for en godkendt anmodning.',
                 'missing' => 'Anmodningen findes ikke.',
+                'preset' => 'Site-preset og anbefalede kanaler er klargjort herunder.',
+                'opened' => 'Kanalkortet er åbnet og klar til nøgler.',
             ][$flash] ?? '';
             if ($text !== '') {
                 echo '<div class="notice notice-info is-dismissible"><p>' . esc_html($text) . '</p></div>';
             }
         }
         $rows = self::requests();
-        echo '<p class="description">Chatten kan bruge værktøjet <code>channel-setup</code> til at foreslå en kanal. En anmodning står som <em>afventer</em>, indtil du godkender den her; først derefter kan nøgler gemmes. Nøgler må aldrig skrives i chatten.</p>';
+        echo '<p class="description">Du kan klargøre kanaler direkte her på siden uden at gå gennem chatten, eller lade chatten foreslå dem med <code>channel-setup</code>. Nøgler gemmes kun lokalt efter test og vises aldrig i chatten.</p>';
+
+        SGAP_UI::card_open('Hurtig opsætning af kanaler', 'admin-plugins');
+        echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" class="sgap-inline">'
+            . '<input type="hidden" name="action" value="' . esc_attr(self::PRESET) . '">'
+            . wp_nonce_field(self::PRESET, '_wpnonce', true, false)
+            . '<button class="button button-primary">Klargør alle anbefalede kanaler for dette site</button>'
+            . '</form>';
+        echo '<p class="description">Eller åbn et enkelt kanalkort direkte:</p>';
+        echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '" class="sgap-inline">'
+            . '<input type="hidden" name="action" value="' . esc_attr(self::OPEN) . '">'
+            . wp_nonce_field(self::OPEN, '_wpnonce', true, false);
+        foreach (self::CHANNELS as $ch => $def) {
+            echo '<button class="button" name="channel" value="' . esc_attr($ch) . '">' . esc_html((string) $def['label']) . '</button> ';
+        }
+        echo '</form>';
+        SGAP_UI::card_close();
+
         if (!$rows) {
-            echo '<div class="sgap-card"><p>Ingen anmodninger endnu. Bed chatten om at foreslå en kanal — eller forbind den selv under <a href="' . esc_url(admin_url('admin.php?page=sgap-settings')) . '">Settings → Keys</a>.</p></div>';
+            echo '<div class="sgap-card"><p>Ingen åbne kanalkort endnu. Klik på knappen ovenfor for at klargøre de anbefalede kanaler — eller forbind dem under <a href="' . esc_url(admin_url('admin.php?page=sgap-settings')) . '">Settings → Keys</a>.</p></div>';
             SGAP_Admin::close();
             return;
         }

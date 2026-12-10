@@ -22,6 +22,42 @@ class SGAP_Mastodon {
     const FLOOR = 100;
     const CEILING = 5000;
 
+    /** @var callable|null Test seam: function(string $method, string $url, array $args) */
+    public static $transport = null;
+
+    private static function http(string $method, string $url, array $args = []) {
+        if (is_callable(self::$transport)) {
+            return call_user_func(self::$transport, $method, $url, $args);
+        }
+        return wp_remote_request($url, array_merge(['method' => $method, 'timeout' => 20], $args));
+    }
+
+    /** @return array|WP_Error */
+    public static function verify() {
+        if (!self::configured()) {
+            return new WP_Error('sgap_mastodon_setup', 'Mastodon is not configured: set the instance and an access token.');
+        }
+        $response = self::http('GET', self::instance() . '/api/v1/accounts/verify_credentials', [
+            'headers' => [
+                'Authorization' => 'Bearer ' . self::token(),
+                'Accept' => 'application/json',
+            ],
+        ]);
+        if (is_wp_error($response)) {
+            return new WP_Error('sgap_mastodon_network', 'Mastodon could not be reached: ' . $response->get_error_message());
+        }
+        $code = (int) wp_remote_retrieve_response_code($response);
+        $data = json_decode((string) wp_remote_retrieve_body($response), true);
+        if ($code < 200 || $code >= 300 || !is_array($data)) {
+            $reason = is_array($data) ? trim((string) ($data['error'] ?? $data['error_description'] ?? '')) : '';
+            return new WP_Error('sgap_mastodon_http', 'Mastodon: ' . ($reason !== '' ? $reason : 'HTTP ' . $code), ['status' => $code]);
+        }
+        return [
+            'username' => (string) ($data['acct'] ?? $data['username'] ?? ''),
+            'id' => (string) ($data['id'] ?? ''),
+        ];
+    }
+
     public static function instance(): string {
         $raw = trim((string) SGAP_Settings::get('mastodon_instance', ''));
         if ($raw === '') {
@@ -77,8 +113,7 @@ class SGAP_Mastodon {
         if ($text === '') {
             return new WP_Error('sgap_mastodon_text', 'Mastodon: the post has no text, or the tracking link alone leaves no room inside ' . self::limit() . ' characters.');
         }
-        $response = wp_remote_post(self::instance() . '/api/v1/statuses', [
-            'timeout' => 20,
+        $response = self::http('POST', self::instance() . '/api/v1/statuses', [
             'headers' => [
                 'Authorization' => 'Bearer ' . self::token(),
                 'Accept' => 'application/json',

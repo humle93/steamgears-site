@@ -14,12 +14,16 @@ if (!defined('ABSPATH')) exit;
 class SGAP_Channel_Health {
     /** Channels whose analytics end up in sgap_events, and the class that owns each one. */
     const CHANNELS = [
-        'pinterest' => ['label' => 'Pinterest', 'class' => 'SGAP_Pinterest'],
-        'instagram' => ['label' => 'Instagram', 'class' => 'SGAP_Instagram'],
-        'bluesky'   => ['label' => 'Bluesky',   'class' => 'SGAP_Bluesky'],
-        'mastodon'  => ['label' => 'Mastodon',  'class' => 'SGAP_Mastodon'],
-        'telegram'  => ['label' => 'Telegram',  'class' => 'SGAP_Telegram'],
-        'facebook'  => ['label' => 'Facebook',  'class' => 'SGAP_Facebook'],
+        'pinterest' => ['label' => 'Pinterest',   'class' => 'SGAP_Pinterest'],
+        'instagram' => ['label' => 'Instagram',   'class' => 'SGAP_Instagram'],
+        'bluesky'   => ['label' => 'Bluesky',     'class' => 'SGAP_Bluesky'],
+        'mastodon'  => ['label' => 'Mastodon',    'class' => 'SGAP_Mastodon'],
+        'telegram'  => ['label' => 'Telegram',    'class' => 'SGAP_Telegram'],
+        'facebook'  => ['label' => 'Facebook',    'class' => 'SGAP_Facebook'],
+        'threads'   => ['label' => 'Threads',     'class' => 'SGAP_Threads'],
+        'twitter'   => ['label' => 'X / Twitter', 'class' => 'SGAP_Twitter'],
+        'linkedin'  => ['label' => 'LinkedIn',    'class' => 'SGAP_LinkedIn'],
+        'reddit'    => ['label' => 'Reddit',      'class' => 'SGAP_Reddit'],
     ];
 
     const NEXT_STEP = [
@@ -46,6 +50,10 @@ class SGAP_Channel_Health {
         'mastodon'  => ['likes', 'reposts', 'replies'],
         'telegram'  => [],
         'facebook'  => ['impressions', 'reach', 'reactions', 'post_clicks'],
+        'threads'   => [],
+        'twitter'   => [],
+        'linkedin'  => [],
+        'reddit'    => [],
     ];
 
     /** What each analytics state means, in the same voice as NEXT_STEP. */

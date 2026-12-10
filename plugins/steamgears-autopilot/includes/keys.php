@@ -170,6 +170,39 @@ class SGAP_Keys {
             'links' => [],
             'hint' => 'Copied from the client you approved, or renewed with the button under MCP access.',
             'optional' => true
+        ],
+        'threads' => [
+            'title' => 'Threads direct publishing',
+            'icon' => 'share',
+            'keys' => ['threads_access_token'],
+            'owner' => 'You — your Meta Threads app authorised by the Threads account that publishes.',
+            'why' => 'Publishes Threads posts directly from WordPress without routing through Publer, and lets the Channels screen verify the token.',
+            'body' => 'Lets the site create and publish Threads text and image containers directly through the Threads Graph API.',
+            'links' => [['Meta Developers', 'https://developers.facebook.com/apps/']],
+            'hint' => 'Set the Threads user ID under Publishing. Required scopes: threads_basic and threads_content_publish.',
+            'optional' => true
+        ],
+        'twitter' => [
+            'title' => 'X / Twitter direct publishing',
+            'icon' => 'twitter',
+            'keys' => ['twitter_access_token'],
+            'owner' => 'You — your X / Twitter OAuth 2.0 developer app authorised by your account.',
+            'why' => 'Publishes X / Twitter updates directly from WordPress via the v2 API and verifies account access on the Channels screen.',
+            'body' => 'Lets the site send posts directly to X / Twitter with a reserved link budget inside 280 characters.',
+            'links' => [['X Developer Portal', 'https://developer.x.com/en/portal/dashboard']],
+            'hint' => 'Add an OAuth 2.0 user access token with tweet.write and users.read scopes; optionally set your handle under Publishing.',
+            'optional' => true
+        ],
+        'linkedin' => [
+            'title' => 'LinkedIn direct publishing',
+            'icon' => 'businessman',
+            'keys' => ['linkedin_access_token'],
+            'owner' => 'You — your LinkedIn developer app authorised by the publishing member or organisation.',
+            'why' => 'Publishes LinkedIn article shares directly from WordPress via ugcPosts and verifies your member profile on the Channels screen.',
+            'body' => 'Lets the site publish updates and article cards directly to LinkedIn without going through Publer.',
+            'links' => [['LinkedIn Developers', 'https://www.linkedin.com/developers/apps']],
+            'hint' => 'Set the LinkedIn author URN (or raw member ID) under Publishing. Required scopes: w_member_social, openid and profile.',
+            'optional' => true
         ]
     ];
 
@@ -222,7 +255,7 @@ class SGAP_Keys {
             'Copy the App ID and the App secret. The App ID goes in "Pinterest App ID" under Settings → Publishing; the secret goes in the client secret field on this card.',
             'Authorise the app with the scopes boards:read, boards:write, pins:read and pins:write (tools/pinterest_connect.py --authorize and --finish in the site repo does it). Paste the access token and the refresh token on this card.',
             'Find the board id (tools/pinterest_connect.py --verify lists the boards) and save it in "pinterest_board_id" under Settings → Publishing. One board per site.',
-            'If an old integration token is still on the site, set "Pinterest connection to use" to the plugin\'s own token.',
+            'The plugin uses the credentials saved on this card directly — no legacy integration switch is needed.',
             'Apply for Standard access on the app page at once — new apps start on Trial access, which may limit pins.',
             'When the first pin should go out, turn on pinterest_direct under Settings → Publishing. From then on the token renews itself with the refresh token.'
         ],
@@ -258,6 +291,24 @@ class SGAP_Keys {
             'Approve the MCP client for this site once in the browser (the client prints the address to open).',
             'Copy the refresh token from the client, or use the renew button under MCP access.',
             'Paste it on this card. For the nightly keep-alive in the site repo, save the same token as the repository secret NOVAMIRA_REFRESH_TOKEN.'
+        ],
+        'threads' => [
+            'At developers.facebook.com/apps create or open a Meta app and add the Threads API use case.',
+            'Grant the threads_basic and threads_content_publish scopes and authorise the Threads account that should publish.',
+            'Copy the Threads access token into this card, and save the Threads user ID under Settings → Publishing.',
+            'Run the connection test under Channels so threads_direct and channel publishing activate automatically.'
+        ],
+        'twitter' => [
+            'At developer.x.com/en/portal/dashboard open your X Developer project and enable OAuth 2.0 with Read and Write permissions.',
+            'Generate an OAuth 2.0 user access token with the tweet.write and users.read scopes.',
+            'Paste the token into this card and optionally set your handle under Settings → Publishing.',
+            'Run the connection test under Channels so twitter_direct activates automatically.'
+        ],
+        'linkedin' => [
+            'At linkedin.com/developers/apps create an app and enable Share on LinkedIn plus Sign In with LinkedIn using OpenID Connect.',
+            'Generate an access token with the w_member_social, openid and profile scopes.',
+            'Paste the token into this card and save your LinkedIn author URN or raw member ID under Settings → Publishing.',
+            'Run the connection test under Channels so linkedin_direct activates automatically.'
         ]
     ];
 

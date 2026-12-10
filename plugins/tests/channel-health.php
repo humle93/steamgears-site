@@ -15,7 +15,7 @@ check('channel-health: a refused token beats a stored one', SGAP_Channel_Health:
 check('channel-health: a token without the scope is needs_scope, not ready', SGAP_Channel_Health::classify(true, false, '', '2026-11-08 17:10:00') === 'needs_scope');
 
 $report = SGAP_Channel_Health::report();
-check('channel-health: reports all six channels', count($report) === 6 && isset($report['pinterest'], $report['instagram'], $report['facebook']));
+check('channel-health: reports all ten channels', count($report) === 10 && isset($report['pinterest'], $report['instagram'], $report['facebook'], $report['threads'], $report['twitter'], $report['linkedin'], $report['reddit']));
 
 $shaped = true;
 foreach ($report as $id => $row) {
@@ -56,7 +56,7 @@ $summary = SGAP_Channel_Health::summary();
 check('channel-health: the summary counts a refused channel on its own line',
     $summary['refused'] === ($before['refused'] ?? 0) + 1
     && $summary['ready'] === $before['ready'] - 1
-    && ($summary['ready'] + $summary['recoverable'] + $summary['refused'] + $summary['needs_scope'] + $summary['missing']) === 6);
+    && ($summary['ready'] + $summary['recoverable'] + $summary['refused'] + $summary['needs_scope'] + $summary['missing']) === 10);
 
 // A valid token that Pinterest will not let us use is a fourth, distinct answer: the
 // owner must reconnect the app with the scope, not paste the same token again.
@@ -82,9 +82,9 @@ check('channel-health: a cleared Telegram reads as missing', $telegram['state'] 
 // Every state the summary knows must be in the sum: with refused and needs_scope left out,
 // the line stopped adding up the moment a channel was anything but ready or empty.
 $summary = SGAP_Channel_Health::summary();
-check('channel-health: the summary adds up to the report', $summary['total'] === 6
+check('channel-health: the summary adds up to the report', $summary['total'] === 10
     && ($summary['ready'] + $summary['recoverable'] + $summary['missing']
-        + $summary['refused'] + $summary['needs_scope'] + $summary['broken']) === 6);
+        + $summary['refused'] + $summary['needs_scope'] + $summary['broken']) === 10);
 
 // Per-state, not just the total: a counter that folds two states together still sums to six.
 $expected = array_fill_keys(['ready', 'recoverable', 'missing', 'refused', 'needs_scope', 'broken'], 0);
@@ -141,8 +141,8 @@ check('channel-health: the analytics query is windowed, not a full-table scan',
     str_contains(implode("\n", $wpdb->log), 'created_at >='));
 $counted = SGAP_Channel_Health::analytics_summary($measured);
 check('channel-health: the analytics summary counts states and rows',
-    $counted['measured'] === 4 && $counted['empty'] === 1 && $counted['no_metric'] === 1
-    && $counted['rows'] === 5 && $counted['total'] === 6);
+    $counted['measured'] === 4 && $counted['empty'] === 1 && $counted['no_metric'] === 5
+    && $counted['rows'] === 5 && $counted['total'] === 10);
 check('channel-health: the window is bounded, and 90 days is the default',
     SGAP_Channel_Health::MIN_DAYS === 1 && SGAP_Channel_Health::MAX_DAYS === 365
     && SGAP_Channel_Health::WINDOW_DAYS === 90);

@@ -20,6 +20,40 @@ class SGAP_Telegram {
     const API = 'https://api.telegram.org/';
     const MAX = 4096;
 
+    /** @var callable|null Test seam: function(string $method, string $url, array $args) */
+    public static $transport = null;
+
+    private static function http(string $method, string $url, array $args = []) {
+        if (is_callable(self::$transport)) {
+            return call_user_func(self::$transport, $method, $url, $args);
+        }
+        return wp_remote_request($url, array_merge(['method' => $method, 'timeout' => 20], $args));
+    }
+
+    /** @return array|WP_Error */
+    public static function verify() {
+        if (!self::configured()) {
+            return new WP_Error('sgap_telegram_setup', 'Telegram is not configured: set the bot token and chat id.');
+        }
+        $response = self::http('GET', self::API . 'bot' . self::token() . '/getMe', [
+            'headers' => ['Accept' => 'application/json'],
+        ]);
+        if (is_wp_error($response)) {
+            return new WP_Error('sgap_telegram_network', 'Telegram could not be reached: ' . $response->get_error_message());
+        }
+        $code = (int) wp_remote_retrieve_response_code($response);
+        $data = json_decode((string) wp_remote_retrieve_body($response), true);
+        if ($code < 200 || $code >= 300 || !is_array($data) || empty($data['ok'])) {
+            $reason = is_array($data) ? trim((string) ($data['description'] ?? '')) : '';
+            return new WP_Error('sgap_telegram_http', 'Telegram: ' . ($reason !== '' ? $reason : 'HTTP ' . $code), ['status' => $code]);
+        }
+        $bot = is_array($data['result'] ?? null) ? $data['result'] : [];
+        return [
+            'username' => (string) ($bot['username'] ?? ''),
+            'id' => (string) ($bot['id'] ?? ''),
+        ];
+    }
+
     public static function token(): string {
         return trim((string) SGAP_Settings::get('telegram_bot_token', ''));
     }
@@ -59,8 +93,7 @@ class SGAP_Telegram {
         if ($text === '') {
             return new WP_Error('sgap_telegram_text', 'Telegram: the post has no text, or the tracking link alone leaves no room inside ' . self::MAX . ' characters.');
         }
-        $response = wp_remote_post(self::API . 'bot' . self::token() . '/sendMessage', [
-            'timeout' => 20,
+        $response = self::http('POST', self::API . 'bot' . self::token() . '/sendMessage', [
             'headers' => ['Accept' => 'application/json', 'Content-Type' => 'application/json'],
             'body' => wp_json_encode([
                 'chat_id' => self::chat(),

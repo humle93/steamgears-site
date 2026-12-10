@@ -37,6 +37,19 @@ and how long each missing piece takes.
 
 ---
 
+## P44 — alle direkte kanaler, lokale social-kort, domæne-presets & kanalopsætning uden chat (10/12/2026, 7.117.0)
+
+**Mål:** Gør pluginnet klar til fuld drift uden Publer på tværs af alle fire domæner (`steamgears.eu`, `brygguiden.dk`, `warpstorm.online`, `photonsleep.com`): Threads, X / Twitter og LinkedIn som direkte kanaler, ægte `verify()` på alle 11 kanaler, Instagram Direct Insights-mapping, deterministisk lokalt GD social-kort ved manglende billede, 1-kliks site-preset + åbn-knapper i *Channels* uden chat-omvej, samt automatisk IndexNow-ping ved publicering.
+
+| Trin | Andel | Kumuleret |
+| --- | --- | --- |
+| `SGAP_Social_Card`, `SGAP_Threads`, `SGAP_Twitter`, `SGAP_LinkedIn`, `verify()` på alle 11 kanaler og `DIRECT_MAP` i Instagram | 45 % | 45 % |
+| `SGAP_Site::PRESETS`, `SGAP_Channel_Setup` (preset-knap, direkte åbn, auto-enable ved gem), `auto_indexnow`, `SGAP_Keys::GUIDES` for nye kanaler og oprydning | 30 % | 75 % |
+| `plugins/tests/channel-setup-all.php` + grøn `smoke.php` uden PHP-advarsler + release-zip & docs | 12,5 % | 87,5 % |
+| Live-verifikation på de 4 sites | 12,5 % | 100 % |
+
+**Status:** 87,5 % (`0,35 af 0,4 d`): kode, tests, docs og release-zip færdige; live-verifikation udestår.
+
 ## P43 — trin-for-trin-guide på hvert nøglekort (10/12/2026, 7.116.0)
 
 **Mål:** ejeren vil køre 100 % automatisk og bad om guides til nøglerne inde i pluginnet. Hvert kort under *Settings → Keys* får en sammenklappelig guide, og de tre direkte kanaler (Facebook, Instagram, Pinterest) holder op med at sige at Publer poster for dem. Ejerens samlede guide: `docs/library/noegle-guides-automatik-2026-12-10.md`.

@@ -63,7 +63,6 @@ class SGAP_Install {
         'sgap_telegram_chat_id' => '',
         'sgap_utm_campaign' => 'steamgears_premium_evergreen',
         'sgap_publish_mode' => 'rss',
-        'sgap_pinterest_token_source' => 'auto',
         'sgap_auto_seo' => 'yes',
         'sgap_auto_publish_articles' => 'no',
         'sgap_weekly_report' => 'yes',
@@ -102,7 +101,13 @@ class SGAP_Install {
         'sgap_cirla_enabled' => 'no',
         'sgap_cirla_actions' => 'status,draft,seo,social',
         'sgap_cirla_daily_calls' => 5,
-        'sgap_cirla_log_level' => 'actions'
+        'sgap_cirla_log_level' => 'actions',
+        'sgap_threads_direct' => 'no',
+        'sgap_twitter_direct' => 'no',
+        'sgap_linkedin_direct' => 'no',
+        'sgap_social_card_fallback' => 'no',
+        'sgap_default_social_image' => '',
+        'sgap_auto_indexnow' => 'no'
     ];
 
     public static function activate(): void {
@@ -387,7 +392,7 @@ register_deactivation_hook(SGAP_FILE, ['SGAP_Install', 'deactivate']);
 
 /* ---------------- SETTINGS ---------------- */
 class SGAP_Settings {
-    const BOOL_KEYS = ['autopilot_enabled', 'full_auto_enabled', 'auto_seo', 'auto_publish_articles', 'weekly_report', 'evergreen_enabled', 'forum_enabled', 'reddit_enabled', 'reddit_auto_share', 'cirla_enabled'];
+    const BOOL_KEYS = ['autopilot_enabled', 'full_auto_enabled', 'auto_seo', 'auto_indexnow', 'auto_publish_articles', 'weekly_report', 'evergreen_enabled', 'forum_enabled', 'reddit_enabled', 'reddit_auto_share', 'cirla_enabled', 'social_card_fallback'];
     const HOUR_KEYS = ['quiet_start', 'quiet_end'];
     const INT_KEYS = [
         'daily_cap','batch_size','labor_rate','monthly_budget','target_roi',
@@ -404,7 +409,8 @@ class SGAP_Settings {
         'pinterest_access_token','pinterest_refresh_token','pinterest_client_secret',
         'instagram_access_token',
         'facebook_access_token',
-        'reddit_client_secret','reddit_password','reddit_refresh_token'
+        'reddit_client_secret','reddit_password','reddit_refresh_token',
+        'threads_access_token','twitter_access_token','linkedin_access_token'
     ];
     /** Multi-line text settings, shown as a textarea. */
     const TEXTAREA_KEYS = ['blackout_ranges', 'banned_words', 'forum_intro'];
@@ -414,6 +420,7 @@ class SGAP_Settings {
         'alert_email','channel_caps',
         'blackout_ranges','banned_words','utm_campaign','bluesky_handle','mastodon_instance',
         'pinterest_client_id','instagram_user_id','facebook_page_id',
+        'threads_user_id','twitter_username','linkedin_author_urn','default_social_image',
         'locale_source','locales','command_center_url','mcp_client_id','site_about','site_voice',
         'forum_slug','forum_intro','reddit_client_id','reddit_username',
         'reddit_default_sub','reddit_radar_subs','reddit_keywords','cirla_actions'
@@ -428,6 +435,9 @@ class SGAP_Settings {
         'facebook_direct' => ['no' => 'No — keep publishing through Publer, read the page only', 'yes' => 'Yes — publish to the page directly with the Graph API'],
         'instagram_direct' => ['no' => 'No — keep publishing through Publer, read the account only', 'yes' => 'Yes — publish to Instagram directly (content publishing)'],
         'pinterest_direct' => ['no' => 'No — keep publishing through Publer, read pins only', 'yes' => 'Yes — create pins directly with the Pinterest API'],
+        'threads_direct' => ['no' => 'No — keep publishing through Publer', 'yes' => 'Yes — publish to Threads directly with the Threads API'],
+        'twitter_direct' => ['no' => 'No — keep publishing through Publer', 'yes' => 'Yes — publish to X / Twitter directly with the X API v2'],
+        'linkedin_direct' => ['no' => 'No — keep publishing through Publer', 'yes' => 'Yes — publish to LinkedIn directly with the LinkedIn API'],
         'alert_mode' => ['immediate' => 'Immediate — one mail per failed post, plus one when the queue runs dry', 'daily' => 'Daily digest — one mail a day from the self-check', 'off' => 'Off — the dashboard still shows the problems'],
         'ai_text_provider' => ['openrouter_free' => 'OpenRouter free models (rotation) — used when an OpenRouter key is saved', 'mwapi' => 'MWAPI — the model picked below'],
         'ai_profile' => ['assistant' => 'Autopilot assistant — drafts, queue and results', 'site_admin' => 'Site administration — full access, everything on the site', 'wp_seo_expert' => 'WordPress SEO expert — content and SEO, no ops']
@@ -435,8 +445,8 @@ class SGAP_Settings {
 
     /** Shown in the settings page. Keys not listed here stay registered for older data but are unused. */
     const SECTIONS = [
-        'General' => ['autopilot_enabled','full_auto_enabled','daily_cap','batch_size','quiet_start','quiet_end','blackout_ranges','quality_gate','banned_words','dupe_days','utm_campaign','command_center_url'],
-        'Publer' => ['publish_mode','publer_api_key','publer_workspace_id','publer_pinterest_board','pinterest_client_id','instagram_user_id','instagram_graph_host','facebook_page_id','facebook_access_token','facebook_graph_version','facebook_direct','instagram_direct','pinterest_direct','pinterest_board_id','pinterest_token_source','channels','bluesky_handle','bluesky_app_password','mastodon_instance','mastodon_token','mastodon_limit','telegram_bot_token','telegram_chat_id'],
+        'General' => ['autopilot_enabled','full_auto_enabled','auto_indexnow','daily_cap','batch_size','quiet_start','quiet_end','blackout_ranges','quality_gate','banned_words','dupe_days','utm_campaign','command_center_url'],
+        'Publer' => ['publish_mode','publer_api_key','publer_workspace_id','publer_pinterest_board','pinterest_client_id','instagram_user_id','instagram_graph_host','facebook_page_id','facebook_access_token','facebook_graph_version','facebook_direct','instagram_direct','pinterest_direct','pinterest_board_id','threads_user_id','threads_access_token','threads_direct','twitter_username','twitter_access_token','twitter_direct','linkedin_author_urn','linkedin_access_token','linkedin_direct','channels','bluesky_handle','bluesky_app_password','mastodon_instance','mastodon_token','mastodon_limit','telegram_bot_token','telegram_chat_id','social_card_fallback','default_social_image'],
         'AI' => ['ai_profile','ai_text_provider','openrouter_api_key','mwapi_api_key','mwapi_model','mwapi_image_model','posts_per_day','site_about','site_voice','content_language','locale_source','locales','serpapi_key'],
         'Economics' => ['labor_rate','monthly_budget','target_roi','winner_min_clicks','loser_min_clicks','repost_cooldown_days','repost_max'],
         'Evergreen' => ['evergreen_enabled','evergreen_after_days','evergreen_max_shares','evergreen_batch'],
@@ -506,6 +516,15 @@ class SGAP_Settings {
         'mastodon_limit' => 'Characters the instance accepts in one post. 500 is what every server allows; raise it only when the instance documents a higher limit. The tracking link is always kept whole.',
         'telegram_bot_token' => 'BotFather → /newbot (or /token for an existing bot). The token is what authorises the message; it is never shown again after saving.',
         'telegram_chat_id' => 'Where the message lands: @channelname for a public channel, or the numeric id (a group is negative). The bot must be an administrator of the channel, or the API answers ok=false.',
+        'threads_user_id' => 'Your Threads user ID (digits) used when publishing directly to Threads.',
+        'threads_direct' => 'Off by default. On: queue posts on the threads channel are published directly through the Threads Graph API.',
+        'twitter_username' => 'Your X / Twitter handle without @, used for display and diagnostics.',
+        'twitter_direct' => 'Off by default. On: queue posts on the twitter channel are published directly through the X API v2.',
+        'linkedin_author_urn' => 'Your LinkedIn member ID or full URN (e.g. urn:li:person:123 or urn:li:organization:456). Raw IDs are prefixed with urn:li:person: automatically.',
+        'linkedin_direct' => 'Off by default. On: queue posts on the linkedin channel are published directly as ARTICLE shares via ugcPosts.',
+        'social_card_fallback' => 'When on, posts without featured or inline photos fall back to a locally generated GD social card JPEG.',
+        'default_social_image' => 'Optional fallback image URL used before generating a local social card when a post has no photos.',
+        'auto_indexnow' => 'When on, newly published posts and products are submitted to IndexNow automatically.',
         'daily_cap' => 'Never more than this many posts released per day, across all channels.',
         'batch_size' => 'How many due posts are released per 15-minute run.',
         'quiet_start' => 'No posts are released from this hour …',
@@ -1255,16 +1274,20 @@ class SGAP_Queue {
         if (!$draft) {
             return new WP_Error('sgap_not_found', 'Unknown draft.', ['status' => 404]);
         }
-        $post_id = (int) $draft->post_id;
-        $body = trim((string) $draft->body . ($draft->hashtags ? "\n\n" . $draft->hashtags : ''));
+        if (is_array($draft)) {
+            $draft = (object) $draft;
+        }
+        $post_id = (int) ($draft->post_id ?? 0);
+        $hashtags = (string) ($draft->hashtags ?? '');
+        $body = trim((string) ($draft->body ?? '') . ($hashtags !== '' ? "\n\n" . $hashtags : ''));
         $result = self::add([
             'post_id' => $post_id,
-            'channel' => $draft->channel,
-            'angle' => $draft->angle,
-            'content_type' => $draft->content_type,
-            'format' => $draft->format,
+            'channel' => (string) ($draft->channel ?? ''),
+            'angle' => (string) ($draft->angle ?? ''),
+            'content_type' => (string) ($draft->content_type ?? ''),
+            'format' => (string) ($draft->format ?? ''),
             'destination_url' => $post_id ? get_permalink($post_id) : home_url('/'),
-            'title' => $draft->title,
+            'title' => (string) ($draft->title ?? ''),
             'body' => $body,
             // P6: a campaign draft keeps the name it was written under, so GA4 can tell the
             // campaign from the evergreen stream. An ordinary AI draft has an empty name.
@@ -1545,7 +1568,7 @@ class SGAP_REST {
             $limit
         ), ARRAY_A);
         foreach ($queue as &$item) {
-            $item['tracking_url'] = SGAP_Tracking::url((int) $item['id']);
+            $item['tracking_url'] = isset($item['id']) ? SGAP_Tracking::url((int) $item['id']) : '';
         }
         unset($item);
 
@@ -1556,7 +1579,7 @@ class SGAP_REST {
             $limit
         ), ARRAY_A);
         foreach ($drafts as &$draft) {
-            $post_id = (int) $draft['post_id'];
+            $post_id = (int) ($draft['post_id'] ?? 0);
             $draft['promotes'] = $post_id ? ['title' => get_the_title($post_id), 'url' => get_permalink($post_id)] : null;
             $draft['has_image'] = $post_id ? has_post_thumbnail($post_id) : false;
             unset($draft['post_id']);
@@ -1565,11 +1588,15 @@ class SGAP_REST {
 
         $queue_counts = [];
         foreach ($wpdb->get_results("SELECT status, COUNT(*) AS n FROM {$prefix}sgap_queue GROUP BY status", ARRAY_A) as $row) {
-            $queue_counts[$row['status']] = (int) $row['n'];
+            if (isset($row['status'], $row['n'])) {
+                $queue_counts[$row['status']] = (int) $row['n'];
+            }
         }
         $draft_counts = [];
         foreach ($wpdb->get_results("SELECT status, COUNT(*) AS n FROM {$prefix}sgap_ai_drafts GROUP BY status", ARRAY_A) as $row) {
-            $draft_counts[$row['status']] = (int) $row['n'];
+            if (isset($row['status'], $row['n'])) {
+                $draft_counts[$row['status']] = (int) $row['n'];
+            }
         }
 
         $by_channel = $wpdb->get_results($wpdb->prepare(
