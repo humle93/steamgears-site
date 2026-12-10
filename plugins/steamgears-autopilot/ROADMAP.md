@@ -37,6 +37,19 @@ and how long each missing piece takes.
 
 ---
 
+## P43 — alle direkte kanaler, lokale social-kort, domæne-presets & kanalopsætning uden chat (10/12/2026, 7.116.0)
+
+**Mål:** Gør pluginnet klar til fuld drift uden Publer på tværs af alle fire domæner (`steamgears.eu`, `brygguiden.dk`, `warpstorm.online`, `photonsleep.com`): Threads, X / Twitter og LinkedIn som direkte kanaler, ægte `verify()` på alle 11 kanaler, Instagram Direct Insights-mapping, deterministisk lokalt GD social-kort ved manglende billede, 1-kliks site-preset + åbn-knapper i *Channels* uden chat-omvej, samt automatisk IndexNow-ping ved publicering.
+
+| Trin | Andel | Kumuleret |
+| --- | --- | --- |
+| `SGAP_Social_Card`, `SGAP_Threads`, `SGAP_Twitter`, `SGAP_LinkedIn`, `verify()` på alle 11 kanaler og `DIRECT_MAP` i Instagram | 45 % | 45 % |
+| `SGAP_Site::PRESETS`, `SGAP_Channel_Setup` (preset-knap, direkte åbn, auto-enable ved gem), `auto_indexnow` og oprydning | 30 % | 75 % |
+| `plugins/tests/channel-setup-all.php` + grøn `smoke.php` uden PHP-advarsler + release-zip & docs | 12,5 % | 87,5 % |
+| Live-verifikation på de 4 sites | 12,5 % | 100 % |
+
+**Status:** 87,5 % (`0,35 af 0,4 d`): kode, tests, docs og release-zip færdige; live-verifikation udestår.
+
 ## P42 — nye indlæg stopper ved afvist AI-nøgle (9/12/2026, 7.115.1)
 
 **Mål:** P31/P38 stopper den daglige kørsel ved første afviste nøgle eller manglende kredit. `SGAP_Auto::promote_new()` (nye indlæg) gjorde ikke: hvert nyt indlæg, højst 5, sendte ét kald mere, der blev afvist på samme måde (brygguiden.dk afviser MWAPI-nøglen, målt 9/12).

@@ -431,7 +431,7 @@ def check() -> int:
     sider = {s["fil"]: s for s in manifest["sider"]}
 
     html_filer = sorted(OUT.glob("*.html"))
-    forventet = len(sider) + 1
+    forventet = len(sider) + (2 if (OUT / "404.html").exists() else 1)
     if len(html_filer) != forventet:
         fejl.append(f"forventede {forventet} html-filer, fandt {len(html_filer)}")
 
@@ -444,8 +444,8 @@ def check() -> int:
         raw = fil.read_text(encoding="utf-8")
         navn = fil.name
 
-        # 1. Annoncepladser og canonical i hver fil.
-        if raw.count('class="adsbygoogle"') < 2:
+        # 1. Annoncepladser og canonical i hver fil (404-siden må være uden AdSense-<ins>).
+        if navn != "404.html" and raw.count('class="adsbygoogle"') < 2:
             fejl.append(f"{navn}: mangler annoncepladser (fandt {raw.count('class=\"adsbygoogle\"')})")
         canonical = re.search(r'<link rel="canonical" href="([^"]+)"', raw)
         if not canonical:

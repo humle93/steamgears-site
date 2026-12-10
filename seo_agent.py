@@ -113,7 +113,6 @@ def gather_site_snapshot():
         "mcp_tools": call_mcp("tools/list"),
         "pages": [],
         "posts": [],
-        "products": []
     }
 
     pages = fetch_wp_json("/wp-json/wp/v2/pages?per_page=20")
@@ -129,24 +128,21 @@ def gather_site_snapshot():
                 "yoast_head_json": p.get("yoast_head_json", None)
             })
 
-    products = fetch_wp_json("/wp-json/wc/store/v1/products?per_page=30")
-    if isinstance(products, list):
-        for prod in products:
-            images = prod.get("images", [])
-            missing_alt = sum(1 for img in images if not img.get("alt"))
-            snapshot["products"].append({
-                "id": prod.get("id"),
-                "name": prod.get("name"),
-                "slug": prod.get("slug"),
-                "permalink": prod.get("permalink"),
-                "short_description": prod.get("short_description", "")[:200],
-                "description_length": len(prod.get("description", "")),
-                "image_count": len(images),
-                "images_missing_alt": missing_alt,
-                "categories": [c.get("name") for c in prod.get("categories", [])]
+    posts = fetch_wp_json("/wp-json/wp/v2/posts?per_page=30")
+    if isinstance(posts, list):
+        for post in posts:
+            snapshot["posts"].append({
+                "id": post.get("id"),
+                "slug": post.get("slug"),
+                "link": post.get("link"),
+                "title": post.get("title", {}).get("rendered", ""),
+                "excerpt_len": len(post.get("excerpt", {}).get("rendered", "")),
+                "content_len": len(post.get("content", {}).get("rendered", "")),
+                "categories": post.get("categories", []),
+                "yoast_head_json": post.get("yoast_head_json", None)
             })
     else:
-        snapshot["products"] = products
+        snapshot["posts"] = posts
 
     return snapshot
 
@@ -156,7 +152,7 @@ def generate_seo_plan(knowledge, site_data):
         raise ValueError("Kunne ikke finde GEMINI_API_KEY automatisk. Kør: export GEMINI_API_KEY='din_nøgle'")
 
     url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={GEMINI_API_KEY}"
-    prompt = f"""Du er Lead Technical SEO & E-Commerce Architect for Steamgears.eu.
+    prompt = f"""Du er Lead Technical SEO & Editorial Content Architect for Steamgears.eu.
 Brug nedenstående SEO-vidensbase til at lave et knivskarpt SEO-audit af sidens live-data.
 
 === SEO VIDENSBASE ===
@@ -167,8 +163,8 @@ Brug nedenstående SEO-vidensbase til at lave et knivskarpt SEO-audit af sidens 
 
 Lever en konkret, handlingsorienteret optimeringsplan på dansk opdelt i:
 1. **Kritisk Status & Lavthængende Frugter** (hvad koster flest klik lige nu?).
-2. **Produkt- & Kategori-optimering** (konkrete forslag til nye Title Tags, Meta Descriptions, Alt-tekster og omskrivning af tynde Printify-beskrivelser for de specifikke produkter i listen).
-3. **Teknisk SEO & Struktur** (slugs, interne links, manglende sider/kollektioner).
+2. **Artikel- & Indholdsoptimering** (konkrete forslag til nye Title Tags, Meta Descriptions, Alt-tekster, E-E-A-T og interne links for de specifikke artikler og sider i listen).
+3. **Teknisk SEO & Struktur** (slugs, interne links, manglende sider/søjlertemaer).
 4. **30-Dages Action Plan & MCP Auto-Fixes** (konkrete JSON-payloads eller ændringer, vi kan skubbe direkte tilbage til WordPress via vores MCP-bro).
 """
 
@@ -214,11 +210,11 @@ if __name__ == "__main__":
     if not kb.strip():
         fail("knowledge_base/ er tom — kør seo_harvester.py først.")
     snapshot = gather_site_snapshot()
-    empty = [k for k in ("pages", "products") if not snapshot.get(k)]
+    empty = [k for k in ("pages", "posts") if not snapshot.get(k)]
     if empty:
         print(f"::warning title=Tomme datakilder::Ingen data fra {', '.join(empty)} — rapporten bygges på det der lykkedes.")
-    if not snapshot["pages"] and not snapshot["products"]:
-        fail("Kunne ikke hente hverken sider eller produkter fra steamgears.eu — tjek WAF/credentials.")
+    if not snapshot["pages"] and not snapshot["posts"]:
+        fail("Kunne ikke hente hverken sider eller indlæg fra steamgears.eu — tjek WAF/credentials.")
     report = generate_seo_plan(kb, snapshot)
 
     today = datetime.date.today().isoformat()

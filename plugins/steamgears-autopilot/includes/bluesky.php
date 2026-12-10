@@ -27,6 +27,21 @@ class SGAP_Bluesky {
     const SESSION_TTL = 90 * MINUTE_IN_SECONDS;
     const MAX = 300;
 
+    /** @var callable|null Test seam: function(string $method, string $url, array $args) */
+    public static $transport = null;
+
+    /** @return array|WP_Error */
+    public static function verify() {
+        $session = self::session(true);
+        if (is_wp_error($session)) {
+            return $session;
+        }
+        return [
+            'username' => (string) ($session['handle'] ?? self::handle()),
+            'id' => (string) ($session['did'] ?? ''),
+        ];
+    }
+
     public static function handle(): string {
         return ltrim(trim((string) SGAP_Settings::get('bluesky_handle', '')), '@');
     }
@@ -133,7 +148,9 @@ class SGAP_Bluesky {
         if ($body !== null) {
             $args['body'] = wp_json_encode($body);
         }
-        $response = wp_remote_post(self::PDS . $method, $args);
+        $response = is_callable(self::$transport)
+            ? call_user_func(self::$transport, 'POST', self::PDS . $method, $args)
+            : wp_remote_post(self::PDS . $method, $args);
         if (is_wp_error($response)) {
             return new WP_Error('sgap_bluesky_network', 'Bluesky could not be reached: ' . $response->get_error_message());
         }

@@ -51,8 +51,17 @@ add_filter( 'language_attributes', 'sga_season_language_attributes' );
  * header-CSS — og uden om W3TC's minify, så den ikke bliver blandet sammen
  * med de filer den skal rette.
  */
+function sga_season_css_path() {
+	$local = __DIR__ . '/sga-season.css';
+	if ( is_readable( $local ) ) {
+		return $local;
+	}
+	$fallback = dirname( __DIR__ ) . '/css/sg-season.css';
+	return is_readable( $fallback ) ? $fallback : $local;
+}
+
 function sga_season_print_style() {
-	$file = __DIR__ . '/sga-season.css';
+	$file = sga_season_css_path();
 
 	if ( ! is_readable( $file ) ) {
 		return;
@@ -77,7 +86,7 @@ add_action( 'wp_footer', 'sga_season_print_style', 999 );
  * W3TC og WP Rocket tømmes manuelt efter upload; her markeres blot en version.
  */
 function sga_season_asset_version() {
-	$file = __DIR__ . '/sga-season.css';
+	$file = sga_season_css_path();
 
 	return is_readable( $file ) ? (string) filemtime( $file ) : '1';
 }
@@ -93,10 +102,11 @@ add_action(
 				'methods'             => 'GET',
 				'permission_callback' => '__return_true',
 				'callback'            => function () {
+					$file = sga_season_css_path();
 					return array(
 						'season'  => sga_season_current(),
-						'css'     => is_readable( __DIR__ . '/sga-season.css' ),
-						'bytes'   => is_readable( __DIR__ . '/sga-season.css' ) ? filesize( __DIR__ . '/sga-season.css' ) : 0,
+						'css'     => is_readable( $file ),
+						'bytes'   => is_readable( $file ) ? filesize( $file ) : 0,
 						'version' => sga_season_asset_version(),
 					);
 				},

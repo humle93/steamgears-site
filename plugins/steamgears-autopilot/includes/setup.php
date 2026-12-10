@@ -27,7 +27,7 @@ class SGAP_Setup {
         'auto_publish_articles' => 'Publish weekly articles automatically', 'weekly_report' => 'Weekly e-mail report', 'rescue_hosts' => 'Copy images from these servers',
         'mcp_client_id' => 'MCP client ID', 'mcp_refresh_token' => 'MCP refresh token',
         'telegram_bot_token' => 'Bot token', 'bluesky_app_password' => 'App password', 'mastodon_token' => 'Access token',
-        'pinterest_client_id' => 'Pinterest App ID', 'pinterest_client_secret' => 'Pinterest app secret', 'pinterest_token_source' => 'Pinterest connection to use',
+        'pinterest_client_id' => 'Pinterest App ID', 'pinterest_client_secret' => 'Pinterest app secret',
         'pinterest_access_token' => 'Pinterest access token', 'pinterest_refresh_token' => 'Pinterest refresh token',
         'instagram_user_id' => 'Instagram account ID', 'instagram_graph_host' => 'Graph host',
         'instagram_access_token' => 'Instagram access token',
@@ -38,7 +38,13 @@ class SGAP_Setup {
         'reddit_radar_subs' => 'Radar subreddits', 'reddit_keywords' => 'Radar keywords', 'reddit_daily_cap' => 'Reddit posts per day',
         'reddit_min_words' => 'Words before a thread is shared', 'reddit_min_interval' => 'Minutes between two posts',
         'reddit_client_id' => 'Reddit app id', 'reddit_client_secret' => 'Reddit app secret', 'reddit_username' => 'Reddit username',
-        'reddit_password' => 'Reddit password', 'reddit_refresh_token' => 'Reddit refresh token'
+        'reddit_password' => 'Reddit password', 'reddit_refresh_token' => 'Reddit refresh token',
+        'threads_user_id' => 'Threads user ID', 'threads_access_token' => 'Threads access token', 'threads_direct' => 'Publish Threads directly',
+        'twitter_username' => 'X / Twitter username', 'twitter_access_token' => 'X / Twitter access token', 'twitter_direct' => 'Publish X / Twitter directly',
+        'linkedin_author_urn' => 'LinkedIn author URN / ID', 'linkedin_access_token' => 'LinkedIn access token', 'linkedin_direct' => 'Publish LinkedIn directly',
+        'social_card_fallback' => 'Generate local social cards when a post has no image',
+        'default_social_image' => 'Default fallback social image URL',
+        'auto_indexnow' => 'Ping IndexNow automatically on publish'
     ];
 
     /**
@@ -49,14 +55,14 @@ class SGAP_Setup {
      * key added to the wrong tab later still shows up in exactly one place.
      */
     const TABS = [
-        'keys' => ['Keys', 'lock', ['publer_api_key', 'mwapi_api_key', 'openrouter_api_key', 'serpapi_key', 'telegram_bot_token', 'bluesky_app_password', 'mastodon_token', 'mcp_refresh_token', 'pinterest_access_token', 'pinterest_refresh_token', 'pinterest_client_secret', 'instagram_access_token', 'facebook_access_token', 'reddit_client_secret', 'reddit_password', 'reddit_refresh_token']],
+        'keys' => ['Keys', 'lock', ['publer_api_key', 'mwapi_api_key', 'openrouter_api_key', 'serpapi_key', 'telegram_bot_token', 'bluesky_app_password', 'mastodon_token', 'mcp_refresh_token', 'pinterest_access_token', 'pinterest_refresh_token', 'pinterest_client_secret', 'instagram_access_token', 'facebook_access_token', 'reddit_client_secret', 'reddit_password', 'reddit_refresh_token', 'threads_access_token', 'twitter_access_token', 'linkedin_access_token']],
         'basics' => ['Basics', 'admin-home', ['autopilot_enabled', 'full_auto_enabled', 'channels', 'posts_per_day']],
         'ai' => ['AI', 'superhero-alt', ['ai_profile', 'ai_text_provider', 'mwapi_model', 'mwapi_image_model', 'site_about', 'site_voice', 'content_language']],
-        'publishing' => ['Publishing', 'megaphone', ['publish_mode', 'publer_workspace_id', 'publer_pinterest_board', 'pinterest_client_id', 'instagram_user_id', 'instagram_graph_host', 'facebook_page_id', 'facebook_graph_version', 'facebook_direct', 'instagram_direct', 'pinterest_direct', 'pinterest_board_id', 'pinterest_token_source', 'bluesky_handle', 'mastodon_instance', 'mastodon_limit', 'telegram_chat_id', 'quality_gate', 'banned_words', 'dupe_days']],
+        'publishing' => ['Publishing', 'megaphone', ['publish_mode', 'publer_workspace_id', 'publer_pinterest_board', 'pinterest_client_id', 'instagram_user_id', 'instagram_graph_host', 'facebook_page_id', 'facebook_graph_version', 'facebook_direct', 'instagram_direct', 'pinterest_direct', 'pinterest_board_id', 'threads_user_id', 'threads_direct', 'twitter_username', 'twitter_direct', 'linkedin_author_urn', 'linkedin_direct', 'bluesky_handle', 'mastodon_instance', 'mastodon_limit', 'telegram_chat_id', 'social_card_fallback', 'default_social_image', 'quality_gate', 'banned_words', 'dupe_days']],
         'schedule' => ['Schedule & limits', 'clock', ['quiet_start', 'quiet_end', 'blackout_ranges', 'daily_cap', 'batch_size', 'repost_cooldown_days']],
         'evergreen' => ['Evergreen', 'update', ['evergreen_enabled', 'evergreen_after_days', 'evergreen_max_shares', 'evergreen_batch']],
         'mcp' => ['MCP access', 'admin-links', ['mcp_client_id']],
-        'automation' => ['Automation', 'update-alt', ['auto_seo', 'articles_per_week', 'auto_publish_articles', 'weekly_report', 'rescue_hosts']],
+        'automation' => ['Automation', 'update-alt', ['auto_seo', 'auto_indexnow', 'articles_per_week', 'auto_publish_articles', 'weekly_report', 'rescue_hosts']],
         'advanced' => ['Economics', 'chart-line', ['labor_rate', 'monthly_budget', 'target_roi', 'winner_min_clicks', 'loser_min_clicks', 'repost_max']],
         'forum' => ['Forum & Reddit', 'admin-comments', ['forum_enabled', 'forum_slug', 'forum_topics_per_page', 'forum_intro',
             'reddit_enabled', 'reddit_auto_share', 'reddit_default_sub', 'reddit_radar_subs', 'reddit_keywords',

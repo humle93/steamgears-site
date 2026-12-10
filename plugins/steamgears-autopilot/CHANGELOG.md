@@ -10,6 +10,16 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.116.0 — 2026-12-10
+
+**Tilføjet: Threads, X / Twitter og LinkedIn som direkte kanaler, lokalt GD social-kort fallback, 4-domæne presets, ægte nøgletest på alle 11 kanaler og automatisk IndexNow-ping ved publicering (P43).**
+
+- **Tre nye direkte publiceringsmoduler:** `SGAP_Threads` (`graph.threads.net/v1.0`), `SGAP_Twitter` (`api.x.com/2` med 25 tegns link-reserve inden for 280 tegn) og `SGAP_LinkedIn` (`api.linkedin.com/v2` `ugcPosts` med `X-Restli-Protocol-Version: 2.0.0` og automatisk `urn:li:person:`-præfiks), alle tilsluttet `SGAP_Direct`, `SGAP_Channel_Health`, `SGAP_Keys` og `SGAP_Setup`.
+- **Ægte `verify()` og direkte kanal-opsætning uden chat:** Tilføjet `$transport`-testseam og `verify()` på Bluesky, Mastodon, Telegram, Instagram, Facebook, Reddit, Threads, X / Twitter og LinkedIn; `SGAP_Channel_Setup::test()` kører nu rigtig provider-verificering på alle 11 kanaler. Når nøgler består testen i *Channels*, slås `<channel>_direct = yes` til og kanalen tilføjes til `sgap_channels`. Ny knap *Klargør alle anbefalede kanaler for dette site* (`admin_post_sgap_channel_preset`) samt direkte åbn-knapper for alle 11 kanaler.
+- **Instagram Direct Insights-mapping:** `SGAP_Instagram::publish()` gemmer nu `media_id => queue_id` i `sgap_instagram_direct_map` (`DIRECT_MAP`), så `scan()` genfinder kø-ID'et selv når caption ikke bærer `r=<id>`.
+- **Lokale sociale billedkort og domæne-presets:** Ny `SGAP_Social_Card` genererer deterministiske JPEG-kort (`1080×1350` til IG, `1000×1500` til Pinterest) med særskilte farvepaletter for `steamgears.eu`, `brygguiden.dk`, `warpstorm.online` og `photonsleep.com` når `social_card_fallback` er slået til (eller bruger `default_social_image`). Ny `SGAP_Site::PRESETS`, `preset()` og `apply_preset()` samt `auto_indexnow`-ping i `SGAP_Auto::on_publish()`.
+- **Oprydning og PHP 8.2/8.3-advarsler:** Fjernet dødt `pinterest_token_source`, opdateret Pinterest-scopes til `boards:read, boards:write, pins:read og pins:write`, rettet array/object-advarsler i `SGAP_Queue::from_draft()` og `SGAP_REST::snapshot()` (0 PHP warnings i hele `smoke.php`), samt tilføjet `plugins/tests/channel-setup-all.php`.
+
 ## 7.115.1 — 2026-12-09
 
 **Rettet: nye indlæg stopper ved afvist AI-nøgle eller manglende kredit (P42).**

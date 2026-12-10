@@ -339,7 +339,7 @@ class SGAP_Auto {
     public static function photo_for_post(int $post_id, string $channel = ''): string {
         $candidates = self::photo_candidates($post_id);
         if (!$candidates) {
-            return '';
+            return class_exists('SGAP_Social_Card') ? SGAP_Social_Card::fallback_for_post($post_id, $channel) : '';
         }
         if ($channel === 'instagram') {
             foreach ($candidates as $candidate) {
@@ -511,7 +511,16 @@ class SGAP_Auto {
     /* ---- new posts and products ---- */
 
     public static function on_publish($new, $old, $post): void {
-        if ($new !== 'publish' || $old === 'publish' || !in_array($post->post_type, ['post', 'product'], true) || !SGAP_Settings::enabled('autopilot_enabled')) {
+        if ($new !== 'publish' || $old === 'publish' || !in_array($post->post_type, ['post', 'product'], true)) {
+            return;
+        }
+        if (SGAP_Settings::enabled('auto_indexnow')) {
+            $url = (string) get_permalink($post->ID);
+            if ($url !== '' && class_exists('SGAP_MCP_Tools') && method_exists('SGAP_MCP_Tools', 'indexnow_submit')) {
+                SGAP_MCP_Tools::indexnow_submit(['urls' => [$url]]);
+            }
+        }
+        if (!SGAP_Settings::enabled('autopilot_enabled')) {
             return;
         }
         $pending = (array) get_option('sgap_new_content', []);

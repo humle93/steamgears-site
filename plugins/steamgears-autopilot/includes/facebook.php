@@ -211,6 +211,21 @@ class SGAP_Facebook {
         return is_array($info) ? $info : [];
     }
 
+    /** Verifies Page token via GET /{page_id}?fields=id,name. @return array|WP_Error */
+    public static function verify() {
+        if (!self::configured()) {
+            return new WP_Error('sgap_facebook_setup', 'Facebook is not configured: add a Page ID and Page token.');
+        }
+        $result = self::request('GET', '/' . rawurlencode(self::page_id()), ['fields' => 'id,name']);
+        if (is_wp_error($result)) {
+            return $result;
+        }
+        return [
+            'username' => (string) ($result['name'] ?? ''),
+            'id' => (string) ($result['id'] ?? self::page_id()),
+        ];
+    }
+
     /** Refresh the page snapshot. A refusal is reported, not stored as an empty page. */
     public static function page_info(): array {
         $result = self::request('GET', '/' . rawurlencode(self::page_id()), [

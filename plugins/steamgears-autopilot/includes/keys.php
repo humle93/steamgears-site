@@ -110,10 +110,10 @@ class SGAP_Keys {
             'icon' => 'chart-line',
             'keys' => ['pinterest_access_token', 'pinterest_refresh_token', 'pinterest_client_secret'],
             'owner' => 'You — your Pinterest developer app, authorised by the account that owns the pins.',
-            'why' => 'Reads impressions, saves and outbound clicks for your own pins. Publishing stays with Publer, so the key can never post anything.',
-            'body' => 'Reads impressions, saves and outbound clicks for the pins the account owns. Publishing still goes through Publer.',
+            'why' => 'Reads impressions, saves and outbound clicks for your own pins, and creates pins directly when Pinterest direct publishing is enabled.',
+            'body' => 'Reads impressions, saves and outbound clicks for the pins the account owns, and publishes pins directly when Pinterest direct publishing is turned on.',
             'links' => [['Pinterest developers', 'https://developers.pinterest.com/apps/']],
-            'hint' => 'The App ID lives under Publishing. Scopes: boards:read and pins:read. The access token lives 30 days; with the app secret and a refresh token it renews itself on every run, and the rotated token is saved here automatically.',
+            'hint' => 'The App ID lives under Publishing. Scopes: boards:read, boards:write, pins:read and pins:write. The access token lives 30 days; with the app secret and a refresh token it renews itself on every run, and the rotated token is saved here automatically.',
             'optional' => true
         ],
         'instagram' => [
@@ -169,6 +169,39 @@ class SGAP_Keys {
             'body' => 'Lets the site renew its own MCP token so the connection does not die when the hour is up.',
             'links' => [],
             'hint' => 'Copied from the client you approved, or renewed with the button under MCP access.',
+            'optional' => true
+        ],
+        'threads' => [
+            'title' => 'Threads direct publishing',
+            'icon' => 'share',
+            'keys' => ['threads_access_token'],
+            'owner' => 'You — your Meta Threads app authorised by the Threads account that publishes.',
+            'why' => 'Publishes Threads posts directly from WordPress without routing through Publer, and lets the Channels screen verify the token.',
+            'body' => 'Lets the site create and publish Threads text and image containers directly through the Threads Graph API.',
+            'links' => [['Meta Developers', 'https://developers.facebook.com/apps/']],
+            'hint' => 'Set the Threads user ID under Publishing. Required scopes: threads_basic and threads_content_publish.',
+            'optional' => true
+        ],
+        'twitter' => [
+            'title' => 'X / Twitter direct publishing',
+            'icon' => 'twitter',
+            'keys' => ['twitter_access_token'],
+            'owner' => 'You — your X / Twitter OAuth 2.0 developer app authorised by your account.',
+            'why' => 'Publishes X / Twitter updates directly from WordPress via the v2 API and verifies account access on the Channels screen.',
+            'body' => 'Lets the site send posts directly to X / Twitter with a reserved link budget inside 280 characters.',
+            'links' => [['X Developer Portal', 'https://developer.x.com/en/portal/dashboard']],
+            'hint' => 'Add an OAuth 2.0 user access token with tweet.write and users.read scopes; optionally set your handle under Publishing.',
+            'optional' => true
+        ],
+        'linkedin' => [
+            'title' => 'LinkedIn direct publishing',
+            'icon' => 'businessman',
+            'keys' => ['linkedin_access_token'],
+            'owner' => 'You — your LinkedIn developer app authorised by the publishing member or organisation.',
+            'why' => 'Publishes LinkedIn article shares directly from WordPress via ugcPosts and verifies your member profile on the Channels screen.',
+            'body' => 'Lets the site publish updates and article cards directly to LinkedIn without going through Publer.',
+            'links' => [['LinkedIn Developers', 'https://www.linkedin.com/developers/apps']],
+            'hint' => 'Set the LinkedIn author URN (or raw member ID) under Publishing. Required scopes: w_member_social, openid and profile.',
             'optional' => true
         ]
     ];
