@@ -8,6 +8,7 @@ design/CSS, backup-data, dokumentation og status.
 | Dokument | Hvad det er |
 | --- | --- |
 | [`docs/library/README.md`](docs/library/README.md) | **Dokumentindeks** — indgangen til hvert audit-, research- og driftsdokument. Start her. |
+| [`docs/library/samlet-roadmap-aabne-projekter-2026-12-10.md`](docs/library/samlet-roadmap-aabne-projekter-2026-12-10.md) | **Samlet portefølje-roadmap (10/12)** — alle åbne projekter, akutte frister og samlet ejer-tjekliste (PDF i `reports/`) |
 | [`docs/library/sitewide-audit-2026-11-03.md`](docs/library/sitewide-audit-2026-11-03.md) | Sitewide audit: prioriterede P0–P2-risici og anbefalede funktioner |
 | [`docs/library/deploy-roadmap-2026-11-03.md`](docs/library/deploy-roadmap-2026-11-03.md) | Deployment-roadmap: faser, estimater, porte for backup/rollback og testliste før og efter live |
 | [`docs/library/deploy-playbook-2026-11-08.md`](docs/library/deploy-playbook-2026-11-08.md) | **Deploy-playbook for den næste side** — syv faser, kontrolscript, 15-punkts Definition of Done, fældekatalog og rollback pr. flade (PDF i `reports/`) |
