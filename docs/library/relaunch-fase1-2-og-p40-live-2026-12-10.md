@@ -1,11 +1,11 @@
 # Relaunch Fase 1–2 og P40 live-verificeret på steamgears.eu — 10/12 2026
 
-Den 10/12 2026 blev både pluginnets åbne OpenRouter-post (**P40**) og relaunch-planens **Fase 1** og
-**Fase 2** gennemført og verificeret direkte mod det levende **steamgears.eu** (WordPress **7.2**,
-PHP **8.5.13**, Steamgears Autopilot **7.115.0**, Rank Math SEO **1.0.284**). Samtidig blev
-**Fase 0** genmålt live: frisk backup findes og alle syv butiks-plugins er allerede fjernet, men 37
-efterladte WooCommerce-tabeller (inkl. 7 historiske ordrerækker) er bevidst ladt urørt til ejerens
-udtrykkelige godkendelse.
+Den 10/12 2026 blev både pluginnets åbne OpenRouter-post (**P40**) og relaunch-planens **Fase 0**,
+**Fase 1** og **Fase 2** gennemført og verificeret direkte mod det levende **steamgears.eu**
+(WordPress **7.2**, PHP **8.5.13**, Steamgears Autopilot **7.115.0**, Rank Math SEO **1.0.284**):
+efter kontrol af UpdraftPlus-backuppen på disk og ejerens udtrykkelige godkendelse blev alle 37
+efterladte WooCommerce-tabeller droppet (`0` fejl, `0` WC-tabeller tilbage, HTTP `200` på `/` og
+sitemap).
 
 ---
 
@@ -28,19 +28,15 @@ af 0,20 d** (`verified: true`).
 
 ---
 
-## 2. Relaunch Fase 0 — status målt live (stadig 0 af 1 fase)
+## 2. Relaunch Fase 0 — backup og 37 WooCommerce-tabeller ryddet (0 → 1 fase)
 
 | Punkt i Fase 0 | Målt på steamgears.eu 10/12 2026 |
 | --- | --- |
-| Frisk backup (UpdraftPlus) | **Opfyldt:** `backup_2026-12-10-0054_Steamgears_53e9d6097824-db.gz` (7,38 MB, SHA-256 verificeret) + fuld filbackup `2026-12-06-0050` |
+| Frisk backup (UpdraftPlus) | **Verificeret på disk:** `wp-content/updraft/backup_2026-12-10-0054_Steamgears_53e9d6097824-db.gz` (7.377.802 B, SHA-256 verificeret) + fuld filbackup `2026-12-06-0050` |
 | Slet de 7 butiks-plugins | **Opfyldt:** WooCommerce, Stripe, Gelato, Google for WooCommerce, Pinterest for WooCommerce, Printful og `sg-gelato-forward` er alle væk |
 | `product`/`shop_order`-indlæg i `wp_posts` | **0 rækker** |
-| Efterladte WooCommerce-tabeller | **37 tabeller** (`clk857797e3d3_wc_*` / `woocommerce_*`), heraf **7 rækker i `wc_orders`** og `18` i `woocommerce_order_items` (4 `actionscheduler_*`-tabeller bruges stadig af andre plugins og må ikke slettes) |
-
-Fordi `wc_orders` rummer 7 historiske ordrer (bogføringspligt) og `DROP TABLE` er destruktivt, blev
-tabellerne **ikke** slettet uden ejerens eksplicitte ja. Fase 0 forbliver derfor på `0/1`, indtil
-ejeren beslutter om tabellerne skal droppes (backuppen fra 10/12 indeholder dem allerede) eller
-arkiveres separat.
+| Efterladte WooCommerce-tabeller | **37/37 droppet** (`DROP TABLE IF EXISTS`, 0 fejl) efter ejerens udtrykkelige godkendelse (`clk857797e3d3_wc_*`, `woocommerce_*` og `mailpoet_statistics_woocommerce_purchases`); **0** WC-tabeller tilbage, **4** `actionscheduler_*`-tabeller bevaret |
+| Efterkontrol live | Forside `/` HTTP **200**, `/sitemap_index.xml` HTTP **200**, `62` publicerede indlæg og `20` relaunch-kladder urørte, Autopilot `7.115.0` + Command Center `connected` |
 
 ---
 
@@ -87,13 +83,13 @@ Samtlige **20 af 20** artikler blev derefter oprettet som **kladder (`draft`)** 
 | --- | --- | --- | --- |
 | **Steamgears Autopilot — P40** | 0,175 | **0,20 d** | Live OpenRouter `:free`-rotation målt på `steamgears.eu` (`7.115.0`): 13 modeller, karantæne + `200` (`cost: 0`) |
 | **Steamgears Autopilot — samlet** | 99,8 % (47,44 d) | **99,8 % (47,47 af 47,55 d)** | +0,025 d (`47,465 / 47,55 = 99,82 %`, runder fortsat til 99,8 %) |
+| **Relaunch — Fase 0 (`r1`)** | 0 | **1 fase** | Backup på disk (`7,38 MB`), 0/7 butiks-plugins, `37/37` WC-tabeller droppet (`0` tilbage), HTTP `200` på `/` og sitemap |
 | **Relaunch — Fase 1 (`r2`)** | 0 | **1 fase** | `0` `/go/`-links, `0` butikspriser, `0` `Uncategorized` på live `steamgears.eu` |
 | **Relaunch — Fase 2 (`r3`)** | 0 | **1 fase** | 5 søjler + 20/20 kladder i repo og som `draft` (`#2399–#2418`) på `steamgears.eu` |
-| **Relaunch — samlet** | **16,7 %** (1/6) | **50,0 %** (3 af 6 faser, +33,3 pp) | Plan + Fase 1 + Fase 2 lukket og verificeret live |
+| **Relaunch — samlet** | **16,7 %** (1/6) | **66,7 %** (4 af 6 faser, +50,0 pp) | Plan + Fase 0 + Fase 1 + Fase 2 lukket og verificeret live |
 
 **Afventer fortsat ejeren på tværs af roadmaps:**
 
-- **Relaunch Fase 0 (`r1`):** Godkendelse til at droppe de 37 efterladte WooCommerce-tabeller (inkl. 7 historiske ordrer, allerede sikret i UpdraftPlus-backuppen fra 10/12 00:54).
 - **Relaunch Fase 3–4 (`r4`, `r5`):** Awin- og Amazon Associates-konti, Search Console/GA4-tilkobling, `boards:read`-scope til Pinterest og billednøgle (samt `noindex`-valg for `#2261`, `#2259` og `Short Stories`).
 - **Plugin (`0,085 d` tilbage):** `P9.8` (`0,05 d`), `P33` (`0,01 d`) og `P41` (`0,025 d`) kræver kørende Command Center med `command_center_url` sat og live-klik/poll.
 - **Øvrige projekter:** Reddit script-app (**F6**), Simply DNS/staging + GitHub Pro + `DB_*`-secrets (**S5**), OpenAI-billednøgle på `brygguiden.dk` (**BG3**), `Cirla C7` (ejeren slukkede modulet 28/11) og **KABINE** (på pause).
