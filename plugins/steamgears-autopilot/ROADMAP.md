@@ -28,6 +28,9 @@ had nothing to install. The release then sat on disk **inactive** while WooComme
 
 **GSD-arbejdsplan:** [prioriteret plan for drift, sociale kanaler, SEO og navigation](../../docs/gsd-arbejdsplan-autopilot.md).
 
+**Admin-oprydning (design 10/12 2026, venter på godkendelse):** to menupunkter (Status + Settings), skjult
+System-side, butiksrester ud af visninger og prompter — [`docs/superpowers/specs/2026-12-10-admin-oprydning-design.md`](../../docs/superpowers/specs/2026-12-10-admin-oprydning-design.md).
+
 This is the working roadmap for `plugins/steamgears-autopilot`. It answers three questions: does every
 function in the plugin actually do something, what is missing before the plugin can truly run unattended,
 and how long each missing piece takes.
