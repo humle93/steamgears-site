@@ -18,7 +18,7 @@ konteksten komprimeres. Filen er repoets hukommelse om **hvorfor** tingene blev 
   hvad blev målt, og hvad var fælden.
 
 <!-- AUTO:SAMTALEPUNKTER:START -->
-_Opdateret 2026-12-08 af `tools/samtalepunkter.py`. Blokken er maskinelt genereret — ret i `projektstatus.json`, ikke her._
+_Opdateret 2026-12-10 af `tools/samtalepunkter.py`. Blokken er maskinelt genereret — ret i `projektstatus.json`, ikke her._
 
 ### Status
 
@@ -27,7 +27,7 @@ _Opdateret 2026-12-08 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 | **Forum + Reddit — trafikaccelerator (P5)** | **96,7 %** | 2,9 af 3 d (F1 1,2/1,2 · F2 0,8/0,8 · F3 0,3/0,3 · F4 0,3/0,3 · F5 0,3/0,3 · F6 0/0,1) |
 | **steamgears.eu — site-optimering** | **100 %** | 20,95 af 20,95 d (S0 2,35/2,35 · S1 3,6/3,6 · S2 6,9/6,9 · S3 4,05/4,05 · S4 4,05/4,05) |
 | **steamgears.eu — miljø, server og sandbox (S5)** | **60,3 %** | 1,9 af 3,15 d (S5 1,9/3,15) |
-| **Steamgears Autopilot — plugin** | **99,8 %** | 47,04 af 47,15 d (P0 4,65/4,65 · P1 14,45/14,45 · P2 4,75/4,75 · P3 2/2 · P0S 1/1 · P0C 0,25/0,25 · P1D 0,25/0,25 · P1E 0,25/0,25 · P1F 0,25/0,25 · P1G 0,5/0,5 · P2F 1,5/1,5 · P3OPT 0,6/0,6 · P3JS 0,3/0,3 · P3LIVE 0,25/0,25 · P1KEYDIAGNOSE 0,15/0,15 · P1FALLBACK 0,35/0,35 · P1OR 0,25/0,25 · P6 0,9/0,9 · P7 0,3/0,3 · P8 0,8/0,8 · P9 0,35/0,35 · P91 0,3/0,3 · P92 0,2/0,2 · P93 0,25/0,25 · P94 0,2/0,2 · P10 0,5/0,5 · P95 0,25/0,25 · P96 0,25/0,25 · P97 0,15/0,15 · P98 0,35/0,4 · P99 0,3/0,3 · P11 0,6/0,6 · P12 4/4 · P13 0,25/0,25 · P14 0,2/0,2 · P15 0,6/0,6 · P16 0,15/0,15 · P17 0,3/0,3 · P18 0,4/0,4 · P19 0,15/0,15 · P22 0,15/0,15 · P23 0,5/0,5 · P24 0,3/0,3 · P25 0,3/0,3 · P31 0,15/0,15 · P38 0,07/0,1 · P39 0,07/0,1 · P26 0,3/0,3 · P27 0,3/0,3 · P28 0,25/0,25 · P29 0,15/0,15 · P30 0,2/0,2 · P32 0,2/0,2 · P33 0,19/0,2 · P34 0,1/0,1 · P35 0,1/0,1 · P36 0,1/0,1 · P37 0,1/0,1) |
+| **Steamgears Autopilot — plugin** | **99,8 %** | 47,44 af 47,55 d (P0 4,65/4,65 · P1 14,45/14,45 · P2 4,75/4,75 · P3 2/2 · P0S 1/1 · P0C 0,25/0,25 · P1D 0,25/0,25 · P1E 0,25/0,25 · P1F 0,25/0,25 · P1G 0,5/0,5 · P2F 1,5/1,5 · P3OPT 0,6/0,6 · P3JS 0,3/0,3 · P3LIVE 0,25/0,25 · P1KEYDIAGNOSE 0,15/0,15 · P1FALLBACK 0,35/0,35 · P1OR 0,25/0,25 · P6 0,9/0,9 · P7 0,3/0,3 · P8 0,8/0,8 · P9 0,35/0,35 · P91 0,3/0,3 · P92 0,2/0,2 · P93 0,25/0,25 · P94 0,2/0,2 · P10 0,5/0,5 · P95 0,25/0,25 · P96 0,25/0,25 · P97 0,15/0,15 · P98 0,35/0,4 · P99 0,3/0,3 · P11 0,6/0,6 · P12 4/4 · P13 0,25/0,25 · P14 0,2/0,2 · P15 0,6/0,6 · P16 0,15/0,15 · P17 0,3/0,3 · P18 0,4/0,4 · P19 0,15/0,15 · P22 0,15/0,15 · P23 0,5/0,5 · P24 0,3/0,3 · P25 0,3/0,3 · P31 0,15/0,15 · P38 0,1/0,1 · P39 0,1/0,1 · P40 0,17/0,2 · P41 0,07/0,1 · P42 0,1/0,1 · P26 0,3/0,3 · P27 0,3/0,3 · P28 0,25/0,25 · P29 0,15/0,15 · P30 0,2/0,2 · P32 0,2/0,2 · P33 0,19/0,2 · P34 0,1/0,1 · P35 0,1/0,1 · P36 0,1/0,1 · P37 0,1/0,1) |
 | **Dark academia-rebrand** | **100 %** | 12,4 af 12,4 t (TEKSTER 8,5/8,5 · BATCH4 0,5/0,5 · GENTILDELING 0,4/0,4 · MOBIL-OG-SAESON 3/3) |
 | **SEO-indholdsproduktion** | **100 %** | 14 af 14 guides (BATCH 3/3 · COPY 4/4 · CORSET 1/1 · DKK 6/6) |
 | **Døde internlinks** | **100 %** | 39 af 39 links (FIX 39/39) |
@@ -57,7 +57,7 @@ _Opdateret 2026-12-08 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 - **Forum + Reddit — trafikaccelerator (P5)** — Følg docs/publiceringskoersel-2026-11-09.md §6. Ejer-guiden ligger i docs/library/reddit-opsaetning-2026-11-09.md (+ PDF): to spor, fordi Reddits vilkår (5/10 2026) kræver forhåndsgodkendelse til Data API og en skriftlig aftale ved kommerciel brug — spor A poster i hånden med UTM og virker i dag, spor B kræver Reddits ja og app-type script. Koden er bygget og grøn i smoke (1 277 PASS / 0 FAIL): CPT med native kommentarer, formularværn, DiscussionForumPosting, OAuth med tre grants, link-post-kø med loft/interval/backoff, radar og admin-side. Tilbage er kun det der kræver ejeren: installer plugins/steamgears-autopilot-v7.66.0.zip (repoet er privat, så selvopdateringen kan ikke hente den), opret en Reddit script-app og gem app-id, secret, brugernavn og adgangskode, indsæt [steamgears_forum] på en side, og map tavler til subreddits via term meta reddit_sub. Intet HTTP-kald er kørt mod Reddit endnu — klienten er testet gennem SGAP_Reddit::$transport.
 - **steamgears.eu — site-optimering** — Butiksdelen er fjernet 2/12 2026 sammen med WooCommerce; der er ingen butiksmåling, katalog-, pris- eller betalingsarbejde tilbage i projektet. Status rækken er historik og flyttes ikke.
 - **steamgears.eu — miljø, server og sandbox (S5)** — Følg docs/publiceringskoersel-2026-11-09.md §5. Tilbage er fire poster, alle ejerens: sandkassen (S5.1, subdomæne + certifikat hos Simply), DKIM/DMARC (S5.7 — målt igen 9/11 efter ejerens melding: zonen er **uændret**, `_dmarc.steamgears.eu` er stadig en CNAME til `dmarc.simply.com` med Simplys egne `rua`/`ruf`, apex har kun SPF, og 32 DKIM-selektorer plus CNAME-pejl på otte svarer tomt), de sidste 0,05 d af S5.8 (gendannelse til staging — resten er målt på live 9/11 med 269/269 tabeller og RTO 6 s; værtens backup-politik ≥ 14 dage er stadig ikke dokumenteret) og branch protection (S5.9, GitHub svarer 403 »Upgrade to GitHub Pro«, målt 9/11). S5.7 lukkes af en TXT med butikkens egen adresse plus `v=DKIM1; k=rsa; p=…` på en selector. S5.12 mangler kun den første grønne CI-kørsel: fire repository-secrets (DB_HOST, DB_NAME, DB_USER, DB_PASSWORD) og en fjernadgangstilladelse hos værten — uden dem springes øvelsen over med en ::notice, mens frist-målingen kører videre.
-- **Steamgears Autopilot — plugin** — Målt live 16/11: 7.88.2 kører, OpenRouter-nøglen svarer, autopilot og full-auto er tændt, og alle tre RSS-feeds bærer opslag. **8/12 2026:** de tre direkte kanaler (Instagram 21/21, Facebook og Pinterest 14/14), kreditstopperen (18/18) og P33's site-halvdel (22/22) er målt ende-til-ende, så P32, P35, P11 og P31 er lukket og P33 står på 0,19 af 0,20. Tilbage er 0,06 d: P9.8 (0,05) et rigtigt kald fra Command Center, som kræver WP-oplysningerne i CC's `.env`, og P33's sidste 0,01 — ét rigtigt poll gennem den kørende Command Center-installation.
+- **Steamgears Autopilot — plugin** — Målt live 16/11: 7.88.2 kører, OpenRouter-nøglen svarer, autopilot og full-auto er tændt, og alle tre RSS-feeds bærer opslag. **8/12 2026:** de tre direkte kanaler (Instagram 21/21, Facebook og Pinterest 14/14), kreditstopperen (18/18) og P33's site-halvdel (22/22) er målt ende-til-ende, så P32, P35, P11 og P31 er lukket og P33 står på 0,19 af 0,20. **10/12 2026:** P38 og P42 (26/26 PASS i tools/wp_key_stop_e2e.py) samt P39 med rigtig Rank Math 1.0.284 (18/18 PASS i tools/wp_meta_fit_e2e.py) er målt på WordPress 7.2 og lukket. Tilbage er 0,11 d: P9.8 (0,05) og P33 (0,01) mod kørende Command Center, P40 (0,025) rigtige kald mod openrouter.ai, og P41 (0,025) live-klik med CC 7.98+.
 - **Dark academia-rebrand** — Butiksarbejdet (produkttekster, mockups, kollektioner) er udgået 2/12 2026 sammen med WooCommerce. Rebrand-projektets designarbejde står uændret; de resterende butiksposter er historik.
 - **SEO-indholdsproduktion** — Følg docs/publiceringskoersel-2026-11-09.md §2.1 og §3. Indsæt copyen i 292/296/295, side 550 og post 699 med fotos, Rank Math-felter og FAQPage-schema, og skift 699's dollartekst til kroner; kør derefter python3 tools/guide_check.py som efterkontrol. Publiceringen kræver ejerens OAuth-godkendelse af MCP eller et WordPress application password — der findes ingen credential i sandkassen.
 - **Døde internlinks** — Vedligehold: tjek nye indlæg mod live-URL'er
@@ -70,15 +70,22 @@ _Opdateret 2026-12-08 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 
 ### Seneste commits
 
-- `ccb3dc7 chore(status): daglig projektstatus 2026-12-08`
-- `56c02fb Merge pull request #76: 7.113.0 SEO-meta inden for 60/155 tegn (P39)`
-- `479dbf5 P39: SEO-meta inden for 60/155 tegn (7.113.0)`
-- `44a7b4e chore(status): daglig projektstatus 2026-12-08`
-- `e89e80d Merge pull request #75 from humle93/fix/p38-key-stop-7.112.0-v3`
-- `0aef782 P38: stop ved første afviste AI-nøgle (7.112.0)`
+- `7881acc chore(status): daglig projektstatus 2026-12-09`
+- `8faccee Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
+- `c0eb132 Merge pull request #77 from humle93/claude/steamgears-relaunch-plan`
+- `f6cfdbc chore(status): daglig projektstatus 2026-12-09`
+- `124629e Merge pull request #82 from humle93/fix/promote-new-stop-p42-v2`
+- `40f7091 Relaunch-plan: direkte affiliate-links indtil /go/ kan navngivne mål`
 <!-- AUTO:SAMTALEPUNKTER:END -->
 
 ## Beslutninger og fund (nyeste først)
+
+### 10/12 — P38, P39 og P42 målt på WordPress + Rank Math
+
+- **Hvorfor:** Efter `origin/main` stod fem poster i `plugin`-køen som `review` (`p38`, `p39`, `p40`, `p41`, `p42`). `p40` (rigtige kald til `openrouter.ai`) og `p41` (et klik mod kørende CC 7.98+) kræver ekstern nøgle/CC og blev ladt urørt; `p38`, `p39` og `p42` kunne derimod måles fuldt ud på rigtig WordPress 7.2 + SQLite og rigtig Rank Math SEO 1.0.284 via release-pakken (`7.115.1`).
+- **Målt (`tools/wp_key_stop_e2e.py`, 26/26 PASS to gange inkl. `--fresh`):** `SGAP_Install::GENERATE_CRON` mod MWAPI `401` stopper på præcis **1** kald (`stop_reason: "key"`, `credit_stop: 3`, 0 kladder, `[0,0,0,0]` nedkøling); samme 4 sider med `openrouter_free` mod `403` stopper også på **1** kald uden rotation over de 3 `:free`-modeller; `wp_ajax_sgap_gen_one` svarer `stop: true` med `{n}` og `api.mwapi.dev/keys`; `wp_insert_post()` → `transition_post_status` → `SGAP_Auto::promote_new()` mod `401` stopper på **1** kald (`credit_stop: 4`, alle 4 id'er bevaret i `sgap_new_content` med den afviste først, nyt forsøg +6 timer = `21600` s), fortsætter på HTTP `500` (`2/2` kald), og ved `200` samles alle ventende sider/indlæg op (`12` kladder hver vej).
+- **Målt (`tools/wp_meta_fit_e2e.py`, 18/18 PASS to gange inkl. `--fresh`):** med `rank_math_registration_skip = true` på Rank Math `1.0.284` gemmer `SGAP_Studio::write()`, `optimize()` og `SGAP_Site_SEO::scan()`/`fix()` afkortet meta (`<= 60` / `70..155`), opdaterer `sgap_seo_site`-cachen, Rank Math printer den tilpassede `<title>` og `<meta name="description">` over `php -S` HTTP `200`, og `SGAP_Meta_Audit::audit()` melder `3/3` clean.
+- **Iagttagelse:** `SGAP_Meta_Audit::rows()` måler indlæggets `post_title` mod `60` tegn (ikke kun `rank_math_title`), så `write()`/`optimize()`'s overskrift holdes <= 60 hvis fuld audit på alle poster skal være 0 advarsler. `SGAP_Studio::write()` returnerer `seo_meta_saved_for: ["Rank Math"]`. Ingen produktions-PHP blev ændret (`plugins/**` og åbne PR'er `#83`/`#79`/`#73`/`#72` er urørte).
 
 ### 8/12 — relaunch-planen: sitet bygges ikke forfra
 

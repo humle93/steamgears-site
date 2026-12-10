@@ -1,6 +1,6 @@
 # Arbejdsplan: Steamgears Autopilot med GSD
 
-Status 3. december 2026. Grundlag: pluginets roadmap og `projektstatus.json`. GSD er et udviklingsværktøj til Codex, ikke et WordPress-plugin. Installer fra repoets rod med `npx --yes @opengsd/gsd-core@1.24.0 --codex --local`, og genstart Codex. Dette er en selvstændig arbejdsplan, ikke en gennemført GSD-onboarding.
+Status 10. december 2026. Grundlag: pluginets roadmap, [projektstatus](projektstatus.md) og `projektstatus.json`. Plugin-kilden på `main` er **7.115.1** (**99,8 %**, `47,44 af 47,55 d`). Nedenfor står den oprindelige plan fra 3/12 fulgt af den målte status pr. 10/12.
 
 1. **Driftsstatus:** Aflæs aktiv pluginversion, site, kø, kanalforbindelser, API-rettigheder, scheduler og fejl uden at udskrive nøgler. Sammenhold med kode og releasepakke. Dokumentér ukendte forhold.
 2. **Luk byggede opgaver:** Verificér P32 (billedvalg), P34 (genoptagelse af fejlede opslag), P33 (søgeord fra plugin til Command Center) og P31 (stop ved kreditfejl). Dokumentér tests og blokeringer. Roadmap angiver, at live-verifikation udestår.
@@ -13,10 +13,8 @@ For hver fase: afgræns mål og acceptkriterier, undersøg eksisterende kode og 
 
 Kilder: [pluginets roadmap](../plugins/steamgears-autopilot/ROADMAP.md), [projektstatus](projektstatus.md), [agentprofil](agent-profil.md) og [GSD Core](https://github.com/open-gsd/gsd-core).
 
-## Driftsmåling 3. december 2026
+## E2E- og driftsstatus 10. december 2026
 
-- Steamgears.eu: aktiv pluginversion 7.101.0; kildekoden på main har 7.108.0. Novamira doctor og de læsende plugin-kald virker. Opdatering og efterfølgende live-verifikation er ikke udført.
-- Autopilot og Full Auto er aktive i RSS-tilstand med Publer. Status oplyser 66 i kø og dagsloft 5 nået; RSS-feeds for Facebook, Instagram og Pinterest indeholder opslag. Feed-udgivelse er ikke bevis for, at et opslag er publiceret på den sociale platform.
-- Direkte kanaler: 0 af 6 klar ifølge kanalstatus. Pinterest har gemt token, som udbyderen afviste 2/12 (HTTP 401), og ingen fornyelse er konfigureret; Instagram, Bluesky, Mastodon, Telegram og Facebook mangler tokens. Nye godkendelser skal til før direkte publicering kan verificeres.
-- Command Center blev ifølge pluginet sidst set 1/12 kl. 11:11 og står som stale. WordPress' `sgap_cron_tick` er planlagt hvert femte minut. Verifikation af CC og andre sites udestår.
-- P32–P36 og P31 kræver fortsat deres dokumenterede live-tests. Repoet oplyser, at udgivelsespakken bygges til GitHub Releases; der ligger ingen zip under `plugins/` i den kontrollerede kildekode. Undersøg aktuel release og rollback før installation.
+- **Lukket via WordPress E2E (`tools/wp_*_e2e.py`):** **P31** (`wp_credit_stop_e2e.py` 18/18), **P32/P35/P11** (`wp_direct_e2e.py` 21/21 + `wp_channels_e2e.py` 14/14), **P34/P36** (`wp_health_e2e.py` 12/12), **P37** + Rank Math (`wp_rankmath_e2e.py` 15/15), **P38/P42** (`wp_key_stop_e2e.py` 26/26), **P39** + Rank Math (`wp_meta_fit_e2e.py` 18/18), **P24/P25** (`wp_pair_e2e.py` 6/6) og **P0** self-update (`wp_update_e2e.py` 18/18), samt **P33**'s site-halvdel (`wp_deploy_requests_e2e.py` 22/22, `0,19 af 0,20 d`). Se [noeglestop-og-seo-meta-e2e-2026-12-10.md](library/noeglestop-og-seo-meta-e2e-2026-12-10.md).
+- **Tilbage i pluginnet (`0,11 d`):** **P9.8** (`0,05 d`) og **P33** (`0,01 d`) mod et kørende Command Center, **P40** (`0,025 d`, rigtige OpenRouter-kald) og **P41** (`0,025 d`, live klik mod CC 7.98+). Alle fire kræver ejerens miljø, API-nøgle eller live klik.
+- **Direkte kanaler på live site:** Afventer fortsat ejerens Pinterest `boards:read`-scope, 5 kanal-tokens samt gyldige AI-nøgler og backup/butiksoprydning under relaunch-planens Fase 0.
