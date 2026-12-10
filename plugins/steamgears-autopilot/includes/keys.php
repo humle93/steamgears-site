@@ -112,7 +112,7 @@ class SGAP_Keys {
             'keys' => ['pinterest_access_token', 'pinterest_refresh_token', 'pinterest_client_secret'],
             'owner' => 'You — your Pinterest developer app, authorised by the account that owns the pins.',
             'why' => 'Creates pins directly when pinterest_direct is on, and reads impressions, saves and outbound clicks for your own pins.',
-            'body' => 'Direct pins (board, title, text, alt text, image and tracking link) plus pin analytics. Needs your own app; the Pinterest for WooCommerce token cannot post.',
+            'body' => 'Direct pins (board, title, text, alt text, image and tracking link) plus pin analytics. Needs your own app; third-party catalog-sync tokens cannot post.',
             'links' => [['Pinterest developers', 'https://developers.pinterest.com/apps/']],
             'hint' => 'The App ID and the board id live under Settings → Publishing. Scopes: boards:read, boards:write, pins:read and pins:write. The access token lives 30 days; with the app secret and a refresh token it renews itself on every run, and the rotated token is saved here automatically.',
             'optional' => true

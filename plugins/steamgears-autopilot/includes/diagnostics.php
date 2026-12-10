@@ -50,7 +50,7 @@ class SGAP_Diagnostics {
         'pinterest' => 'Impressions, saves and outbound clicks are what Pinterest had reported when we asked, and a pin that is not reported yet is left out rather than counted as 0. Saves and likes are event types we also use for other channels, so every query here is scoped to the pinterest channel.',
         'facebook' => 'Impressions, reach, reactions and clicks are what Meta reported for our own posts at the time we asked; a post Meta has not reported yet is left out, not stored as 0, and page insights are not the same measurement as post insights. Comments are read live, so the screen shows what is there now, not a history.',
         'engagement' => 'Likes, reposts and replies are what the platforms answered when the daily run asked. A platform that is not connected, or refuses the call, contributes nothing here — its row is missing, not zero — and the reason is in the error log.',
-        'roi' => 'Revenue is last-click attribution inside the window: an order with no tracked click belongs to no channel, and an order after the window is counted for nobody. Our own /go/ clicks are counted by us, not by the platform.',
+        'clicks' => 'Our own /go/ clicks are counted by us when a visitor follows a tracking link, not by the social platform.',
         'automation' => 'A post that never left has no numbers at all. A failed post is retried once; if it fails again it stays failed until someone looks at the reason on the Queue page.',
         'mcp' => 'The MCP credential is renewed by this plugin. A refused renewal is reported, but a client that stops calling looks the same as a site nobody asks about.'
     ];

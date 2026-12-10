@@ -76,9 +76,10 @@ SGAP_Diagnostics::clear();
 check('diagnostics: clear empties the log and the snapshot', SGAP_Diagnostics::entries() === [] && !isset($GLOBALS['opts']['sgap_diagnostics_state']));
 
 // --- the caveats are content, not decoration -----------------------------------------
-foreach (['instagram', 'pinterest', 'engagement', 'roi', 'automation', 'mcp'] as $key) {
+foreach (['instagram', 'pinterest', 'engagement', 'clicks', 'automation', 'mcp'] as $key) {
     check('diagnostics: ' . $key . ' has a caveat', SGAP_Diagnostics::caveat($key) !== '');
 }
+check('diagnostics: roi caveat was removed', SGAP_Diagnostics::caveat('roi') === '');
 check('diagnostics: an unknown caveat is empty', SGAP_Diagnostics::caveat('nope') === '');
 check('diagnostics: the instagram caveat says missing is not zero', str_contains(SGAP_Diagnostics::caveat('instagram'), 'not stored as 0'));
 check('diagnostics: the pinterest caveat names the channel scoping', str_contains(SGAP_Diagnostics::caveat('pinterest'), 'scoped to the pinterest channel'));

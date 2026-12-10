@@ -29,13 +29,31 @@ had nothing to install. The release then sat on disk **inactive** while WooComme
 **GSD-arbejdsplan:** [prioriteret plan for drift, sociale kanaler, SEO og navigation](../../docs/gsd-arbejdsplan-autopilot.md).
 
 **Admin-oprydning — P46 (design godkendt 10/12 2026, 7.119.0):** to menupunkter (Status + Settings), skjult
-System-side, butiksrester ud af visninger og prompter — [`docs/superpowers/specs/2026-12-10-admin-oprydning-design.md`](../../docs/superpowers/specs/2026-12-10-admin-oprydning-design.md) · plan: [`2026-12-10-admin-oprydning-plan.md`](../../docs/superpowers/plans/2026-12-10-admin-oprydning-plan.md) (Fase A–C landet i `b417e57`, Fase D–F udestår; **7.118.2** hærder kun `SGAP_MCP_Tools` forside-Rank Math-broen på friske sites uden at ændre admin-UI).
+System-side, butiksrester ud af visninger og prompter — [`docs/superpowers/specs/2026-12-10-admin-oprydning-design.md`](../../docs/superpowers/specs/2026-12-10-admin-oprydning-design.md) · plan: [`2026-12-10-admin-oprydning-plan.md`](../../docs/superpowers/plans/2026-12-10-admin-oprydning-plan.md) (Fase A–E + lokal del af F landet i `7.119.0` — `1,40 af 1,50 d`; de sidste `0,10 d` afventer live-installation; **7.118.2** hærdede `SGAP_MCP_Tools` forside-Rank Math-broen på friske sites).
 
 This is the working roadmap for `plugins/steamgears-autopilot`. It answers three questions: does every
 function in the plugin actually do something, what is missing before the plugin can truly run unattended,
 and how long each missing piece takes.
 
 ---
+
+## P46 — Admin-oprydning: Status + Settings, skjult System-side og nul butiksrester (10/12/2026, 7.119.0)
+
+**Mål:** Steamgears-menuen viser kun *Status* og *Settings* (samt *Setup* indtil den er fuldført), mens alle øvrige sider fortsat kan åbnes direkte og styres bag den skjulte `sgap-system`; samtidig fjernes alle ordre-, omsætnings-, ROI/ROAS- og WooCommerce-rester fra visninger, mailrapporter og AI-prompter, uden at bryde bagudkompatible REST-/ability-nøgler.
+
+**Filstruktur:** `includes/core.php` (`only_posted()`, `dashboard()`, `system()`, `redirect_legacy()`, click-only `reports()`/`campaigns()`, renset `HELP`) · `includes/admin-menu.php` + `assets/menu.css` (`.sgap-menu-hidden`, `menu.js` slettet) · `includes/admin-ui.php` (`Status · Settings · System`) · `includes/setup.php` (faner `basics`, `keys`, `schedule` først, `Economics` ud) · `includes/coach.php`, `includes/automation.php`, `includes/diagnostics.php`, `includes/chat.php`, `includes/keys.php`, `includes/scheduler.php`, `includes/deploy-requests.php` (butiks- og WooCommerce-rester fjernet) · `assets/status.css` + `includes/assets.php` (`SGAP_Assets::STATUS_STYLE`) · `plugins/tests/{smoke,menu,assets,coach,roi,diagnostics,deploy-requests}.php` + `tools/wp_{deploy_requests,cc_keys}_e2e.py`.
+
+| Fase | Trin | Estimat | Kumuleret |
+| --- | --- | --- | --- |
+| A | `SGAP_Settings::only_posted()` + faneoprydning (`TABS`) | 0,20 d | 13 % |
+| B | Menu med `.sgap-menu-hidden` og sletning af `menu.js` | 0,15 d | 23 % |
+| C | Ny *Status*-side, skjult `sgap-system` og `sgap-etsy`-redirect | 0,40 d | 50 % |
+| D | Butiks- og WooCommerce-rester ud af UI, rapporter, Coach og kommentarer | 0,35 d | 73 % |
+| E | Stille mørkt messing-tema i `assets/status.css` + selektiv enqueue | 0,20 d | 87 % |
+| F (lokal) | `7.119.0`, docs, tests (`smoke.php` + 4 WP 7.2 E2E) og release-zip | 0,10 d | 93,3 % |
+| F (live) | Installation og visuel/live-verifikation på steamgears.eu | 0,10 d | 100 % |
+
+**Status:** 93,3 % (`1,40 af 1,50 d`): kode, `assets/status.css`, tests (`smoke.php` `1 895 PASS / 0 FAIL`, `updater_cache.php` `10/10`, `wp_deploy_requests_e2e` `22/22`, `wp_cc_keys_e2e` `17/17`, `wp_openrouter_e2e` `26/26`, `wp_blog_home_meta_e2e` `17/17`), docs og release-zip færdige; de sidste `0,10 d` afventer live-installation på sitet.
 
 ## P47 — Tværgående Command Center REST-bro (10/12/2026, 7.118.3)
 

@@ -1,7 +1,7 @@
 # Admin-oprydning (Status + Settings) — Roadmap & Udførelsesplan (`AGENTS.md` §7.1)
 
 **Dato:** 2026-12-10 · **Design-spec:** [`docs/superpowers/specs/2026-12-10-admin-oprydning-design.md`](../specs/2026-12-10-admin-oprydning-design.md) · **Modul:** `P46` · **Målversion:** `7.119.0`  
-**Statusgrundlag på `main`:** Faser **A–C** (`0,75 af 1,50 d` = `50 %` af `P46`) blev landet i `b417e57` sammen med [`2026-12-10-admin-oprydning.md`](2026-12-10-admin-oprydning.md). Faser **D–F** (`0,75 d` tilbage) udestår fortsat før versionsbump til `7.119.0` (bemærk: `7.118.2` hærder kun Rank Math-forsidebroen og ændrer **ikke** admin-UI).
+**Statusgrundlag på `main`:** Faser **A–C** (`0,75 af 1,50 d`) landede i `b417e57`, og **Faser D–E + lokal del af F** er nu færdige og verificerede i **`7.119.0`** (`1,40 af 1,50 d` = **`93,3 %`**); de sidste **`0,10 d`** (Fase F live) afventer live-installation på sitet.
 
 Denne plan samler den komplette filstruktur, time-/dagsestimater (`0 % → 100 %`) og eksplicitte verifikationskriterier efter `AGENTS.md` §7.1.
 
@@ -54,10 +54,10 @@ Denne plan samler den komplette filstruktur, time-/dagsestimater (`0 % → 100 %
 | **Fase A** | Settings gem-værn (`only_posted()`) & omordnede faner uden Economics | `0,20 d` | `1,50 t` | `13,3 %` | **13 %** | **Færdig** (`b417e57`) |
 | **Fase B** | Menu-oprydning (`Status`, `Settings`, ufærdig `Setup`, skjulte sider i DOM) | `0,15 d` | `1,13 t` | `10,0 %` | **23 %** | **Færdig** (`b417e57`) |
 | **Fase C** | Status-side, System-side (`sgap-system`), Etsy-redirect, fliser/kanaltabel uden ordrer, E2E-stier | `0,40 d` | `3,00 t` | `26,7 %` | **50 %** | **Færdig** (`b417e57` + `wp_cc_keys_e2e.py` i `7.118.2`) |
-| **Fase D** | Slet butiksrester i Reports, Campaigns, Coach (`channel_zero`/`angle_zero`), ugerapport-mail, diagnostics og kommentarer | `0,35 d` | `2,63 t` | `23,3 %` | **73 %** | **Udestår** |
-| **Fase E** | Opret `assets/status.css` (`< 150` linjer, Dark Clockwork-messing) & `SGAP_Assets::enqueue_status()` | `0,20 d` | `1,50 t` | `13,3 %` | **87 %** | **Udestår** |
-| **Fase F** | Versionsbump `7.119.0`, `CHANGELOG.md`/docs, fulde værn/E2E (`0,10 d`) + live-verifikation efter opgradering (`0,10 d`) | `0,20 d` | `1,50 t` | `13,3 %` | **100 %** | **Udestår** |
-| **Total** | **P46 — Admin-oprydning (Status + Settings)** | **`1,50 d`** | **`11,25 t`** | **`100 %`** | **100 %** | **50 % (`0,75 / 1,50 d`)** |
+| **Fase D** | Slet butiksrester i Reports, Campaigns, Coach (`channel_zero`/`angle_zero`), ugerapport-mail, diagnostics og kommentarer | `0,35 d` | `2,63 t` | `23,3 %` | **73 %** | **Færdig** (`7.119.0`) |
+| **Fase E** | Opret `assets/status.css` (`< 150` linjer, Dark Clockwork-messing) & `SGAP_Assets::enqueue_status()` | `0,20 d` | `1,50 t` | `13,3 %` | **87 %** | **Færdig** (`7.119.0`) |
+| **Fase F** | Versionsbump `7.119.0`, `CHANGELOG.md`/docs, fulde værn/E2E (`0,10 d`) + live-verifikation efter opgradering (`0,10 d`) | `0,20 d` | `1,50 t` | `13,3 %` | **100 %** | **0,10 / 0,20 d** (lokal del færdig i `7.119.0`; live udestår) |
+| **Total** | **P46 — Admin-oprydning (Status + Settings)** | **`1,50 d`** | **`11,25 t`** | **`100 %`** | **100 %** | **93,3 % (`1,40 / 1,50 d`)** |
 
 > **Sandhedsgate (`AGENTS.md` §1):** `100 %` (`verified: true`) må først meldes i `projektstatus.json`, når `7.119.0` er bygget via `tools/release.py`, installeret live på WordPress og verificeret visuelt på Status, Settings og System. Uden live-installation slutter Fase F på `0,10 / 0,20 d` (`93,3 %` af `P46`).
 

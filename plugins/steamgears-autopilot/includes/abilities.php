@@ -65,7 +65,7 @@ class SGAP_Abilities {
             ],
             'agent-brief' => [
                 'What the agents know',
-                'The measured brief every writing agent receives: site facts, clicks/orders/revenue per channel and angle in the window, and the lessons rebuilt from those numbers. Read-only, and the same text is injected into the daily writer, the campaign agent and the Content Studio prompts.',
+                'The measured brief every writing agent receives: site facts, clicks and published posts per channel and angle in the window, and the lessons rebuilt from those numbers. Read-only, and the same text is injected into the daily writer, the campaign agent and the Content Studio prompts.',
                 [
                     'days' => ['type' => 'integer', 'minimum' => 1, 'maximum' => 365, 'default' => 30]
                 ], [], [__CLASS__, 'agent_brief'], true, true

@@ -85,7 +85,7 @@ check('coach: a missing events table gives empty numbers, not a guess', (functio
 })());
 
 // ---- 3) lessons are drawn only from data that supports them -----------------
-// angle_a: 210 clicks and no order -> a lesson. instagram: 10 clicks -> below the floor.
+// angle_a: 210 clicks -> angle_best. facebook/pinterest: >= 25 clicks -> channel_best. instagram: 10 clicks -> below the floor.
 sgap_coach_learn_db([
     sgap_coach_row('facebook', 'angle_a', 3, 120, 0, 0.0, '2026-10-20 12:00:00'),
     sgap_coach_row('pinterest', 'angle_a', 2, 90, 0, 0.0, '2026-10-29 12:00:00'),
@@ -93,26 +93,27 @@ sgap_coach_learn_db([
 ]);
 $learn = SGAP_Coach::learn();
 $keys = array_column($learn['lessons'], 'key');
-check('coach: an angle with clicks and no order becomes a lesson', in_array('angle_zero:angle_a', $keys, true));
-check('coach: a channel with clicks and no order becomes a lesson', in_array('channel_zero:facebook', $keys, true) && in_array('channel_zero:pinterest', $keys, true));
-check('coach: a channel below the click floor teaches nothing', !in_array('channel_zero:instagram', $keys, true));
+check('coach: an angle with clicks becomes an angle_best lesson', in_array('angle_best:angle_a', $keys, true));
+check('coach: a channel with clicks becomes a channel_best lesson', in_array('channel_best:facebook', $keys, true) && in_array('channel_best:pinterest', $keys, true));
+check('coach: a channel below the click floor teaches nothing', !in_array('channel_best:instagram', $keys, true));
 check('coach: a lesson carries its own evidence', (function () use ($learn) {
     foreach ($learn['lessons'] as $lesson) {
-        if ($lesson['key'] === 'angle_zero:angle_a') {
+        if ($lesson['key'] === 'angle_best:angle_a') {
             return str_contains($lesson['evidence'], '210 clicks') && $lesson['at'] !== '';
         }
     }
     return false;
 })());
 
-// A channel that sells is a sales lesson, and its angle is worth reusing.
+// Winning channel and angle appear before warnings, with zero order/revenue rules.
 sgap_coach_learn_db([
-    sgap_coach_row('facebook', 'angle_b', 2, 120, 3, 1750.0, '2026-10-28 12:00:00')
+    sgap_coach_row('facebook', 'angle_b', 2, 120, 3, 1750.0, '2026-10-28 12:00:00'),
+    sgap_coach_row('bluesky', 'angle_a', 1, 3, 0, 0.0, '2026-10-01 12:00:00')
 ]);
 $learn = SGAP_Coach::learn();
 $keys = array_column($learn['lessons'], 'key');
-check('coach: a converting channel is recorded as a sales lesson', in_array('channel_best:facebook', $keys, true) && in_array('pair_best:facebook', $keys, true));
-check('coach: the sales lesson comes before the warnings', $keys[0] === 'channel_best:facebook' || $keys[0] === 'pair_best:facebook');
+check('coach: winning channel and angle are recorded without order claims', in_array('channel_best:facebook', $keys, true) && in_array('angle_best:angle_b', $keys, true));
+check('coach: winning lessons come before the warnings', $keys[0] === 'channel_best:facebook' || $keys[0] === 'angle_best:angle_b');
 
 // A silent channel is named, because writing more for it will not help.
 sgap_coach_learn_db([
@@ -190,7 +191,7 @@ sgap_coach_brief_db([
 ]);
 $brief = SGAP_Coach::brief(true);
 check('coach: the brief says what it is and over which window', str_contains($brief, 'WHAT THIS SITE HAS MEASURED') && str_contains($brief, 'last 30 days'));
-check('coach: the brief carries the measured channel numbers', str_contains($brief, 'facebook: 120 clicks, 2 orders, 1') && str_contains($brief, 'pinterest: 90 clicks, 0 orders'));
+check('coach: the brief carries the measured channel numbers', str_contains($brief, 'facebook: 120 clicks, 3 posts') && str_contains($brief, 'pinterest: 90 clicks, 2 posts') && !str_contains($brief, 'orders'));
 check('coach: the brief names the best and the weakest angle', str_contains($brief, 'best "angle_a"') && str_contains($brief, 'weakest "angle_a"') === false);
 check('coach: the brief forbids numbers it does not contain', str_contains($brief, 'Do not invent metrics'));
 check('coach: a site with nothing measured says so', (function () {

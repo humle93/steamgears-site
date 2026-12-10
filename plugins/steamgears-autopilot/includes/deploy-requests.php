@@ -21,8 +21,8 @@ class SGAP_Deploy_Requests {
     const ADD_ACTION = 'sgap_deploy_request_add';
     const LANGUAGES = ['da' => 'Dansk', 'en' => 'English', 'de' => 'Deutsch', 'sv' => 'Svenska', 'no' => 'Norsk'];
     /**
-     * AdSense first (decision 29/11: all sites go AdSense). Command Center also knows "woocommerce",
-     * but WooCommerce left the plugin in 7.104.0, so a shop cannot be asked for from here.
+     * AdSense first (decision 29/11: all sites go AdSense or affiliate). Only informational and
+     * affiliate sites can be requested from here.
      */
     const MONETIZATION = [
         'informational' => 'AdSense / annoncer',

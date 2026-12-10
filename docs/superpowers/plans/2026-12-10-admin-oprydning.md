@@ -70,11 +70,11 @@
 
 **Interfaces:** Produces `SGAP_Settings::only_posted(array $allowed): array` (filter på `allowed_options`).
 
-- [ ] Test: med `$_POST = ['option_page'=>'sgap_settings','sgap_daily_cap'=>'5']` og `$allowed=['sgap_settings'=>['sgap_daily_cap','sgap_cirla_enabled'],'general'=>['blogname']]` giver `only_posted()` `['sgap_settings'=>['sgap_daily_cap'],'general'=>['blogname']]`; uden `option_page=sgap_settings` returneres input uændret.
-- [ ] Test: `SGAP_Setup::TABS` nøgler starter `['basics','keys','schedule']`, har ikke `advanced`, og `evergreen`-fanen indeholder `winner_min_clicks`, `loser_min_clicks`, `repost_max`; ingen fane indeholder `labor_rate|monthly_budget|target_roi`.
-- [ ] Kør smoke → FAIL på de nye checks.
-- [ ] Implementér `only_posted()` + `add_filter('allowed_options', …)` i `init()`; omordn `TABS`.
-- [ ] Kør `php -l` + smoke → PASS. Commit.
+- [x] Test: med `$_POST = ['option_page'=>'sgap_settings','sgap_daily_cap'=>'5']` og `$allowed=['sgap_settings'=>['sgap_daily_cap','sgap_cirla_enabled'],'general'=>['blogname']]` giver `only_posted()` `['sgap_settings'=>['sgap_daily_cap'],'general'=>['blogname']]`; uden `option_page=sgap_settings` returneres input uændret.
+- [x] Test: `SGAP_Setup::TABS` nøgler starter `['basics','keys','schedule']`, har ikke `advanced`, og `evergreen`-fanen indeholder `winner_min_clicks`, `loser_min_clicks`, `repost_max`; ingen fane indeholder `labor_rate|monthly_budget|target_roi`.
+- [x] Kør smoke → FAIL på de nye checks.
+- [x] Implementér `only_posted()` + `add_filter('allowed_options', …)` i `init()`; omordn `TABS`.
+- [x] Kør `php -l` + smoke → PASS. Commit.
 
 ### Task 2: Menuen — to synlige punkter
 
@@ -82,9 +82,9 @@
 
 **Interfaces:** `SGAP_Menu::arrange(array $rows, string $current = ''): array` — samme signatur. `SGAP_Menu::VISIBLE = ['steamgears-autopilot' => 'Status', 'sgap-settings' => 'Settings']`.
 
-- [ ] Test (menu.php, erstatter blok 1): første række er `steamgears-autopilot` med label `Status`; `sgap-settings` er nr. 2 med label `Settings`; Setup med badge er synlig (ingen `sgap-menu-hidden`); Setup uden badge og alle andre rækker har `sgap-menu-hidden` i `[4]`; antal rækker ind = antal ud (ingen grupper/labels tilføjes, intet tabt).
-- [ ] Test (assets.php): `menu.css` indeholder `#adminmenu` og `sgap-menu-hidden`; `menu.js`-checks fjernes eller ændres til at filen ikke længere kræves.
-- [ ] Kør → FAIL. Implementér. Kør → PASS. Commit.
+- [x] Test (menu.php, erstatter blok 1): første række er `steamgears-autopilot` med label `Status`; `sgap-settings` er nr. 2 med label `Settings`; Setup med badge er synlig (ingen `sgap-menu-hidden`); Setup uden badge og alle andre rækker har `sgap-menu-hidden` i `[4]`; antal rækker ind = antal ud (ingen grupper/labels tilføjes, intet tabt).
+- [x] Test (assets.php): `menu.css` indeholder `#adminmenu` og `sgap-menu-hidden`; `menu.js`-checks fjernes eller ændres til at filen ikke længere kræves.
+- [x] Kør → FAIL. Implementér. Kør → PASS. Commit.
 
 ### Task 3: Statussiden, System-siden og Etsy-redirect
 
@@ -92,22 +92,22 @@
 
 **Interfaces:** `SGAP_Admin::system(): void` (det gamle dashboard, uden piller/attention/fliser); `SGAP_Admin::redirect_legacy(): void` på `admin_init`; `SGAP_Admin::legacy_target(string $page): string` (ren: `'sgap-etsy'` → `'steamgears-autopilot'`, ellers `''`).
 
-- [ ] Test: `page_steamgears-autopilot` indeholder `sgap-pills`, `sgap-attn`, `Last 30 days`, et link til `page=sgap-system`, og **ikke** `Scheduler</h2>`, `Plugin update` eller `Orders`.
-- [ ] Test: alle-grønt-linjen indeholder `checked:` og nævner `AI key`; P16-checks bevares.
-- [ ] Test: `page_sgap-system` indeholder de tidligere 7.52-sektioner (Now/Channels/System) — de eksisterende 7.52-checks peges om til `page_sgap-system`.
-- [ ] Test: `legacy_target('sgap-etsy') === 'steamgears-autopilot'`, `legacy_target('sgap-queue') === ''`; render-løkken (smoke:115) har `sgap-system` i stedet for `sgap-etsy`; etsy-sidechecket fjernes, credential-checket bevares.
-- [ ] Test: deploy-formularen (`deploy-requests.php`-testen) poster til `page=sgap-system`.
-- [ ] Kør → FAIL. Implementér. Kør → PASS. Commit.
+- [x] Test: `page_steamgears-autopilot` indeholder `sgap-pills`, `sgap-attn`, `Last 30 days`, et link til `page=sgap-system`, og **ikke** `Scheduler</h2>`, `Plugin update` eller `Orders`.
+- [x] Test: alle-grønt-linjen indeholder `checked:` og nævner `AI key`; P16-checks bevares.
+- [x] Test: `page_sgap-system` indeholder de tidligere 7.52-sektioner (Now/Channels/System) — de eksisterende 7.52-checks peges om til `page_sgap-system`.
+- [x] Test: `legacy_target('sgap-etsy') === 'steamgears-autopilot'`, `legacy_target('sgap-queue') === ''`; render-løkken (smoke:115) har `sgap-system` i stedet for `sgap-etsy`; etsy-sidechecket fjernes, credential-checket bevares.
+- [x] Test: deploy-formularen (`deploy-requests.php`-testen) poster til `page=sgap-system`.
+- [x] Kør → FAIL. Implementér. Kør → PASS. Commit.
 
 ### Task 4: Butiksrester ud
 
 **Files:** Modify `includes/core.php` (`reports()`, `campaigns()`, `render_rows`-kolonner), `includes/coach.php`, `includes/automation.php:~755`, `includes/diagnostics.php`, `includes/scheduler.php:102`, `includes/deploy-requests.php:24-25`; Test `plugins/tests/coach.php`, `plugins/tests/roi.php`, smoke.
 
-- [ ] Test: `page_sgap-reports` indeholder ikke `ROAS`, `Attributed Conversions` eller `Revenue`, men viser `Clicks` pr. kanal; `page_sgap-campaigns` nævner ikke `order`.
-- [ ] Test (coach.php): `SGAP_Coach::draw()` med en kanal med 200 klik og 0 ordrer giver ingen regel med id `channel_zero`/`angle_zero`, og briefen indeholder ikke `order`; rangering sker på klik.
-- [ ] Test: ugerapportens mailtekst indeholder ikke `orders`.
-- [ ] Test: `grep -ri woocommerce plugins/steamgears-autopilot` = 0 (som smoke-check via `file_get_contents`-løkke).
-- [ ] Kør → FAIL. Implementér (REST/ability-nøgler bevares). Kør → PASS. Commit.
+- [x] Test: `page_sgap-reports` indeholder ikke `ROAS`, `Attributed Conversions` eller `Revenue`, men viser `Clicks` pr. kanal; `page_sgap-campaigns` nævner ikke `order`.
+- [x] Test (coach.php): `SGAP_Coach::draw()` med en kanal med 200 klik og 0 ordrer giver ingen regel med id `channel_zero`/`angle_zero`, og briefen indeholder ikke `order`; rangering sker på klik.
+- [x] Test: ugerapportens mailtekst indeholder ikke `orders`.
+- [x] Test: `grep -ri woocommerce plugins/steamgears-autopilot` = 0 (som smoke-check via `file_get_contents`-løkke).
+- [x] Kør → FAIL. Implementér (REST/ability-nøgler bevares). Kør → PASS. Commit.
 
 ### Task 5: Udseende
 
@@ -115,15 +115,15 @@
 
 **Interfaces:** `SGAP_Assets::STATUS_STYLE = 'sgap-status'`; `SGAP_Assets::enqueue_status(): void`; enqueue når hook slutter på `_page_sgap-settings` eller er `toplevel_page_steamgears-autopilot`.
 
-- [ ] Test: `status.css` findes, < 150 linjer, indeholder `prefers-color-scheme` og `forced-colors`, ingen `<style`; `enqueue('toplevel_page_steamgears-autopilot')` og `enqueue('steamgears_page_sgap-settings')` enqueuer `sgap-status`; `enqueue('steamgears_page_sgap-queue')` gør ikke.
-- [ ] Kør → FAIL. Implementér. Kør → PASS. Commit.
+- [x] Test: `status.css` findes, < 150 linjer, indeholder `prefers-color-scheme` og `forced-colors`, ingen `<style`; `enqueue('toplevel_page_steamgears-autopilot')` og `enqueue('steamgears_page_sgap-settings')` enqueuer `sgap-status`; `enqueue('steamgears_page_sgap-queue')` gør ikke.
+- [x] Kør → FAIL. Implementér. Kør → PASS. Commit.
 
 ### Task 6: Version, docs, e2e, release
 
 **Files:** `steamgears-autopilot.php`, `CHANGELOG.md`, `README.md`, `ROADMAP.md`, `projektstatus.json`, `docs/samtalepunkter.md` (via værktøj).
 
-- [ ] Bump 7.119.0; patch note; `python3 tools/patch_notes.py --check` OK.
-- [ ] `bash tools/natlige-vaern.sh` (eller de relevante værn) grøn; `python3 tools/release.py --check`.
-- [ ] `projektstatus.json`: P46 med `done`/`total` 1,5 d og `scope_change_pending`; `python3 projektstatus.py --update`.
-- [ ] Commit + push til `main`; tag `v7.119.0` hvis release-flowet bruger tags (tjek `release.yml`).
+- [x] Bump 7.119.0; patch note; `python3 tools/patch_notes.py --check` OK.
+- [x] `bash tools/natlige-vaern.sh` (eller de relevante værn) grøn; `python3 tools/release.py --check`.
+- [x] `projektstatus.json`: P46 med `done`/`total` 1,5 d og `scope_change_pending`; `python3 projektstatus.py --update`.
+- [x] Commit + push til `main`; tag `v7.119.0` hvis release-flowet bruger tags (tjek `release.yml` — intet tag sat lokalt: manuel S5.9 promote-gate).
 - [ ] Live-verifikation hvis MCP-adgang findes; ellers noteres blokeringen.

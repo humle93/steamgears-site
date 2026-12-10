@@ -761,8 +761,7 @@ class SGAP_Auto {
         global $wpdb;
         $since = wp_date('Y-m-d H:i:s', time() - WEEK_IN_SECONDS);
         $rows = $wpdb->get_results($wpdb->prepare(
-            "SELECT channel, SUM(event_type = 'publish') AS published, SUM(event_type = 'click') AS clicks, SUM(event_type = 'order') AS orders,
-                    SUM(CASE WHEN event_type = 'order' THEN value ELSE 0 END) AS revenue
+            "SELECT channel, SUM(event_type = 'publish') AS published, SUM(event_type = 'click') AS clicks
              FROM {$wpdb->prefix}sgap_events WHERE created_at >= %s GROUP BY channel ORDER BY clicks DESC", $since
         ));
         $pending = (int) $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->prefix}sgap_ai_drafts WHERE status = 'pending'");
@@ -770,7 +769,7 @@ class SGAP_Auto {
         $lines = ['Steamgears Autopilot – the last 7 days', ''];
         if ($rows) {
             foreach ($rows as $r) {
-                $lines[] = sprintf('%-10s %3d posts · %4d clicks · %2d orders · %s', $r->channel, $r->published, $r->clicks, $r->orders, number_format_i18n((float) $r->revenue, 2));
+                $lines[] = sprintf('%-10s %3d posts · %4d clicks', $r->channel, $r->published, $r->clicks);
             }
         } else {
             $lines[] = 'Nothing was published this week.';

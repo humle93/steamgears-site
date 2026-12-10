@@ -10,6 +10,16 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.119.0 — 2026-12-10
+
+**Tilføjet, ændret og rettet: admin-oprydning til Status + Settings, skjult System-side, stille mørkt messing-tema og fjernelse af butiksrester fra visninger og prompter (P46).**
+
+- **Settings-værn og faneoprydning:** `SGAP_Settings::only_posted()` på `allowed_options` gemmer kun de felter der faktisk blev indsendt (så skjulte registrerede nøgler som `cirla_enabled` ikke nulstilles), `SGAP_Setup::TABS` starter nu med `basics`, `keys`, `schedule`, flytter genudgivelsestærskler (`winner_min_clicks`, `loser_min_clicks`, `repost_max`) til `evergreen` og fjerner `Economics`/ROI-felterne fra formularen.
+- **Menu, Status og System:** `SGAP_Menu::arrange()` viser kun *Status* og *Settings* (samt *Setup* mens opsætningen mangler), skjuler øvrige undersider med `.sgap-menu-hidden` i `assets/menu.css` (uden at fjerne dem fra `$submenu`) og sletter `assets/menu.js`. Ny kompakt `SGAP_Admin::dashboard()` (*Status*) viser statuspiller, opmærksomhedsliste (`checked: ...` når alt er grønt) og 30-dages klik/publiceringer; det tidligere overblik er flyttet til den skjulte `sgap-system`, og `page=sgap-etsy` viderestiller nu til *Status*.
+- **Butiksrester fjernet fra UI og prompter:** Ordre-, omsætnings-, ROI/ROAS- og WooCommerce-referencer er fjernet fra `SGAP_Admin::reports()`, `campaigns()`, `SGAP_Coach` (`channel_best`/`angle_best` på klik uden `*_zero`-ordreregler og uden ordretal i briefen), `SGAP_Auto::weekly_report()`, `SGAP_Diagnostics` (`clicks`-forbehold i stedet for `roi`), `SGAP_Chat`, `SGAP_Settings::HELP`, `includes/keys.php`, `includes/scheduler.php` og `includes/deploy-requests.php`, mens alle REST-/ability-nøgler bevares af hensyn til bagudkompatibilitet.
+- **Stille mørkt messing-tema:** Ny `assets/status.css` (`141` linjer, under 150 linjer, mørk messing med `prefers-color-scheme: light`, `forced-colors: active` og `prefers-reduced-motion: reduce`) enqueues selektivt på *Status* og *Settings* (`SGAP_Assets::STATUS_STYLE`).
+- **Målt lokalt:** `smoke.php` `1 895 PASS, 0 FAIL`, `updater_cache.php` `10/10 PASS`, `tools/wp_deploy_requests_e2e.py` `22/22 PASS`, `tools/wp_cc_keys_e2e.py` `17/17 PASS`, `tools/wp_openrouter_e2e.py` `26/26 PASS` og `tools/wp_blog_home_meta_e2e.py` `17/17 PASS` på WordPress `7.2` (PHP `8.3.6`). Ikke målt: installation og visning på det levende site (`0,10 d` af P46 udestår).
+
 ## 7.118.3 — 2026-12-10
 
 **Tilføjet og udvidet: P47 tværgående Command Center REST-bro (`/operations`, `/niche`, `/unpair`, `manage-plugin` slug-alias og `snapshot` `site_url`/`request_id`).**

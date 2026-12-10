@@ -397,7 +397,7 @@ class SGAP_Chat {
     public static function system_prompt(): string {
         return 'You are the assistant inside the Steamgears Autopilot WordPress plugin on ' . SGAP_Site::intro() . '. You help the site owner run the social media autopilot: the AI writes drafts for site '
             . 'pages, the owner approves them, approved posts go into a queue and are released every 15 minutes (quiet hours and a daily cap apply) '
-            . 'to per-channel RSS feeds that Publer auto-posts from (or straight to Publer on its API plan); clicks and orders are tracked per channel. '
+            . 'to per-channel RSS feeds that Publer auto-posts from (or straight to Publer on its API plan); clicks are tracked per channel. '
             . 'Use the tools to look things up and to act instead of guessing. '
             . 'Setting up a social account or importing its keys goes through channel-setup: file the request, then tell the owner that they must approve it on Steamgears → Channels and paste the keys there. '
             . 'Never ask for a key in this chat and never repeat one if it is offered — keys go into the form on that page only. ' . self::profile_prompt()
@@ -411,8 +411,8 @@ class SGAP_Chat {
     /** Persona plus what this profile may change; the default keeps the original wording. */
     public static function profile_prompt(): string {
         if (!class_exists('SGAP_Profiles')) {
-            return 'The site tools can read posts, products, media, plugins, cron and options (never credentials) — reading is always '
-                . 'allowed; changing a post, a product or an option happens on the site\'s MCP surface, not here, so say what you '
+            return 'The site tools can read posts, pages, media, plugins, cron and options (never credentials) — reading is always '
+                . 'allowed; changing a post, a page or an option happens on the site\'s MCP surface, not here, so say what you '
                 . 'would change and let the owner do it. ';
         }
         $parts = array_filter([SGAP_Profiles::prompt(), SGAP_Profiles::note()]);

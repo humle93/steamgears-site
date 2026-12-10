@@ -23,6 +23,7 @@ class SGAP_Assets {
     const STYLE = 'sgap-admin';
     const SCRIPT = 'sgap-admin';
     const MENU_STYLE = 'sgap-menu';
+    const STATUS_STYLE = 'sgap-status';
     const TEXTDOMAIN = 'steamgears-autopilot';
 
     /** Absolute path with a trailing slash, so the file checks work in a test. */
@@ -86,6 +87,9 @@ class SGAP_Assets {
         if (self::is_plugin_screen($hook)) {
             self::enqueue_admin();
         }
+        if (self::is_status_screen($hook)) {
+            self::enqueue_status();
+        }
     }
 
     /** Stylesheet and behaviour for the plugin's own pages. */
@@ -124,6 +128,18 @@ class SGAP_Assets {
             return;
         }
         wp_enqueue_style(self::MENU_STYLE, self::url('menu.css'), [], self::version('menu.css'), 'all');
+    }
+
+    public static function is_status_screen(string $hook): bool {
+        return $hook === 'toplevel_page_steamgears-autopilot'
+            || str_ends_with($hook, '_page_sgap-settings');
+    }
+
+    public static function enqueue_status(): void {
+        if (!current_user_can('manage_options') || !function_exists('wp_enqueue_style')) {
+            return;
+        }
+        wp_enqueue_style(self::STATUS_STYLE, self::url('status.css'), [self::STYLE], self::version('status.css'), 'all');
     }
 }
 

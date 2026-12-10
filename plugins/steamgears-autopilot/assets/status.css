@@ -1,0 +1,141 @@
+/* Steamgears Autopilot — quiet dark brass UI for Status & Settings */
+.sgap:has(.sgap-status, .sgap-settings) {
+  color-scheme: dark;
+  --st-bg: #151311;
+  --st-surface: #1c1915;
+  --st-elev: #25201a;
+  --st-ink: #f2ece1;
+  --st-muted: #c0b49c;
+  --st-line: #574b36;
+  --st-brass: #d4aa4c;
+  --st-brass-bg: #2b2315;
+  --st-brass-ink: #18130a;
+  --st-ok: #66cc8e;
+  --st-ok-bg: #172b1f;
+  --st-warn: #e5b84b;
+  --st-warn-bg: #2c2413;
+  --st-bad: #f28280;
+  --st-bad-bg: #321818;
+  --st-shadow: 0 10px 26px -14px rgba(0, 0, 0, .65);
+  background: var(--st-bg);
+  color: var(--st-ink);
+  padding: 18px 20px 28px;
+  border-radius: 16px;
+}
+@media (prefers-color-scheme: light) {
+  .sgap:has(.sgap-status, .sgap-settings) {
+    color-scheme: light;
+    --st-bg: #faf7f0;
+    --st-surface: #ffffff;
+    --st-elev: #f5efe2;
+    --st-ink: #1e1b16;
+    --st-muted: #5c5343;
+    --st-line: #9c8c71;
+    --st-brass: #7a5812;
+    --st-brass-bg: #f4ebd4;
+    --st-brass-ink: #fffdf7;
+    --st-ok: #1b6b3a;
+    --st-ok-bg: #e7f6ec;
+    --st-warn: #805600;
+    --st-warn-bg: #fdf3dc;
+    --st-bad: #a62626;
+    --st-bad-bg: #fbeaea;
+    --st-shadow: 0 8px 22px -16px rgba(30, 27, 22, .28);
+  }
+}
+.sgap-status { display: grid; gap: 16px; max-width: 980px; }
+.sgap-statusbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  padding: 14px 18px; border-radius: 14px;
+  background: var(--st-surface); border: 1px solid var(--st-line); box-shadow: var(--st-shadow);
+}
+.sgap-statusbar-version {
+  margin-inline-start: auto; font-size: 12px; font-weight: 600;
+  color: var(--st-muted); font-variant-numeric: tabular-nums;
+}
+.sgap-status .sgap-pill {
+  background: var(--st-elev); color: var(--st-ink); border: 1px solid var(--st-line);
+  transition: border-color .15s ease;
+}
+.sgap-status .sgap-pill.ok { background: var(--st-ok-bg); color: var(--st-ok); border-color: var(--st-ok); }
+.sgap-status .sgap-pill.warn { background: var(--st-warn-bg); color: var(--st-warn); border-color: var(--st-warn); }
+.sgap-status .sgap-pill.bad { background: var(--st-bad-bg); color: var(--st-bad); border-color: var(--st-bad); }
+.sgap-status .sgap-pill.brass { background: var(--st-brass-bg); color: var(--st-brass); border-color: var(--st-brass); }
+.sgap-attn {
+  display: grid; gap: 10px; padding: 16px 18px; border-radius: 14px;
+  background: var(--st-surface); border: 1px solid var(--st-line); border-inline-start: 4px solid var(--st-warn);
+}
+.sgap-attn.is-ok { border-inline-start-color: var(--st-ok); }
+.sgap-attn strong { color: var(--st-ink); font-size: 14px; letter-spacing: .01em; }
+.sgap-attn-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.sgap-attn-actions .button {
+  border-radius: 999px; border-color: var(--st-brass); color: var(--st-brass); background: var(--st-brass-bg);
+  transition: background-color .15s ease, color .15s ease;
+}
+.sgap-attn-actions .button:hover { background: var(--st-brass); color: var(--st-brass-ink); }
+.sgap-attn-checked { font-size: 12px; color: var(--st-muted); line-height: 1.5; }
+.sgap-status-numbers {
+  margin: 0; padding: 14px 18px; border-radius: 14px;
+  background: var(--st-surface); border: 1px solid var(--st-line);
+  color: var(--st-muted); font-size: 14px; font-variant-numeric: tabular-nums;
+}
+.sgap-status-numbers b { color: var(--st-ink); font-size: 16px; }
+.sgap-status-more { margin: 0; font-size: 13px; }
+.sgap-status-more a { color: var(--st-brass); font-weight: 600; text-decoration: none; }
+.sgap-status-more a:hover { text-decoration: underline; }
+.sgap .sgap-settings { display: grid; gap: 14px; max-width: 1080px; }
+.sgap .sgap-settings .sgap-tabs {
+  background: var(--st-surface); border-color: var(--st-line); box-shadow: var(--st-shadow);
+}
+.sgap .sgap-settings .sgap-tab {
+  color: var(--st-muted); transition: background-color .15s ease, color .15s ease;
+}
+.sgap .sgap-settings .sgap-tab:hover { color: var(--st-ink); background: var(--st-elev); }
+.sgap .sgap-settings .sgap-tab.on {
+  background: var(--st-brass); border-color: var(--st-brass); color: var(--st-brass-ink); box-shadow: none;
+}
+.sgap .sgap-settings .sgap-tab.on .dashicons { color: var(--st-brass-ink); }
+.sgap .sgap-settings .sgap-panel {
+  background: var(--st-surface); border: 1px solid var(--st-line); color: var(--st-ink);
+}
+.sgap .sgap-settings .sgap-panel--keys { border-top: 3px solid var(--st-brass); }
+.sgap .sgap-settings .sgap-panel-head h2,
+.sgap .sgap-settings .sgap-field-label label { color: var(--st-ink); }
+.sgap .sgap-settings .sgap-field { border-top-color: var(--st-line); }
+.sgap .sgap-settings .sgap-field-label p,
+.sgap .sgap-settings .sgap-sub { color: var(--st-muted); }
+.sgap .sgap-settings .sgap-field-input :is(input, select, textarea) {
+  background: var(--st-bg); color: var(--st-ink); border-color: var(--st-line);
+}
+.sgap .sgap-settings .sgap-savebar {
+  background: var(--st-surface); border-color: var(--st-line); box-shadow: var(--st-shadow); color: var(--st-muted);
+}
+.sgap .sgap-settings .sgap-keycard {
+  background: var(--st-elev); border-color: var(--st-line); color: var(--st-ink);
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.sgap .sgap-settings .sgap-keycard--saved { border-inline-start: 3px solid var(--st-ok); }
+.sgap .sgap-settings .sgap-keycard--constant { border-inline-start: 3px solid var(--st-brass); }
+.sgap .sgap-settings .sgap-key-title h3 { color: var(--st-ink); }
+.sgap .sgap-settings .sgap-key-title p,
+.sgap .sgap-settings .sgap-key-test { color: var(--st-muted); }
+.sgap .sgap-settings .sgap-key-field input[type="password"] {
+  background: var(--st-bg); color: var(--st-ink); border-color: var(--st-line);
+}
+@media (max-width: 782px) {
+  .sgap-statusbar-version { margin-inline-start: 0; width: 100%; }
+  .sgap .sgap-settings .sgap-savebar { flex-wrap: wrap; }
+}
+@media (forced-colors: active) {
+  .sgap:has(.sgap-status, .sgap-settings) { background: Canvas; color: CanvasText; }
+  .sgap-statusbar, .sgap-attn, .sgap-status-numbers,
+  .sgap .sgap-settings .sgap-tabs, .sgap .sgap-settings .sgap-panel,
+  .sgap .sgap-settings .sgap-savebar, .sgap .sgap-settings .sgap-keycard {
+    background: Canvas; color: CanvasText; border: 1px solid CanvasText; box-shadow: none;
+  }
+  .sgap .sgap-settings .sgap-tab.on { background: Highlight; color: HighlightText; border-color: Highlight; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sgap-status .sgap-pill, .sgap-attn-actions .button,
+  .sgap .sgap-settings .sgap-tab, .sgap .sgap-settings .sgap-keycard { transition: none; }
+}

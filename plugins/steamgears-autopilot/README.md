@@ -22,8 +22,7 @@ The whole social autopilot runs inside WordPress (Command Center is retired):
    - **Direct** sends Facebook, Instagram, Pinterest, Threads, X / Twitter, LinkedIn, Bluesky, Mastodon and Telegram posts from WordPress without Publer. Add each platform's account ID, token and required publishing permissions under *Steamgears → Channels* (via the preset/open buttons) or under *Settings → Publishing* and *Settings → Keys*. Pinterest needs its destination board ID and scopes `boards:read, boards:write, pins:read, pins:write`; Instagram needs a publicly accessible JPEG and a professional account (or local social card fallback). Saving keys in *Channels* runs the provider verification test automatically and enables `<channel>_direct = yes`. Google Business stays in Publer mode.
    - **RSS** and **Publer API** keep the existing Publer workflows. Before switching, stop the corresponding Publer automations to avoid posting twice. Existing feed entries and previously submitted Publer jobs remain separate.
    - In direct mode, posts wait without spending attempts while their account is not configured. A lost response or server error can mean a post was already published, so the queue stops that post for review instead of sending it again automatically. Check the platform before retrying.
-4. **Measure** – every post links via `/go/<id>/`, so clicks
-   orders) are counted per channel.
+4. **Measure** – every post links via `/go/<id>/`, so clicks are counted per channel.
 
 Install: download `steamgears-autopilot-v<version>.zip` from the
 [latest release](https://github.com/humle93/steamgears-site/releases/latest), then Plugins → Add New →
@@ -36,6 +35,13 @@ Patch notes: [`CHANGELOG.md`](CHANGELOG.md) says what was added, changed or fixe
 release from 7.65.0 onwards, newest first. The top entry always matches the version in the plugin
 header and the release package name, and `python3 tools/patch_notes.py --check` fails the check when a
 version ships without notes.
+
+## Status, Settings and hidden System screen (7.119)
+
+- **Two-item admin menu:** The sidebar shows **Status** (`steamgears-autopilot`) and **Settings** (`sgap-settings`, plus **Setup** until initial setup finishes). Legacy subpages stay registered in `$submenu` behind `.sgap-menu-hidden` in `assets/menu.css` (`menu.js` removed) so deep links and capability checks keep working, and `?page=sgap-etsy` redirects to Status.
+- **Status vs. System:** *Status* renders a compact status bar, attention list (`checked:` summary when healthy), 30-day clicks/published counts and a link to **System** (`sgap-system`), which keeps the full diagnostics, queue, deploy-request and tools overview.
+- **Safe tab saves & click-only coaching:** `SGAP_Settings::only_posted()` filters `allowed_options` to submitted keys so saving one tab never resets fields absent from the form. Reports, Campaign tables, weekly email reports, diagnostics caveats and `SGAP_Coach` lessons rank on clicks and published posts only (without shop, order, revenue or ROI/ROAS copy in UI or prompts), while REST/ability payloads keep their existing keys for backwards compatibility.
+- **Quiet dark-brass styling:** `assets/status.css` loads selectively on *Status* and *Settings* (`SGAP_Assets::STATUS_STYLE`), with `@media (prefers-color-scheme: light)`, `forced-colors: active`, and `prefers-reduced-motion: reduce`.
 
 ## AI key test follows the provider (7.118)
 

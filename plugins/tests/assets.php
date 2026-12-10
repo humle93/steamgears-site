@@ -110,14 +110,48 @@ SGAP_Assets::enqueue('edit.php');
 check('enqueue: menu-CSS på en fremmed side', isset($GLOBALS['enqueued_styles'][SGAP_Assets::MENU_STYLE]));
 check('enqueue 7.119: intet menu-JS længere', !isset($GLOBALS['enqueued_scripts']['sgap-menu']));
 check('enqueue: ingen side-CSS på en fremmed side', !isset($GLOBALS['enqueued_styles'][SGAP_Assets::STYLE]));
+check('enqueue 7.119: ingen status-CSS på en fremmed side', !isset($GLOBALS['enqueued_styles'][SGAP_Assets::STATUS_STYLE]));
+
+$status_css_path = $dir . 'status.css';
+$status_css = is_readable($status_css_path) ? (string) file_get_contents($status_css_path) : '';
+$status_lines = $status_css !== '' ? count(file($status_css_path)) : 0;
+check('assets 7.119: status.css findes under 150 linjer med lys/kontrast og uden HTML-tags',
+    $status_css !== ''
+    && $status_lines > 10
+    && $status_lines < 150
+    && str_contains($status_css, 'prefers-color-scheme')
+    && str_contains($status_css, 'forced-colors')
+    && !str_contains($status_css, '<style')
+    && !str_contains($status_css, '<script')
+);
 
 $GLOBALS['enqueued_styles'] = [];
 $GLOBALS['enqueued_scripts'] = [];
 SGAP_Assets::enqueue('toplevel_page_steamgears-autopilot');
 check('enqueue: side-CSS på pluginets side', isset($GLOBALS['enqueued_styles'][SGAP_Assets::STYLE]));
+check('enqueue 7.119: status-CSS på Status', isset($GLOBALS['enqueued_styles'][SGAP_Assets::STATUS_STYLE]));
 check('enqueue: side-JS på pluginets side', isset($GLOBALS['enqueued_scripts'][SGAP_Assets::SCRIPT]));
 check('enqueue: CSS-version er filens mtime', ctype_digit(SGAP_Assets::version('admin.css')));
 check('enqueue: URL peger på assets/admin.css', str_ends_with(SGAP_Assets::url('admin.css'), '/assets/admin.css'));
+
+$GLOBALS['enqueued_styles'] = [];
+SGAP_Assets::enqueue('steamgears_page_sgap-settings');
+check('enqueue 7.119: status-CSS på Settings (steamgears_page_sgap-settings)', isset($GLOBALS['enqueued_styles'][SGAP_Assets::STATUS_STYLE]));
+
+$GLOBALS['enqueued_styles'] = [];
+SGAP_Assets::enqueue('autopilot_page_sgap-settings');
+check('enqueue 7.119: status-CSS på Settings', isset($GLOBALS['enqueued_styles'][SGAP_Assets::STATUS_STYLE]));
+
+$GLOBALS['enqueued_styles'] = [];
+SGAP_Assets::enqueue('steamgears_page_sgap-queue');
+check('enqueue 7.119: ingen status-CSS på Queue', !isset($GLOBALS['enqueued_styles'][SGAP_Assets::STATUS_STYLE]));
+
+$GLOBALS['enqueued_styles'] = [];
+SGAP_Assets::enqueue('autopilot_page_sgap-system');
+check('enqueue 7.119: side-CSS men ikke status-CSS på System',
+    isset($GLOBALS['enqueued_styles'][SGAP_Assets::STYLE])
+    && !isset($GLOBALS['enqueued_styles'][SGAP_Assets::STATUS_STYLE])
+);
 
 // UI::css() må ikke længere printe noget.
 ob_start();

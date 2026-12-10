@@ -33,6 +33,7 @@ import re
 import shutil
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -299,6 +300,7 @@ def main() -> int:
         record("en abonnents app-adgangskode giver 403 — ruten kræver manage_options",
                status == 403 and KEYWORD not in body, f"{status} · {env.snippet(body)}")
 
+        time.sleep(1.1)
         status, body = env.http("POST", api + "/" + first_id, {
             "status": "drafts",
             "message": "<b>Plan klar</b> " + "x" * 300,

@@ -27,7 +27,7 @@ _Opdateret 2026-12-10 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 | **Forum + Reddit — trafikaccelerator (P5)** | **96,7 %** | 2,9 af 3 d (F1 1,2/1,2 · F2 0,8/0,8 · F3 0,3/0,3 · F4 0,3/0,3 · F5 0,3/0,3 · F6 0/0,1) |
 | **steamgears.eu — site-optimering** | **100 %** | 20,95 af 20,95 d (S0 2,35/2,35 · S1 3,6/3,6 · S2 6,9/6,9 · S3 4,05/4,05 · S4 4,05/4,05) |
 | **steamgears.eu — miljø, server og sandbox (S5)** | **60,3 %** | 1,9 af 3,15 d (S5 1,9/3,15) |
-| **Steamgears Autopilot — plugin** | **98,1 %** | 48,91 af 49,85 d (P0 4,65/4,65 · P1 14,45/14,45 · P2 4,75/4,75 · P3 2/2 · P0S 1/1 · P0C 0,25/0,25 · P1D 0,25/0,25 · P1E 0,25/0,25 · P1F 0,25/0,25 · P1G 0,5/0,5 · P2F 1,5/1,5 · P3OPT 0,6/0,6 · P3JS 0,3/0,3 · P3LIVE 0,25/0,25 · P1KEYDIAGNOSE 0,15/0,15 · P1FALLBACK 0,35/0,35 · P1OR 0,25/0,25 · P6 0,9/0,9 · P7 0,3/0,3 · P8 0,8/0,8 · P9 0,35/0,35 · P91 0,3/0,3 · P92 0,2/0,2 · P93 0,25/0,25 · P94 0,2/0,2 · P10 0,5/0,5 · P95 0,25/0,25 · P96 0,25/0,25 · P97 0,15/0,15 · P98 0,35/0,4 · P99 0,3/0,3 · P11 0,6/0,6 · P12 4/4 · P13 0,25/0,25 · P14 0,2/0,2 · P15 0,6/0,6 · P16 0,15/0,15 · P17 0,3/0,3 · P18 0,4/0,4 · P19 0,15/0,15 · P22 0,15/0,15 · P23 0,5/0,5 · P24 0,3/0,3 · P25 0,3/0,3 · P31 0,15/0,15 · P38 0,1/0,1 · P39 0,1/0,1 · P40 0,2/0,2 · P41 0,07/0,1 · P42 0,1/0,1 · P43 0,26/0,3 · P44 0,35/0,4 · P45 0,09/0,1 · P26 0,3/0,3 · P27 0,3/0,3 · P28 0,25/0,25 · P29 0,15/0,15 · P30 0,2/0,2 · P32 0,2/0,2 · P33 0,19/0,2 · P34 0,1/0,1 · P35 0,1/0,1 · P36 0,1/0,1 · P37 0,1/0,1 · P46 0,75/1,5) |
+| **Steamgears Autopilot — plugin** | **99,4 %** | 49,56 af 49,85 d (P0 4,65/4,65 · P1 14,45/14,45 · P2 4,75/4,75 · P3 2/2 · P0S 1/1 · P0C 0,25/0,25 · P1D 0,25/0,25 · P1E 0,25/0,25 · P1F 0,25/0,25 · P1G 0,5/0,5 · P2F 1,5/1,5 · P3OPT 0,6/0,6 · P3JS 0,3/0,3 · P3LIVE 0,25/0,25 · P1KEYDIAGNOSE 0,15/0,15 · P1FALLBACK 0,35/0,35 · P1OR 0,25/0,25 · P6 0,9/0,9 · P7 0,3/0,3 · P8 0,8/0,8 · P9 0,35/0,35 · P91 0,3/0,3 · P92 0,2/0,2 · P93 0,25/0,25 · P94 0,2/0,2 · P10 0,5/0,5 · P95 0,25/0,25 · P96 0,25/0,25 · P97 0,15/0,15 · P98 0,35/0,4 · P99 0,3/0,3 · P11 0,6/0,6 · P12 4/4 · P13 0,25/0,25 · P14 0,2/0,2 · P15 0,6/0,6 · P16 0,15/0,15 · P17 0,3/0,3 · P18 0,4/0,4 · P19 0,15/0,15 · P22 0,15/0,15 · P23 0,5/0,5 · P24 0,3/0,3 · P25 0,3/0,3 · P31 0,15/0,15 · P38 0,1/0,1 · P39 0,1/0,1 · P40 0,2/0,2 · P41 0,07/0,1 · P42 0,1/0,1 · P43 0,26/0,3 · P44 0,35/0,4 · P45 0,09/0,1 · P26 0,3/0,3 · P27 0,3/0,3 · P28 0,25/0,25 · P29 0,15/0,15 · P30 0,2/0,2 · P32 0,2/0,2 · P33 0,19/0,2 · P34 0,1/0,1 · P35 0,1/0,1 · P36 0,1/0,1 · P37 0,1/0,1 · P46 1,4/1,5) |
 | **Dark academia-rebrand** | **100 %** | 12,4 af 12,4 t (TEKSTER 8,5/8,5 · BATCH4 0,5/0,5 · GENTILDELING 0,4/0,4 · MOBIL-OG-SAESON 3/3) |
 | **SEO-indholdsproduktion** | **100 %** | 14 af 14 guides (BATCH 3/3 · COPY 4/4 · CORSET 1/1 · DKK 6/6) |
 | **Døde internlinks** | **100 %** | 39 af 39 links (FIX 39/39) |
@@ -70,15 +70,21 @@ _Opdateret 2026-12-10 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 
 ### Seneste commits
 
+- `05553d5 Merge pull request #90 from humle93/feat/p47-cc-bridge-contract`
+- `037e75e feat(plugin): P47 Command Center REST bridge (/niche, /operations, /unpair, manage-plugin alias, snapshot site_url) (7.118.3)`
+- `b1af0b2 Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
+- `9ba9f4b feat(seo): tilføj fuld-site REST-audit og udførelsesværktøj til GSC-vækstplanen`
+- `88dc37b autopilot 7.118.2: forside-Rank Math-bro på frisk WP + admin-oprydningsplan`
 - `81655a1 Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
-- `b9fafd6 docs(seo): udførelsespakke for GSC-vækstplanen (+ PDF)`
-- `457e913 chore(status): daglig projektstatus 2026-12-10`
-- `b417e57 feat(plugin): P46 fase A–C — admin-oprydning: Status + Settings, skjult System-side`
-- `a14f92e Modul: GSD-roadmap — .planning/ROADMAP.md repareret Før: —  →  Efter: —  (Δ —) Grundlag: 7 af 7 faser listet én gang — ingen ændring i projektstatus`
-- `cd3be3d Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
 <!-- AUTO:SAMTALEPUNKTER:END -->
 
 ## Beslutninger og fund (nyeste først)
+
+### 10/12 — Autopilot 7.119.0: P46 admin-oprydning færdigkodet (1,40 af 1,50 d)
+
+- **Faser D–F færdige:** Fjernet ordre-, omsætnings-, ROI/ROAS- og WooCommerce-rester fra `SGAP_Admin::campaigns()`, `reports()`, `SGAP_Coach` (`channel_best`/`angle_best` på klik uden `*_zero`), `SGAP_Auto::weekly_report()`, `SGAP_Diagnostics` (`clicks`-forbehold), `SGAP_Chat`, `SGAP_Settings::HELP` og PHP-kommentarer, med REST-/ability-nøgler bevaret. Tilføjet stille mørkt messing-tema i `assets/status.css` (141 linjer med `prefers-color-scheme: light`, `forced-colors: active` og `prefers-reduced-motion: reduce`), selektivt enqueuet via `SGAP_Assets::STATUS_STYLE` på *Status* og *Settings*.
+- **Verificeret lokalt mod `7.119.0`:** `php -l` 0 fejl · `smoke.php` **1 895 PASS / 0 FAIL** · `updater_cache.php` **10/10 PASS** · `wp_deploy_requests_e2e.py` **22/22 PASS** (`sgap-system` + deterministisk `time.sleep(1.1)`) · `wp_cc_keys_e2e.py` **17/17 PASS** (`status_url` + `page=sgap-system`) · `wp_openrouter_e2e.py` **26/26 PASS** · `wp_blog_home_meta_e2e.py` **17/17 PASS** på WordPress `7.2`.
+- **Udestår (`0,10 d`):** Installation af `steamgears-autopilot-v7.119.0.zip` og live-kontrol på sitet (intet git-tag oprettet; følger manuel S5.9 promote-gate).
 
 ### 10/12 — Autopilot 7.118.2: forside-Rank Math-bro på frisk WP + `admin-oprydning`- og Phase 3-planer
 

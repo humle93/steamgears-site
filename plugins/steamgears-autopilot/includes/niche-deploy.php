@@ -1,6 +1,6 @@
 <?php
 /**
- * SGAP_Niche_Deploy — WooCommerce-free, draft-first niche site provisioning & rollback (7.118.3, P47).
+ * SGAP_Niche_Deploy — shop-free, draft-first niche site provisioning & rollback (7.118.3, P47).
  *
  * Exposes admin-only REST routes under sgap/v1:
  *   POST /wp-json/sgap/v1/niche

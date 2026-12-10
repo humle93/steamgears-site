@@ -524,7 +524,7 @@ class SGAP_Settings {
         'linkedin_direct' => 'Off by default. On: queue posts on the linkedin channel are published directly as ARTICLE shares via ugcPosts.',
         'social_card_fallback' => 'When on, posts without featured or inline photos fall back to a locally generated GD social card JPEG.',
         'default_social_image' => 'Optional fallback image URL used before generating a local social card when a post has no photos.',
-        'auto_indexnow' => 'When on, newly published posts and products are submitted to IndexNow automatically.',
+        'auto_indexnow' => 'When on, newly published posts and pages are submitted to IndexNow automatically.',
         'daily_cap' => 'Never more than this many posts released per day, across all channels.',
         'batch_size' => 'How many due posts are released per 15-minute run.',
         'quiet_start' => 'No posts are released from this hour …',
@@ -536,7 +536,7 @@ class SGAP_Settings {
         'auto_seo' => 'New posts without a Rank Math description get a focus keyword, meta title and description from the AI when published.',
         'articles_per_week' => 'The AI picks topics the site does not cover yet and writes this many SEO articles a week. 0 = off.',
         'auto_publish_articles' => 'Off: weekly articles wait as drafts for you. On: they are published straight away.',
-        'weekly_report' => 'A short e-mail every week: posts, clicks, orders per channel and anything that needs you.',
+        'weekly_report' => 'A short e-mail every week: posts and clicks per channel, plus anything that needs you.',
         'alert_mode' => 'Immediate: a mail the moment a post gives up after three attempts, and one when the queue has less than the warning level left. Daily: the same information collected into one mail after the daily self-check. Off: nothing.',
         'alert_email' => 'Where alerts go. Empty = the site admin address.',
         'alert_dry_days' => 'Warn when the queue has fewer days of posts left than this, measured as queued posts divided by the daily cap. 0 = never warn.',
@@ -555,7 +555,7 @@ class SGAP_Settings {
         'reddit_default_sub' => 'The subreddit used when a board has no mapping of its own. A board can override it with the term meta key reddit_sub.',
         'reddit_radar_subs' => 'Up to five subreddits the radar reads, comma-separated, e.g. steampunk,cosplay. Reading needs only the app id and secret.',
         'reddit_keywords' => 'Words that make a Reddit thread worth answering, comma-separated. Matched in the title and the body, case-insensitive.',
-        'reddit_daily_cap' => 'Most link posts to Reddit per day, across all threads. Two is already a lot for a shop account.',
+        'reddit_daily_cap' => 'Most link posts to Reddit per day, across all threads. Two is already a lot for one account.',
         'reddit_min_words' => 'A thread shorter than this is not queued automatically: a link post to a two-line thread is a downvote waiting to happen.',
         'reddit_min_interval' => 'Minimum minutes between two link posts. Reddit refuses bursts and remembers the account that sent them.',
         'reddit_client_id' => 'The app id of a Reddit script app (reddit.com/prefs/apps → create app → script). Not a secret, but useless without the secret.',
@@ -2543,32 +2543,29 @@ class SGAP_Admin {
         $lose_clicks = (int) SGAP_Settings::get('loser_min_clicks', 100);
 
         echo '<h2>Learning Matrix (Channels &amp; Angles)</h2>';
-        $learning = $wpdb->get_results("SELECT dimension, dimension_value, clicks, orders, revenue, updated_at FROM {$wpdb->prefix}sgap_learning ORDER BY dimension ASC, revenue DESC, clicks DESC");
-        self::render_rows($learning, ['dimension', 'dimension_value', 'clicks', 'orders', 'revenue', 'updated_at']);
+        $learning = $wpdb->get_results("SELECT dimension, dimension_value, clicks, updated_at FROM {$wpdb->prefix}sgap_learning ORDER BY dimension ASC, clicks DESC");
+        self::render_rows($learning, ['dimension', 'dimension_value', 'clicks', 'updated_at']);
 
-        echo '<h2>Top Winning Posts (&ge; ' . esc_html((string) $win_clicks) . ' clicks or &ge; 1 order)</h2>';
+        echo '<h2>Top Posts (&ge; ' . esc_html((string) $win_clicks) . ' clicks)</h2>';
         $winners = $wpdb->get_results($wpdb->prepare(
-            "SELECT q.id, q.channel, q.angle, q.title,
-                    COUNT(c.id) AS clicks,
-                    SUM(c.order_id > 0) AS orders,
-                    SUM(c.revenue) AS revenue
+            "SELECT q.id, q.channel, q.angle, q.title, COUNT(c.id) AS clicks
              FROM {$wpdb->prefix}sgap_queue q
              JOIN {$wpdb->prefix}sgap_cro c ON c.queue_id = q.id
              GROUP BY q.id
-             HAVING clicks >= %d OR orders >= 1
-             ORDER BY revenue DESC, clicks DESC LIMIT 25",
+             HAVING clicks >= %d
+             ORDER BY clicks DESC LIMIT 25",
             $win_clicks
         ));
-        self::render_rows($winners, ['id', 'channel', 'angle', 'title', 'clicks', 'orders', 'revenue']);
+        self::render_rows($winners, ['id', 'channel', 'angle', 'title', 'clicks']);
 
-        echo '<h2>Underperforming Posts (&ge; ' . esc_html((string) $lose_clicks) . ' clicks, 0 orders)</h2>';
+        echo '<h2>Quiet Posts (&lt; ' . esc_html((string) $lose_clicks) . ' clicks)</h2>';
         $losers = $wpdb->get_results($wpdb->prepare(
             "SELECT q.id, q.channel, q.angle, q.title, COUNT(c.id) AS clicks
              FROM {$wpdb->prefix}sgap_queue q
              JOIN {$wpdb->prefix}sgap_cro c ON c.queue_id = q.id
              GROUP BY q.id
-             HAVING clicks >= %d AND SUM(c.order_id > 0) = 0
-             ORDER BY clicks DESC LIMIT 25",
+             HAVING clicks < %d
+             ORDER BY clicks ASC LIMIT 25",
             $lose_clicks
         ));
         self::render_rows($losers, ['id', 'channel', 'angle', 'title', 'clicks']);
@@ -2577,40 +2574,42 @@ class SGAP_Admin {
 
     public static function reports(): void {
         global $wpdb;
-        self::open('ROI & Attribution Reports');
-        $budget = (float) SGAP_Settings::get('monthly_budget', 1000);
-        $target_roi = (float) SGAP_Settings::get('target_roi', 200);
+        self::open('Click & Channel Reports');
         $since = wp_date('Y-m-d H:i:s', time() - 30 * DAY_IN_SECONDS);
 
-        $rev_30d = (float) $wpdb->get_var($wpdb->prepare(
-            "SELECT SUM(value) FROM {$wpdb->prefix}sgap_events WHERE event_type = 'order' AND created_at >= %s",
+        $totals = $wpdb->get_row($wpdb->prepare(
+            "SELECT SUM(event_type = 'click') AS clicks,
+                    SUM(event_type = 'publish') AS published
+             FROM {$wpdb->prefix}sgap_events WHERE created_at >= %s",
             $since
         ));
-        $roi = SGAP_ROI::roi($rev_30d, $budget);
-        $roas = SGAP_ROI::roas($rev_30d, $budget);
-        $labor_rate = (float) SGAP_Settings::get('labor_rate', 250);
-        $labour_hours = SGAP_ROI::hours($rev_30d, $labor_rate);
-        $budget_hours = SGAP_ROI::hours($budget, $labor_rate);
+        $clicks_30d = (int) ($totals->clicks ?? 0);
+        $published_30d = (int) ($totals->published ?? 0);
 
-        echo '<p><strong>30-Day Attributed Revenue:</strong> ' . esc_html(number_format($rev_30d, 2))
-            . ' &middot; <strong>Monthly Budget:</strong> ' . esc_html(number_format($budget, 2))
-            . ' &middot; <strong>ROI:</strong> ' . esc_html((string) $roi) . '% (Target: ' . esc_html((string) $target_roi) . '%)'
-            . ' &middot; <strong>ROAS:</strong> ' . esc_html((string) $roas) . 'x'
-            . (null !== $labour_hours
-                ? ' &middot; <strong>Labour equivalent:</strong> ' . esc_html((string) $labour_hours) . ' h at ' . esc_html(number_format($labor_rate, 2)) . '/h'
-                    . ' (budget &asymp; ' . esc_html((string) $budget_hours) . ' h)'
-                : ' &middot; <strong>Labour equivalent:</strong> off (set your hourly rate to see it)')
+        echo '<p><strong>30-Day Clicks:</strong> ' . esc_html(number_format_i18n($clicks_30d))
+            . ' &middot; <strong>30-Day Published:</strong> ' . esc_html(number_format_i18n($published_30d))
             . '</p>';
 
-        echo '<h2>Recent Attributed Conversions</h2>';
-        $conversions = $wpdb->get_results(
-            "SELECT c.order_id, q.channel, c.angle, q.title, c.revenue, c.clicked_at, c.converted_at
+        echo '<h2>Clicks by Channel (30 days)</h2>';
+        $by_channel = $wpdb->get_results($wpdb->prepare(
+            "SELECT channel,
+                    SUM(event_type = 'click') AS clicks,
+                    SUM(event_type = 'publish') AS published
+             FROM {$wpdb->prefix}sgap_events WHERE created_at >= %s
+             GROUP BY channel ORDER BY clicks DESC, published DESC",
+            $since
+        ));
+        self::render_rows($by_channel, ['channel', 'clicks', 'published']);
+
+        echo '<h2>Recent Clicks</h2>';
+        $clicks = $wpdb->get_results(
+            "SELECT q.channel, c.angle, q.title, c.clicked_at
              FROM {$wpdb->prefix}sgap_cro c
              LEFT JOIN {$wpdb->prefix}sgap_queue q ON q.id = c.queue_id
-             WHERE c.order_id > 0
-             ORDER BY c.converted_at DESC LIMIT 50"
+             WHERE c.clicked_at IS NOT NULL
+             ORDER BY c.clicked_at DESC LIMIT 50"
         );
-        self::render_rows($conversions, ['order_id', 'channel', 'angle', 'title', 'revenue', 'clicked_at', 'converted_at']);
+        self::render_rows($clicks, ['channel', 'angle', 'title', 'clicked_at']);
         self::close();
     }
 

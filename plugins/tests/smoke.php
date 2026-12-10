@@ -2227,4 +2227,33 @@ $r1=['channel'=>'facebook','image_url'=>$ig]; $r2=['channel'=>'instagram','image
 check('7.102 ig-image: only Instagram rows with an image are touched', SGAP_IGImage::row($r1)===$r1 && SGAP_IGImage::row($r2)===$r2);
 require __DIR__.'/cc-bridge-contract.php';
 // P3.2/P3.5-slut
+SGAP_Settings::set('weekly_report', 'yes');
+$GLOBALS['rows'] = [(object) ['channel' => 'pinterest', 'published' => 3, 'clicks' => 45]];
+$wpdb->next = ['2'];
+$GLOBALS['mails'] = [];
+$weekly_sent = SGAP_Auto::weekly_report();
+$weekly_body = (string) ($GLOBALS['mails'][0][2] ?? '');
+$GLOBALS['rows'] = [];
+$GLOBALS['mails'] = [];
+check('7.119 weekly_report: mails clicks and posts without orders or revenue',
+    $weekly_sent === true
+    && str_contains($weekly_body, 'pinterest')
+    && str_contains($weekly_body, '45 clicks')
+    && !str_contains(strtolower($weekly_body), 'orders')
+    && !str_contains(strtolower($weekly_body), 'revenue')
+);
+
+$woo_hits = [];
+$plugin_root = dirname(__DIR__) . '/steamgears-autopilot';
+$it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($plugin_root));
+foreach ($it as $file) {
+    if ($file->isFile() && $file->getExtension() === 'php') {
+        $contents = (string) file_get_contents($file->getPathname());
+        if (stripos($contents, 'woocommerce') !== false) {
+            $woo_hits[] = basename($file->getPathname());
+        }
+    }
+}
+check('7.119 php: zero woocommerce mentions inside plugins/steamgears-autopilot PHP', $woo_hits === []);
+
 exit(empty($GLOBALS['fail'])?0:1);
