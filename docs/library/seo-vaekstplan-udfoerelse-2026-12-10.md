@@ -20,9 +20,13 @@ Koden udløber i praksis efter **ca. 5 minutter**, ikke de 10 CLI'en skriver.
 | `/steampunk-mad-scientist-costume/` | indlæg 1361, 1.887 ord, ændret 9/12, »inventor outfit« 5× i teksten | samme |
 | `/steampunk-vs-dieselpunk/` | indlæg 798, 1.836 ord, ændret 9/12, »Dieselpunk vs steampunk« 2× | samme |
 | Rank Math-meta over REST | ikke eksponeret (`meta` har kun 3 andre nøgler; `rankmath/v1/getHead` = 404) | kræver MCP |
+| Fuld-site audit (62 indlæg + 22 sider) | **0** legacy WC/shop-links, **0** døde interne links, **0** billeder uden alt-tekst | `python3 tools/seo_growth_apply.py --audit` |
+| Resterende on-page-huller | 1 indlæg uden `featured_media` (`#2306`), 3 korte indlæg <600 ord (`#898`, `#891`, `#791`), 3 guides uden FAQ (`#1816`, `#1774`, `#1773`) | samme |
 
 Alle tre sider har allerede et svar-først-afsnit (»Quick answer«/»Short answer«), FAQ og hub-links.
-Det er altså **ikke** her gevinsten ligger; den ligger i titel/løfte og schema.
+Det er altså **ikke** her gevinsten ligger; den ligger i titel/løfte og schema. Fuld-site-auditten bekræfter
+samtidig at vækstplanens prio 4 (manglende alt-tekster) allerede er **0 af 84 publicerede URL'er**, og at
+Fase 1 af relaunchen har ryddet alle `/product/`-, `/product-category/`- og `/go/`-links i brødteksten.
 
 ## 2. Fund der skal rettes
 
@@ -37,7 +41,10 @@ Det er altså **ikke** her gevinsten ligger; den ligger i titel/løfte og schema
    lidt for matchet, men en H2/FAQ med søgerens egen formulering er billig.
 5. **`steampunk gears`-kannibalisering** (prio 3): to af de fem URL'er er bekræftet publiceret
    (`/steampunk-accessories/` id 30, `/journal/` id 41). `/product-category/accessories/` er en
-   WooCommerce-rest; WooCommerce er fjernet 2/12, så URL'en skal ikke længere være et linkmål.
+   WooCommerce-rest; WooCommerce er fjernet 2/12, og 0 interne links peger længere på den i brødteksten.
+6. **Nye on-page-fund fra fuld-site-auditten:** `#2306` (`babbage-difference-engine-steampunk`) mangler
+   udvalgt billede; `#898`, `#891` og `#791` er under 600 ord (510–576); `#1816`, `#1774` og `#1773` mangler
+   FAQ-sektion.
 
 ## 3. Ændringer klar til at lægge på (foreslået)
 
@@ -52,8 +59,8 @@ Det er altså **ikke** her gevinsten ligger; den ligger i titel/løfte og schema
 | 3a | Indlæg 1361 | Rank Math-titel | `Steampunk Inventor Outfit: 10 Mad Scientist Costume Ideas` (57 tegn) |
 | 3b | Indlæg 1361 | Meta description | `Build a steampunk inventor outfit: the four core pieces, 10 mad scientist looks, props that tell your story and step-by-step finishing.` (136 tegn) |
 | 4a | Indlæg 798 | Ny FAQ-post | »Dieselpunk vs steampunk: what is the difference?« med det eksisterende korte svar |
-| 4b | Indlæg 798 | Meta description | starter med `Dieselpunk vs steampunk:` + det korte svar, ≤ 155 tegn |
-| 5a | Alle | Interne links til `/product-category/accessories/` | omskriv til `/steampunk-accessories/` (primær side for »steampunk gears«) |
+| 4b | Indlæg 798 | Meta description | `Dieselpunk vs steampunk: Victorian brass and clockwork vs. 1920s–40s riveted steel and aviation gear. Compare eras, materials and how to mix both.` (146 tegn) |
+| 5a | Indlæg 2306 | `featured_media` | tilknyt udvalgt billede |
 
 Slugs og canonicals røres ikke (vækstplanens §5 regel 2). Brødteksten ændres kun i 2b–2c og 4a.
 
@@ -61,12 +68,16 @@ Slugs og canonicals røres ikke (vækstplanens §5 regel 2). Brødteksten ændre
 
 - JSON-LD på `/` og et indlæg: `Organization.logo` sat (via MCP eller GSC Wizard `audit_onpage_seo`,
   da HTML er WAF-blokeret for sandkassen).
-- Rank Math-titler ≤ 60 tegn, beskrivelser 120–155.
+- Rank Math-titler ≤ 60 tegn, beskrivelser 120–155 (tjekkes automatisk af `tools/seo_growth_apply.py --selftest`).
 - `w3tc_flush_all()` efter ændringerne (cache-fælden i `seo.md` §5).
 - Genmål efter én fuld 28-dagesperiode (prio 5), med baseline fra 17/11-rapporten.
 
 ## 5. Hvad der kræves for at fortsætte
 
 Ejeren godkender device-koden på `https://steamgears.eu/wp-admin/admin.php?page=novamira-oauth-device`
-inden for ca. 5 minutter efter at agenten har startet login. Derefter kan tabellen i §3 lægges på i ét pas
-(estimat fra vækstplanen: prio 1–3 = 0,95 d).
+inden for ca. 5 minutter efter at login er startet. Derefter køres ét samlet pas:
+
+```bash
+python3 tools/seo_growth_apply.py --apply
+python3 tools/seo_growth_apply.py --audit
+```
