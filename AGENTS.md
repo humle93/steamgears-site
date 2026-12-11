@@ -133,11 +133,12 @@ Reglen over holdes automatisk, så lidt som muligt afhænger af hukommelse:
   række pr. kørsel til `reports/db-drill-history.json`, så RTO og paritet er en serie og ikke ét tal. Siden 15/11 **udfører kørslen også selve øvelsen**, uden om MCP:
   [`tools/db_drill_ci.py`](tools/db_drill_ci.py) taler med MySQL-klienten over TCP, så keep-alive-kørslens roterende
   refresh-token ikke er i spil. Den kræver fire repository-secrets (`DB_HOST`, `DB_NAME`, `DB_USER`,
-  `DB_PASSWORD`, og valgfrit variablerne `DB_PORT`/`DB_PREFIX`); mangler de, springes øvelsen over med en
-  `::notice` mens frist-målingen kører videre, og kan runneren ikke nå databasen (værtens fjernadgang er
-  typisk IP-begrænset), skrives det som en `::warning` — ikke som en rød øvelse. Rapporten har MCP-vejens
-  felter, så værnet læser den uændret; `--selftest` dækker konfiguration, my.cnf-escaping, at passwordet
-  aldrig står i en argv, legacy-frasortering, paritet og hele kæden (42 fixtures, offline).
+  `DB_PASSWORD`, og valgfrit variablerne `DB_PORT`/`DB_PREFIX`). Produktionsjobbet fejler ved
+  manglende konfiguration eller en mislykket, TLS-verificeret probe. Det kræver sin egen friske
+  måling med RTO under 300 s. Historikkontrollen har sin egen jobstatus. Push starter ingen
+  produktionsøvelse. `--selftest` dækker konfiguration, my.cnf-escaping, legacy-frasortering,
+  paritet og hele kæden (46 backup-fixtures og 15 guard-fixtures, offline). Se
+  [backupkøreplanen](docs/release-og-rollback.md#33-data).
 
 - **Commit-besked-værnet** ([`tools/commit_check.py`](tools/commit_check.py)): reglen i §1 bliver kontrolleret
   maskinelt på tre flader — `--message-file` er **commit-msg-hooken** (`python3 tools/commit_check.py --install`,

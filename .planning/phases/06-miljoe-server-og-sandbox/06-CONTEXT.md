@@ -3,6 +3,14 @@
 **Gathered:** 2026-12-10 (afstemt mod `projektstatus.json` `miljoe`: **60,3 %**, `1,9 af 3,15 d`, rest `1,25 d` — **AKUT P0** på DB-backup-øvelse dag `31 af 31`!)
 **Status:** Unblocked after Phase 1 (`deps_satisfied: true`); awaiting owner panel/secrets gates (AKUT DB-drill i dag!)
 
+**Verificeret 2026-12-11 (S5.12):** 66,7 % (0,10 af 0,15 d). Fixture-kørsel 48712765840
+verificerede 3 524 aktive rækker. Tre produktionskørsler sprang øvelsen over, og fristen udløb
+10/12. Der er en dokumenteret UpdraftPlus-dump fra 10/12, som endnu mangler restorebevis.
+Se [backupkøreplanen](../../../docs/release-og-rollback.md#33-data) for kravene til en særskilt
+databasekonto, TLS, grants og de to jobstatusser. Simply dokumenterer 30 dages daglig backup.
+Staging og det konkrete Simply-arkiv afventer kontoindsigt, og `main` er målt ubeskyttet.
+Den næste produktionsøvelse kræver særskilt godkendelse.
+
 <domain>
 ## Phase Boundary
 
@@ -28,7 +36,7 @@ Phase 6 er uafhængig af Phase 3 (`Depends on: Phase 1`) og lukker de resterende
 - Task 1 i `06-01-PLAN.md` er udskilt som selvstændig straks-handling, så 31-dages-uret i `reports/db-drill-history.json` kan nulstilles med det samme uden at skulle vente på Simply staging (`S5.1`) eller GitHub Pro (`S5.9`).
 
 ### D-02: Ingen adgangskoder i argv eller git (`REQ-21`)
-- `tools/db_drill_ci.py` skriver MySQL-adgangskoden til en midlertidig `0600` `my.cnf`-fil (verificeret af 42 offline-fixtures i `--selftest`); secrets må kun gemmes i GitHub Repository Secrets (`gh secret set` / GitHub UI), aldrig i filer eller kommandolinjer i repoet.
+- `tools/db_drill_ci.py` skriver MySQL-adgangskoden til en midlertidig `0600` `my.cnf`-fil (verificeret af 46 offline-fixtures i `--selftest`); secrets må kun gemmes i GitHub Repository Secrets (`gh secret set` / GitHub UI), aldrig i filer eller kommandolinjer i repoet.
 
 </decisions>
 

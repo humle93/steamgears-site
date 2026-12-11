@@ -46,6 +46,10 @@ RTO_BUDGET_SECONDS = 300   # 5 min: målt 6 s 9/11, så budgettet fanger en regr
 MIN_TABLES = 1
 
 
+def rto_within_budget(seconds: object, budget: int = RTO_BUDGET_SECONDS) -> bool:
+    return type(seconds) in (int, float) and 0 < seconds < budget
+
+
 # ------------------------------------------------------------------ indlæsning
 
 def read_json(path: pathlib.Path):
@@ -172,8 +176,8 @@ def evaluate(runs: list[dict], problems: list[str], today: dt.date | None = None
         add(f"0 {label}", value == 0, f"{field} = {value!r}")
 
     rto = latest.get("rto_seconds", latest.get("restore_seconds"))
-    add("RTO inden for budget", isinstance(rto, (int, float)) and 0 < rto <= rto_budget,
-        f"rto_seconds = {rto!r} (budget {rto_budget} s)")
+    add("RTO inden for budget", rto_within_budget(rto, rto_budget),
+        f"rto_seconds = {rto!r} (krav < {rto_budget} s)")
 
     dump = latest.get("dump_bytes")
     add("dumpet er ikke tomt", isinstance(dump, int) and dump > 0, f"dump_bytes = {dump!r}")
@@ -240,7 +244,7 @@ def selftest() -> int:
         ("tom historik er et brud", [], [], 1),
         ("én rækkeafvigelse er et brud", [dict(good, row_mismatches=1)], [], 1),
         ("rester efter oprydning er et brud", [dict(good, left_behind=2)], [], 1),
-        ("RTO over budget er et brud", [dict(good, rto_seconds=601, restore_seconds=601)], [], 1),
+        ("RTO på grænsen er et brud", [dict(good, rto_seconds=300, restore_seconds=300)], [], 1),
         ("tomt dump er et brud", [dict(good, dump_bytes=0)], [], 1),
         ("nul tabeller er et brud", [dict(good, tables_expected=0)], [], 1),
         ("en kørsel der ikke er ok er et brud", [dict(good, ok=False)], [], 1),

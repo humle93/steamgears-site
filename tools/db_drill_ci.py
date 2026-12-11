@@ -47,10 +47,13 @@ import hashlib
 import json
 import os
 import pathlib
+import re
 import subprocess
 import sys
 import tempfile
 import time
+
+from db_drill_check import rto_within_budget
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HISTORY = ROOT / "reports" / "db-drill-history.json"
@@ -61,7 +64,7 @@ REQUIRED = ("DB_HOST", "DB_NAME", "DB_USER", "DB_PASSWORD")
 
 
 class DrillError(RuntimeError):
-    """En måling der ikke kunne gennemføres — bærer stderr fra det Trin der fejlede."""
+    """En måling der ikke kunne gennemføres."""
 
 
 # ------------------------------------------------------------------ konfiguration
@@ -80,12 +83,12 @@ def config(env: dict | None = None) -> tuple[dict | None, list[str]]:
         if not 0 < port < 65536:
             raise ValueError
     except ValueError:
-        problems.append(f"DB_PORT er ikke en gyldig port: {raw_port!r}")
+        problems.append("DB_PORT skal være en port mellem 1 og 65535")
         port = DEFAULT_PORT
 
     prefix = str(env.get("DB_PREFIX") or DEFAULT_PREFIX).strip()
-    if not prefix.endswith("_"):
-        problems.append(f"DB_PREFIX skal slutte med '_': {prefix!r}")
+    if not re.fullmatch(r"[A-Za-z0-9_]*_", prefix):
+        problems.append("DB_PREFIX må kun indeholde ASCII-bogstaver, cifre og '_' og skal slutte med '_'")
     if prefix.startswith(SCRATCH):
         problems.append(f"DB_PREFIX må ikke være scratch-prefixet {SCRATCH!r}")
 
@@ -110,7 +113,7 @@ def quote(value: str) -> str:
 
 
 def cnf_text(cfg: dict) -> str:
-    return (
+    text = (
         "[client]\n"
         f"host={quote(cfg['host'])}\n"
         f"port={cfg['port']}\n"
@@ -118,6 +121,9 @@ def cnf_text(cfg: dict) -> str:
         f"password={quote(cfg['password'])}\n"
         "default-character-set=utf8mb4\n"
     )
+    if cfg.get("tls_ca"):
+        text += f"protocol=TCP\nssl-mode=VERIFY_IDENTITY\nssl-ca={quote(cfg['tls_ca'])}\n"
+    return text
 
 
 def write_cnf(cfg: dict, path: pathlib.Path) -> pathlib.Path:
@@ -138,7 +144,7 @@ def client_argv(cnf: pathlib.Path, database: str | None = None) -> list[str]:
 def dump_argv(cnf: pathlib.Path, database: str, ignore: list[str]) -> list[str]:
     argv = ["mysqldump", f"--defaults-extra-file={cnf}", "--single-transaction", "--quick",
             "--skip-lock-tables", "--default-character-set=utf8mb4", "--no-tablespaces",
-            "--triggers"]
+            "--set-gtid-purged=OFF", "--skip-add-locks", "--skip-disable-keys", "--triggers"]
     argv += [f"--ignore-table={database}.{table}" for table in ignore]
     argv.append(database)
     return argv
@@ -147,7 +153,7 @@ def dump_argv(cnf: pathlib.Path, database: str, ignore: list[str]) -> list[str]:
 def plan(cfg: dict) -> list[str]:
     """De kommandoer øvelsen kører, med passwordet fjernet — til log og dokumentation."""
     cnf = pathlib.Path("<tmp>/my.cnf")
-    lines = [f"[client] host={cfg['host']} port={cfg['port']} user={cfg['user']} password=***"]
+    lines = [f"[client] host={cfg['host']} port={cfg['port']} user=*** password=***"]
     lines.append(" ".join(dump_argv(cnf, cfg["name"], [f"{cfg['prefix']}eksempel"])))
     lines.append(f"gunzip -c dump.sql.gz | sed s/{cfg['prefix']}/{SCRATCH}/g | "
                  + " ".join(client_argv(cnf, cfg["name"])))
@@ -156,8 +162,20 @@ def plan(cfg: dict) -> list[str]:
 
 # ------------------------------------------------------------------ SQL
 
+def client_error(stage: str, stderr: str, returncode: int) -> str:
+    # MySQL kan inkludere SQL, data og kontonavne i stderr. Rapporten er offentlig.
+    error = re.search(
+        r"(?im)^(?:ERROR\s+|mysqldump: (?:Got error: |Error ))(\d{3,5})(?:\s*\(([0-9A-Z]{5})\))?",
+        stderr,
+    )
+    if error:
+        state = f" ({error[2]})" if error[2] else ""
+        return f"{stage}: MySQL-fejl {error[1]}{state}"
+    return f"{stage}: klienten afsluttede med kode {returncode}"
+
+
 def sql(cnf: pathlib.Path, database: str, statement: str, timeout: int = 900) -> str:
-    """Kør én sætning og returnér stdout. Fejl bærer stderr, så rapporten kan vise den."""
+    """Kør én sætning og returnér stdout."""
     try:
         done = subprocess.run(client_argv(cnf, database), input=statement,
                               capture_output=True, text=True, timeout=timeout)
@@ -166,7 +184,7 @@ def sql(cnf: pathlib.Path, database: str, statement: str, timeout: int = 900) ->
     except subprocess.TimeoutExpired as exc:
         raise DrillError(f"SQL timeout efter {timeout} s: {statement[:80]}…") from exc
     if done.returncode != 0:
-        raise DrillError(done.stderr.strip()[:1200] or f"mysql afsluttede {done.returncode}")
+        raise DrillError(client_error("mysql", done.stderr, done.returncode))
     return done.stdout
 
 
@@ -238,12 +256,11 @@ def take_dump(cnf: pathlib.Path, cfg: dict, ignore: list[str], work: pathlib.Pat
     # en hurtig kørsel rød som om den aldrig var målt.
     seconds = round(time.time() - started, 1)
     if done.returncode != 0:
-        raise DrillError(done.stderr.decode("utf-8", "replace").strip()[:1200]
-                         or f"mysqldump afsluttede {done.returncode}")
+        raise DrillError(client_error("mysqldump", done.stderr.decode("utf-8", "replace"), done.returncode))
     payload = target.read_bytes()
     return {"path": target, "bytes": len(payload),
             "sha256": hashlib.sha256(payload).hexdigest(), "seconds": seconds,
-            "stderr": done.stderr.decode("utf-8", "replace").strip()[:1200]}
+            "stderr": "mysqldump skrev en advarsel" if done.stderr.strip() else ""}
 
 
 def restore(cnf: pathlib.Path, cfg: dict, dump: pathlib.Path) -> dict:
@@ -260,9 +277,8 @@ def restore(cnf: pathlib.Path, cfg: dict, dump: pathlib.Path) -> dict:
     # en hurtig kørsel rød som om den aldrig var målt.
     seconds = round(time.time() - started, 1)
     if done.returncode != 0:
-        raise DrillError(done.stderr.decode("utf-8", "replace").strip()[:1200]
-                         or f"mysql afsluttede {done.returncode}")
-    return {"seconds": seconds, "stderr": done.stderr.decode("utf-8", "replace").strip()[:1200]}
+        raise DrillError(client_error("gendannelse", done.stderr.decode("utf-8", "replace"), done.returncode))
+    return {"seconds": seconds, "stderr": "mysql skrev en advarsel" if done.stderr.strip() else ""}
 
 
 def cleanup(cnf: pathlib.Path, cfg: dict) -> dict:
@@ -282,11 +298,11 @@ def cleanup(cnf: pathlib.Path, cfg: dict) -> dict:
 
 def probe(cnf: pathlib.Path, cfg: dict) -> dict:
     """Kan vi nå databasen, og stemmer prefixet? Bruges som eget trin før øvelsen."""
-    version = sql(cnf, cfg["name"], "SELECT VERSION(), @@hostname", timeout=60).strip()
+    version = sql(cnf, cfg["name"], "SELECT VERSION()", timeout=60).strip()
     all_tables = list_tables(cnf, cfg["name"], "%")
     live = list_tables(cnf, cfg["name"], cfg["prefix"] + "%", "BASE TABLE")
     views = list_tables(cnf, cfg["name"], cfg["prefix"] + "%", "VIEW")
-    return {"version": version.replace("\t", " · "), "tables": len(live),
+    return {"version": version, "tables": len(live),
             "views": len(views), "legacy": len(legacy_tables(all_tables, cfg["prefix"])),
             "left": len(list_tables(cnf, cfg["name"], SCRATCH + "%"))}
 
@@ -330,7 +346,7 @@ def build_report(cfg: dict, measured: dict) -> dict:
         and report["missing_tables"] == 0
         and report["extra_tables"] == 0
         and report["left_behind"] == 0
-        and report["rto_seconds"] > 0
+        and rto_within_budget(report["rto_seconds"])
     )
     return report
 
@@ -341,6 +357,8 @@ def run(cfg: dict, work: pathlib.Path) -> dict:
     measured: dict = {"errors": {}}
 
     all_tables = list_tables(cnf, cfg["name"], "%")
+    if any(table.startswith(SCRATCH) for table in all_tables):
+        raise DrillError(f"database har allerede objekter under {SCRATCH}; afklar dem før en ny øvelse")
     live_tables = list_tables(cnf, cfg["name"], cfg["prefix"] + "%", "BASE TABLE")
     if not live_tables:
         raise DrillError(f"ingen tabeller med prefix {cfg['prefix']!r} — er DB_PREFIX rigtig?")
@@ -381,8 +399,8 @@ def run(cfg: dict, work: pathlib.Path) -> dict:
                              "dropped_views": swept["views_dropped"],
                              "left_behind": swept["left"]})
         except DrillError:
-            measured["left_behind"] = None
-        raise DrillError(f"{exc} (scratch ryddet efter fejlen)") from exc
+            raise DrillError(f"{exc} (oprydning kunne ikke bekræftes)") from exc
+        raise DrillError(f"{exc} ({swept['left']} scratch-objekter tilbage efter oprydning)") from exc
 
     swept = cleanup(cnf, cfg)
     measured.update({"cleanup_seconds": swept["seconds"], "dropped_tables": swept["dropped"],
@@ -477,7 +495,7 @@ def selftest() -> int:
                          ("nul tabeller gør rød", {"tables_expected": 0}),
                          ("manglende gendannelse gør rød", {"tables_restored": 0}),
                          ("nul rækker gør rød", {"rows_total": 0}),
-                         ("nul RTO gør rød", {"restore_seconds": 0})):
+                         ("RTO uden for intervallet gør rød", {"restore_seconds": 300})):
         check(name, build_report(config(base)[0], dict(good, **change))["ok"] is False)
 
     # Hele kæden med falske SQL-kald: rækkefølgen legacy → dump → gendannelse → paritet →
@@ -589,6 +607,7 @@ def main() -> int:
     ap.add_argument("--selftest", action="store_true", help="offline fixtures, ingen database")
     ap.add_argument("--plan", action="store_true", help="vis kommandoerne med password maskeret")
     ap.add_argument("--probe", action="store_true", help="kan databasen nås, og stemmer prefixet?")
+    ap.add_argument("--tls-ca", type=pathlib.Path, help="kræv TLS med værtsnavnsverifikation mod denne CA-fil")
     ap.add_argument("--ci", action="store_true", help="kør øvelsen og skriv rapport + historik")
     ap.add_argument("--json", action="store_true", help="kun JSON til stdout")
     ap.add_argument("--out", default=f"reports/db-drill-{time.strftime('%Y-%m-%d')}.json")
@@ -608,6 +627,12 @@ def main() -> int:
         print("\n".join(plan(cfg)))
         return 0
 
+    if args.tls_ca:
+        if not args.tls_ca.is_file():
+            print("CA-filen til verificeret MySQL TLS findes ikke", file=sys.stderr)
+            return 2
+        cfg["tls_ca"] = str(args.tls_ca.resolve())
+
     if args.probe:
         with tempfile.TemporaryDirectory() as tmp:
             cnf = write_cnf(cfg, pathlib.Path(tmp) / "my.cnf")
@@ -616,6 +641,12 @@ def main() -> int:
             except DrillError as exc:
                 print(f"KAN IKKE NÅ DATABASEN — {exc}", file=sys.stderr)
                 return 3
+        if found["tables"] == 0:
+            print("DB_PREFIX matcher ingen aktive tabeller", file=sys.stderr)
+            return 3
+        if found["left"]:
+            print(f"{found['left']} eksisterende scratch-objekter skal afklares før øvelsen", file=sys.stderr)
+            return 3
         print(f"nået: {found['version']} · {found['tables']} tabeller + {found['views']} visninger "
               f"under {cfg['prefix']} · {found['legacy']} forældede · {found['left']} scratch-rester")
         return 0
@@ -639,7 +670,7 @@ def main() -> int:
                       "dump_bytes": 0, "tables_expected": 0, "tables_restored": 0,
                       "rows_total": 0,
                       "row_mismatches": 0, "missing_tables": 0, "extra_tables": 0,
-                      "left_behind": 0, "restore_seconds": 0, "rto_seconds": 0}
+                      "left_behind": None, "restore_seconds": 0, "rto_seconds": 0}
 
     out_path.write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     sys.path.insert(0, str(ROOT / "tools"))
@@ -649,13 +680,16 @@ def main() -> int:
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=1))
     else:
+        sha256 = report.get("dump_sha256")
         print(f"dump: {report['dump_bytes']} bytes på {report.get('dump_seconds', '?')} s "
-              f"(sha256 {str(report.get('dump_sha256'))[:12]}…)")
+              f"(sha256 {sha256[:12] + '…' if sha256 else 'ikke målt'})")
         print(f"gendannelse: {report['rto_seconds']} s · paritet: {report['tables_expected']} tabeller, "
               f"{report['row_mismatches']} afvigelser, {report['missing_tables']} mangler, "
               f"{report['extra_tables']} uventede")
+        left = report["left_behind"]
         print(f"oprydning: {report.get('dropped_tables', 0)} tabeller + "
-              f"{report.get('dropped_views', 0)} visninger, {report['left_behind']} tilbage")
+              f"{report.get('dropped_views', 0)} visninger, "
+              f"{'restantal ikke målt' if left is None else f'{left} tilbage'}")
         for name, detail in report.get("errors", {}).items():
             print(f"  FEJL {name}: {detail}")
         print(f"{'OK' if report['ok'] else 'FEJL'} — rapport: {args.out}")

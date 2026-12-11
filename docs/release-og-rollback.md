@@ -115,7 +115,7 @@ Mu-plugins aktiveres ikke; de indlæses fra `wp-content/mu-plugins/`. Rollback e
 
 Kode rulles aldrig tilbage for at rette data. En gendannelse er en **beslutning**, ikke en rutine:
 
-- Backuppen er daglig (DB + filer), offsite, 14–30 dages retention. RPO er derfor højst 24 timer.
+- [Simply dokumenterer](https://www.simply.com/dk/support/faq/general/121-genskabelse-af-filer-data/) daglig backup med 30 dages opbevaring og gendannelse af filer og MySQL fra kontrolpanelet. Backupdatoer for steamgears.eu og gendannelse til staging skal fortsat verificeres. Den separate UpdraftPlus-dump fra 10/12 er [dokumenteret i repoet](library/relaunch-fase1-2-og-p40-live-2026-12-10.md).
 - Alt hvad der er sket efter backup-tidspunktet — ordrer, kundeoprettelser, lagerændringer — skal
   genindtastes eller accepteres tabt. Det er ejerens beslutning, ikke agentens.
 - Gendan først til **staging**, mål at butikken virker, og først derefter til produktion.
@@ -126,7 +126,7 @@ Kode rulles aldrig tilbage for at rette data. En gendannelse er en **beslutning*
 
 | Måltal | Målt 9/11 | Hvordan |
 | --- | --- | --- |
-| RPO (hvor meget data må forsvinde) | **0 t** ved kommando · 24 t på værtens daglige backup | dump tages on-demand; værtens kadence kan ikke ses udefra |
+| RPO (hvor meget data må forsvinde) | **0 t** ved kommando · 24 t ifølge værtens dokumenterede daglige kadence | værtens aktuelle backupdatoer kontrolleres i panelet |
 | Dump | **3 338 987 bytes** (gzip) på **5 s**, sha256 `e1d028e8…` | 269 tabeller, 64,4 MB rå |
 | RTO (gendannelse) | **6 s** på serveren · + tid til staging/live-flyt | gendannelse i scratch-prefix `sgtest_` |
 | Bevis for indhold | **269 af 269 tabeller med identisk rækkeantal**, 0 mangler | `COUNT(*)` pr. tabel på begge sider |
@@ -143,18 +143,50 @@ Tre ting skal man vide før man bruger den i en krise:
 3. **Visninger står i `information_schema` som tabeller.** `DROP TABLE` fejler på dem, så en oprydning der
    kun bruger `DROP TABLE` efterlader dem — de skal droppes med `DROP VIEW` (4 i denne database).
 
-**Kadencen holdes maskinelt.** `python3 tools/db_drill_check.py --strict` kræver at seneste kørsel er højst
-**31 dage** gammel og grøn (0 afvigelser, 0 mangler, 0 rester, RTO under **300 s**); den kører hver nat i
-`tools/natlige-vaern.sh`, og `.github/workflows/backup-doelse.yml` kører den 1. i måneden med trenden i
-job-summaryen. Øvelsen skriver én række pr. kørsel til `reports/db-drill-history.json`, så RTO og paritet kan
-ses over tid. **Siden 15/11 kører øvelsen også af sig selv, uden om MCP.** `tools/db_drill_ci.py` gør samme måling med
-en almindelig MySQL-klient over TCP, og `backup-doelse.yml` kører den 1. i måneden, committer rapporten og
-opdaterer historikken. Den kræver fire repository-secrets — `DB_HOST`, `DB_NAME`, `DB_USER`,
-`DB_PASSWORD` (ønsket: en dedikeret bruger, ikke WordPress-brugeren) — samt at værtens fjernadgang
-tillader runneren; GitHub-hostede runners skifter IP, så enten tillades et bredt vært for netop den bruger,
-eller kørslen flyttes til en runner med fast IP. Er adgangen ikke sat op, siger `--probe` præcis hvad der
-mangler, og jobbet bliver guult, ikke rødt. Hvad der er målt, og hvad der først er målt når secrets
-findes: [`library/backup-doelse-i-ci-2026-11-15.md`](library/backup-doelse-i-ci-2026-11-15.md).
+**Produktionsbevis og fristkontrol.** Produktionsjobbet i `backup-doelse.yml` bruger en ny måling med
+dump og SHA-256, paritet, oprydning og **RTO under 300 s**. Det fejler ved manglende konfiguration,
+mislykket probe eller manglende frisk rapport. Den eksisterende månedlige kørsel og manuel start fra
+`main` er adgangsvejene. Push starter ingen produktionsøvelse. Fristjobbet i samme workflow og det
+natlige værn læser den gemte historik og kræver en godkendt øvelse, der er højst **31 dage** gammel.
+Den 10/12 var målingen fra 9/11 stadig inden for fristen, og [48597463566](https://github.com/humle93/steamgears-site/actions/runs/48597463566)
+bestod. Fristen var overskredet i de to kørsler dagen efter. Alle tre kørsler sprang databaseøvelsen
+over, fordi workflowet manglede mindst én værdi.
+
+#### Actions 11. december
+
+- [48712432661](https://github.com/humle93/steamgears-site/actions/runs/48712432661) og [48681977932](https://github.com/humle93/steamgears-site/actions/runs/48681977932)
+  nåede hverken MySQL-klient, probe eller restore. Fristværnet afviste den 32 dage gamle rapport fra 9/11.
+- [48712765840](https://github.com/humle93/steamgears-site/actions/runs/48712765840) gennemførte fixture-øvelsen med
+  3 524 aktive rækker. Lokalt består 46 backup-tests og 15 guard-tests. En separat MySQL 8.4-fixture med
+  værtsnavnsverificeret TLS gendannede 3 524 rækker med RTO på 0,3 s, fuld paritet og 0 rester. Den
+  afviste et forkert præfiks og bevarede en tabel, der allerede fandtes under scratch-præfikset.
+- GitHub returnerede HTTP 403 på Actions-secrets, public key og variabler for den tilsluttede integration.
+  GitHub bekræftede, at `main` er ubeskyttet, og at der ikke er aktive rulesets for grenen.
+  Rapport-push og eventuelle fremtidige beskyttelsesregler skal afstemmes før en produktionskørsel.
+- Simply- og Novamira-endpoints krævede OAuth i denne session. Cloud-forbindelsen til MySQL-porten blev
+  afvist på TCP-niveau. Login, grants og runnerens netværksvej kunne derfor ikke verificeres.
+  `staging.steamgears.eu` svarede med HTTP 301 til `https://steamgears.eu/`, så adressen gav
+  intet bevis for et isoleret staging-miljø.
+
+#### Databaseadgang og afgrænsning
+
+- Brug en verificeret dedikeret bruger, hvis hosten kan tilbyde én, og gem konfigurationen direkte som
+  `DB_HOST`, `DB_NAME`, `DB_USER` og `DB_PASSWORD` i GitHub Repository Secrets. Brug aldrig WP-brugerens
+  adgangskode til at låse øvelsen op uden særskilt vurdering og godkendelse af rettighederne.
+- [Simplys MySQL-dokumentation](https://www.simply.com/dk/support/faq/mysql/5-administration-af-mysql-database/)
+  angiver ekstern port **3306**, TLS samt manglende mulighed for selv at oprette særskilte MySQL-brugere
+  eller sætte en IP-allowliste. Afklar en understøttet særskilt konto eller et isoleret restore-mål hos
+  Simply. En runner med fast IP ændrer ikke i sig selv Simplys adgangskontrol.
+- Kode- og workflowstandarderne er `DB_PORT=3306` og `DB_PREFIX=clk857797e3d3_`; Actions-variabler kan
+  tilsidesætte dem. Kør den læsende probe fra den tilsigtede runner med
+  `python3 tools/db_drill_ci.py --probe --tls-ca /etc/ssl/certs/ca-certificates.crt`. Den kræver
+  værtsnavnsverificeret TLS i produktionsworkflowet og kontrollerer aktivt præfiks og fravær af scratch-objekter.
+- Kontrollér effektive grants med `SHOW GRANTS FOR CURRENT_USER` og eventuelle aktive roller. Dumpet
+  kræver `SELECT` på kildetabeller, `SHOW VIEW` på visninger og `TRIGGER` hvor triggere eksporteres.
+  Gendannelse og oprydning kræver `CREATE`, `INSERT`, `SELECT` og `DROP` på scratch-målet, plus
+  relevante `REFERENCES`, `CREATE VIEW` og `TRIGGER` for de objekter, dumpet indeholder. Afklar
+  serverens regler for view-/trigger-definere og binlog med hosten. Verificér skrivetilladelserne
+  på isoleret staging, og undgå brede serverrettigheder på produktionskontoen.
 
 En gendannelse er stadig en beslutning: prefix-bytte ændrer også data (fx `{prefix}user_roles` i `options`),
 så en afspilning beviser at dumpet er komplet — ikke at siden ville virke urørt i produktion.
@@ -197,7 +229,7 @@ at preflighten stadig er grøn.
 
 - **Sitet kan ikke ændres af CI.** Der er ingen site-credential i workflows (0 secrets målt 8/11), så trin 5
   i promote er altid et menneske med File Manager eller wp-admin.
-- **GitHubs beskyttelse** er ikke slået til og kan ikke slås til på Free/private (§1).
+- **GitHubs beskyttelse** er ikke aktiv på `main` (målt 11/12). Repoet er offentligt.
 - **Object cache og CDN** har ingen rollback: efter en ændring skal cachen ryddes, ellers ser rollbacken ud
   som om den ikke virkede.
 - **Database-migreringer** er ikkeversionsstyrede. En ændring i DB rulles ikke tilbage med koden — den skal

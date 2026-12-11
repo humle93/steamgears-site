@@ -1,40 +1,14 @@
 name: Månedlig backup-øvelse (S5.8)
 
-# Øvelsen beviste 9/11 2026 at dumpet kan afspilles: 269 af 269 tabeller identiske, RTO 6 s.
-# Et engangstal ældes — derfor kører øvelsen her den 1. i hver måned, **af sig selv**, og
-# committer sin egen rapport.
-#
-# Kørslen går uden om MCP: `tools/db_drill_ci.py` taler med MySQL-klienten over TCP, så
-# keep-alive-kørslens roterende refresh-token ikke er i spil. Det kræver fire
-# repository-secrets (Settings → Secrets and variables → Actions):
-#
-#   DB_HOST  DB_NAME  DB_USER  DB_PASSWORD     (og valgfrit DB_PORT, DB_PREFIX)
-#
-# Mangler de, springes selve øvelsen over med en ::notice — den natlige frist-måling og
-# månedens tal-kontrol kører stadig, så en forfalden øvelse bliver rød som før.
-# Kan runneren ikke nå databasen (værtens fjernadgang er typisk IP-begrænset, og
-# GitHub-hostede runners skifter IP), skrives det som en ::warning med hvad ejeren kan
-# gøre — se docs/release-og-rollback.md §3.3.
-#
-# Kør i hånden: Actions → "Månedlig backup-øvelse (S5.8)" → Run workflow.
-
+# Den eksisterende månedlige øvelse og manuel kørsel fra main. Push starter ingen backup.
+# Produktionsjobbet kræver en frisk måling. Fristjobbet læser de gemte rapporter.
 on:
   schedule:
-    # Den 1. i måneden, 05:00 UTC (06/07 dansk tid — sommertid rykker kun timen).
     - cron: '0 5 1 * *'
   workflow_dispatch:
-  push:
-    # Ændres øvelsen eller værnet, prøves det med det samme i stedet for først til næste måned.
-    branches:
-      - main
-    paths:
-      - .github/workflows/backup-doelse.yml
-      - tools/db_drill_check.py
-      - tools/db_drill_ci.py
-      - tools/wp_db_drill.py
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: backup-doelse
@@ -42,9 +16,20 @@ concurrency:
 
 jobs:
   oevelse:
-    name: Øvelse, frist og rækkeparitet
+    name: Produktionsbackup og gendannelse
     runs-on: ubuntu-26.04
+    permissions:
+      contents: write
+    env:
+      TZ: Europe/Copenhagen
     steps:
+      - name: Kontrollér at kørslen er fra main
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error title=Produktionsbackup kræver main::Kør fixture-workflowet for at afprøve kode uden produktionsadgang."
+            exit 1
+          fi
+
       - name: Checkout repository
         uses: actions/checkout@v5
 
@@ -58,38 +43,7 @@ jobs:
           python3 tools/db_drill_ci.py --selftest
           python3 tools/db_drill_check.py --selftest
 
-      - name: Er der database-oplysninger?
-        id: db
-        env:
-          DB_HOST: ${{ secrets.DB_HOST }}
-          DB_NAME: ${{ secrets.DB_NAME }}
-          DB_USER: ${{ secrets.DB_USER }}
-          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
-        run: |
-          if [ -n "${DB_HOST}" ] && [ -n "${DB_NAME}" ] && [ -n "${DB_USER}" ] && [ -n "${DB_PASSWORD}" ]; then
-            echo "have=true" >> "$GITHUB_OUTPUT"
-            echo "Database-oplysninger findes — øvelsen kører."
-          else
-            echo "have=false" >> "$GITHUB_OUTPUT"
-            echo "::notice title=Den automatiske øvelse er ikke slået til::Repository-secrets DB_HOST, DB_NAME, DB_USER og DB_PASSWORD mangler, så øvelsen kan ikke køre af sig selv. Fristen måles stadig nedenfor. Læg de fire secrets i Settings → Secrets and variables → Actions (se docs/release-og-rollback.md §3.3)."
-          fi
-
-      - name: Sikr en MySQL-klient
-        if: steps.db.outputs.have == 'true'
-        run: |
-          set -euo pipefail
-          if command -v mysqldump >/dev/null && command -v mysql >/dev/null; then
-            mysqldump --version
-            exit 0
-          fi
-          sudo apt-get update -qq
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq mysql-client \
-            || sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq mysql-client-8.0
-          mysqldump --version
-
-      - name: Kan runneren nå databasen?
-        id: naa
-        if: steps.db.outputs.have == 'true'
+      - name: Kontrollér databasekonfiguration
         env:
           DB_HOST: ${{ secrets.DB_HOST }}
           DB_NAME: ${{ secrets.DB_NAME }}
@@ -98,34 +52,53 @@ jobs:
           DB_PORT: ${{ vars.DB_PORT }}
           DB_PREFIX: ${{ vars.DB_PREFIX }}
         run: |
-          # Et manglende netværk må ikke gøre jobbet rødt uden at sige hvorfor: den natlige
-          # frist-måling nedenfor er stadig den der holder øvelsen op på 31 dage.
-          set +e
-          python3 tools/db_drill_ci.py --probe 2>&1 | tee probe.log
-          kode=${PIPESTATUS[0]}
-          if [ "$kode" -eq 0 ]; then
-            echo "reachable=true" >> "$GITHUB_OUTPUT"
-            exit 0
+          PYTHONPATH=tools python3 - <<'PYTHON'
+          from db_drill_ci import config
+
+          _, problems = config()
+          if problems:
+              for problem in problems:
+                  print(f"::error title=Produktionsbackup er blokeret::{problem}")
+              raise SystemExit(1)
+          PYTHON
+
+      - name: Sikr en MySQL-klient
+        run: |
+          set -euo pipefail
+          brugbar() {
+            mysql --version 2>/dev/null | grep -Eq 'Ver (8|9)\.' &&
+            mysqldump --version 2>/dev/null | grep -Eq 'Ver (8|9)\.'
+          }
+          if ! brugbar; then
+            sudo apt-get update -qq
+            for pakke in mysql-client mysql-client-8.4 mysql-client-8.0; do
+              if sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq "$pakke" && brugbar; then
+                break
+              fi
+            done
           fi
-          echo "reachable=false" >> "$GITHUB_OUTPUT"
-          {
-            echo ""
-            echo "### Øvelsen kunne ikke køre: databasen blev ikke nået"
-            echo ""
-            echo '```'
-            tail -3 probe.log
-            echo '```'
-            echo ""
-            echo "GitHub-hostede runners skifter IP, så værtens fjernadgang skal tillade"
-            echo "forbindelsen for en dedikeret bruger — eller kørslen flyttes til en runner"
-            echo "med fast IP. Se §3.3 i [docs/release-og-rollback.md](../blob/main/docs/release-og-rollback.md)."
-          } >> "$GITHUB_STEP_SUMMARY"
-          echo "::warning title=Backup-øvelsen kunne ikke nå databasen::$(tail -1 probe.log) — se job-summaryen og docs/release-og-rollback.md §3.3."
-          exit 0
+          if ! brugbar; then
+            echo "::error title=MySQL-klienten mangler::Øvelsen kræver MySQL 8 eller 9."
+            exit 1
+          fi
+          mysqldump --version
+
+      - name: Kontrollér fjernadgang og tabelpræfiks
+        env:
+          DB_HOST: ${{ secrets.DB_HOST }}
+          DB_NAME: ${{ secrets.DB_NAME }}
+          DB_USER: ${{ secrets.DB_USER }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          DB_PORT: ${{ vars.DB_PORT }}
+          DB_PREFIX: ${{ vars.DB_PREFIX }}
+        run: |
+          if ! python3 tools/db_drill_ci.py --probe --tls-ca /etc/ssl/certs/ca-certificates.crt; then
+            echo "::error title=Produktionsbackup er blokeret::Kontrollér MySQL-adgang, TLS og tabelpræfiks. Se docs/release-og-rollback.md §3.3."
+            exit 1
+          fi
 
       - name: Kør øvelsen
         id: oevelse
-        if: steps.naa.outputs.reachable == 'true'
         env:
           DB_HOST: ${{ secrets.DB_HOST }}
           DB_NAME: ${{ secrets.DB_NAME }}
@@ -136,9 +109,13 @@ jobs:
         run: |
           set -uo pipefail
           kode=0
-          python3 tools/db_drill_ci.py --ci || kode=$?
-          rapport="reports/db-drill-$(TZ=Europe/Copenhagen date +%F).json"
+          dagsfil="db-drill-$(date +%F).json"
+          rapport="$RUNNER_TEMP/$dagsfil"
+          python3 tools/db_drill_ci.py --ci --out "$rapport" --tls-ca /etc/ssl/certs/ca-certificates.crt || kode=$?
           if [ -s "$rapport" ]; then
+            mv -- "$rapport" "reports/$dagsfil" || exit 1
+            rapport="reports/$dagsfil"
+            echo "rapport=$rapport" >> "$GITHUB_OUTPUT"
             python3 - "$rapport" >> "$GITHUB_STEP_SUMMARY" <<'PY'
           import json, sys
 
@@ -156,6 +133,9 @@ jobs:
           for name, detail in (d.get("errors") or {}).items():
               print(f"\n**{name}:** `{detail[:300]}`")
           PY
+          else
+            echo "::error title=Produktionsbackup mangler bevis::Kørslen skrev ingen frisk rapport."
+            exit 1
           fi
           if [ "$kode" -ne 0 ]; then
             echo "::error title=Backup-øvelsen fejlede::Se $rapport — rækkeparitet, RTO eller oprydning holdt ikke. Kør 'python3 tools/db_drill_ci.py --probe' for diagnosen."
@@ -164,11 +144,13 @@ jobs:
           exit 0
 
       - name: Commit og push rapporten
-        if: always() && steps.db.outputs.have == 'true' && steps.naa.outputs.reachable == 'true'
+        if: "!cancelled() && steps.oevelse.outputs.rapport != ''"
+        env:
+          RAPPORT: ${{ steps.oevelse.outputs.rapport }}
         run: |
           git config user.name "Steamgears Backup Bot"
           git config user.email "bot@steamgears.eu"
-          git add reports/db-drill-*.json reports/db-drill-history.json
+          git add -- "$RAPPORT" reports/db-drill-history.json
           if git diff --staged --quiet; then
             echo "Ingen ny måling at gemme."
             exit 0
@@ -187,17 +169,31 @@ jobs:
           echo "::error title=Rapporten kunne ikke pushes::Målingen ligger i træet, men push fejlede efter 3 forsøg."
           exit 1
 
+  frist:
+    name: Frist og kvalitet af senest gemte øvelse
+    needs: oevelse
+    if: "!cancelled()"
+    runs-on: ubuntu-26.04
+    env:
+      TZ: Europe/Copenhagen
+    steps:
+      - name: Hent den senest gemte produktionshistorik
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          persist-credentials: false
+
       - name: Frist, rækkeparitet og RTO
-        id: maal
-        if: always()
         run: |
-          set -uo pipefail
-          python3 tools/db_drill_check.py --strict --json > drill.json
-          kode=$?
-          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
-          import json
-          d = json.load(open("drill.json", encoding="utf-8"))
-          print("## Backup-øvelse (S5.8)\n")
+          kode=0
+          python3 tools/db_drill_check.py --strict --json > drill.json || kode=$?
+          python3 - <<'PYTHON' >> "$GITHUB_STEP_SUMMARY"
+          import json, os
+
+          with open("drill.json", encoding="utf-8") as f:
+              d = json.load(f)
+          print("## Historikkontrol af senest gemte produktionsøvelse\n")
+          print(f"Produktionsjobbet i denne kørsel: **{os.environ['OEVELSE_RESULTAT']}**.\n")
           if d.get("last_run"):
               print(f"Seneste kørsel **{d['last_run']}** — {d['age_days']} dage siden · "
                     f"næste senest **{d['next_due']}** ({d['days_left']} dage tilbage)\n")
@@ -206,18 +202,20 @@ jobs:
               print(f"| {c['navn']} | {'✓' if c['ok'] else '✗'} | {c['detalje']} |")
           for p in d["problems"]:
               print(f"| kilden kan ikke læses | ✗ | {p} |")
-          PY
-          cat drill.json
+          PYTHON
           if [ "$kode" -ne 0 ]; then
-            echo "::error title=Backup-øvelsen er forfalden eller ikke grøn::Kør øvelsen igen inden fristen. Kan CI ikke nå databasen, kør 'python3 tools/wp_db_drill.py' (kræver Novamira-adgang) og commit rapporten. Se docs/release-og-rollback.md §3.3."
-            exit 1
+            echo "::error title=Historikkontrollen fejlede::Senest gemte øvelse er forfalden eller opfylder ikke kvalitetskravene."
+            exit "$kode"
           fi
+          kode=0
           python3 tools/db_drill_check.py --due || kode=$?
           if [ "$kode" -eq 3 ]; then
-            naeste="$(python3 -c "import json;print(json.load(open('drill.json',encoding='utf-8'))['next_due'])")"
-            echo "::warning title=Backup-øvelsen forfalder snart::Næste øvelse skal være kørt senest ${naeste}. Kør 'python3 tools/db_drill_ci.py --ci' (eller i hånden tools/wp_db_drill.py) og commit rapporten."
+            echo "::warning title=Backup-øvelsen forfalder snart::Se næste frist i job-summaryen."
+          elif [ "$kode" -ne 0 ]; then
+            exit "$kode"
           fi
-          exit 0
+        env:
+          OEVELSE_RESULTAT: ${{ needs.oevelse.result }}
 
       - name: Vis trenden over kørsler
         if: always()
@@ -227,10 +225,4 @@ jobs:
             echo "### RTO og rækkeparitet over tid"
             echo ""
             python3 tools/db_drill_check.py | sed -n '/^| Kørsel/,$p'
-            echo ""
-            echo "Kilden er \`reports/db-drill-history.json\` (én række pr. kørsel) og"
-            echo "\`reports/db-drill-<dato>.json\`. Øvelsen køres af CI med"
-            echo "\`python3 tools/db_drill_ci.py --ci\` (MySQL-klient, ingen MCP) eller i hånden med"
-            echo "\`python3 tools/wp_db_drill.py\`; hvad den gør, og de tre fælder, står i"
-            echo "[docs/release-og-rollback.md](../blob/main/docs/release-og-rollback.md) §3.3."
           } >> "$GITHUB_STEP_SUMMARY"

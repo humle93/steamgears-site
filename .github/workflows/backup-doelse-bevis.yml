@@ -14,8 +14,7 @@ name: Bevis — øvelsen mod en rigtig MySQL (fixture)
 #   * Klienten er serverens egen version: findes der ingen brugbar mysqldump på runneren,
 #     kører `mysql` og `mysqldump` i en mysql:8.4-container med samme filsystem og netværk.
 #
-# Produktionsvejen er urørt: backup-doelse.yml læser stadig DB_*-secrets og springer øvelsen
-# over uden dem.
+# Produktionsworkflowet bruger sine egne credentials og kræver en frisk måling.
 
 on:
   workflow_dispatch:
@@ -208,6 +207,8 @@ jobs:
           python3 - "$RUNNER_TEMP/bevis/db-drill-$(date -u +%F).json" <<'PY'
           import json, sys
 
+          from tools.db_drill_check import rto_within_budget
+
           d = json.load(open(sys.argv[1], encoding="utf-8"))
           krav = {
               "tabeller målt": (d.get("tables_expected"), 4),
@@ -232,8 +233,7 @@ jobs:
                   fejl.append(f"{navn}: målt {maalt!r}, forventede {forventet!r}")
           ekstra = {
               "dump > 10 kB": d.get("dump_bytes", 0) > 10_000,
-              "RTO > 0 s": d.get("rto_seconds", 0) > 0,
-              "RTO inden for budget": 0 < d.get("rto_seconds", 0) <= 300,
+              "RTO inden for budget": rto_within_budget(d.get("rto_seconds")),
               "sha256 sat": isinstance(d.get("dump_sha256"), str) and len(d["dump_sha256"]) == 64,
               "ingen fejl fra trinnene": not (d.get("errors") or {}),
           }
