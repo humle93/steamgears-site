@@ -18,7 +18,7 @@ konteksten komprimeres. Filen er repoets hukommelse om **hvorfor** tingene blev 
   hvad blev målt, og hvad var fælden.
 
 <!-- AUTO:SAMTALEPUNKTER:START -->
-_Opdateret 2026-12-10 af `tools/samtalepunkter.py`. Blokken er maskinelt genereret — ret i `projektstatus.json`, ikke her._
+_Opdateret 2026-12-11 af `tools/samtalepunkter.py`. Blokken er maskinelt genereret — ret i `projektstatus.json`, ikke her._
 
 ### Status
 
@@ -70,12 +70,12 @@ _Opdateret 2026-12-10 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 
 ### Seneste commits
 
-- `50873dc Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
-- `acfe3d0 Modul: GSD-autonomous — portefølje-roadmap ajourført efter 4 udførte ejerbeslutninger Før: —  →  Efter: —  (Δ —) Grundlag: 4 af 4 ejerbeslutninger udført (v7.119.0 release, pub-6018, Spor A, APP-08) + 1 PDF — ingen ændring i projektstatus`
-- `0556aac chore(status): live-tilstand 2026-12-10`
-- `c19ad25 Modul: GSD-checkpoint — Forum/Reddit Spor A låst og klargøring til v7.119.0 release-tag Før: —  →  Efter: —  (Δ —) Grundlag: 1 ejerbeslutning (Spor A på F6) registreret i Phase 5 — ingen ændring i projektstatus`
-- `61d8f47 Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
-- `ccd83ad Modul: GSD-autonomous — samlet portefølje-roadmap opdateret efter 39/39 faseplaner Før: —  →  Efter: —  (Δ —) Grundlag: 39 af 39 GSD-faser planlagt på tværs af 6 repoer + 1 PDF — ingen ændring i projektstatus`
+- `c8eb88b Merge pull request #94: SEO-vækstplan verificeret live`
+- `c941161 Verificér SEO-vækstplanen live og registrér GSC-eftermålingen`
+- `032bd1e Modul: GSD — kodebasekort for SteamGears Autopilot 7.119.0 Før: — → Efter: — (Δ —) Grundlag: ingen ændring i projektstatus. Opdaterede kodebasekortet og verificerede 1 895 lokale smoke-checks.`
+- `2266a3b Merge pull request #92: SEO-vækstplanens opdatering og måling`
+- `ac485e5 Implementér SEO-vækstplanens værktøjer og indholdsrettelser (#19)`
+- `a601eb0 Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
 <!-- AUTO:SAMTALEPUNKTER:END -->
 
 ## Beslutninger og fund (nyeste først)

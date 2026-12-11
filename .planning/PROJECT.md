@@ -1,10 +1,10 @@
 # PROJECT — steamgears-site
 
-_Opdateret 2026-12-10 efter lukning af `P38`, `P39`, `P40` (live), `P42`, Relaunch Fase 0–2 (`66,7 %`) samt plugin `7.116.0` (`P43`), `7.117.0` (`P44`) og `7.118.0` (`P45`, **99,6 %**). Kilder: `AGENTS.md`, `docs/agent-profil.md`, `projektstatus.json`, `docs/roadmap.md`, `plugins/steamgears-autopilot/ROADMAP.md` og filsystemet. Hvor dokumenterne er uenige, vinder den målte fil — ikke README's påstand._
+_Opdateret 2026-12-11 efter lukning af `P38`, `P39`, `P40` (live), `P42`, Relaunch Fase 0–2 (`66,7 %`) samt plugin `7.119.0` (`P46` Fase A–F, `P47` CC REST-bro, **99,4 %**, `49,56 af 49,85 d`). Kilder: `AGENTS.md`, `docs/agent-profil.md`, `projektstatus.json`, `docs/roadmap.md`, `plugins/steamgears-autopilot/ROADMAP.md` og filsystemet. Hvor dokumenterne er uenige, vinder den målte fil — ikke README's påstand._
 
 ## What This Is
 
-Et **dokumentations-, asset- og værktøjsrepo** for **steamgears.eu** — et indholds- og passive income-site om steampunk/dark academia på WordPress hos Simply.com (`WP 7.2`, `PHP 8.5.13`). Repoet indeholder også kildekoden og release-/E2E-værktøjerne til WordPress-pluginnet **Steamgears Autopilot** (`7.118.0`), som desuden bruges på `brygguiden.dk`, `warpstorm.online` og `photonsleep.com`.
+Et **dokumentations-, asset- og værktøjsrepo** for **steamgears.eu** — et indholds- og passive income-site om steampunk/dark academia på WordPress hos Simply.com (`WP 7.2`, `PHP 8.5.13`). Repoet indeholder også kildekoden og release-/E2E-værktøjerne til WordPress-pluginnet **Steamgears Autopilot** (`7.119.0`), som desuden bruges på `brygguiden.dk`, `warpstorm.online` og `photonsleep.com`.
 
 Butiksdelen er **fjernet**: WooCommerce, print-on-demand, priser, betalinger og alle butiksdokumenter blev slettet fra repoet 2/12 2026, og den 10/12 2026 blev alle `37` efterladte WooCommerce-databasetabeller droppet på `steamgears.eu` (UpdraftPlus-backup `7,38 MB` verificeret, HTTP `200`, `0` `/go/`-links, `0` `/shop/`-links, `0` `Uncategorized`).
 
@@ -55,17 +55,17 @@ _(Flyttet fra tidligere ikke-skema-nøgler i `.planning/config.json`, så `confi
 - **Dokumentindeks og statuskilde:** `docs/library/README.md` og `projektstatus.json`.
 - **Arbejdskø / manager:** `python3 tools/gsd_manager.py` (med `skip_blocked: true`, pauset projekt `bilinterioer` / `KABINE`, samt politikken `publish_policy: "draft-first"`).
 
-## Tilstand 2026-12-10
+## Tilstand 2026-12-11
 
 | Måling | Værdi |
 | --- | --- |
-| Registrerede projekter i `projektstatus.json` | **13** (`530` historik-rækker, inkl. `relaunch`, historik og pause) |
-| Plugin i repo (`SGAP_VERSION`) | **7.118.0** (**99,6 %**, `48,16 af 48,35 d`; `P38`–`P40` og `P42` lukket, `P41` + `P43`–`P45` mangler live-verifikation) |
-| Plugin smoke-checks (`smoke.php`) | **1 821 PASS / 0 FAIL** (målt 2026-12-10 på PHP `8.3.6`) |
+| Registrerede projekter i `projektstatus.json` | **13** (`545` historik-rækker, inkl. `relaunch`, historik og pause) |
+| Plugin i repo (`SGAP_VERSION`) | **7.119.0** (**99,4 %**, `49,56 af 49,85 d`; `P38`–`P40` og `P42` lukket, `P41` + `P43`–`P46` + `P9.8` + `P33` mangler live-verifikation; `0,29 d` tilbage) |
+| Plugin smoke-checks (`smoke.php`) | **1 895 PASS / 0 FAIL** (målt 2026-12-10 i `03-VERIFICATION.md` / commit `032bd1e`) |
 | Seneste WordPress E2E (`7.2` + SQLite) | `wp_key_stop_e2e.py` **26/26 PASS**, `wp_meta_fit_e2e.py` **18/18 PASS** (Rank Math `1.0.284`) |
 | Plugin live på `steamgears.eu` | **7.115.0** (målt 2026-12-10 på WordPress `7.2`, PHP `8.5.13`; `P40` OpenRouter `:free` målt live) |
 | Butik / database | **Ryddet:** `37` WooCommerce-tabeller droppet live 10/12 (`0` fejl); `4` `actionscheduler_*`-tabeller bevaret |
-| PHP-filer i `plugins/` | **107** (`68` i `steamgears-autopilot/`, `64` includes, `38` PHP-testfiler) |
+| PHP-filer i `plugins/` | **110** (`70` i `steamgears-autopilot/`, `66` includes, `40` PHP-testfiler) |
 | Zip-filer i `plugins/` | **0** (`fejlscan.py` grøn; pakke bygges til GitHub Releases) |
 | Relaunch (`steamgears.eu`) | **4 af 6 faser** (`66,7 %`; Plan + Fase 0 + Fase 1 + Fase 2 lukket; `20/20` kladder `#2399–#2418` live; `R4` & `R5` åbne) |
 | PHP i denne VM | PHP `8.3.6` findes (`/usr/bin/php`); i frisk sandkasse uden PHP bruges `tools/setup-agent-tools.sh` |
