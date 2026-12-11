@@ -1,0 +1,55 @@
+{
+  "checked_at_utc": "2026-12-11 00:10:42 UTC",
+  "site": "steamgears.eu",
+  "issue": "https://github.com/humle93/steamgears-site/issues/19",
+  "access_status": "baseline_retrieved_via_independent_connector; crux_blocked",
+  "reason": "GSC Wizard subscription_required; independent GSC SEO & Content Planner connection succeeded",
+  "source_tool": "mcp__codex_apps__gsc_wizard_list_sites",
+  "requested_baseline": {
+    "period": "latest finalized 28 days and prior 28 days",
+    "start_date": "2026-11-11",
+    "end_date": "2026-12-08",
+    "comparison_start_date": "2026-10-14",
+    "comparison_end_date": "2026-11-10",
+    "status": "retrieved",
+    "provider": "GSC SEO & Content Planner (SMEPost)",
+    "source": "gsc-baseline-summary-2026-12-11.json"
+  },
+  "target_query_page_pairs": [
+    {
+      "query": "steampunk costume ideas",
+      "page": "https://steamgears.eu/steampunk-costume-ideas/"
+    },
+    {
+      "query": "inventor outfit",
+      "page": "https://steamgears.eu/steampunk-mad-scientist-costume/"
+    },
+    {
+      "query": "dieselpunk vs steampunk",
+      "page": "https://steamgears.eu/steampunk-vs-dieselpunk/"
+    }
+  ],
+  "cannibalization_query": "steampunk gears",
+  "crux": {
+    "requested_form_factor": "PHONE",
+    "status": "not_checked",
+    "reason": "GSC Wizard subscription error refuses all calls; prior notConfigured report is historical, not current."
+  },
+  "follow_up_calls_attempted": false,
+  "why_stopped": "list_sites states every call is refused until an active subscription or trial exists; property readability/activation could not be verified.",
+  "historical_baseline": {
+    "source": "https://github.com/humle93/steamgears-site/blob/main/docs/library/gsc-seo-growth-plan-2026-11-17.md",
+    "range": {
+      "start_date": "2026-10-18",
+      "end_date": "2026-11-14"
+    },
+    "comparison": {
+      "start_date": "2026-09-20",
+      "end_date": "2026-10-17"
+    },
+    "note": "Historical report only; not a current tool extraction. Predates posters-only transition 2026-11-15 and shop closure 2026-12-02."
+  },
+  "updated_at_utc": "2026-12-11 00:11:44 UTC",
+  "wizard_access_status": "blocked_subscription_required",
+  "follow_up_calls_scope": "No further GSC Wizard calls; independent SMEPost connector used successfully."
+}

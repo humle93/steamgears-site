@@ -1,0 +1,85 @@
+{
+  "recorded_date": "2026-12-11",
+  "source": "Authenticated agent observation of public DOM in cloud browser; no WordPress admin login",
+  "phase": "before_apply",
+  "live_changes_performed": false,
+  "home": {
+    "url": "https://steamgears.eu/",
+    "canonical": "https://steamgears.eu/",
+    "organization_id": "https://steamgears.eu/#organization",
+    "organization_sources": [
+      "rank-math-schema"
+    ],
+    "logo_present": false,
+    "product_schema_count": 0,
+    "unaddressed_schema_findings": [
+      "Organization.description still mentions posters, tees and hoodies; contact email currently contains Humle91. These values require separate factual correction."
+    ]
+  },
+  "legacy_destinations": [
+    {
+      "requested": "https://steamgears.eu/shop/",
+      "final_url": "https://steamgears.eu/",
+      "canonical": "https://steamgears.eu/"
+    },
+    {
+      "requested": "https://steamgears.eu/product-category/steampunk-goggles/",
+      "final_url": "https://steamgears.eu/",
+      "canonical": "https://steamgears.eu/"
+    },
+    {
+      "requested": "https://steamgears.eu/product-category/accessories/",
+      "final_url": "https://steamgears.eu/",
+      "canonical": "https://steamgears.eu/"
+    }
+  ],
+  "redirect_limit": "Browser confirmed final destinations; intermediate HTTP status codes and full chains were not observed.",
+  "logo_media": {
+    "id": 1028,
+    "url": "https://steamgears.eu/wp-content/uploads/2026/11/logo-mark.png",
+    "width": 512,
+    "height": 512,
+    "source": "public WordPress media REST"
+  },
+  "pages": [
+    {
+      "post_id": 15,
+      "url": "https://steamgears.eu/steampunk-costume-ideas/",
+      "canonical": "https://steamgears.eu/steampunk-costume-ideas/",
+      "html_title": "30+ Steampunk Costume Ideas For Captains & Inventors",
+      "images": 5,
+      "missing_alt_attributes": 0,
+      "empty_alt_attributes": 0,
+      "legacy_shop_links": 0,
+      "organization_logo_present": false,
+      "last_modified_rest": "2026-12-09T06:16:26",
+      "rest_content_sha256": "35b7d8b1e5741e1dbd18ffb9f8012ef541ff80689fe8273cdc2669d9c700921d"
+    },
+    {
+      "post_id": 1361,
+      "url": "https://steamgears.eu/steampunk-mad-scientist-costume/",
+      "canonical": "https://steamgears.eu/steampunk-mad-scientist-costume/",
+      "html_title": "Steampunk Mad Scientist Costume: 10 Inventor Looks",
+      "images": 2,
+      "missing_alt_attributes": 0,
+      "empty_alt_attributes": 0,
+      "legacy_shop_links": 0,
+      "organization_logo_present": false,
+      "last_modified_rest": "2026-12-09T06:16:27",
+      "rest_content_sha256": "833e8f1e280dfd1462dae93bb8e79973df0e2883dc5c7f810e4ad357956c05ee"
+    },
+    {
+      "post_id": 798,
+      "url": "https://steamgears.eu/steampunk-vs-dieselpunk/",
+      "canonical": "https://steamgears.eu/steampunk-vs-dieselpunk/",
+      "html_title": "Steampunk Vs Dieselpunk: Which Look Is Yours? | Steamgears",
+      "images": 5,
+      "missing_alt_attributes": 0,
+      "empty_alt_attributes": 0,
+      "legacy_shop_links": 0,
+      "organization_logo_present": false,
+      "last_modified_rest": "2026-12-09T06:31:04",
+      "rest_content_sha256": "cf8af5ce23aca7b46cde69bfb7c2041efde301fec188c41f8d5f262b2bc8efe6"
+    }
+  ]
+}
