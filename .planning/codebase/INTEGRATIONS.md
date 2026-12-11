@@ -1,8 +1,12 @@
+---
+last_mapped_commit: a601eb0049c1ed14cc5a8f5a8b301c5732903745
+last_mapped_at: 2026-12-11
+---
 # External Integrations
 
-**Analysedato:** 2026-12-10
+**Analysedato:** 2026-12-11
 
-_Eksterne API'er, udgivelseskanaler, WordPress-integrationer og driftsforbindelser for `steamgears-site` og pluginnet `Steamgears Autopilot` `7.118.0` (`99,6 %`)._
+_Eksterne API'er, udgivelseskanaler, WordPress-integrationer og driftsforbindelser for `steamgears-site` og pluginnet `Steamgears Autopilot` `7.119.0`._
 
 ## AI-udbydere og søgedata
 
@@ -59,6 +63,12 @@ Pluginnet kalder **aldrig** Command Center af egen drift; Command Center poller 
   - `backup-doelse.yml` + `tools/db_drill_ci.py`: MySQL-backup/restore-øvelse over TCP (kræver 4 `DB_*`-secrets).
   - `release.yml`: bygger zip + `.sha256` til GitHub Releases.
 
+## Aktuelle grænseflader
+
+- Command Center kan hente operationsstatus og kalde niche- og unpair-ruterne. Koden ligger i `includes/operations.php`, `includes/niche-deploy.php` og `includes/cc-pair.php`.
+- Novamira CLI `1.4.0` gennemførte device-login og et læsekald i Codex Cloud den 11. december. Adgangen er lokal for den autoriserede instans.
+- Backupworkflowets kørsel den 11. december sprang databaseøvelsen over, fordi workflowet manglede databaseoplysninger.
+
 ---
 
-*Integrationsanalyse: 2026-12-10 · plugin 7.118.0 (99,6 %)*
+*Integrationsanalyse: 2026-12-11 · plugin 7.119.0*

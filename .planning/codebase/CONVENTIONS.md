@@ -1,6 +1,10 @@
+---
+last_mapped_commit: a601eb0049c1ed14cc5a8f5a8b301c5732903745
+last_mapped_at: 2026-12-11
+---
 # Conventions
 
-**Analysedato:** 2026-12-10
+**Analysedato:** 2026-12-11
 
 _Reglerne nedenfor håndhæves maskinelt af `projektstatus.py`, `tools/commit_check.py`, `tools/fejlscan.py`, `tools/patch_notes.py`, `tools/release.py` og GitHub Actions (`AGENTS.md` §1–§8)._
 
@@ -50,6 +54,11 @@ Grundlag: 47,44 af 47,55 d
 3. **Commit og push til `main` i samme tur** (aldrig force-push, aldrig hemmeligheder eller `.tools/`/`tools/_deps/` i git).
 4. **Draft-first:** Agenten må aldrig publicere live-indhold eller ændre produktionssitet uden eksplicit autorisation.
 
+## Kompatibilitet ved ændringer
+
+- Bevar REST- og ability-felter til eksisterende integrationer, når adminvisninger udfases.
+- Settings gemmer de eksplicit indsendte felter via `SGAP_Settings::only_posted()`. Medtag regressionskontrol af skjulte indstillinger ved ændringer af formularen.
+
 ---
 
-*Konventionsanalyse: 2026-12-10 · plugin 7.118.0 (99,6 %)*
+*Konventionsanalyse: 2026-12-11 · plugin 7.119.0*

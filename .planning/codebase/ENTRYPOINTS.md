@@ -1,6 +1,6 @@
 # Entry points
 
-_Opdateret 2026-12-10 på plugin-kilden `7.118.0` (**99,6 %**). Se også [`ARCHITECTURE.md`](ARCHITECTURE.md) og [`STACK.md`](STACK.md)._
+_Opdateret 2026-12-11 på plugin-kilden `7.119.0`. Se også [`ARCHITECTURE.md`](ARCHITECTURE.md) og [`STACK.md`](STACK.md)._
 
 ## 1. Status, samtalepunkter og GSD-kø
 
@@ -15,12 +15,12 @@ _Opdateret 2026-12-10 på plugin-kilden `7.118.0` (**99,6 %**). Se også [`ARCHI
 
 ```bash
 bash tools/natlige-vaern.sh          # fuld værn-suite som i CI
-php plugins/tests/smoke.php          # 1 821 PASS / 0 FAIL (2026-12-10)
+php plugins/tests/smoke.php          # 1 895 PASS / 0 FAIL (2026-12-11)
 python3 tools/fejlscan.py            # version, 0 zips i plugins/, includes, bibliotek, secrets, markører
-python3 tools/patch_notes.py --check # CHANGELOG matcher SGAP_VERSION (7.118.0)
+python3 tools/patch_notes.py --check # CHANGELOG matcher SGAP_VERSION (7.119.0)
 ```
 
-- **Plugin-indgang:** `plugins/steamgears-autopilot/steamgears-autopilot.php` (`SGAP_VERSION = '7.118.0'`, `64` includes, modul `modules/cirla/`).
+- **Plugin-indgang:** `plugins/steamgears-autopilot/steamgears-autopilot.php` (`SGAP_VERSION = '7.119.0'`, `66` includes, modul `modules/cirla/`).
 - **Release:** `python3 tools/release.py --check --guards` og `python3 tools/release.py --build-zip --out dist` (pakken hører på GitHub Releases, ikke i `plugins/`).
 
 ## 3. WordPress E2E & site-målinger

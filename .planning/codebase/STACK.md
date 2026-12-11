@@ -1,8 +1,12 @@
+---
+last_mapped_commit: a601eb0049c1ed14cc5a8f5a8b301c5732903745
+last_mapped_at: 2026-12-11
+---
 # Technology Stack
 
-**Analysedato:** 2026-12-10
+**Analysedato:** 2026-12-11
 
-_Målt i repoet på plugin-kilden `7.118.0` (`48,16 af 48,35 d`, **99,6 %** i `projektstatus.json`). Repoet har intet JS/PHP-buildtrin (`package.json` og `composer.json` findes ikke)._
+_Plugin-kilden angiver `7.119.0` i både plugin-headeren og `SGAP_VERSION`. PHP-smoke blev kørt lokalt med `8.4.28` den 11. december._
 
 ## Sprog
 
@@ -51,4 +55,4 @@ _Målt i repoet på plugin-kilden `7.118.0` (`48,16 af 48,35 d`, **99,6 %** i `p
 
 ---
 
-*Stack-analyse: 2026-12-10 · plugin 7.118.0 (99,6 %)*
+*Stack-analyse: 2026-12-11 · plugin 7.119.0*

@@ -1,14 +1,18 @@
+---
+last_mapped_commit: a601eb0049c1ed14cc5a8f5a8b301c5732903745
+last_mapped_at: 2026-12-11
+---
 # Testing
 
-**Analysedato:** 2026-12-10
+**Analysedato:** 2026-12-11
 
-_Testlag, målte resultater på plugin `7.118.0` (`99,6 %`) og hvordan lokale/E2E-kontroller køres._
+_Testlag og lokalt målte resultater for plugin `7.119.0`._
 
 ## Testlag
 
 | Lag | Indgang | Dækning | Senest målt status |
 | --- | --- | --- | --- |
-| **Plugin smoke-suite** | `php plugins/tests/smoke.php` | `38` PHP-testfiler mod stubbet WordPress (kø, AI/OpenRouter/P45, MWAPI, CC-SSO/pair/deploy, `P43` guides, `P44` 11 direkte kanaler/GD-kort, Cirla, forum/Reddit, SEO, updater, sikkerhed) | **1 821 PASS / 0 FAIL** (målt 2026-12-10 på PHP `8.3.6`) |
+| **Plugin smoke-suite** | `php plugins/tests/smoke.php` | `40` trackede PHP-filer i `plugins/tests/` mod stubbet WordPress (kø, AI/OpenRouter/P45, MWAPI, CC-SSO/pair/deploy, `P43` guides, `P44` 11 direkte kanaler/GD-kort, Cirla, forum/Reddit, SEO, updater, sikkerhed) | **1 895 PASS / 0 FAIL** (målt 2026-12-11 på PHP `8.4.28`) |
 | **PHP-syntaks (`php -l`)** | `find plugins wordpress -name '*.php' -print0 \| xargs -0 -n1 php -l` | Alle `107` PHP-filer i `plugins/` + `14` i `wordpress/` | Grøn i `natlige-vaern.sh` og `plugin-ci.yml` |
 | **WordPress + SQLite E2E** | `tools/wp_*_e2e.py` (`10` scripts over `tools/wp_e2e_env.py`) | Rigtig WordPress `7.2` + `sqlite-database-integration` + release-zip (`wp_pair_e2e.py`, `wp_health_e2e.py`, `wp_update_e2e.py`, `wp_rankmath_e2e.py`, `wp_channels_e2e.py`, `wp_direct_e2e.py`, `wp_credit_stop_e2e.py`, `wp_deploy_requests_e2e.py`, `wp_key_stop_e2e.py`, `wp_meta_fit_e2e.py`) | `wp_key_stop_e2e.py` **26/26 PASS**, `wp_meta_fit_e2e.py` **18/18 PASS** (Rank Math `1.0.284`, 10/12 2026) |
 | **WordPress + MySQL integration** | `plugins/tests/integration.sh` (`integration.php`) | Fuld install, aktivering, DB-tabeller, REST, cron og uninstall mod rigtig MySQL | Kører i CI (`.github/workflows/plugin-ci.yml`) |
@@ -46,6 +50,12 @@ python3 tools/commit_check.py --range origin/main..HEAD
 bash tools/natlige-vaern.sh
 ```
 
+## Supplerende kontroller
+
+- `plugins/tests/cc-bridge-contract.php` dækker REST-kontrakterne for Command Center-broen.
+- `tools/wp_blog_home_meta_e2e.py` dækker forside-Rank Math på en frisk WordPress-installation.
+- Backupværnenes lokale selftests gav 45 + 15 beståede fixtures den 11. december. Den strenge alderskontrol fejlede på den seneste registrerede databaseøvelse fra 9. november.
+
 ---
 
-*Testanalyse: 2026-12-10 · plugin 7.118.0 (99,6 %)*
+*Testanalyse: 2026-12-11 · plugin 7.119.0*

@@ -1,8 +1,12 @@
+---
+last_mapped_commit: a601eb0049c1ed14cc5a8f5a8b301c5732903745
+last_mapped_at: 2026-12-11
+---
 # Architecture
 
-**Analysedato:** 2026-12-10
+**Analysedato:** 2026-12-11
 
-_Konceptuel arkitektur for `steamgears-site` og WordPress-pluginnet `Steamgears Autopilot` `7.118.0` (`99,6 %`, `48,16 af 48,35 d`)._
+_Konceptuel arkitektur for `steamgears-site` og WordPress-pluginnet `Steamgears Autopilot` `7.119.0`._
 
 ## Overordnet mønster
 
@@ -57,6 +61,12 @@ Repoet er **ikke** produktionsserverens WordPress-rod, men et samlet **dokumenta
 - **Status-sandhed:** `projektstatus.json` beregnes deterministisk til `docs/projektstatus.md` (`AUTO:`-blokke); `tools/fejlscan.py` og `tools/commit_check.py` håndhæver konsistens på tværs af filer.
 - **Validering og escaping:** Alle admin-handlers kræver `current_user_can('manage_options')`, `check_admin_referer()` / `check_ajax_referer()`, `sanitize_*` ved input, `esc_*` ved output og `$wpdb->prepare()` ved custom SQL.
 
+## REST-broen og admin i den aktuelle kode
+
+- `includes/operations.php` registrerer idempotente Command Center-operationer. `includes/niche-deploy.php` håndterer nicheplaner, dry-run og rollback.
+- `includes/mcp-tools.php` normaliserer forsideindstillinger for Command Center ved friske WordPress-installationer.
+- `includes/admin-menu.php` fremhæver Status og Settings. Det tidligere driftsdashboard ligger under System.
+
 ---
 
-*Arkitekturanalyse: 2026-12-10 · plugin 7.118.0 (99,6 %)*
+*Arkitekturanalyse: 2026-12-11 · plugin 7.119.0*

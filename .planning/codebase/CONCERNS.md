@@ -1,10 +1,14 @@
+---
+last_mapped_commit: a601eb0049c1ed14cc5a8f5a8b301c5732903745
+last_mapped_at: 2026-12-11
+---
 # Concerns
 
-**Analysedato:** 2026-12-10
+**Analysedato:** 2026-12-11
 
-_Teknisk gæld, kendte risici, udestående acceptkriterier og ejer-afhængige blokeringer pr. `2026-12-10` (plugin `7.118.0`, **99,6 %**)._
+_Aktuelle driftsforhold for plugin `7.119.0` med historisk beslutningsgrundlag bevaret._
 
-## 1. Plugin-rest (`0,19 d` tilbage af `48,35 d` i `projektstatus.json`)
+## 1. Tidligere målte reviewposter (10. december)
 
 `P38`, `P39`, `P40` (live på `steamgears.eu`) og `P42` er lukket 10/12 2026. Tilbage står fire `review`-poster (`P41`, `P43`, `P44`, `P45`) og to CC-blokerede poster (`P9.8`, `P33`):
 
@@ -19,8 +23,8 @@ _Teknisk gæld, kendte risici, udestående acceptkriterier og ejer-afhængige bl
 
 ## 2. Kendte kode- og dokumentationsnuancer opdaget ved inspektion
 
-- **OpenRouter-kortets inline `Last test`-pill (`includes/keys.php:53-62` vs `keycheck.php:120-126`):** `P45` (`7.118.0`) rettede `SGAP_KeyCheck::check_ai()`, `WATCH` og statuslinjen nederst under *Test connections* (`keys.php:603`), så OpenRouter testes mod `GET /api/v1/key`. Selve kortdefinitionen `SGAP_Keys::PROVIDERS['openrouter']` mangler dog stadig et `'test'`-felt til inline-pillen på kortet (hvor `'mwapi'` har `'test' => 'mwapi'`).
-- **Live-version halter bag repoet:** `steamgears.eu` kører målt `7.115.0` (10/12), mens repoet nu er `7.118.0` (`P43`–`P45`). Opgradering af live-sitet er forudsætning for at lukke `P43`, `P44` og `P45`.
+- **OpenRouter-kortet:** Inline-teststatus blev tilføjet i `7.118.1`, jf. changelog og `includes/keys.php`.
+- **Live-evidens:** Målingen af `7.115.0` fra 10. december er historisk. Fase 3 har de aktuelle acceptkriterier for `7.119.0`.
 - **Ældre README/ROADMAP-toptekst i pluginnet:** Toppen af `plugins/steamgears-autopilot/ROADMAP.md` (linje 3–8) og `README.md` har historiske afsnit fra `7.65.5` / `7.76.1` / `7.85` stående over de nyere P41–P45-afsnit.
 
 ## 3. Site relaunch (`steamgears.eu` — `4 af 6 faser`, `66,7 %`)
@@ -37,6 +41,11 @@ _Teknisk gæld, kendte risici, udestående acceptkriterier og ejer-afhængige bl
 - **Cirla C7 (`98,3 %`) & KABINE (`97,5 %`):** Cirla er slukket af ejeren 28/11 (tændes ikke uden ejerønske), og KABINE er på pause (2/12).
 - **Historisk gæld i repoet:** `01-onboarding/SUMMARY.md` mangler `01-01-PLAN.md` (`C003` i `gsd-tools validate consistency`).
 
+## Aktuel backupstatus
+
+- Den strenge 31-dages-kontrol fejlede 11. december. Den seneste registrerede databaseøvelse er 9. november.
+- Den manuelle GitHub-kørsel 11. december sprang databaseøvelsen over og fejlede fristkontrollen. Se fase 6 for verifikationskrav.
+
 ---
 
-*Risikoanalyse: 2026-12-10 · plugin 7.118.0 (99,6 %)*
+*Risikoanalyse: 2026-12-11 · plugin 7.119.0*

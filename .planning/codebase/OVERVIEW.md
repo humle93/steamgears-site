@@ -1,10 +1,10 @@
 # Codebase overview
 
-_Opdateret 2026-12-10 på plugin-kilden `7.118.0` (**99,6 %**). De syv standardiserede GSD-kodebasedokumenter ligger i `STACK.md`, `INTEGRATIONS.md`, `ARCHITECTURE.md`, `STRUCTURE.md`, `CONVENTIONS.md`, `TESTING.md` og `CONCERNS.md`._
+_Opdateret 2026-12-11 på plugin-kilden `7.119.0`. De syv standardiserede GSD-kodebasedokumenter ligger i `STACK.md`, `INTEGRATIONS.md`, `ARCHITECTURE.md`, `STRUCTURE.md`, `CONVENTIONS.md`, `TESTING.md` og `CONCERNS.md`._
 
 ## Form i én sætning
 
-Repoet er en **dokumentations- og driftsbase** med én stor PHP-kodebase (WordPress-pluginnet `Steamgears Autopilot` `7.118.0`) og en samling Python-værktøjer, der måler, tester og beskytter indhold — ikke en app med build eller server.
+Repoet er en **dokumentations- og driftsbase** med én stor PHP-kodebase (WordPress-pluginnet `Steamgears Autopilot` `7.119.0`) og en samling Python-værktøjer, der måler, tester og beskytter indhold — ikke en app med build eller server.
 
 ## Tre lag
 
@@ -29,7 +29,7 @@ Repoet er en **dokumentations- og driftsbase** med én stor PHP-kodebase (WordPr
 ## Nuværende tilstand
 
 1. **Relaunch Fase 0–2 lukket 10/12 (`66,7 %`, `4 af 6 faser`):** `37` WooCommerce-tabeller droppet på `steamgears.eu`, `0` `/go/`-links, `0` `Uncategorized`, `20/20` kladder `#2399–#2418` live med Rank Math-meta. Kun `R4` (monetisering) og `R5` (Pinterest) udestår.
-2. **Repoets plugin er `7.118.0` (`48,16 af 48,35 d`, 99,6 %, `1 821 PASS / 0 FAIL`):** `P38`–`P40` (inkl. live OpenRouter-måling på `steamgears.eu` `7.115.0`) og `P42` er lukket; `P43` (`7.116.0` nøgleguides), `P44` (`7.117.0` 11 direkte kanaler/GD-kort/presets) og `P45` (`7.118.0` OpenRouter-nøgletest) afventer live-verifikation sammen med `P41` (`0,025 d`).
+2. **Historisk måling af `7.118.0` (10. december):** `P38`–`P40` (inkl. live OpenRouter-måling på `steamgears.eu` `7.115.0`) og `P42` er lukket; `P43` (`7.116.0` nøgleguides), `P44` (`7.117.0` 11 direkte kanaler/GD-kort/presets) og `P45` (`7.118.0` OpenRouter-nøgletest) afventer live-verifikation sammen med `P41` (`0,025 d`).
 3. **Resterende ublokerede `review`-poster i `gsd_manager.py --state review`:** `P41` (næste), `P43`, `P44`, `P45`, `relaunch/r4` og `relaunch/r5`.
 
 ---
