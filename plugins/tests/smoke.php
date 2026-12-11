@@ -980,6 +980,11 @@ $gcommit=SGAP_Git::command(['action'=>'commit','message'=>$gmsg,'confirm'=>true]
 check('git: a commit message stays one argument', is_array($gcommit) && in_array($gmsg,$gcommit['args'],true) && end($gcommit['args'])===$gmsg);
 check('git: a commit without confirm is refused', is_wp_error(SGAP_Git::command(['action'=>'commit','message'=>'x'])));
 check('git: a push without confirm is refused', is_wp_error(SGAP_Git::command(['action'=>'push','branch'=>'main'])));
+$gpush=SGAP_Git::command(['action'=>'push','remote'=>'origin','branch'=>'main','confirm'=>true]);
+check('git: push uses only supported arguments', is_array($gpush) && $gpush['args']===['push','origin','main']);
+check('git: push never passes --no-color', is_array($gpush) && !in_array('--no-color',$gpush['args'],true));
+$gpush_def=SGAP_Git::command(['action'=>'push','branch'=>'main','confirm'=>true]);
+check('git: push defaults remote to origin when omitted', is_array($gpush_def) && $gpush_def['args']===['push','origin','main']);
 check('git: an option cannot pose as a ref', SGAP_Git::safe_token('--upload-pack=touch /tmp/x')==='' && SGAP_Git::safe_token('main')==='main');
 check('git: a path cannot climb out of the repository', SGAP_Git::safe_path('../../etc')==='' && SGAP_Git::safe_path('/wp-content/x')==='wp-content/x');
 $gnorepo=SGAP_Git::execute(['action'=>'status']);

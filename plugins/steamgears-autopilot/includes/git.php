@@ -155,7 +155,7 @@ class SGAP_Git {
                 if ($branch === '') {
                     return new WP_Error('sgap_git_branch', 'A push needs a branch.');
                 }
-                $args = ['push', '--no-color', $remote, $branch];
+                $args = ['push', $remote, $branch];
                 break;
             default:
                 return new WP_Error('sgap_git_action', 'Unknown action; use one of: ' . implode(', ', self::ACTIONS) . '.');

@@ -10,6 +10,14 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.119.1 — 2026-12-11
+
+**Rettet: fjernet ugyldigt `--no-color`-argument fra `git push` i P27 Git-evnen (`SGAP_Git`).**
+
+- **Runtime-rettelse i `SGAP_Git::command()` (`includes/git.php`):** `action: "push"` byggede `['push', '--no-color', $remote, $branch]`, men Git-klientens `push`-subkommando understøtter ikke `--no-color` og afviser kaldet med `exit_code: 129` (`error: unknown option 'no-color'`). Argumentlisten er nu `['push', $remote, $branch]`, mens `branch`, `log`, `diff` og `show` bevarer deres gyldige `--no-color`-flag.
+- **Regressionstests (`plugins/tests/smoke.php`):** Tilføjet 3 nye checks for `SGAP_Git::command(['action' => 'push', ...])` (eksakt argumentarray, fravær af `--no-color` og standard-`remote` `origin`).
+- **Målt lokalt:** `smoke.php` `1 898 PASS, 0 FAIL`, samt verifikation af alle 7 `SGAP_Git`-handlinger mod rigtig `git`-binær og lokalt bare-remote (`exit_code: 0` på `status`, `branch`, `log`, `diff`, `show`, `commit` og `push`).
+
 ## 7.119.0 — 2026-12-10
 
 **Tilføjet, ændret og rettet: admin-oprydning til Status + Settings, skjult System-side, stille mørkt messing-tema og fjernelse af butiksrester fra visninger og prompter (P46).**
