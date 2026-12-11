@@ -212,7 +212,7 @@ jobs:
           krav = {
               "tabeller målt": (d.get("tables_expected"), 4),
               "tabeller gendannet": (d.get("tables_restored"), 4),
-              "rækker målt": (d.get("rows_total"), 3527),
+              "rækker målt": (d.get("rows_total"), 3524),
               "rækkeafvigelser": (d.get("row_mismatches"), 0),
               "manglende tabeller": (d.get("missing_tables"), 0),
               "uventede tabeller": (d.get("extra_tables"), 0),
@@ -318,7 +318,7 @@ jobs:
             echo "### Bevis: øvelsen mod en rigtig MySQL"
             echo ""
             echo "Kørt mod en midlertidig \`mysql:8.4\` med \`tools/db_drill_fixture.sql\`"
-            echo "(3 527 rækker, 4 tabeller, 1 visning, 1 trigger og et forældet prefix)."
+            echo "(3 524 aktive rækker i 4 tabeller + 3 forældede rækker, 1 visning og 1 trigger)."
             echo "Rapport og historik blev skrevet til \`\$RUNNER_TEMP\` og **ikke** committet —"
             echo "\`reports/db-drill-history.json\` er fortsat kun produktionsmål."
             echo ""

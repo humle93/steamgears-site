@@ -3,7 +3,7 @@
 -- Datasættet er lille nok til at køre på under et minut, men bærer de fire ting øvelsen
 -- skal kunne håndtere, og som et tomt skema ikke beviser noget om:
 --
---   1. **Rækker i alle tabeller** — 3 527 i alt, så paritet og RTO måles på rigtigt data.
+--   1. **Rækker i alle tabeller** — 3 524 under det levende prefix (+ 3 i det forældede = 3 527 i alt).
 --   2. **Et gammelt WordPress-prefix** (`clk4219fc96b5_`) som øvelsen skal *udelade* af
 --      dumpet; det er den fælde der ellers overskriver forældede tabeller.
 --   3. **En visning** under det levende prefix, som skal droppes med `DROP VIEW` — ikke
