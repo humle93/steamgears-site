@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-11",
+  "issue": "https://github.com/humle93/steamgears-site/issues/19",
+  "scope": "SEO-vækstplanens oprindelige fem arbejdspakker",
+  "before_percent": null,
+  "verified_percent": 12.5,
+  "verified_days": 0.15,
+  "total_days": 1.2,
+  "project": {
+    "id": "gscgrowth",
+    "name": "Steamgears.eu — SEO-vækstplan, issue #19",
+    "note": "Kørbar plan, backup/readback, offentlig verifier og GSC-måleværktøj implementeret 11/12. Kode tæller ikke som en udført liveændring. Butikken er lukket 2/12; Product/Offer genindføres ikke. Se reports/seo-growth-2026-12-11/implementation.md.",
+    "next": "Autentificér WordPress/Novamira, kør seo_growth_apply.py --apply, kræv bestået seo_growth_verify.py, afklar CrUX og hent en fuld afklaret 28-dages efterperiode via seo_growth_measure.py. Issue #19 forbliver åben.",
+    "blocked_by": "WordPress-administrationen kræver login, WordPress.com-forbindelsen indeholder ikke sitet, og ingen autentificeret Novamira-session er tilgængelig. GSC-baseline er hentet gennem SMEPost; CrUX-adgang/configuration kunne ikke kontrolleres efter GSC Wizards abonnementsafvisning. Efterperioden kan først begynde efter verificeret offentlig ændring.",
+    "modules": [
+      {
+        "id": "schema",
+        "name": "Organization-logo og schema efter butikslukningen",
+        "done": 0,
+        "total": 0.2,
+        "unit": "d",
+        "note": "Eksisterende 512×512-logo identificeret; Rank Math-logo mangler offentligt. Skrivning til rank-math-options-titles og efterkontrol er implementeret, men ikke udført live. Ingen Product/Offer på den lukkede butik."
+      },
+      {
+        "id": "guides",
+        "name": "Tre målrettede guideopdateringer",
+        "done": 0,
+        "total": 0.6,
+        "unit": "d",
+        "note": "28 præcise teksterstatninger og metadata for post 15,1361,798. 15/10 ideer, query-præcisering og fjernede udokumenterede lager-/testpåstande. Gemt i data/seo-growth-plan.json; ikke skrevet live."
+      },
+      {
+        "id": "links",
+        "name": "Query-/sideroller og intern linking",
+        "done": 0.15,
+        "total": 0.15,
+        "unit": "d",
+        "verified": true,
+        "note": "Målt 11/12: 62 indlæg +22 sider, 0 gamle butikslinks og 0 ukendte interne stier i REST-indhold; fuld DOM på tre guides også uden gamle mål. /shop/ og begge gamle produktkategorier ender på forsiden. Query steampunk gears har 15 visninger fordelt på tre sider; roller dokumenteret uden grundløse redirects/canonicals. Evidens: reports/seo-growth-2026-12-11/."
+      },
+      {
+        "id": "quality",
+        "name": "Alt-tekster og betinget CrUX-kontrol",
+        "done": 0,
+        "total": 0.15,
+        "unit": "d",
+        "note": "Ingen manglende alt i REST-indhold eller de tre guiders 12 DOM-billeder. Pakken står åben, fordi aktuel CrUX-konfiguration og PHONE-feltdata ikke kan kontrolleres gennem den afviste forbindelse."
+      },
+      {
+        "id": "measurement",
+        "name": "Fuld afklaret GSC-eftermåling",
+        "done": 0,
+        "total": 0.1,
+        "unit": "d",
+        "note": "Ny beskrivende baseline 11/11–8/12: 12 klik/742 visninger mod18/678. Målehjælper kræver verificeret deploymentmanifest, PT-datoer, final-data og ens afgrænsede eksportfiler. Ingen eftermåling er mulig før 28 hele dage efter offentlig verifikation."
+      }
+    ]
+  },
+  "registry_note": "Den fælles projektstatus er ikke ændret i denne leverance. Publicering af hele statusfilen blev afvist automatisk, fordi den indeholder følsomme oplysninger uden for issue19. Denne fil indeholder kun opgavens egen status."
+}

@@ -1,0 +1,180 @@
+{
+  "recorded_at_utc": "2026-12-11 00:11:44 UTC",
+  "issue": "https://github.com/humle93/steamgears-site/issues/19",
+  "provider": "GSC SEO & Content Planner (SMEPost)",
+  "siteUrl": "https://steamgears.eu/",
+  "metric_units": {
+    "ctr": "fraction (0-1), multiply by 100 for percentage display",
+    "position": "average ranking position, lower is better",
+    "provider_position_change": "previous minus current; positive means improvement"
+  },
+  "range": {
+    "startDate": "2026-11-11",
+    "endDate": "2026-12-08"
+  },
+  "comparison": {
+    "startDate": "2026-10-14",
+    "endDate": "2026-11-10"
+  },
+  "finalization": "Provider says finalized Search Console data with approximately three-day delay; effective window has 28 days.",
+  "current": {
+    "clicks": 12,
+    "impressions": 742,
+    "ctr": 0.016172506738544475,
+    "position": 14.276280323450134
+  },
+  "previous": {
+    "clicks": 18,
+    "impressions": 678,
+    "ctr": 0.02654867256637168,
+    "position": 13.491150442477876
+  },
+  "changes": {
+    "clicks": -6,
+    "impressions": 64,
+    "ctr": -0.010376165827827206,
+    "position": -0.7851298809722582
+  },
+  "target_pages": [
+    {
+      "pageUrl": "https://steamgears.eu/steampunk-costume-ideas/",
+      "current": {
+        "page": "https://steamgears.eu/steampunk-costume-ideas/",
+        "clicks": 4,
+        "impressions": 142,
+        "ctr": 0.028169014084507043,
+        "position": 10.704225352112676
+      },
+      "previous": {
+        "page": "https://steamgears.eu/steampunk-costume-ideas/",
+        "clicks": 2,
+        "impressions": 110,
+        "ctr": 0.01818181818181818,
+        "position": 11.690909090909091
+      },
+      "changes": {
+        "clicks": 2,
+        "impressions": 32,
+        "ctr": 0.009987195902688862,
+        "position": 0.9866837387964154
+      }
+    },
+    {
+      "pageUrl": "https://steamgears.eu/steampunk-mad-scientist-costume/",
+      "current": {
+        "page": "https://steamgears.eu/steampunk-mad-scientist-costume/",
+        "clicks": 2,
+        "impressions": 64,
+        "ctr": 0.03125,
+        "position": 8.5625
+      },
+      "previous": {
+        "page": "https://steamgears.eu/steampunk-mad-scientist-costume/",
+        "clicks": 0,
+        "impressions": 7,
+        "ctr": 0,
+        "position": 9.428571428571429
+      },
+      "changes": {
+        "clicks": 2,
+        "impressions": 57,
+        "ctr": 0.03125,
+        "position": 0.8660714285714288
+      }
+    },
+    {
+      "pageUrl": "https://steamgears.eu/steampunk-vs-dieselpunk/",
+      "current": {
+        "page": "https://steamgears.eu/steampunk-vs-dieselpunk/",
+        "clicks": 0,
+        "impressions": 1,
+        "ctr": 0,
+        "position": 1
+      },
+      "previous": {
+        "page": "https://steamgears.eu/steampunk-vs-dieselpunk/",
+        "clicks": 1,
+        "impressions": 25,
+        "ctr": 0.04,
+        "position": 9.8
+      },
+      "changes": {
+        "clicks": -1,
+        "impressions": -24,
+        "ctr": -0.04,
+        "position": 8.8
+      }
+    }
+  ],
+  "selected_query_page_relationships": [
+    {
+      "query": "steampunk costume ideas",
+      "clicks": 1,
+      "impressions": 24,
+      "ctr": 0.041666666666666664,
+      "position": 12.125,
+      "page": "https://steamgears.eu/steampunk-costume-ideas/"
+    },
+    {
+      "query": "dieselpunk vs steampunk",
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 11,
+      "page": "https://steamgears.eu/steampunk-vs-dieselpunk-vs-victorian/"
+    },
+    {
+      "query": "inventor outfit",
+      "clicks": 0,
+      "impressions": 15,
+      "ctr": 0,
+      "position": 7.066666666666666,
+      "page": "https://steamgears.eu/steampunk-mad-scientist-costume/"
+    },
+    {
+      "query": "steampunk gears",
+      "clicks": 0,
+      "impressions": 4,
+      "ctr": 0,
+      "position": 15.25,
+      "page": "https://steamgears.eu/"
+    },
+    {
+      "query": "steampunk gears",
+      "clicks": 0,
+      "impressions": 1,
+      "ctr": 0,
+      "position": 19,
+      "page": "https://steamgears.eu/build/tools-and-materials/"
+    },
+    {
+      "query": "steampunk gears",
+      "clicks": 0,
+      "impressions": 10,
+      "ctr": 0,
+      "position": 42.4,
+      "page": "https://steamgears.eu/journal/"
+    }
+  ],
+  "cautions": [
+    "This is a baseline retrieved before this issue implementation, not evidence of post-change lift.",
+    "The 2026-11-11–2026-12-08 window spans the 2026-11-15 posters-only transition, 2026-12-02 shop closure and other content revisions; comparisons are descriptive, not causal.",
+    "Target /steampunk-vs-dieselpunk/ has one impression and no visible query rows. The exact query 'dieselpunk vs steampunk' returned one impression for /steampunk-vs-dieselpunk-vs-victorian/ instead.",
+    "Query/page rows are a partial view; their impressions need not sum to query totals or property totals.",
+    "Steampunk gears returned only three pages and zero clicks; do not infer evidence sufficient for merging pages.",
+    "GSC Wizard still subscription-blocked; no current CrUX PHONE report or configuration state was obtained."
+  ],
+  "limitations": [
+    "Search Console data is finalized with an approximately three-day delay.",
+    "Rankings and opportunities are derived from the returned top rows, not a stored analytics copy."
+  ],
+  "sources": [
+    "gsc-planning-full-2026-12-11.json",
+    "gsc-opportunities-2026-12-11.json",
+    "gsc-costume-ideas-2026-12-11.json",
+    "gsc-inventor-outfit-2026-12-11.json",
+    "gsc-steampunk-vs-dieselpunk-2026-12-11.json",
+    "gsc-access-2026-12-11.json"
+  ],
+  "publication_scope": "Only issue19 aggregate baseline, target pages and selected query/page relationships. Full provider exports are excluded."
+}

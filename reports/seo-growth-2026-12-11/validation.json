@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-11",
+  "command": "python3 -m unittest discover -s tools -p 'test_seo_growth_*.py' -v",
+  "tests_run": 81,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "apply_tests": 33,
+  "measurement_tests": 21,
+  "public_verifier_tests": 27,
+  "dry_run": "passed",
+  "git_diff_check": "passed",
+  "wordpress_writes": false,
+  "public_post_apply_verified": false,
+  "limitations": [
+    "PHP fixtures use isolated WordPress stubs.",
+    "Actual REST snapshot transformations do not prove a live WordPress write.",
+    "Public before report is incomplete and is not accepted deployment evidence."
+  ],
+  "shared_guard_run": {
+    "command": "PHP_BIN=tools/_deps/bin/php PYTHONPATH=tools/_deps bash tools/natlige-vaern.sh",
+    "exit_code": 1,
+    "passed_initially": 33,
+    "total": 36,
+    "failed_initially": [
+      "plugin-smoke: local PHP lacks imagejpeg/JPEG support",
+      "backup-øvelse: latest2026-11-09 age32d exceeds31d",
+      "fejlscan: new PDF not rendered yet"
+    ],
+    "public_s5": {
+      "passed": 19,
+      "failed": 0,
+      "unresolved": 1
+    },
+    "remaining_after_pdf_fix": [
+      "plugin-smoke: runtime JPEG support",
+      "backup-drill freshness"
+    ],
+    "related_code_unchanged": true,
+    "library_recheck": "passed after PDF generated"
+  },
+  "pdf": "rendered with repository renderer and visually reviewed",
+  "pdf_pages": 4,
+  "publication_scope": "Only issue19 code, plan, focused documentation and selected site metrics. Shared project status, generated portfolio brief and broader roadmap are unchanged."
+}

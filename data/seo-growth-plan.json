@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "site_url": "https://steamgears.eu",
+  "issue": "https://github.com/humle93/steamgears-site/issues/19",
+  "portfolio": "Informational guides, DIY, advertising and affiliate; the shop closed on 2026-12-02.",
+  "logo": {
+    "media_id": 1028,
+    "url": "https://steamgears.eu/wp-content/uploads/2026/11/logo-mark.png",
+    "min_width": 112,
+    "min_height": 112
+  },
+  "posts": [
+    {
+      "id": 15,
+      "slug": "steampunk-costume-ideas",
+      "post_title": "15 Steampunk Costume Ideas: Captains, Inventors & Explorers",
+      "rank_math_title": "15 Steampunk Costume Ideas: Captains, Inventors & Explorers",
+      "rank_math_description": "15 steampunk costume ideas with the key pieces for each — airship captain, mad scientist, sky pirate and more, plus budget shortcuts.",
+      "expected_numbered_headings": 15,
+      "content_replacements": [
+        [
+          "Looks styled and photographed in the Steamgears workshop, Aabenraa, Denmark — October 2026 fitting round. Last updated: October 26, 2026.",
+          "Costume inspiration and DIY planning guide. Last updated: {{updated_date}}."
+        ],
+        ["15+ Steampunk Costume Ideas", "15 Steampunk Costume Ideas"],
+        ["gives you 15+ characters, the key pieces", "gives you 15 characters, the key pieces"],
+        ["The most popular steampunk costume ideas are", "Three starting points for a steampunk costume are"],
+        ["How We Tested These Looks (Steamgears Workshop, October 2026)", "How to Choose and Assemble These Looks"],
+        [
+          "We style and photograph the looks in this guide from real assembled outfits, not stock art. From the October 2026 round of fittings, three lessons that apply to every character above:",
+          "Use these three planning steps to turn a character idea into an outfit:"
+        ],
+        ["We build from the base layer up:", "Build from the base layer up:"],
+        [
+          "A $4 pair of goggles and 10 minutes of dry-brushed bronze paint reads more authentic than a $40 clean prop. We dry-brush every metallic piece in our own builds.",
+          "Try light bronze dry brushing on a scrap piece first. A consistent worn finish can tie together inexpensive accessories without replacing them."
+        ],
+        [
+          "In our fittings, the looks that get photographed are the ones with a single clear focal point",
+          "Choose a single clear focal point"
+        ],
+        ["About the workshop behind this guide.", "More from Steamgears."],
+        [
+          "Steamgears is a steampunk cosplay and maker site run from a small workshop in Aabenraa, Denmark — the looks in this guide are styled, built and photographed by us, and the piece-by-piece builds live in our",
+          "Steamgears publishes steampunk costume and DIY guides. Find step-by-step project ideas in our"
+        ],
+        ["Follow the workshop on", "Find Steamgears on"]
+      ]
+    },
+    {
+      "id": 1361,
+      "slug": "steampunk-mad-scientist-costume",
+      "post_title": "Steampunk Inventor Outfit: 10 Mad Scientist Costume Ideas",
+      "rank_math_title": "Steampunk Inventor Outfit: 10 Mad Scientist Costume Ideas",
+      "rank_math_description": "Build a steampunk inventor outfit: the four core pieces, 10 mad scientist looks, props that tell your story and step-by-step finishing.",
+      "expected_numbered_headings": 10,
+      "content_replacements": [
+        ["30+ steampunk costume ideas", "15 steampunk costume ideas"],
+        ["Core Pieces of a Steampunk Mad Scientist Costume", "Core Pieces for a Steampunk Inventor Outfit"]
+      ]
+    },
+    {
+      "id": 798,
+      "slug": "steampunk-vs-dieselpunk",
+      "rank_math_description": "Dieselpunk vs steampunk: Victorian brass and clockwork vs. 1920s–40s riveted steel and aviation gear. Compare eras, materials and how to mix both.",
+      "content_replacements": [
+        ["Steampunk vs. Dieselpunk at a Glance", "Dieselpunk vs Steampunk: Key Differences"],
+        ["What is the difference between steampunk and dieselpunk?", "Dieselpunk vs steampunk: what is the difference?", 2],
+        ["Building a Dieselpunk Look With Steamgears Goggles", "How to Choose Goggles for a Dieselpunk Look"],
+        [
+          "Here is the practical news: <strong>the goggles we already stock are genuinely dieselpunk-compatible</strong>, because interwar aviation gear is exactly what vintage pilot and driver goggles replicate. Three picks cover the look:",
+          "Choose goggles by shape, finish and how you plan to wear them. Vintage pilot and driver styles can suit a dieselpunk costume; brass and copper details can bridge both aesthetics. Three options to consider:"
+        ],
+        [
+          "<p><strong>From our workshop:</strong> we built and shot both looks side by side in October 2026 — steampunk in brass and leather, dieselpunk in gunmetal and canvas — using the same pair of Steamgears goggles for both. The goggle is the bridge piece: change the strap to leather and wear it steampunk; swap to a steel half-mask and it turns dieselpunk. That is why our goggles sit at the center of both aesthetics.</p>",
+          "<p><strong>Try a simple comparison:</strong> pair your goggles with a waistcoat and brass details for a steampunk outfit, then try a flight jacket and gunmetal details for a dieselpunk version. Compare the whole silhouette before adding more props.</p>"
+        ],
+        ["<h2>Complete This Look</h2>", ""],
+        ["What We Used for the Comparison (Steamgears Workshop, October 2026)", "How to Compare Your Two Looks"],
+        [
+          "The styling advice above comes from a side-by-side wear test in the Steamgears workshop in Aabenraa in October 2026: a pair of aviator goggles and a pair of driver goggles styled two ways each — once with brass-heavy steampunk layers, once in matte leather and canvas for dieselpunk — and photographed against the same grey background for a direct comparison.",
+          "Lay out a Victorian-inspired outfit and an aviation-inspired outfit using clothes you already own. Keep the goggles the same while you compare the jacket, headgear and metal finish. This makes it easier to decide which changes are worth making."
+        ],
+        [
+          "Workshop notes: the single detail that flipped the read was the strap. The same pair of goggles with a riveted brass strap read steampunk; swapped to a plain black leather strap, the identical frame read dieselpunk. Hats behave the same way: a top hat with goggles on the band bridges both eras. What we would do differently: shoot the comparison in daylight as well; under warm workshop light both looks drift towards steampunk.",
+          "Check each combination in daylight as well as indoor light: warm lighting can make steel and leather look more copper-toned. Try a top hat or bowler for the Victorian version and a flat cap or flight cap for the aviation version. Use the result as styling inspiration, not a rule about what you must buy."
+        ],
+        [
+          "brass and rivets say steampunk, matte leather and gunmetal say dieselpunk — and the strap on your goggles decides which one people see.",
+          "brass and Victorian tailoring suggest steampunk; gunmetal and aviation clothing suggest dieselpunk. The full outfit matters more than a single accessory."
+        ],
+        ["turns the choice into a shopping order.", "turns the choice into a step-by-step build plan."],
+        ["About the workshop behind this guide.", "More from Steamgears."],
+        [
+          "Both looks in this comparison were built and photographed at the Steamgears workshop in Aabenraa, Denmark. See the full system in our",
+          "Explore the styling ideas and step-by-step projects in our"
+        ],
+        ["or follow the builds on", "or find Steamgears on"]
+      ]
+    }
+  ]
+}

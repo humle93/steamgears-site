@@ -1,0 +1,42 @@
+name: SEO growth safeguards
+
+on:
+  pull_request:
+    paths:
+      - 'data/seo-growth-plan.json'
+      - 'tools/seo_growth_*.py'
+      - 'tools/test_seo_growth_*.py'
+      - '.github/workflows/seo-growth.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'data/seo-growth-plan.json'
+      - 'tools/seo_growth_*.py'
+      - 'tools/test_seo_growth_*.py'
+      - '.github/workflows/seo-growth.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: seo-growth-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  seo-growth:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+      - name: Offline tests for apply, public verification and measurement
+        run: python3 -m unittest discover -s tools -p 'test_seo_growth_*.py' -v
+      - name: Validate the complete editorial plan without writing to WordPress
+        run: python3 tools/seo_growth_apply.py --dry-run

@@ -137,6 +137,14 @@ GTM/Site Kit, og fjern den ene af to GA4-destinationer hvis der igen står to.
 - Høstede kilder ligger i [`knowledge_base/`](../knowledge_base/) — de læses automatisk af `seo_agent.py`
   sammen med dette dokument.
 
-## 10. Seneste GSC-baseline og strategi
+## 10. Seneste GSC-baseline og implementering — 11/12 2026
+
+[Issue #19-rapporten](../reports/seo-growth-2026-12-11/implementation.md) dokumenterer den nye baseline fra GSC SEO & Content Planner: **12 klik / 742 visninger / CTR 1,62 % / position 14,28** i 11/11–8/12 mod **18 / 678 / 2,65 % / 13,49** i 14/10–10/11. Vinduet slutter før 9/12-indholdsændringerne og indeholder butikkens lukning 2/12; det er ikke en effektmåling af den nye kode.
+
+`data/seo-growth-plan.json` er den afgrænsede plan til de tre guides og det eksisterende Organization-logo. `tools/seo_growth_apply.py` tager privat backup og verificerer WordPress-readback; `tools/seo_growth_verify.py` kontrollerer offentlig HTML og eksisterende redirects; `tools/seo_growth_measure.py` kræver et verificeret manifest og en fuld afklaret 28-dages efterperiode. Ingen liveændring er udført i denne kørsel, fordi WordPress kræver login. Udførelsen følges separat som `gscgrowth` i [opgavens statusfil](../reports/seo-growth-2026-12-11/progress.json).
+
+Butikken er lukket: `/shop/` og de gamle produktkategorier ender på forsiden. Der tilføjes ikke Product/Offer-schema eller nye salgsløfter. `site_logo = 0` i REST er ikke alene bevis for årsagen til Rank Maths manglende Organization-logo; manglen er bekræftet direkte i offentlig JSON-LD.
+
+### Historisk baseline — 17/11 2026
 
 GSC Wizards 20-klik-milepæl er analyseret i [`library/gsc-seo-growth-plan-2026-11-17.md`](library/gsc-seo-growth-plan-2026-11-17.md) (+ PDF), og prioriteringen står i [`roadmap.md`](roadmap.md) §11. Vinduet er 18/10–14/11 2026, før posters-only-skiftet 15/11. Brug den som dateret baseline; den er ikke bevis for, at anbefalingerne er implementeret. Næste GSC-sammenligning skal dække én fuld, afklaret 28-dagesperiode efter eventuelle ændringer.

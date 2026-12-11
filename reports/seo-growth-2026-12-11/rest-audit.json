@@ -1,0 +1,55 @@
+{
+  "site_logo": 0,
+  "site_icon": 0,
+  "published_posts": 62,
+  "published_pages": 22,
+  "legacy_shop_links": [],
+  "missing_alt": [],
+  "empty_alt_for_visual_review": [],
+  "unresolved_internal_links": {},
+  "posts_without_featured_media": [
+    {
+      "id": 2306,
+      "slug": "babbage-difference-engine-steampunk"
+    }
+  ],
+  "short_posts_under_600": [
+    {
+      "id": 898,
+      "slug": "steampunk-couple-costumes",
+      "words": 527
+    },
+    {
+      "id": 891,
+      "slug": "steampunk-halloween-costume-men",
+      "words": 510
+    },
+    {
+      "id": 791,
+      "slug": "steampunk-halloween-costume-women",
+      "words": 576
+    }
+  ],
+  "guides_without_faq": [
+    {
+      "id": 1816,
+      "slug": "steampunk-home-decor"
+    },
+    {
+      "id": 1774,
+      "slug": "gallery-wall-ideas"
+    },
+    {
+      "id": 1773,
+      "slug": "poster-sizes-guide"
+    }
+  ],
+  "limitations": [
+    "REST-indhold dækker ikke tema, navigation, renderet JSON-LD eller HTTP-status på linkmål.",
+    "Ukendte interne mål er kandidater til kontrol, ikke dokumenterede døde links.",
+    "Tom alt-tekst kan være korrekt for dekoration; billedets indhold er ikke visuelt vurderet."
+  ],
+  "recorded_at_utc": "2026-12-11T00:15:46.100053+00:00",
+  "source": "tools/seo_growth_apply.py --audit --json",
+  "scope": "Public REST content for posts/pages, not proof of HTTP link-target success"
+}
