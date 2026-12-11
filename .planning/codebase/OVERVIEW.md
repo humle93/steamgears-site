@@ -1,37 +1,66 @@
-# Codebase overview
+# Kodebaseoverblik
 
-_Opdateret 2026-12-10 på plugin-kilden `7.118.0` (**99,6 %**). De syv standardiserede GSD-kodebasedokumenter ligger i `STACK.md`, `INTEGRATIONS.md`, `ARCHITECTURE.md`, `STRUCTURE.md`, `CONVENTIONS.md`, `TESTING.md` og `CONCERNS.md`._
+_Kortlagt 2026-12-11 på main-snapshot `a601eb0049c1ed14cc5a8f5a8b301c5732903745`. Plugin-kilden er `7.119.0`. Dette er et kildekort, ikke en ny måling af produktion._
 
-## Form i én sætning
+## Formål og afgrænsning
 
-Repoet er en **dokumentations- og driftsbase** med én stor PHP-kodebase (WordPress-pluginnet `Steamgears Autopilot` `7.118.0`) og en samling Python-værktøjer, der måler, tester og beskytter indhold — ikke en app med build eller server.
+Repoet samler WordPress-pluginnet Steamgears Autopilot, deploybare site-assets, Python-værktøjer, dokumentation og driftsbeviser. WordPress-kernen og databasen ligger hos hostingudbyderen; Command Centers serverkode har sit eget repository. Et commit her installerer derfor ikke automatisk et plugin på et live-site.
 
-## Tre lag
+Kortlægningen dækker det Git-sporede træ med særlig vægt på plugin-UI, Command Center-broen, REST-rettigheder, køer og testgrænser. Binære rapporter og indholdseksporter indgår i filinventaret, men er ikke eksekverbar app-kode. Ingen live-login, publicering eller kontoændring er udført i kortlægningen.
 
-| Lag | Hvad det er | Hvor |
+## Læs kortet i denne rækkefølge
+
+| Dokument | Spørgsmål |
+| --- | --- |
+| [STACK.md](STACK.md) | Hvilke sprog, runtime-krav og lokale værktøjer bruges? |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Hvordan starter pluginet og bevæger data sig mellem modulerne? |
+| [STRUCTURE.md](STRUCTURE.md) | Hvor ligger den konkrete funktion eller fil? |
+| [INTEGRATIONS.md](INTEGRATIONS.md) | Hvordan forbindes WordPress, Command Center, AI og sociale kanaler? |
+| [CONVENTIONS.md](CONVENTIONS.md) | Hvilke kodemønstre, rettigheder og statusregler gælder? |
+| [TESTING.md](TESTING.md) | Hvad beviser offline-tests, WordPress-tests og CI hver især? |
+| [CONCERNS.md](CONCERNS.md) | Hvilke risici og uafklarede forhold kræver opmærksomhed? |
+
+[BUILD-AND-RUN.md](BUILD-AND-RUN.md), [ENTRYPOINTS.md](ENTRYPOINTS.md), [TESTS.md](TESTS.md) og dette overblik supplerer de syv standardkort. Se også den [daterede rapport](../../docs/library/gsd-codebase-kort-2026-12-11.md).
+
+## Lag og ejerskab
+
+| Lag | Rolle | Stier |
 | --- | --- | --- |
-| **Viden** | Roadmaps, audits, driftslogger, briefs, relaunch-artikler og PDF-eksporter | `docs/`, `docs/library/`, `reports/` |
-| **Kode** | WordPress-pluginnet (`68` PHP-filer) + mu-plugins (`11` + `2`) + CSS/template-parts | `plugins/`, `wordpress/mu-plugins/`, `mu-plugins/`, `css/` |
-| **Værn** | Python-/bash-værktøjer, CI-workflows og statusberegning | `tools/`, `projektstatus.py`, `.github/workflows/` |
+| Plugin | UI, indholdskø, providers, WordPress-REST og parring | `plugins/steamgears-autopilot/` |
+| Site-assets | Mu-plugins, CSS, templates og udrulningsmateriale | `wordpress/`, `mu-plugins/`, `css/`, `deploy/` |
+| Automatisering | Statusberegning, GSD-arbejdskø, releasekontrol og CI | `projektstatus.py`, `tools/`, `.github/workflows/` |
+| Viden og historik | Roadmaps, kildekort, målinger og rapporter | `.planning/`, `docs/`, `reports/` |
 
-## Størrelse (målt 2026-12-10)
+## Reproducerbart filinventar
+
+Tallene er optalt fra `git ls-files` på kilde-snapshot ovenfor, før denne dokumentationsændring. Ignorerede afhængigheder og midlertidige testfiler tælles ikke med.
 
 | Måling | Antal |
 | --- | --- |
-| Filer i `docs/` | `360` (heraf `257` i `docs/library/`, `197` `.md`) |
-| PDF'er/rapporter i `reports/` | `238` |
-| Filer i `tools/` | `73` |
-| PHP-filer i `plugins/` | `107` (`68` i `steamgears-autopilot/`, `64` i `includes/`, `38` PHP-testfiler i `plugins/tests/`) |
-| Release-zips i `plugins/` | `0` (bygges til GitHub Releases via `tools/release.py`) |
-| Workflows | `13` |
-| Projekter i `projektstatus.json` | `13` (`530` historik-rækker, inkl. historik, pause og `relaunch`) |
+| Git-sporede filer i hele repoet | 1.282 |
+| Filer under `docs/` / heraf Markdown | 421 / 319 |
+| Markdown-filer under `docs/library/` | 233 |
+| Filer under `reports/` | 242 |
+| Filer under `tools/` | 78 |
+| PHP-filer i `plugins/steamgears-autopilot/` | 70 |
+| Heraf PHP-filer i `includes/` | 66 |
+| PHP-filer under `plugins/tests/` | 40 |
+| GitHub Actions-workflows | 13 |
 
-## Nuværende tilstand
+Optællingen kan gentages på det faste commit med `git ls-tree -r --name-only a601eb0049c1ed14cc5a8f5a8b301c5732903745`, eventuelt afgrænset med `-- plugins/steamgears-autopilot`.
 
-1. **Relaunch Fase 0–2 lukket 10/12 (`66,7 %`, `4 af 6 faser`):** `37` WooCommerce-tabeller droppet på `steamgears.eu`, `0` `/go/`-links, `0` `Uncategorized`, `20/20` kladder `#2399–#2418` live med Rank Math-meta. Kun `R4` (monetisering) og `R5` (Pinterest) udestår.
-2. **Repoets plugin er `7.118.0` (`48,16 af 48,35 d`, 99,6 %, `1 821 PASS / 0 FAIL`):** `P38`–`P40` (inkl. live OpenRouter-måling på `steamgears.eu` `7.115.0`) og `P42` er lukket; `P43` (`7.116.0` nøgleguides), `P44` (`7.117.0` 11 direkte kanaler/GD-kort/presets) og `P45` (`7.118.0` OpenRouter-nøgletest) afventer live-verifikation sammen med `P41` (`0,025 d`).
-3. **Resterende ublokerede `review`-poster i `gsd_manager.py --state review`:** `P41` (næste), `P43`, `P44`, `P45`, `relaunch/r4` og `relaunch/r5`.
+## Aktuel UI- og integrationsgrænse
 
----
+- Hovedfilen indlæser 66 includes samt Cirla betinget. Den synlige adminmenu er Status og Settings; skjulte eller tidligere registrerede admin-sider skal stadig vurderes via deres egne capability-kontroller.
+- `plugins/steamgears-autopilot/includes/core.php` indeholder flere centrale klasser, herunder installation, indstillinger, REST og admin-rendering. Der findes ikke særskilte `includes/admin.php` eller `includes/rest.php` i dette snapshot.
+- Command Center-broen bruger `includes/command-center.php`, `includes/cc-pair.php`, `includes/operations.php` og `includes/niche-deploy.php` under pluginmappen. En request-header er ikke i sig selv autentifikation.
+- Operationskvitteringer og låsning mod samtidige forespørgsler er forskellige egenskaber; kortet lover ikke den sidste uden bevis.
+- Plugin-udgivelse sker via `tools/release.py` og `.github/workflows/release.yml`; installation og efterkontrol på WordPress er et særskilt trin.
 
-*Se også: [`STACK.md`](STACK.md), [`ARCHITECTURE.md`](ARCHITECTURE.md), [`CONCERNS.md`](CONCERNS.md).*
+## Statuskilder og bevisgrænser
+
+`projektstatus.json` ejer de vægtede procenter: pluginet står på `49,56 / 49,85 d = 99,4 %`. `.planning/STATE.md` ejer fasepositionen: `2 / 7` afsluttede GSD-faser. Kodekortets fuldstændighed er ikke en ny produktprocent.
+
+Kilden er plugin `7.119.0`. Live-versioner nævnt i STATE er historiske observationer fra 10. december og er ikke genmålt her. `docs/agent-profil.md` og enkelte JSON-noter indeholder ældre versionsnumre og butikseksempler; aktuelle beslutninger og kode skal kontrolleres før de bruges som arbejdsordre.
+
+GSD-managerens review-kø viste `p41`, `p43`, `p44`, `p45`, `p46`, `relaunch/r4` og `relaunch/r5`. `review` kræver læsning af acceptkriterierne og giver ikke automatisk tilladelse til deploy eller publicering. Se CONCERNS for den åbne P27-rettelse og drifts-/testbegrænsninger.

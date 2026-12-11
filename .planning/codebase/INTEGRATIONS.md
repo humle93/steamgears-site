@@ -1,64 +1,110 @@
 # External Integrations
 
-**Analysedato:** 2026-12-10
+**Analysedato:** 2026-12-11
 
-_Eksterne API'er, udgivelseskanaler, WordPress-integrationer og driftsforbindelser for `steamgears-site` og pluginnet `Steamgears Autopilot` `7.118.0` (`99,6 %`)._
+**Kildebaseline:** `a601eb0049c1ed14cc5a8f5a8b301c5732903745` · Steamgears Autopilot `7.119.0`.
 
-## AI-udbydere og søgedata
+Kortet beskriver integrationernes implementerede kontrakter. Gemte credentials, en lokal test og en vellykket produktionsforbindelse er forskellige ting; ingen konti eller produktionsendpoints er kontaktet i denne kortlægning. Når en sti nedenfor starter med `includes/`, er roden `plugins/steamgears-autopilot/`.
 
-**OpenRouter — gratis model-rotation & nøgletest (`P40` lukket live 10/12 + `P45` `7.118.0`, `includes/openrouter-free.php`):**
-- Endpoints: `GET https://openrouter.ai/api/v1/models` (12 t transient `sgap_openrouter_free_models`), `POST https://openrouter.ai/api/v1/chat/completions`, samt `GET https://openrouter.ai/api/v1/key` (`SGAP_OpenRouter::check()`, tilføjet i `7.118.0`).
-- Godkendelse: `openrouter_api_key` (`SGAP_Settings::SECRET_KEYS`, `Bearer`-header via `SGAP_AI::bearer()`).
-- Adfærd: filtrerer modeller med `:free` og `pricing.prompt == 0` / `pricing.completion == 0`, sætter `openrouter/free` sidst, roterer via `sgap_openrouter_next`, sætter fejlede modeller (402/408/429/5xx/afvist `response_format`/tomt svar) i 10 min. karantæne (`sgap_openrouter_cooldown`), max `4` forsøg pr. kald; `401`/`403` stopper straks (føder `P38`/`P42` nøglestop).
-- Routing & live-måling: standard i `SGAP_AI::provider()` når `openrouter_api_key` er sat og `ai_text_provider !== 'mwapi'`. **Målt live 10/12 på `steamgears.eu` (`7.115.0`):** `13` gratis `:free`-modeller i kataloget, `4` tomme svar lagt i karantæne, efterfølgende kald svarede `HTTP 200` `"Brass"` på `nvidia/nemotron-3-ultra-550b-a55b:free` (`cost: 0`). Fra `7.118.0` (`P45`) router `SGAP_KeyCheck::check_ai()` til `SGAP_OpenRouter::check()` (afventer live-installation på site).
+## AI, søgning og datagrænser
 
-**MWAPI (`includes/mwapi.php`, `P26`, `7.97.0`/`7.98.0`):**
-- Endpoint: `https://api.mwapi.dev/v1` (`/models`, `/chat/completions`, `/images/generations`).
-- Godkendelse: `mwapi_api_key` (`Bearer`-header). Bruges altid til billeder (`SGAP_MWAPI::image()`) og til tekst når `ai_text_provider = 'mwapi'` eller `openrouter_api_key` er tom (`SGAP_KeyCheck::check_ai()` tester da `SGAP_MWAPI::check()`).
+### OpenRouter og MWAPI
 
-**SerpApi (`includes/studio.php` `SGAP_Research`) & Google Gemini (`seo_agent.py`):**
-- `https://serpapi.com/search.json` (ugentlig transient-cache `sgap_serp_*`, `serpapi_key`).
-- `seo_agent.py` kalder Gemini API via `GEMINI_API_KEY` i `.github/workflows/seo_audit.yml`.
-
-## Sociale medier og distributionskanaler (`11` i `SGAP_Channel_Setup`, `9` direkte i `SGAP_Direct`)
-
-| Kanal / tjeneste | Fil i plugin | Tilstand og funktion | Status / gate |
+| Integration | Endpoint og credential-navn | Implementeret anvendelse | Kilde |
 | --- | --- | --- | --- |
-| **Publer** | `includes/publer.php`, `includes/rss.php` | API-tilstand (`api.publer.com`) eller RSS-feeds (`/wp-json/sgap/v1/feed/<kanal>` + `SGAP_RSS::health()`) | Ejerens konto / Publer-feeds |
-| **Direct Routing** | `includes/direct.php`, `includes/channel-setup.php`, `includes/social-card.php` | `SGAP_Direct` for `9` direkte kanaler + ægte `verify()` på alle `11` i `SGAP_Channel_Setup`, `apply_preset()` for `4` domæner, lokale GD social-kort (`1080×1350` IG, `1000×1500` Pinterest) og `auto_indexnow` (`P44`, `7.117.0`) | Smoke-testet (`channel-setup-all.php`); `P44` live på 4 sites udestår |
-| **Facebook Page** | `includes/facebook.php` | Graph API `v21.0` (`facebook_page_id`, `facebook_access_token`, `facebook_direct`), insights + kommentarer + `verify()` | E2E (`wp_channels_e2e.py`); mangler live-token |
-| **Instagram** | `includes/instagram.php`, `includes/ig-image.php` | Graph API (`graph.instagram.com` / `graph.facebook.com`), `DIRECT_MAP` (`sgap_instagram_direct_map`), JPEG-konvertering + formatkontrol + `verify()` | E2E (`wp_direct_e2e.py`); mangler live-token |
-| **Pinterest** | `includes/pinterest.php`, `tools/pinterest_connect.py` | API `v5` (`/pins`, `/boards`, Pin Analytics), direkte nøglekort (legacy `pinterest_token_source` fjernet i `7.117.0`), `verify()` | E2E (`wp_channels_e2e.py`); mangler `boards:read` |
-| **Threads (`7.117.0`)** | `includes/threads.php` | Meta Threads Graph API (`graph.threads.net/v1.0`), tekst/billede-containers + `verify()` | Smoke-testet; mangler live-token (`P44`) |
-| **X / Twitter (`7.117.0`)** | `includes/twitter.php` | X API v2 (`api.x.com/2`) med `25` tegns link-budget i `280`-tegns grænse + `verify()` | Smoke-testet; mangler live-token (`P44`) |
-| **LinkedIn (`7.117.0`)** | `includes/linkedin.php` | `api.linkedin.com/v2` `ugcPosts` (`X-Restli-Protocol-Version: 2.0.0`, `urn:li:person:`) + `verify()` | Smoke-testet; mangler live-token (`P44`) |
-| **Bluesky** | `includes/bluesky.php` | AT Protocol session + app password (`sgap_bluesky_session`) + `verify()` | Smoke-testet; mangler live-nøgle |
-| **Mastodon** | `includes/mastodon.php` | Instans-specifikt REST API (`mastodon_instance`, `mastodon_token`) + `verify()` | Smoke-testet; mangler live-nøgle |
-| **Telegram** | `includes/telegram.php` | Bot API (`telegram_bot_token`, `telegram_chat_id`) + `verify()` | Smoke-testet; mangler live-nøgle |
-| **Reddit** | `includes/reddit.php`, `includes/forum.php` | OAuth (`client_credentials`, `password`, roterende `refresh_token`), `sgap_reddit_posts`-kø, subreddit-radar + `verify()` | `96,7 %` (`F6` `0,1 d` afventer script-app) |
+| OpenRouter | `https://openrouter.ai/api/v1`: `/models`, `/key`, `/chat/completions`; `openrouter_api_key` i Bearer-header | Gratis tekstmodelrotation og nøglekontrol | `includes/openrouter-free.php`, `includes/generator.php` |
+| MWAPI | `https://api.mwapi.dev/v1`: `/models`, `/chat/completions`, `/images/generations`; `mwapi_api_key` i Bearer-header | Valgt tekstmodel og billedgenerering | `includes/mwapi.php`, `includes/generator.php` |
+| SerpApi | `https://serpapi.com/search.json`; `serpapi_key` | Søgeresultater og emnespørgsmål til Content Studio, med transient-cache | `includes/studio.php` (`SGAP_Research`) |
+| Gemini i repoets SEO-job | `GEMINI_API_KEY` | Ekstern model i Python-baseret research/audit; separat fra pluginets AI-router | `seo_agent.py`, `seo_harvester.py`, `.github/workflows/seo_audit.yml` |
 
-## Command Center-broen (envejs mod WordPress + SSO-billet)
+`SGAP_AI::provider()` vælger OpenRouter, når en OpenRouter-nøgle er sat og `ai_text_provider` ikke er `mwapi`; ellers vælges MWAPI. Koden i `chat_completions()` følger dette valg. De ældre kommentarer i `includes/generator.php`, som siger »kun MWAPI«, beskriver ikke den aktuelle routing. Der er ikke en automatisk Groq-/Cerebras-reserve i pluginets router; Command Centers egen AI-routing hører til det andet repo.
 
-Pluginnet kalder **aldrig** Command Center af egen drift; Command Center poller pluginnets REST-ruter med applikationsadgangskode og `X-Command-Center`-header:
+OpenRouter-kataloget filtrerer `:free`-modeller med nul prompt-/completion-pris, caches i 12 timer og suppleres med `openrouter/free`. `sgap_openrouter_next` bevarer rotationspositionen; fejlende modeller får 10 minutters karantæne i `sgap_openrouter_cooldown`, højst fire modeller forsøges pr. kald, og 401/403 stopper straks. Det er kildekodens adfærd; aktuelle modeludbud og kontokvoter er ikke målt her. Billeder går gennem `SGAP_MWAPI::image()`, også når teksten bruger OpenRouter.
 
-- **Parring (`includes/cc-pair.php`, `P24`):** Admin genererer engangskode → CC kalder `POST /sgap/v1/pair` → modtager 24-tegns WP application password (`wp_pair_e2e.py` 6/6 PASS).
-- **Snapshot (`includes/core.php`):** `GET /sgap/v1/snapshot` leverer status, kø, kanaler, `command_center.sso`, `cc_keywords`, `priorities`.
-- **Søgeord og prioriteter (`includes/keywords.php`, `includes/priorities.php`):** `POST /sgap/v1/keywords` (`P18`), `POST /sgap/v1/priorities` (`P9.8` afventer live CC-poll `0,05 d`).
-- **Deploy-requests (`includes/deploy-requests.php`, `P33`):** `GET /sgap/v1/deploy-requests`, `POST /sgap/v1/deploy-requests/{id}` (`wp_deploy_requests_e2e.py` 22/22 PASS; mangler `0,01 d` live CC-poll).
-- **SSO & direkte nøgle-knap (`includes/command-center.php`, `P10` & `P41` `7.115.0`):** CC registrerer `url` + `secret` via `POST /sgap/v1/cc-link`. Dashboard-knapperne *Log ind i Command Center* og *Command Center keys* (`name="to" value="forbindelser"`) poster med admin-nonce til `admin-post.php?action=sgap_cc_login`, som udsteder 60 s HMAC-SHA256-billet (`jti` 128-bit) til `{cc}/cc-sso?t=<billet>(&to=forbindelser)` (fallback link: `{cc}/?tab=moduler#forbindelser`). **Live-klik mod CC `7.98+` udestår (`P41`: `0,075/0,1 d`).**
+AI-kald udføres fra WordPress-serveren til en ekstern udbyder. At chatten kan udføre registrerede WordPress-abilities lokalt (`includes/chat.php`) gør ikke tekst- eller billedmodellen lokal. Prompter kan indeholde sidetekst, siteprofil og målinger fra `SGAP_Coach`; udgående data skal derfor forstås ud fra `includes/generator.php`, `includes/chat.php` og `includes/studio.php`.
 
-## WordPress, SEO, MCP og hosting
+### Nøglestatus og helbred
 
-- **Rank Math SEO & Yoast (`includes/site-seo.php`, `includes/studio.php`, `includes/meta-audit.php`):** Læser/skriver `rank_math_title`, `rank_math_description`, `rank_math_focus_keyword` (samt Yoast-tilsvarende og forside-metadata `7.109.0`). Verificeret E2E mod **Rank Math SEO 1.0.284** (`tools/wp_meta_fit_e2e.py`, 18/18 PASS).
-- **MCP-flader (`includes/mcp-auth.php`, `includes/mcp-tools.php`, `includes/abilities.php`, `includes/ai-access.php`):**
-  - AI Engine (`/wp-json/mcp/v1/http`) og Novamira OAuth (`/wp-json/mcp/novamira-oauth`).
-  - `SGAP_AI_Access` udsteder applikationsadgangskode og OpenAPI-skema (`GET /sgap/v1/openapi`) til ChatGPT Actions.
-  - `wordpress/mu-plugins/sgap-mcp-schema-fix.php` og `aimlapi-tool-schema-sanitizer.php` normaliserer JSON-skemaer.
-- **Simply.com & GitHub Actions:**
-  - `novamira-keepalive.yml`: roterer Novamira-token dagligt kl. 03 og skriver `reports/live-tilstand-<dato>.md/.json`.
-  - `backup-doelse.yml` + `tools/db_drill_ci.py`: MySQL-backup/restore-øvelse over TCP (kræver 4 `DB_*`-secrets).
-  - `release.yml`: bygger zip + `.sha256` til GitHub Releases.
+- `SGAP_KeyCheck::check_ai()` i `includes/keycheck.php` tester den faktisk valgte provider: OpenRouter `GET /key` eller MWAPI `GET /models`. Kontrollen genererer ikke tekst eller billeder.
+- `run()` kontrollerer også konfigurerede øvrige AI-/Publer-nøgler, gemmer resultat og tidspunkt i `sgap_key_status` og rydder `sgap_keycheck_pending`. Publer-kontrollen kan udfylde workspace-ID, når kontoen har præcis ét workspace. Den er derfor ikke en ren lokal læsefunktion, selv om API-kaldene undersøger forbindelse.
+- `SGAP_REST::snapshot()` i `includes/core.php` returnerer det **gemte** `status.key_test`. `status.ai_configured` kontrollerer nøgle/model-tilstedeværelse, ikke om udbyderen svarer nu. `last_generation` og `last_articles` er gemte kørselsrapporter; et snapshot udfører ikke en ny AI-generering.
+- `includes/keys.php` rydder relevante caches ved nøgleskift og viser secrets maskeret. `includes/generator.php` standser en batch ved afvist nøgle eller manglende kredit og rapporterer årsagen.
 
----
+## Sociale kanaler og distribution
 
-*Integrationsanalyse: 2026-12-10 · plugin 7.118.0 (99,6 %)*
+`SGAP_Channel_Setup::CHANNELS` i `includes/channel-setup.php` har **11 opsætningsvalg**, inklusive Reddit og Publer. `SGAP_Direct::MODULES` i `includes/direct.php` har **9 direkte publiceringsadaptere**. Det er ikke et bevis for 11 aktive konti. `connection_status()` skelner selv mellem gemt konfiguration og verificeret publiceringstilladelse.
+
+| Kanal/tjeneste | Implementeret forbindelse | Kilde |
+| --- | --- | --- |
+| Publer | `https://app.publer.com/api/v1/`, workspace/account-opslag og publiceringsjobs; alternativt kanal-RSS under `/wp-json/sgap/v1/feed/…` | `includes/publer.php`, `includes/rss.php` |
+| Facebook Page | `graph.facebook.com`; Graph-version fra indstilling, standard `v21.0`; Page-token og Page-ID | `includes/facebook.php` |
+| Instagram | `graph.instagram.com` eller `graph.facebook.com`; konto-/tokenvalg, container/publicering, billedkontrol | `includes/instagram.php`, `includes/ig-image.php` |
+| Pinterest | `https://api.pinterest.com/v5`; pins, boards, analytics og OAuth-fornyelse | `includes/pinterest.php`, `tools/pinterest_connect.py` |
+| Threads | `https://graph.threads.net/v1.0`; tekst-/billedcontainer og publicering | `includes/threads.php` |
+| X / Twitter | `https://api.x.com/2`; bruger-token og tweet-oprettelse | `includes/twitter.php` |
+| LinkedIn | `https://api.linkedin.com/v2`; `ugcPosts`, author-URN og Rest.li-header | `includes/linkedin.php` |
+| Bluesky | `https://bsky.social/xrpc/`; app-password, session og AT Protocol-opslag | `includes/bluesky.php` |
+| Mastodon | Valgt instans, access-token og REST API | `includes/mastodon.php` |
+| Telegram | `https://api.telegram.org/`; bot-token og chat-ID | `includes/telegram.php` |
+| Reddit | OAuth hos `www.reddit.com`, API hos `oauth.reddit.com`; særskilt forum-/linkkø og radar | `includes/reddit.php`, `includes/forum.php` |
+
+`publish_mode = direct` holder kanaler uden direkte forbindelse tilbage; Publer er ikke fallback i denne tilstand. I RSS/API-tilstand vælger routeren direkte adapter for de kanaler, hvor `handles()` er aktiv, og bruger ellers Publer. Ukendt resultat fra en direkte publicering stoppes til gennemgang i `SGAP_Direct::finish()`; en mistet kvittering må ikke udløse blind genpublicering.
+
+Opsætning, verifikation og aktiv publicering er særskilte handlinger i `includes/channel-setup.php`. Lokale social-kort fra `includes/social-card.php` er en billedfallback, ikke en erstatning for platformens konto, scopes eller billedkrav. TikTok/YouTube er ikke adaptere i `SGAP_Direct::MODULES` ved denne baseline.
+
+## Command Center-broen og P47
+
+Serverkald går **Command Center → WordPress**; pluginets CC-bro poller ikke den eksterne server. Login-knappen kan sende ejerens browser til Command Center. REST-præfikset er `/wp-json/sgap/v1`.
+
+### Authentication og kontrakter
+
+| Rute/flade | Adgang | Data og adfærd | Kilde |
+| --- | --- | --- | --- |
+| `POST /pair` | Engangskoden er credential; routens permission-callback er offentlig, men callbacken validerer kode og HTTPS | Opretter WordPress Application Password for administratoren bag koden og returnerer den én gang | `includes/cc-pair.php` |
+| `POST /unpair` | Logget ind + `manage_options`, HTTPS/localhost | Tilbagekalder brugerens app-passwords med navnet `Command Center`; rydder CC-URL, SSO-link og ventende parringskode | `includes/cc-pair.php` |
+| `GET /snapshot` | `manage_options` | Site/version, `site_url`, `site.url`, ekko af `X-Request-Id`, kø, kladder, cached nøglestatus og CC-status | `includes/core.php` |
+| `GET/POST /keywords`, `GET/POST /priorities` | `manage_options` | Emner, dublet-/forbrugsstatus og prioriteter, lagret lokalt i WordPress | `includes/keywords.php`, `includes/priorities.php` |
+| `GET /deploy-requests`, `POST /deploy-requests/{id}` | `manage_options` | CC henter ønsker og rapporterer accepted/deploying/drafts/live/failed; pluginet kontakter ikke CC for at starte jobbet | `includes/deploy-requests.php` |
+| `POST /niche`, `GET /niche/runs`, `POST /niche/rollback` | `manage_options` | P47: preview som standard; `apply=true` ændrer metadata/kategorier/design og opretter trust-sider som kladder | `includes/niche-deploy.php` |
+| `GET /operations/{op_id}` | `manage_options` **eller** `edit_posts` | P47: læser gemt operationsresultat; ukendt/udløbet ID giver `found=false`, `status=unknown` | `includes/operations.php` |
+| `POST /cc-link` og admin-post `sgap_cc_login` | Administrator; loginformularen kræver desuden nonce | Registrerer SSO-link og udsteder browserbillet | `includes/command-center.php` |
+
+WordPress står for brugerautentifikationen, normalt Application Passwords over HTTPS i CC-forbindelsen. `X-Command-Center` er **ikke** en autentifikationsmekanisme: `SGAP_CC::note_call()` bruger den til versions-/senest-set-observation efter capability-kontrollen. `X-Request-Id` er korrelation, mens `X-Op-Id` identificerer genkørsel.
+
+Parringskoden har 15 minutters levetid, gemmes som hash, forbruges før app-password-oprettelse og brændes efter fem forkerte forsøg. `sgap1.`-strengen indeholder sitets URL og engangskoden. `SGAP_CC_Pair::unpair()` rydder ikke hele operationsjournalen eller alle historiske målinger; den tilbagekalder den konkrete brugers CC-adgang og forbindelsesindstillinger.
+
+### Operationsjournal, rollback og grænser
+
+- `SGAP_Operations` gemmer op til **100** poster i `sgap_cc_operations` med **7 dages TTL**, `autoload=false`, operation-ID på 1–96 tilladte tegn samt handling, status og resultat. Et afsluttet `niche`- eller `manage-plugin`-resultat kan returneres som `replayed` ved genkørsel.
+- `manage-plugin` er en WordPress **ability** fra `includes/admin-tools.php`; dens transport afhænger af den aktive Abilities/MCP-flade. Den skal ikke forveksles med en særskilt `/sgap/v1/manage-plugin`-rute. `SGAP_Operations::header_op_id()` understøtter HTTP-header og inputparameter.
+- Journalen er resultatbaseret genafspilning med begrænset retention; koden etablerer ikke en generel atomisk joblease eller distribueret exactly-once-garanti. Ukendt operation efter timeout/udløb beviser ikke, at ingen ændring fandt sted.
+- `SGAP_Niche_Deploy` gemmer `sgap_niche_design` og op til ti kørsler i `sgap_niche_runs`. Rollback gendanner tidligere site-metadata/design og fjerner registrerede nye kategorier og stadig-kladde-sider. Den er ikke en fuld databasebackup eller en transaktion, der ophæver enhver delvist udført ændring.
+- P47-kontrakten har lokale assertions i `plugins/tests/cc-bridge-contract.php`. Dette dokument påstår ikke, at kontrakten er liveverificeret mod en opdateret CC-server.
+
+### SSO
+
+`includes/command-center.php` opbevarer `sgap_cc_link`, kræver HTTPS bortset fra localhost og udsteder en **60 sekunders HMAC-SHA256-billet** med tilfældigt `jti`. Admin-post-handleren kræver `manage_options` og nonce og omdirigerer med HTTP 303 til `/cc-sso?t=…`. Kun det faste mål `forbindelser` tilføjes som `to` for nøgleknappen. Modtagelse, replaybeskyttelse og login på CC-siden kan ikke verificeres fra pluginrepoet alene.
+
+## WordPress, SEO og eksterne AI-klienter
+
+- **Rank Math og Yoast:** `includes/site-seo.php`, `includes/studio.php` og `includes/meta-audit.php` læser/skriver SEO-felter. `includes/mcp-tools.php` har forsidekontrakt for global blogforside og statisk forside samt forventede gamle værdier ved ændringer. Det dokumenterer kodevejen, ikke en aktuel installeret Rank Math-version.
+- **IndexNow:** `SGAP_MCP_Tools::indexnow_submit()` i `includes/mcp-tools.php` sender til `https://api.indexnow.org/indexnow`; `includes/automation.php` kan udløse det via `auto_indexnow`.
+- **AI Engine/Novamira MCP:** `includes/mcp-auth.php` og repoets `tools/mcp_*.py` håndterer eksterne OAuth-/MCP-flader. `includes/abilities.php` og `includes/mcp-tools.php` registrerer lokale abilities; `wordpress/mu-plugins/sgap-mcp-schema-fix.php` og `aimlapi-tool-schema-sanitizer.php` tilpasser skemaer. Udbuddet afhænger af installerede plugins, credentials og capabilities.
+- **ChatGPT Actions/AI access:** `includes/ai-access.php` udstiller offentligt OpenAPI-skema under `/sgap/v1/openapi`, men indholdsoperationer kræver klientens egen Application Password. Klientrollen er author/editor, aldrig administrator; capabilities til plugins, indstillinger, brugere og rå scripts fjernes. Ny publicering kræver klientens særskilte `sgap_ai_may_publish`-tilladelse.
+- **Adminchattens profiler:** `includes/profiles.php` og `includes/chat.php` styrer synlige/eksekverbare abilities. `site_admin` kan aktivere AI Engines Dynamic REST/Abilities via `SGAP_AdminTools`; det er et andet adgangsniveau end de begrænsede AI-access-brugere.
+
+## Publiceringsgrænser
+
+- `SGAP_Studio::write()` opretter WordPress-artikler som kladder, og P47-nicheopsætning opretter trust-sider som kladder. Campaign Agent skriver sociale kladder til gennemgang. Kilder: `includes/studio.php`, `includes/niche-deploy.php`, `includes/campaign-agent.php`.
+- Koden indeholder **opt-in til automatisk publicering**: `full_auto_enabled` lader godkendte sociale kladder gå til køen i `SGAP_Generator::write_for()`, og `auto_publish_articles` lader `SGAP_Auto::article_result()` publicere skrevne artikler. Derfor er »pluginnet kan aldrig publicere automatisk« forkert; faktisk adfærd afhænger af gemte indstillinger.
+- Køen anvender preflight, kvalitet, dubletkontrol, pause/quiet hours og kapacitetsgrænser. Konti/scopes og en grøn modelnøgletest tilsidesætter ikke disse gates. Kilder: `includes/core.php`, `includes/preflight.php`, `includes/quality.php`, `includes/duplicate.php`, `includes/blackout.php`, `includes/publer.php`.
+- Ejerens draft-first-projektpolitik i `.planning/PROJECT.md` er bredere end standardværdier i enkelte kodeveje. En statusforespørgsel eller denne kortlægning giver ikke anledning til at aktivere publicering.
+
+## Hosting, CI og eksternt værktøj
+
+- `.github/workflows/novamira-keepalive.yml` og `tools/mcp_keepalive.py` beskriver tokenfornyelse og `tools/live_state.py`-rapporter; et eksisterende workflow beviser ikke en aktuel autoriseret session.
+- `.github/workflows/backup-doelse.yml` og `tools/db_drill_ci.py` kræver eksterne database-secrets og netværksadgang. `.github/workflows/niche-scan.yml` og `tools/niche_scanner.py` afhænger tilsvarende af Pinterest-adgang. Ingen af disse kontroller er kørt mod produktion her.
+- GitHub Releases bruges af `includes/updater.php`; `.github/workflows/release.yml` bygger ZIP og checksum. Et lokalt source-commit er ikke en installeret release.
+- Den eksterne GSD CLI følger ikke med pluginet; se `STACK.md` for `.agents/gsd-core/`-afhængigheden. STATE bruger nu den lokale Python-manager som portabel læsende genoptagelseskommando; dette installerer ikke den eksterne CLI.
+
+*Kortlagt fra kildefiler 2026-12-11; integrationernes livefunktion og kontotilladelser er ikke genmålt.*

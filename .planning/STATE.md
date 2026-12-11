@@ -6,8 +6,8 @@ current_phase: '3'
 current_phase_name: Plugin live-verifikation og Command Center-bro
 current_plan: '03-01'
 status: verification_deferred_human
-last_updated: '2026-12-10T16:10:00Z'
-last_activity: 2026-12-10 — GSD Phase 1–2 normaliseret (2/7 complete), Phase 3 7.119.0 pre-flight bestået (1 895 smoke PASS, SHA-256 f902aabbd9e03dbbe04256c07e7ddbb4530eff5bfd4d907438b15a329b7ed82e) og Phase 4–7 planlagt op til ejer-gates
+last_updated: '2026-12-11T00:28:03Z'
+last_activity: 2026-12-11 — GSD-kodekort afstemt mod main a601eb0 og plugin 7.119.0; faseposition og produktprocenter uændrede, ingen ny liveverifikation
 progress:
   total_phases: 7
   completed_phases: 2
@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-12-10)
 Phase: 3 of 7 (Plugin live-verifikation og Command Center-bro)
 Plan: 7 planned (`01-01` til `07-01`), 2 completed (`01-01`, `02-01`)
 Status: `verification_deferred_human` — Phase 3 pre-flight grøn på `7.119.0`; Phase 3–7 afventer ejer-gates (OBS: Phase 6 DB-drill er på dag 31/31 i dag)
-Last activity: 2026-12-10 — GSD autonom gennemførelse af Phase 1–7 (normalisering, `7.119.0` pre-flight og `04-01`..`07-01` planer)
+Last activity: 2026-12-11 — GSD-kodekort afstemt mod plugin `7.119.0`; eksisterende faseplaner og live-gates er bevaret
 
 Progress: [███░░░░░░░] 29% (2/7 faser og 2/7 planer fuldt afsluttet; alle 5 resterende faser er planlagt op til ejer-gates)
 
@@ -66,7 +66,16 @@ Kilde: `projektstatus.json` (opdateret 2026-12-10). Summer beregnet fra `done`/`
 | Brygguiden.dk | 61,4 % | 62 af 101 sider |
 | steamgears.eu — passive income-relaunch, plan 8/12 | 66,7 % | 4 af 6 faser (Plan + Fase 0 + Fase 1 + Fase 2 lukket) |
 
-## Seneste pas (10/12 2026)
+## Kortlægningspas (11/12 2026)
+
+- [Kodekortet](codebase/OVERVIEW.md) er afstemt mod `main`-snapshot `a601eb0049c1ed14cc5a8f5a8b301c5732903745`: syv standardkort og fire indgangsdokumenter, inklusive Status/Settings-UI og P47 Command Center REST-bro. [Dateret rapport](../docs/library/gsd-codebase-kort-2026-12-11.md).
+- Kildeoptælling: 70 PHP-filer i pluginet, 66 includes, 40 PHP-filer i testmappen og 13 workflows. Filantal beskriver kildetræet og er ikke tests eller implementerede acceptkriterier.
+- Målt lokalt: status-selftest 28/28, commit-selftest 30/30 plus 6 register-fixtures, GSD-selftest 8/8. PHP CLI mangler i miljøet; ingen ny lokal PHP-/WordPress-/produktionstest.
+- Pluginet er fortsat `49,56/49,85 d = 99,4 %`, og GSD-forløbet er fortsat `2/7` faser. Daglig status fremføres med generatoren, uden at ændre modulernes `done`/`total`.
+- [Draft PR #91](https://github.com/humle93/steamgears-site/pull/91) er fortsat åben; Plugin CI består, mens Promote-værn fejler på head `04b1810` (kontrolleret 11/12). Påstanden nedenfor om alt autonomt kodearbejde beskriver det tidligere fasepas og er ikke en generel garanti for alle åbne PR'er.
+- Live-versioner og datobestemte driftsfrister nedenfor er senest dokumenterede observationer fra 10/12; kortlægningen har ikke genmålt dem.
+
+## Foregående fasepas (10/12 2026)
 
 - **GSD Autonomous Phase 1–7:** Phase 1 (`01-onboarding`) og Phase 2 (`02-p40-p41-acceptkriterier`) normaliseret så `gsd-tools.cjs` måler `completed_count: 2` (`2/7`). Phase 3 opdateret til **`7.119.0`** + Command Center **`v7.118.0`** med målt lokal pre-flight i `03-VERIFICATION.md` (`smoke.php` **`1 895 PASS / 0 FAIL`**, deterministisk zip `575 317 bytes`, SHA-256 `f902aabbd9e03dbbe04256c07e7ddbb4530eff5bfd4d907438b15a329b7ed82e`). Phase 4–7 udarbejdet med fulde `CONTEXT.md` + `PLAN.md` (`autonomous: false`) op til hver ejer-gate.
 - **7.119.0 (P46 Fase A–F admin-oprydning færdigkodet, `8ff943c`):** Butiksrester slettet, `status.css` + minimal menu (*Status* + *Settings*, skjult `sgap-system`) færdigbygget og pakket som `7.119.0` (`1,4/1,5 d`; sidste `0,10 d` afventer live-verifikation; plugin **99,4 %**, `49,56 af 49,85 d`).
@@ -88,7 +97,7 @@ Kilde: `projektstatus.json` (opdateret 2026-12-10). Summer beregnet fra `done`/`
 
 ```bash
 python3 projektstatus.py --check
-node /home/antigravity/humle93/command-center/.agents/gsd-core/bin/gsd-tools.cjs query init.manager --raw
+python3 tools/gsd_manager.py --state review
 python3 tools/db_drill_check.py --due
 php plugins/tests/smoke.php
 ```

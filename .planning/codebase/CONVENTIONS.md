@@ -1,55 +1,70 @@
-# Conventions
+# Konventioner
 
-**Analysedato:** 2026-12-10
+**Kortlagt:** 2026-12-11 · **Kildegrundlag:** `main` ved `a601eb0049c1ed14cc5a8f5a8b301c5732903745` · **Plugin:** `7.119.0`.
 
-_Reglerne nedenfor håndhæves maskinelt af `projektstatus.py`, `tools/commit_check.py`, `tools/fejlscan.py`, `tools/patch_notes.py`, `tools/release.py` og GitHub Actions (`AGENTS.md` §1–§8)._
+Dette er et kort over den læste kode og repoets regler. `AGENTS.md` og `docs/agent-profil.md` beskriver arbejdsformen; historiske versioner og procenter i profilens fritekst er ikke en aktuel måling.
 
-## Sprog
+## Sprog og filstruktur
 
-- Dokumentation, GSD-filer og commits: **dansk**, med tekniske termer på engelsk.
-- Sitet (`steamgears.eu`) og kodekommentarer/UI i pluginnet: engelsk (dansk UI i pluginnets nyere beskrivelser hvor angivet).
+- Commits, projektstatus og vedvarende dokumentation skrives på dansk med tekniske termer på engelsk (`AGENTS.md` §5).
+- PHP-symboler, mange kommentarer og dele af brugerfladen er engelske; nyere nøgle-, forbindelses- og opsætningsflader indeholder dansk. Koden har altså ikke ét konsekvent UI-sprog (`includes/keys.php`, `includes/cc-pair.php`).
+- Pluginets hovedfil er `plugins/steamgears-autopilot/steamgears-autopilot.php`. Den har WordPress-header, `ABSPATH`-værn, værn mod dobbelt indlæsning, eksplicitte `require_once` og modulernes `init()`-kald.
+- Funktionalitet er overvejende samlet i statiske `SGAP_*`-klasser i `plugins/steamgears-autopilot/includes/`. Filnavne er små bogstaver med bindestreger; det er ikke PSR-4-autoloading. Cirla ligger i `modules/cirla/` og indlæses kun ved den gemte aktiveringsindstilling.
+- Der er ingen sporede `composer.json`, `package.json`, PHPUnit- eller PHPCS-konfigurationer i baseline. Følg den omgivende PHP-stil; en formatter eller en package-manager er ikke en dokumenteret obligatorisk del af bygningen.
+- **PHP-kontrakten har to beskrivelser:** plugin-headeren siger `Requires PHP: 8.0`, og Plugin CI har matrix 8.0–8.5; `AGENTS.md` §7.2 kræver PHP 8.2+-kompatibilitet. En ændring må derfor ikke stiltiende indføre syntaks, der bryder headerens eller CI-matricens ældre mål.
 
-## Procenter og `projektstatus.json` (obligatorisk)
+## WordPress-mønstre
 
-Hvert arbejdspas og hver commit skal melde sin fremgang i det præcise format:
+- `init()` registrerer hooks; REST-ruter registreres på `rest_api_init`, adminhandlinger via `admin_post_*` eller AJAX. Brug eksisterende modulindgange frem for en ny parallel bootstrap.
+- `SGAP_Install` i `includes/core.php` opretter tabeller med `dbDelta` og håndterer cron/defaults. Tabeller bruger `$wpdb->prefix . 'sgap_*'`; options og transients bruger `sgap_*`, postmeta typisk `_sgap_*`.
+- Custom SQL med variable værdier bruger `$wpdb->prepare()`. Options, transients, postmeta og WordPress' post-/term-API bruges, hvor de passer til dataene (`includes/core.php`, `includes/niche-deploy.php`).
+- Fejl returneres normalt som `WP_Error` med en stabil `sgap_*`-kode og HTTP-status i `data`; succes er arrays eller WordPress REST-responser. Deklarér ikke en snæver returtype, når funktionen også kan returnere `WP_Error`.
+- Input normaliseres tæt ved indgangen med bl.a. `sanitize_key`, `sanitize_text_field`, `sanitize_textarea_field`, `sanitize_title` og egne bool-/dato-parserfunktioner. HTML-output escapes med `esc_html`, `esc_attr` og `esc_url` (`includes/core.php`, `includes/cc-pair.php`).
+- CSS/JS ligger i `plugins/steamgears-autopilot/assets/`; `SGAP_Assets` i `includes/assets.php` registrerer og indlæser dem på de relevante adminflader. `status.css` har sin egen indlæsningsfunktion.
+
+## Adgangskontrol: de konkrete grænser
+
+| Indgang | Kontrol i baseline | Kilde under `plugins/steamgears-autopilot/` |
+| --- | --- | --- |
+| De centrale `/sgap/v1/*`-ruter, herunder kø, kladder, prioriteter, søgeord, niche og deploy-requests | `SGAP_REST::can_manage()` kræver `manage_options` | `includes/core.php`, `priorities.php`, `keywords.php`, `niche-deploy.php`, `deploy-requests.php` |
+| `POST /pair` | Offentlig permission-callback; selve handleren kræver HTTPS eller localhost og en gyldig engangskode | `includes/cc-pair.php` |
+| `POST /unpair` | Indlogget administrator samt sikker transport i handleren | `includes/cc-pair.php` |
+| `GET /openapi` | Offentlig skemabeskrivelse; de beskrevne WordPress-ruter beholder deres egen autentifikation | `includes/ai-access.php` |
+| `GET /forum/topics` / `POST /forum/share` | Offentlig liste med højst ti publicerede topics / `edit_others_posts` for deling | `includes/forum.php` |
+| `GET /operations/{op_id}` | `manage_options` **eller** `edit_posts` | `includes/operations.php` |
+
+Parringskoden oprettes af en administrator med nonce, gemmes som hash, gælder i 15 minutter og brændes efter fem forkerte forsøg. Indløsning sletter den ventende kode før oprettelse af applikationsadgangskoden og husker den brugte hash. Den returnerede WordPress-adgangskode tilhører administratoren; den skal ikke forveksles med den begrænsede AI-bruger.
+
+`SGAP_AI_Access` opretter særskilte editor-/author-brugere, nægter bl.a. plugin-, bruger- og indstillingsrettigheder og tillader kun deres applikationsadgangskode som login. `drafts_only()` stopper overgangen fra ikke-live til live, medmindre publicering er tilladt; allerede publiceret indhold kan stadig redigeres. Det er en konkret kodekontrakt, ikke et generelt løfte om, at alle agentændringer bliver kladder.
+
+Adminformularer skal have både capability-check og nonce. En offentlig `permission_callback` må kun forstås sammen med dens handler; `/pair` er eksempelvis kodeautentificeret, ikke en ubeskyttet administrativ rute.
+
+## Hemmeligheder og eksterne kald
+
+- `SGAP_Settings::SECRET_KEYS` og `SGAP_Keys::PROVIDERS` samler nøglefelterne. Nøglehistorikken gemmer længde, fingerprint, tidspunkt og aktør, ikke nøglens værdi (`includes/keys.php`).
+- `SGAP_AI::bearer()` fjerner skjulte tegn fra header-værdier. Udbydervalg sker gennem `SGAP_AI::provider()`; OpenRouter eller MWAPI vælges ud fra de aktuelle indstillinger (`includes/generator.php`).
+- De læste AI-kald anvender WordPress HTTP-API, eksplicit timeout og `redirection => 0`. Fejlsvar skal forblive synlige; gamle kommentarers udsagn om “kun MWAPI” beskriver ikke den aktuelle `provider()`-funktion.
+- Ingen credentials, produktionssvar med hemmeligheder eller tokenværdier skal ind i kodekort, tests, commits eller rapporter. Fejlscanneren er et mønsterværn, ikke et bevis for, at alle mulige hemmeligheder er opdaget.
+
+## Test- og ændringskonventioner
+
+- PHP-regressioner placeres i den eksisterende testdel under `plugins/tests/` og skal nås fra `smoke.php`, eller have en selvstændig dokumenteret indgang. `check($navn, $bool)` printer PASS/FAIL og sætter slutkodens fejllag.
+- Testnavne indeholder ofte versions-/fasepræfiks og beskriver observerbar adfærd. WordPress-stubs og `$GLOBALS` bruges eksplicit i denne suite; HTTP/admin-post-adfærd skal vurderes separat gennem de rigtige WordPress-tests.
+- Python-værn bruger både `unittest`-filer og værktøjernes `--selftest`; kommandolinjens exitkode afgør resultatet. Negative fixtures må gerne udskrive en forventet fejltekst (`tools/natlige-vaern.sh`).
+- Skrivning og dens efterkontrol køres i adskilte kald. Dokumentationskortlægning ændrer ikke i sig selv pluginversion, funktionsstatus eller `verified` (`AGENTS.md` §6).
+
+## Projektstatus, commit og release
+
+`projektstatus.json` er talgrundlaget. `projektstatus.py` beregner AUTO-blokkene; de må ikke håndredigeres. Brug modulernes `done`, `total`, `unit` og verifikationsflag frem for et gammelt procenttal i en README. Et no-change-arbejdspas kan dokumenteres sådan:
 
 ```text
-Modul: <navn>
-Før: 99,6 %  →  Efter: 99,8 %  (Δ +0,2)
-Grundlag: 47,44 af 47,55 d
+Modul: GSD-kodebasekortlægning
+Før: —  →  Efter: —  (Δ —)
+Grundlag: ingen ændring
 ```
 
-- Et pas uden ændring i `projektstatus.json` bruger:
-  ```text
-  Modul: <navn>
-  Før: —  →  Efter: —  (Δ —)
-  Grundlag: ingen ændring
-  ```
-- `tools/commit_check.py` validerer format, `Δ = Efter − Før` og krydstjekker mod `projektstatus.json` (både som lokal `commit-msg`-hook og i CI via `commit-vaern.yml`).
-- `projektstatus.json` er eneste sandhedskilde til procenter (`done`/`total`/`unit`). Manuel redigering i `AUTO:`-blokke i `docs/projektstatus.md` eller `docs/samtalepunkter.md` afvises af `--check`.
-- `100 %` kræver `"verified": true`. Procent må ikke falde uden `"scope_change": true` + forklaring.
+`tools/commit_check.py` kontrollerer form, regnestykke og relevante statusrækker. Procentfald kræver begrundet scope-ændring; 100 % er ikke en erstatning for verificerede acceptkriterier. Repoets hovedregel er, at arbejdet skal ende på `main`; en opgaves branch-/PR-afgrænsning skal følges under review frem til integration.
 
-## Dokumenter og PDF-eksport
+Ved et faktisk versionsbump skal header, `SGAP_VERSION` og den øverste note i `plugins/steamgears-autopilot/CHANGELOG.md` stemme. `tools/patch_notes.py --check` og `tools/release.py --check` er indgangene. Releasepakken bygges af kilde til `dist/` med SHA-256 og hører på GitHub Releases. Plugin CI afviser sporede ZIP-filer under `plugins/`; `fejlscan.py` har en særskilt lokal ZIP-konsistenskontrol og er ikke alene håndhævelsen af nul ZIP i Git.
 
-- Audits, E2E-rapporter og ny viden lægges i `docs/library/` med dato i filnavnet og skal indekseres i `docs/library/README.md` (`tools/fejlscan.py` afviser forældreløse dokumenter fra `2026-11-01` og frem).
-- Ny viden renderes til PDF i `reports/` via `PYTHONPATH=tools/_deps python3 tools/md_to_pdf.py ...`. Brug `###` i stedet for `####` i Markdown (rendereren understøtter ikke `####`).
-
-## WordPress-plugin (`plugins/steamgears-autopilot/`)
-
-- **PHP 8.2+-kompatibilitet:** OOP/statiske `SGAP_*`-klasser, `if (!defined('ABSPATH')) exit;` i hoved- og include-filer.
-- **Sikkerhed (`AGENTS.md` §7.2):** `current_user_can('manage_options')`, `check_admin_referer()` / `check_ajax_referer()`, `sanitize_*` på input, `esc_html()` / `esc_attr()` / `esc_url()` på output, `$wpdb->prepare()` ved custom SQL.
-- **Ingen døde markører eller hemmeligheder:** `tools/fejlscan.py` afviser `TODO`/`FIXME`/`XXX` i PHP-filer og token-mønstre i sporede tekstfiler.
-- **Includes-konsistens:** Alle filer i `includes/` skal indlæses fra `steamgears-autopilot.php`, og alle `SGAP_*::KONSTANT`-referencer verificeres statisk af `fejlscan.py`.
-- **Ingen zip i `plugins/`:** `tools/release.py --check` og `tools/fejlscan.py` kræver **0** zip-filer i `plugins/` ved commit/push; release-zip bygges deterministisk med `tools/release.py --build-zip` til GitHub Releases.
-- **Patch notes ved hvert versionsbump:** Øverste overskrift i `plugins/steamgears-autopilot/CHANGELOG.md` skal matche `SGAP_VERSION` og header `Version:` (`python3 tools/patch_notes.py --check`).
-
-## Git og agent-workflow (`AGENTS.md` §5–§6)
-
-1. **Læs `AGENTS.md` i første værktøjs-batch** af hver tur (instruktions-gate).
-2. **Skriv først, verificér i næste kald** — kør aldrig filskrivning og dens efterkontrol parallelt.
-3. **Commit og push til `main` i samme tur** (aldrig force-push, aldrig hemmeligheder eller `.tools/`/`tools/_deps/` i git).
-4. **Draft-first:** Agenten må aldrig publicere live-indhold eller ændre produktionssitet uden eksplicit autorisation.
-
----
-
-*Konventionsanalyse: 2026-12-10 · plugin 7.118.0 (99,6 %)*
+Nye audits/fund følger bibliotekets indeks-/PDF-regler i `AGENTS.md`; `.planning/codebase/` er det eksisterende GSD-kort. `tools/fejlscan.py` kontrollerer bl.a. includes, konstanter, markører, nøglemønstre og dokumentindeks. Includes-kontrollen accepterer indlæsning fra andre include-filer, ikke kun direkte fra hovedfilen.

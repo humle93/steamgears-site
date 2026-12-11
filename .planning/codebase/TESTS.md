@@ -1,7 +1,14 @@
-# Tests (legacy oversigt)
+# Tests - kort indgang
 
-_Opdateret 2026-12-10 — det autoritative og fulde GSD-testdokument er [`TESTING.md`](TESTING.md)._
+_Opdateret 2026-12-11 på `a601eb0049c1ed14cc5a8f5a8b301c5732903745`, plugin `7.119.0`._
 
-- **Plugin-smoke (`php plugins/tests/smoke.php`):** **1 821 PASS / 0 FAIL** målt 2026-12-10 på PHP `8.3.6` mod `Steamgears Autopilot` `7.118.0` (`38` PHP-testfiler).
-- **WordPress `7.2` E2E (`tools/wp_*_e2e.py`):** senest `wp_key_stop_e2e.py` (**26/26 PASS**) og `wp_meta_fit_e2e.py` (**18/18 PASS**, Rank Math `1.0.284`).
-- **Python-/repo-værn:** `projektstatus.py --selftest` (`22` fixtures), `tools/commit_check.py --selftest` (`29` fixtures), `tools/gsd_manager.py --selftest` (`8` checks), `tools/fejlscan.py` (`13` fixtures).
+Det samlede, autoritative testkort er [TESTING.md](TESTING.md). Denne fil bevares for eksisterende links og gentager ikke historiske resultater som nye målinger.
+
+Målt i dette pas:
+
+- `python3 projektstatus.py --selftest`: 28 checks bestået.
+- `python3 tools/commit_check.py --selftest`: 30 fixtures og 6 register-fixtures bestået.
+- `python3 tools/gsd_manager.py --selftest`: 8/8 bestået.
+- `python3 projektstatus.py --check`: statusregnestykker og AUTO-blokke stemmer.
+
+PHP CLI var ikke på PATH, så PHP-smoke, PHP-lint og WordPress E2E er ikke kørt lokalt. GitHub CI-beviser har eget commit, tidspunkt og scope; se TESTING frem for at genbruge gamle smoke-tal som et nyt resultat.

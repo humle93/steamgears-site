@@ -7,6 +7,7 @@ design/CSS, backup-data, dokumentation og status.
 
 | Dokument | Hvad det er |
 | --- | --- |
+| [`.planning/codebase/OVERVIEW.md`](.planning/codebase/OVERVIEW.md) | **GSD-kodekort (11/12)** — 11 opdaterede kort over plugin 7.119.0, UI, Command Center-bro, test og risici; [rapport](docs/library/gsd-codebase-kort-2026-12-11.md) og [PDF](reports/gsd-codebase-kort-2026-12-11.pdf) |
 | [`docs/library/README.md`](docs/library/README.md) | **Dokumentindeks** — indgangen til hvert audit-, research- og driftsdokument. Start her. |
 | [`docs/library/samlet-roadmap-aabne-projekter-2026-12-10.md`](docs/library/samlet-roadmap-aabne-projekter-2026-12-10.md) | **Samlet portefølje-roadmap (10/12)** — alle åbne projekter, akutte frister og samlet ejer-tjekliste (PDF i `reports/`) |
 | [`docs/library/sitewide-audit-2026-11-03.md`](docs/library/sitewide-audit-2026-11-03.md) | Sitewide audit: prioriterede P0–P2-risici og anbefalede funktioner |

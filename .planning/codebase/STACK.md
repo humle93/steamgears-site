@@ -1,54 +1,68 @@
 # Technology Stack
 
-**Analysedato:** 2026-12-10
+**Analysedato:** 2026-12-11
 
-_Målt i repoet på plugin-kilden `7.118.0` (`48,16 af 48,35 d`, **99,6 %** i `projektstatus.json`). Repoet har intet JS/PHP-buildtrin (`package.json` og `composer.json` findes ikke)._
+**Kildebaseline:** `a601eb0049c1ed14cc5a8f5a8b301c5732903745` · Steamgears Autopilot `7.119.0`.
 
-## Sprog
+Kortet beskriver den versionerede kode og dens runtimekrav. Historiske produktionsversioner og tidligere testresultater er ikke aktuelle miljømålinger. Projektprocenter beregnes separat fra `projektstatus.json`.
 
-**Primære:**
-- **PHP 8.2+** (krav i `AGENTS.md` §7.2; headeren i `plugins/steamgears-autopilot/steamgears-autopilot.php` angiver `Requires PHP: 8.0`, produktion kører PHP `8.5.13` og VM'en her har PHP `8.3.6`) — hele WordPress-pluginnet (`68` PHP-filer) og deploybare mu-plugins (`11` i `wordpress/mu-plugins/`, `2` i `mu-plugins/`). Bruger også `ext-gd` hvor tilgængelig til `SGAP_Social_Card` JPEG-kort.
-- **Python 3** (3.12+) — statusmotor (`projektstatus.py`), værn/CLI-værktøjer (`tools/`, `73` filer), SEO-agenter (`seo_agent.py`, `seo_harvester.py`) og engangs-WordPress E2E-suites (`tools/wp_*_e2e.py`).
+## Sprog og leverancer
 
-**Sekundære:**
-- **Vanilla JavaScript (ES6+)** — `plugins/steamgears-autopilot/assets/admin.js`, `menu.js` samt `7` side-scripts i `assets/pages/` (indlæst via `wp_enqueue_script` og `wp_localize_script`, nul bundler/transpiler).
-- **CSS** — `plugins/steamgears-autopilot/assets/admin.css`, `menu.css`, `forum.css` samt `css/sg-design-system.css` og `css/sg-season.css`.
-- **Bash** — værn-orkestrering (`tools/natlige-vaern.sh`, `tools/setup-agent-tools.sh`, `tools/waf_check.sh`, `plugins/tests/integration.sh`).
+| Del | Teknologi | Autoritativ kilde |
+| --- | --- | --- |
+| WordPress-plugin | PHP, `SGAP_*`-klasser, WordPress hooks og API'er | `plugins/steamgears-autopilot/steamgears-autopilot.php`, `plugins/steamgears-autopilot/includes/` |
+| Admin-UI | Vanilla JavaScript og CSS, WordPress enqueue/localize | `plugins/steamgears-autopilot/includes/assets.php`, `plugins/steamgears-autopilot/assets/` |
+| Frontend og mu-plugins | PHP, CSS og WordPress hooks | `wordpress/mu-plugins/`, `mu-plugins/`, `css/` |
+| Status, release, MCP og lokale integrationstests | Python 3; primært standardbiblioteket | `projektstatus.py`, `tools/`, `seo_agent.py`, `seo_harvester.py` |
+| CI-orkestrering | Bash, GitHub Actions, PHP CLI, Python og WP-CLI | `.github/workflows/`, `tools/natlige-vaern.sh`, `plugins/tests/integration.sh` |
 
-## Runtime og miljø
+Ved baseline har pluginmappen **70 PHP-filer**, heraf **66 under `includes/`**; `wordpress/mu-plugins/` har **11**, og `mu-plugins/` har **2**. `assets/pages/` har **6 JavaScript-filer**. Tallene er filantal fra `git ls-files`, ikke antal funktioner eller testdækning.
 
-**Udvikling og CI:**
-- **Python 3 stdlib** (`json`, `urllib`, `http.server`, `sqlite3`, `subprocess`, `hashlib`, `zipfile`) — kræver ingen `pip install` til status- og testværktøjer.
-- **PHP CLI** (`8.3.6` i VM eller statisk binær i `tools/_deps/bin/php` via `tools/setup-agent-tools.sh`) — kræver `pdo_sqlite` til `tools/wp_e2e_env.py` og standard-PHP til `php -l` samt `plugins/tests/smoke.php`.
-- **SQLite (`sqlite-database-integration`)** — bruges af `tools/wp_*_e2e.py` til engangs-WordPress `7.2` på `127.0.0.1` via `php -S` og `plugins/tests/router.php`.
-- **WordPress + MySQL 8.x** — køres i GitHub Actions (`plugin-ci.yml`) via `plugins/tests/integration.sh` og `plugins/tests/integration.php`.
+## PHP og WordPress: minimum, mål og CI
 
-**Produktion (uden for repoet):**
-- **WordPress `7.2`** hos **Simply.com** (`mysql58.unoeuro.com`, MySQL `8.4.11`, PHP `8.5.13`) med W3 Total Cache, Rank Math SEO, Action Scheduler og Novamira/AI Engine MCP (live plugin målt 10/12 2026: `7.115.0`).
-- WooCommerce og butiksmodulet er fjernet fra både repoet (2/12) og live-databasen (`37` tabeller droppet 10/12).
+- Pluginheaderen og `SGAP_VERSION` i `plugins/steamgears-autopilot/steamgears-autopilot.php` angiver **7.119.0**, **WordPress 6.4+** og **PHP 8.0+**. `AGENTS.md` §7.2 angiver PHP 8.2+ som udviklingskrav; det ændrer ikke headerens lavere kompatibilitetsløfte.
+- `.github/workflows/plugin-ci.yml` har lint/smoke-matrix for **PHP 8.0, 8.1, 8.2, 8.3, 8.4 og 8.5**. WordPress-integrationen bruger **6.4, 7.1 og `latest`**, **PHP 8.2**, `mysqli` og **MySQL 8.0**. En matrix i YAML er testkonfiguration; dens seneste beståede kørsel skal verificeres særskilt.
+- Hovedfilen stopper uden `ABSPATH`, beskytter mod dobbelt indlæsning med `SGAP_VERSION`, kræver inkluderingsfilerne og initialiserer modulerne. Cirla indlæses kun ved `sgap_cirla_enabled = yes`.
+- Drift bruger WordPress' database via `$wpdb` og `dbDelta`, Options/Transients, REST API, Application Passwords, HTTP API og eventuelt Abilities API. Der følger ingen separat database-server eller WordPress-kerne med pluginpakken. Kilder: `plugins/steamgears-autopilot/includes/core.php`, `plugins/steamgears-autopilot/includes/abilities.php`, `plugins/steamgears-autopilot/includes/ai-access.php`.
+- `plugins/steamgears-autopilot/includes/keywords.php` bruger `mb_substr()` direkte; multibyte-understøttelse skal være tilgængelig i WordPress-miljøet. `plugins/steamgears-autopilot/includes/social-card.php` bruger GD til lokale JPEG-kort, når udvidelsen er tilgængelig. Billedfunktioner har andre miljøbehov end ren PHP-syntakskontrol.
 
-## Frameworks og centrale afhængigheder
+## Afhængigheder og build
 
-**Ingen ekstern package manager:**
-- Ingen `package.json`, `composer.json`, `Makefile` eller container-build.
-- Pluginnet bruger WordPress Core API'er (`WP_REST_Request`, `WP_Error`, `WP_Post`, `WP_User`, `WP_Application_Passwords`, `wp_remote_get`/`wp_remote_post`, `wp_abilities_api_init`, transients, options med eksplicit `autoload = false` for secrets/status, `dbDelta`).
+- Repoet har ingen versioneret `package.json`, `composer.json`, `Makefile` eller `Dockerfile`. Pluginets PHP/JS/CSS leveres som kildefiler uden npm-/Composer-buildtrin. Composer installeres i WordPress-CI-jobbet, men er ikke pluginets package manager.
+- `plugins/steamgears-autopilot/includes/scheduler.php` vælger en allerede indlæst **Action Scheduler**, når de nødvendige `as_*`-funktioner findes; ellers bruges **WP-Cron**. Biblioteket er ikke bundlet. `SGAP_SCHEDULER_WP_CRON` eller filteret `sgap_scheduler_action_scheduler` kan tvinge WP-Cron.
+- WordPress Abilities registreres betinget, når `wp_register_ability()` findes. AI Engine, Novamira, Rank Math og øvrige værtsplugins er integrationer, ikke afhængigheder installeret gennem dette repo. Se `INTEGRATIONS.md`.
+- **Python 3.12** er eksplicit valgt i bl.a. `.github/workflows/seo_audit.yml`; repoet har ikke ét fælles Python-versionmanifest. Statusmotoren og GSD-manageren kræver ikke pip-pakker. Enkeltværktøjers Python- og netværkskrav skal læses i det pågældende script.
+- PDF-eksport bruger **fpdf2**, **pypdf** og **pypdfium2**. `tools/setup-agent-tools.sh` installerer dem uden versionspinning til den ignorerede `tools/_deps/` og henter en statisk PHP CLI til `tools/_deps/bin/`. Downloadlogikken vælger den nyeste matchende PHP-udgivelse fra kataloget; kommentaren om PHP 8.5 er ikke en versionslås. Scriptet installerer også lokale Git-hooks og er derfor mere end en læsekontrol.
 
-**Valgfri PDF-afhængigheder (kun til `reports/`-eksport):**
-- `fpdf2`, `pypdf`, `pypdfium2` — installeres lokalt i `tools/_deps/` (`gitignored`) via `bash tools/setup-agent-tools.sh`, kaldes med `PYTHONPATH=tools/_deps`.
+## Lokale og CI-baserede testmiljøer
+
+| Miljø | Krav og afgrænsning | Kilde |
+| --- | --- | --- |
+| PHP smoke | PHP CLI; WordPress stubbes. Kræver ikke et rigtigt site | `plugins/tests/smoke.php` og de inkluderede tests |
+| WordPress + MySQL | WP-CLI, PHP/mysqli og database; installerer, aktiverer og afinstallerer i et testmiljø | `.github/workflows/plugin-ci.yml`, `plugins/tests/integration.sh`, `plugins/tests/integration.php` |
+| Lokalt engangssite | PHP med `pdo_sqlite`, WordPress ZIP, SQLite-integration og localhost-server via `php -S` | `tools/wp_e2e_env.py`, `plugins/tests/router.php` |
+| Python-værn | Python standardbibliotek; enkelte checks læser Git eller rapporter | `projektstatus.py`, `tools/gsd_manager.py`, `tools/commit_check.py`, `tools/release.py` |
+
+`tools/wp_e2e_env.py` henter `wordpress.org/latest.zip` og `sqlite-database-integration.zip`; WordPress-versionen er **ikke fastlåst til 7.2**. PHP vælges fra eksplicit argument, `PHP_BIN`, PATH, `.tools/php` eller `tools/_deps/bin/php` og prøves for `pdo_sqlite`. Tilgængelige binærer og downloads kan ikke antages i en ny checkout. Miljøet er lokalt og bruger faste testcredentials; produktionsadgang er ikke nødvendig.
+
+## GSD og agentværktøjer
+
+- `tools/gsd_manager.py` er et selvstændigt, skrivebeskyttet Python-værktøj, der læser `projektstatus.json` og sorterer arbejde som `review`, `blocked` eller `paused`. Det deployer ikke, opdaterer ikke status og starter ikke shellkommandoer.
+- Den bredere GSD-motor er **ikke med i denne checkout**: `.agents/gsd-core/` findes ikke blandt de versionerede filer. `.planning/phases/02-p40-p41-acceptkriterier/02-01-PLAN.md` refererer stadig til dens workflows/templates.
+- Baselinens `.planning/STATE.md` brugte en ekstern kommando under `/home/antigravity/humle93/command-center/.agents/gsd-core/`. Genoptagelseseksemplet er i dette dokumentationspas rettet til repoets egen `python3 tools/gsd_manager.py --state review`. Den eksterne GSD CLI er stadig en særskilt installation, ikke et runtimekrav for WordPress-pluginnet.
+- `.planning/config.json` peger på `./.claude/CLAUDE.md`, som mangler ved baseline. `.claude/commands/gsd.md` og `.agents/skills/projektstatus/SKILL.md` findes. En reference dokumenterer ikke, at den eksterne værktøjskæde er installeret.
 
 ## Konfiguration og hemmeligheder
 
-- **Statuskilde:** `projektstatus.json` (`schema: 1`, `13` projekter, `530` historik-rækker) → beregnes til `docs/projektstatus.md` og `docs/daily-briefs/<dato>.md`.
-- **Lokal `.env`:** `.env` er gitignored; `.env.example` dokumenterer `GEMINI_API_KEY`, `WP_USER`, `WP_APP_PASS`, `PINTEREST_ACCESS_TOKEN`, `MCP_ACCESS_TOKEN`, `PUBLER_API_KEY`.
-- **GitHub Actions secrets:** bl.a. `NOVAMIRA_REFRESH_TOKEN`, `NOVAMIRA_SECRETS_TOKEN`, `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `GEMINI_API_KEY`, `WP_USER`, `WP_APP_PASS`.
-- **WordPress secrets i pluginnet (`SGAP_Settings::SECRET_KEYS`):** `19` nøgler fordelt på `15` kort (`SGAP_Keys::PROVIDERS`) i ikke-autoloaded `wp_options` (`sgap_<key>`) eller `SGAP_<KEY>`-konstanter i `wp-config.php`.
+- `projektstatus.json` er målekilden til status, og `projektstatus.py` skriver de genererede AUTO-blokke. Ingen test- eller driftsprocent skal vedligeholdes manuelt i dette kort.
+- `SGAP_Settings::SECRET_KEYS` i `plugins/steamgears-autopilot/includes/core.php` definerer **19** secret-indstillinger. De læses fra `SGAP_<KEY>`-konstanter eller `wp_options` med `sgap_`-præfiks; `set()` skriver secrets med `autoload = false`. Det er ikke en påstand om databasekryptering.
+- `plugins/steamgears-autopilot/includes/keys.php` samler nøglekort, maskering, ændringshistorik og relevante cache-invalideringer. `plugins/steamgears-autopilot/includes/keycheck.php` gemmer resultater i `sgap_key_status`; et gemt token og et gammelt testresultat er forskellige signaler.
+- `.env.example` dokumenterer konfiguration til repoets CLI-værktøjer. GitHub-workflows refererer blandt andet til AI-, WordPress-, Pinterest-, Novamira- og database-secrets. Værdierne er eksterne; deres eksistens og gyldighed er ikke kontrolleret i kortlægningen.
 
-## Release og pakning
+## Release og hostinggrænse
 
-- **Ingen zip i `plugins/`:** `tools/fejlscan.py` og `tools/release.py --check` tillader **0** zip-filer i `plugins/` ved commit/push (release-artefakter hører på GitHub Releases).
-- **Deterministisk pakke:** `python3 tools/release.py --build-zip --out dist` og `.github/workflows/release.yml` bygger `steamgears-autopilot-v<version>.zip` + `.sha256` direkte fra kilden.
-- **Selvopdatering:** `SGAP_Updater::release()` (`includes/updater.php`) henter seneste release fra GitHub Releases og verificerer SHA-256 før `Plugin_Upgrader`.
+- `python3 tools/release.py --build-zip --out dist` bygger plugin-ZIP og `.sha256` fra kilden. `.github/workflows/plugin-ci.yml` sammenligner den udpakkede pakke med pluginmappen; `.github/workflows/release.yml` publicerer releaseartefakter fra tagget kilde.
+- ZIP-filer hører ikke hjemme under `plugins/`; pakken og checksum skal leveres sammen. `plugins/steamgears-autopilot/includes/updater.php` læser GitHub Releases og kontrollerer SHA-256 før installation med WordPress' upgrader.
+- WordPress, database, TLS, caching og eventuelle værtsplugins ligger uden for repoet. Oplysninger om Simply-hosting i `docs/agent-profil.md` er kontekst; aktuelle PHP-/WordPress-versioner, adgang og releaseinstallation kræver en ny, autoriseret live-måling.
 
----
-
-*Stack-analyse: 2026-12-10 · plugin 7.118.0 (99,6 %)*
+*Kortlagt fra kildefiler 2026-12-11; ingen produktions- eller kontokald udført.*
