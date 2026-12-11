@@ -284,7 +284,7 @@ def probe(cnf: pathlib.Path, cfg: dict) -> dict:
     """Kan vi nå databasen, og stemmer prefixet? Bruges som eget trin før øvelsen."""
     version = sql(cnf, cfg["name"], "SELECT VERSION(), @@hostname", timeout=60).strip()
     all_tables = list_tables(cnf, cfg["name"], "%")
-    live = [t for t in all_tables if t.startswith(cfg["prefix"])]
+    live = list_tables(cnf, cfg["name"], cfg["prefix"] + "%", "BASE TABLE")
     views = list_tables(cnf, cfg["name"], cfg["prefix"] + "%", "VIEW")
     return {"version": version.replace("\t", " · "), "tables": len(live),
             "views": len(views), "legacy": len(legacy_tables(all_tables, cfg["prefix"])),
@@ -341,7 +341,7 @@ def run(cfg: dict, work: pathlib.Path) -> dict:
     measured: dict = {"errors": {}}
 
     all_tables = list_tables(cnf, cfg["name"], "%")
-    live_tables = [table for table in all_tables if table.startswith(cfg["prefix"])]
+    live_tables = list_tables(cnf, cfg["name"], cfg["prefix"] + "%", "BASE TABLE")
     if not live_tables:
         raise DrillError(f"ingen tabeller med prefix {cfg['prefix']!r} — er DB_PREFIX rigtig?")
     legacy = legacy_tables(all_tables, cfg["prefix"])
@@ -484,6 +484,7 @@ def selftest() -> int:
     # oprydning skal give en grøn rapport, og en afvigelse eller rest skal gøre den rød.
     # Det er den samme ``run()`` som CI kalder, så en sammenkoblingsfejl fanges uden en database.
     live = [DEFAULT_PREFIX + "posts", DEFAULT_PREFIX + "options"]
+    live_views = [DEFAULT_PREFIX + "recent"]
     fakes = {
         "write_cnf": lambda cfg, path: path,
         "take_dump": lambda cnf, cfg, ignore, work: {
@@ -494,13 +495,33 @@ def selftest() -> int:
         "cleanup": lambda cnf, cfg: {"seconds": 2, "dropped": 2, "views_dropped": 1,
                                      "left": 0, "left_names": []},
     }
+
+    def fake_catalog(include_legacy: bool = True):
+        def listing(like: str, kind=None):
+            if like == "%":
+                items = list(live) + list(live_views)
+                if include_legacy:
+                    items.append("clk4219fc96b5_options")
+                return items
+            if like.startswith(DEFAULT_PREFIX):
+                if kind == "BASE TABLE":
+                    return list(live)
+                if kind == "VIEW":
+                    return list(live_views)
+                return list(live) + list(live_views)
+            if like.startswith(SCRATCH):
+                if kind == "BASE TABLE":
+                    return ["sgtest_posts", "sgtest_options"]
+                if kind == "VIEW":
+                    return ["sgtest_recent"]
+                return ["sgtest_posts", "sgtest_options", "sgtest_recent"]
+            return []
+        return listing
+
     scenes = {
-        "grøn": (lambda like: (live + ["clk4219fc96b5_options"]) if like == "%" else
-                 (["sgtest_posts", "sgtest_options"] if like.startswith(SCRATCH) else []), 0, True),
-        "afvigelse": (lambda like: live if like == "%" else
-                      (["sgtest_posts", "sgtest_options"] if like.startswith(SCRATCH) else []), 1, False),
-        "rest": (lambda like: live if like == "%" else
-                 (["sgtest_posts", "sgtest_options"] if like.startswith(SCRATCH) else []), 2, False),
+        "grøn": (fake_catalog(include_legacy=True), 0, True),
+        "afvigelse": (fake_catalog(include_legacy=False), 1, False),
+        "rest": (fake_catalog(include_legacy=False), 2, False),
     }
 
     def pipeline(listing, mismatched: int, leftover: int = 0) -> dict:
@@ -508,7 +529,7 @@ def selftest() -> int:
         real = {name: globals()[name] for name in list(fakes) + ["list_tables"]}
         try:
             globals().update(fakes)
-            globals()["list_tables"] = lambda cnf, db, like, kind=None: listing(like)
+            globals()["list_tables"] = lambda cnf, db, like, kind=None: listing(like, kind)
             if leftover:
                 globals()["cleanup"] = lambda cnf, cfg: {
                     "seconds": 2, "dropped": 2, "views_dropped": 1,
@@ -525,6 +546,8 @@ def selftest() -> int:
     healthy = pipeline(scenes["grøn"][0], scenes["grøn"][1])
     check("kæden giver en grøn rapport", healthy["ok"] is True)
     check("legacy-tabellen blev udeladt af dumpet", healthy["legacy_tables_excluded"] == 1)
+    check("visninger under prefix tælles ikke som manglende tabeller",
+          healthy["missing_tables"] == 0 and healthy["dropped_views"] == 1)
     check("kæden tæller to tabeller på begge sider", healthy["tables_expected"] == 2
           and healthy["tables_restored"] == 2)
     check("kæden bruger gendannelsestiden som RTO", healthy["rto_seconds"] == 6)
@@ -541,7 +564,8 @@ def selftest() -> int:
     # Et forkert DB_PREFIX må ikke give en tom, grøn måling
     real_list = globals()["list_tables"]
     try:
-        globals()["list_tables"] = lambda cnf, db, like, kind=None: ["clk4219fc96b5_options"]
+        globals()["list_tables"] = (lambda cnf, db, like, kind=None:
+                                    ["clk4219fc96b5_options"] if like == "%" else [])
         try:
             run(config(base)[0], pathlib.Path(tempfile.mkdtemp()))
             check("forkert prefix fejler", False)

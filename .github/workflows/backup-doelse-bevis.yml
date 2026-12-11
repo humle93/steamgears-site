@@ -20,6 +20,8 @@ name: Bevis — øvelsen mod en rigtig MySQL (fixture)
 on:
   workflow_dispatch:
   push:
+    branches:
+      - main
     paths:
       - .github/workflows/backup-doelse-bevis.yml
       - tools/db_drill_ci.py

@@ -25,6 +25,8 @@ on:
   workflow_dispatch:
   push:
     # Ændres øvelsen eller værnet, prøves det med det samme i stedet for først til næste måned.
+    branches:
+      - main
     paths:
       - .github/workflows/backup-doelse.yml
       - tools/db_drill_check.py

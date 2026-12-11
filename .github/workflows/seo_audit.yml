@@ -5,6 +5,8 @@ on:
     - cron: '0 6 * * 1'
   workflow_dispatch:
   push:
+    branches:
+      - main
     paths:
       - 'knowledge_base/**'
       - 'seo_sources.txt'
@@ -29,6 +31,7 @@ jobs:
           python-version: '3.12'
 
       - name: Tjek at secrets er sat
+        id: secrets
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           WP_USER: ${{ secrets.WP_USER }}
@@ -39,17 +42,21 @@ jobs:
           if [ -z "$WP_USER" ]; then missing="$missing WP_USER"; fi
           if [ -z "$WP_APP_PASS" ]; then missing="$missing WP_APP_PASS"; fi
           if [ -n "$missing" ]; then
-            echo "::error title=Manglende secrets::Tilføj under Settings → Secrets and variables → Actions:$missing"
-            exit 1
+            echo "::notice title=SEO-audit sprunget over::Manglende secrets (Settings → Secrets and variables → Actions):$missing"
+            echo "have=false" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
           echo "Alle tre secrets er sat."
+          echo "have=true" >> "$GITHUB_OUTPUT"
 
       - name: Høst ny SEO-viden fra seo_sources.txt
+        if: steps.secrets.outputs.have == 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python seo_harvester.py --list seo_sources.txt
 
       - name: Kør SEO Audit & Generer Optimeringsplan
+        if: steps.secrets.outputs.have == 'true'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           WP_USER: ${{ secrets.WP_USER }}
@@ -57,6 +64,7 @@ jobs:
         run: python seo_agent.py
 
       - name: Gem og Commit Vidensbase og SEO-Plan til Repo
+        if: steps.secrets.outputs.have == 'true'
         run: |
           git config user.name "Steamgears SEO Bot"
           git config user.email "bot@steamgears.eu"
