@@ -70,12 +70,12 @@ _Opdateret 2026-12-11 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 
 ### Seneste commits
 
+- `cf244f4 Opdatér daglig status (2026-12-11) og synkronisér GSD PROJECT.md til 7.119.0`
 - `c8eb88b Merge pull request #94: SEO-vækstplan verificeret live`
 - `c941161 Verificér SEO-vækstplanen live og registrér GSC-eftermålingen`
 - `032bd1e Modul: GSD — kodebasekort for SteamGears Autopilot 7.119.0 Før: — → Efter: — (Δ —) Grundlag: ingen ændring i projektstatus. Opdaterede kodebasekortet og verificerede 1 895 lokale smoke-checks.`
 - `2266a3b Merge pull request #92: SEO-vækstplanens opdatering og måling`
 - `ac485e5 Implementér SEO-vækstplanens værktøjer og indholdsrettelser (#19)`
-- `a601eb0 Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
 <!-- AUTO:SAMTALEPUNKTER:END -->
 
 ## Beslutninger og fund (nyeste først)
