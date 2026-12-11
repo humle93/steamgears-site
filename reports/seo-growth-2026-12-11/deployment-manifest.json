@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "site_url": "https://steamgears.eu",
+  "issue": 19,
+  "method": "wordpress_admin_ui",
+  "plan_sha256": "3ec0e14f01d5e3719db14916336061d297f9eedda8cea643a805b63a4fdba880",
+  "applied_at": "2026-12-11T00:53:51.297Z",
+  "applied_at_semantics": "Conservative start: before the first potentially mutating form fill; not claimed as the exact database commit instant.",
+  "apply_completed_at": "2026-12-11T00:58:32.195Z",
+  "verified_at": "2026-12-11T00:58:35.875Z",
+  "status": "applied_verified",
+  "verification": {
+    "wordpress_readback": true,
+    "public_html": true
+  },
+  "wordpress_readback_method": "WordPress admin editor and logo settings reloaded; visible fields and raw content compared with intended values.",
+  "readback_evidence": "wordpress-ui-readback.json",
+  "changes": {
+    "posts": [
+      {
+        "id": 15,
+        "slug": "steampunk-costume-ideas",
+        "raw_content_sha256": "e308bdbac0b04e119104fecdf97b39a68daae6041f3dbffc4d0aabd2ff48b0b5"
+      },
+      {
+        "id": 1361,
+        "slug": "steampunk-mad-scientist-costume",
+        "raw_content_sha256": "a7496d9fb3123a8116b7dacd714ba9347fb1b735e5fa9f317c0fcd1bc22264bc"
+      },
+      {
+        "id": 798,
+        "slug": "steampunk-vs-dieselpunk",
+        "raw_content_sha256": "5609f59f615b4b6598387bf6981a866d036e6899d18e0f12fbb37467d161ca06"
+      }
+    ],
+    "logo": {
+      "media_id": 1028,
+      "url": "https://steamgears.eu/wp-content/uploads/2026/11/logo-mark.png"
+    }
+  },
+  "notes": [
+    "Applied through the authorized WordPress admin UI; no CLI apply or CLI backup is claimed.",
+    "applied_at starts the conservative transition before the first form edit; apply_completed_at is after the last Save.",
+    "The UI observation does not constitute a whole WordPress option dump.",
+    "Public HTML verification must pass independently before live_verified_at is set.",
+    "Final post798update removes the remaining closed-shop paragraph; original first applied_at is retained."
+  ],
+  "live_verified_at": "2026-12-11T00:59:49.240621+00:00"
+}

@@ -10,12 +10,13 @@
   "public_verifier_tests": 27,
   "dry_run": "passed",
   "git_diff_check": "passed",
-  "wordpress_writes": false,
-  "public_post_apply_verified": false,
+  "wordpress_writes": true,
+  "public_post_apply_verified": true,
   "limitations": [
     "PHP fixtures use isolated WordPress stubs.",
-    "Actual REST snapshot transformations do not prove a live WordPress write.",
-    "Public before report is incomplete and is not accepted deployment evidence."
+    "WordPress UI readback and independent public verification provide separate live evidence; no CLI apply/backup is claimed.",
+    "CrUX PHONE field data is unavailable for the homepage because of insufficient data; separate lab results are not a CWV pass.",
+    "The 28-day post-change GSC measurement remains pending."
   ],
   "shared_guard_run": {
     "command": "PHP_BIN=tools/_deps/bin/php PYTHONPATH=tools/_deps bash tools/natlige-vaern.sh",
@@ -39,7 +40,19 @@
     "related_code_unchanged": true,
     "library_recheck": "passed after PDF generated"
   },
-  "pdf": "rendered with repository renderer and visually reviewed",
-  "pdf_pages": 4,
-  "publication_scope": "Only issue19 code, plan, focused documentation and selected site metrics. Shared project status, generated portfolio brief and broader roadmap are unchanged."
+  "pdf": "Final five-page PDF rendered with repository renderer and visually reviewed on all pages",
+  "pdf_pages": 5,
+  "publication_scope": "Only issue19 code, plan, focused documentation and selected site metrics. Shared project status, generated portfolio brief and broader roadmap are unchanged.",
+  "wordpress_method": "wordpress_admin_ui",
+  "final_plan_sha256": "3ec0e14f01d5e3719db14916336061d297f9eedda8cea643a805b63a4fdba880",
+  "live_verified_at": "2026-12-11T00:59:49.240621+00:00",
+  "final_plan_regression": {
+    "tests_run": 81,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "replacement_rules": 29,
+    "snapshot_transformations": "passed for all three posts; next-day idempotence passed"
+  },
+  "final_fejlscan": "passed"
 }
