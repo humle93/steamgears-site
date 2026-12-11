@@ -16,7 +16,7 @@ design/CSS, backup-data, dokumentation og status.
 | [`docs/roadmap.md`](docs/roadmap.md) | Optimeringsplanen for sitet, S0–S4 med tidestimater og blokeringer |
 | [`design.md`](design.md) | **Den visuelle identitet** — typografi, farver, komponenter og det lag `css/sg-design-system.css` lægger på siden (§14) |
 | [`docs/seo.md`](docs/seo.md) | SEO-regler, GEO-skabelon og måling |
-| [`reports/seo-growth-2026-12-11/implementation.md`](reports/seo-growth-2026-12-11/implementation.md) | **Issue #19: kørbar SEO-implementering** — tre guides, Rank Math-logo, offentlig efterkontrol og GSC-måleplan. Ny baseline: 12 klik / 742 visninger. Liveændringer afventer WordPress-adgang; PDF i `reports/` |
+| [`reports/seo-growth-2026-12-11/implementation.md`](reports/seo-growth-2026-12-11/implementation.md) | **Issue #19: implementeret og verificeret live** — tre guides, Rank Math-logo og mobil-CrUX kontrolleret. 91,7 % af arbejdspakkerne udført; GSC-eftermåling afventer 11/12–7/1. PDF i `reports/` |
 | [`docs/library/seo-audit-2026-11-02.md`](docs/library/seo-audit-2026-11-02.md) | **Bred SEO-audit 2/11** — score 56,5/100, 21 fund med bevis, roadmap og tid til 100 % (PDF i `reports/seo-audit-2026-11-02.pdf`) |
 | [`docs/library/gsc-seo-growth-plan-2026-11-17.md`](docs/library/gsc-seo-growth-plan-2026-11-17.md) | **GSC-baseret SEO-vækstplan 17/11** — 20-klik-baseline, query→landingsside-mapping, verificerede on-page-fund og prioriteret 1,20 d-plan; PDF i `reports/` |
 | [`docs/projektstatus.md`](docs/projektstatus.md) | Daglig procentstatus pr. projekt, beregnet af `projektstatus.py` |

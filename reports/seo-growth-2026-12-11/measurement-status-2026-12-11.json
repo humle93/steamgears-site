@@ -1,10 +1,9 @@
 {
-  "checked_at_utc": "2026-12-11 00:10:42 UTC",
+  "checked_at_utc": "2026-12-11T01:00:21.423941+00:00",
   "site": "steamgears.eu",
   "issue": "https://github.com/humle93/steamgears-site/issues/19",
-  "access_status": "baseline_retrieved_via_independent_connector; crux_blocked",
-  "reason": "GSC Wizard subscription_required; independent GSC SEO & Content Planner connection succeeded",
-  "source_tool": "mcp__codex_apps__gsc_wizard_list_sites",
+  "access_status": "baseline_retrieved_via_independent_connector; site_kit_field_check_completed",
+  "reason": "GSC SEO & Content Planner leverede den beskrivende baseline. GSC Wizard er fortsat abonnementsblokeret. Site Kit er kontrolleret særskilt.",
   "requested_baseline": {
     "period": "latest finalized 28 days and prior 28 days",
     "start_date": "2026-11-11",
@@ -13,7 +12,10 @@
     "comparison_end_date": "2026-11-10",
     "status": "retrieved",
     "provider": "GSC SEO & Content Planner (SMEPost)",
-    "source": "gsc-baseline-summary-2026-12-11.json"
+    "source": "gsc-baseline-summary-2026-12-11.json",
+    "role": "descriptive_predeployment_snapshot",
+    "deployment_aligned": false,
+    "note": "Det faktisk hentede udtræk er 2026-11-11–2026-12-08 mod 2026-10-14–2026-11-10. Det er ikke den deployment-afgrænsede baseline 2026-11-12–2026-12-09."
   },
   "target_query_page_pairs": [
     {
@@ -31,12 +33,22 @@
   ],
   "cannibalization_query": "steampunk gears",
   "crux": {
+    "source": "crux-status.json",
+    "checked_at": "2026-12-11T00:57:48.986Z",
     "requested_form_factor": "PHONE",
-    "status": "not_checked",
-    "reason": "GSC Wizard subscription error refuses all calls; prior notConfigured report is historical, not current."
+    "scope": "homepage",
+    "status": "insufficient_field_data",
+    "method": "authenticated_wordpress_site_kit_ui",
+    "service_available": true,
+    "field_data_available": false,
+    "quality_audit_done": true,
+    "core_web_vitals_pass": null,
+    "reason": "The UI reports insufficient real-world experience and speed data for this homepage.",
+    "current_gsc_wizard_crux_key_configuration": "not_verified",
+    "note": "Kontrollen er udført for forsiden på mobil. Lab-tal ligger særskilt i kilden; de er ikke CrUX-feltdata, og TBT er ikke INP."
   },
   "follow_up_calls_attempted": false,
-  "why_stopped": "list_sites states every call is refused until an active subscription or trial exists; property readability/activation could not be verified.",
+  "why_stopped": "Eftermålingen afventer 28 hele GSC-dage og dokumenteret final-data til og med 2027-01-07. Den er ikke blokeret af den ubrugelige GSC Wizard-forbindelse.",
   "historical_baseline": {
     "source": "https://github.com/humle93/steamgears-site/blob/main/docs/library/gsc-seo-growth-plan-2026-11-17.md",
     "range": {
@@ -49,7 +61,340 @@
     },
     "note": "Historical report only; not a current tool extraction. Predates posters-only transition 2026-11-15 and shop closure 2026-12-02."
   },
-  "updated_at_utc": "2026-12-11 00:11:44 UTC",
+  "updated_at_utc": "2026-12-11T01:00:21.423941+00:00",
   "wizard_access_status": "blocked_subscription_required",
-  "follow_up_calls_scope": "No further GSC Wizard calls; independent SMEPost connector used successfully."
+  "follow_up_calls_scope": "Ingen eftermåling er forsøgt. Den allerede hentede beskrivende baseline kommer fra den fungerende SMEPost-forbindelse.",
+  "schema_version": 1,
+  "siteUrl": "https://steamgears.eu/",
+  "baseline_source_provider": "GSC SEO & Content Planner (SMEPost)",
+  "deployment": {
+    "source": "deployment-manifest.json",
+    "manifest_sha256": "e7a101f2488d010e7ba17a21f457e395ffbf9cb88a0565fd9e8cfd137f059ea1",
+    "plan_sha256": "3ec0e14f01d5e3719db14916336061d297f9eedda8cea643a805b63a4fdba880",
+    "status": "applied_verified",
+    "method": "wordpress_admin_ui",
+    "applied_at": "2026-12-11T00:53:51.297Z",
+    "apply_completed_at": "2026-12-11T00:58:32.195Z",
+    "verified_at": "2026-12-11T00:58:35.875Z",
+    "live_verified_at": "2026-12-11T00:59:49.240621+00:00",
+    "verification": {
+      "wordpress_readback": true,
+      "public_html": true
+    },
+    "wordpress_readback_source": "wordpress-ui-readback.json",
+    "public_verification_source": "public-html-after.json"
+  },
+  "measurement_plan": {
+    "schema_version": 1,
+    "siteUrl": "https://steamgears.eu/",
+    "timezone": "America/Los_Angeles",
+    "deployment_evidence": "live_verified",
+    "deployed_at": "2026-12-11T00:59:49.240621+00:00",
+    "applied_at": "2026-12-11T00:53:51.297000+00:00",
+    "excluded_deployment_date": "2026-12-10",
+    "excluded_transition": {
+      "startDate": "2026-12-10",
+      "endDate": "2026-12-10"
+    },
+    "settled_through": "2026-12-08",
+    "baseline": {
+      "startDate": "2026-11-12",
+      "endDate": "2026-12-09"
+    },
+    "followup": {
+      "startDate": "2026-12-11",
+      "endDate": "2027-01-07"
+    },
+    "status": "pending",
+    "days_until_complete_data": 30,
+    "requests": {
+      "baseline": {
+        "property_totals": {
+          "startDate": "2026-11-12",
+          "endDate": "2026-12-09",
+          "type": "web",
+          "dataState": "final",
+          "rowLimit": 25000,
+          "dimensions": [],
+          "aggregationType": "byProperty"
+        },
+        "costume_ideas": {
+          "startDate": "2026-11-12",
+          "endDate": "2026-12-09",
+          "type": "web",
+          "dataState": "final",
+          "rowLimit": 25000,
+          "dimensions": [
+            "query",
+            "page"
+          ],
+          "aggregationType": "auto",
+          "dimensionFilterGroups": [
+            {
+              "groupType": "and",
+              "filters": [
+                {
+                  "dimension": "query",
+                  "operator": "equals",
+                  "expression": "steampunk costume ideas"
+                },
+                {
+                  "dimension": "page",
+                  "operator": "equals",
+                  "expression": "https://steamgears.eu/steampunk-costume-ideas/"
+                }
+              ]
+            }
+          ]
+        },
+        "inventor_outfit": {
+          "startDate": "2026-11-12",
+          "endDate": "2026-12-09",
+          "type": "web",
+          "dataState": "final",
+          "rowLimit": 25000,
+          "dimensions": [
+            "query",
+            "page"
+          ],
+          "aggregationType": "auto",
+          "dimensionFilterGroups": [
+            {
+              "groupType": "and",
+              "filters": [
+                {
+                  "dimension": "query",
+                  "operator": "equals",
+                  "expression": "inventor outfit"
+                },
+                {
+                  "dimension": "page",
+                  "operator": "equals",
+                  "expression": "https://steamgears.eu/steampunk-mad-scientist-costume/"
+                }
+              ]
+            }
+          ]
+        },
+        "dieselpunk_vs_steampunk": {
+          "startDate": "2026-11-12",
+          "endDate": "2026-12-09",
+          "type": "web",
+          "dataState": "final",
+          "rowLimit": 25000,
+          "dimensions": [
+            "query",
+            "page"
+          ],
+          "aggregationType": "auto",
+          "dimensionFilterGroups": [
+            {
+              "groupType": "and",
+              "filters": [
+                {
+                  "dimension": "query",
+                  "operator": "equals",
+                  "expression": "dieselpunk vs steampunk"
+                },
+                {
+                  "dimension": "page",
+                  "operator": "equals",
+                  "expression": "https://steamgears.eu/steampunk-vs-dieselpunk/"
+                }
+              ]
+            }
+          ]
+        },
+        "steampunk_gears": {
+          "startDate": "2026-11-12",
+          "endDate": "2026-12-09",
+          "type": "web",
+          "dataState": "final",
+          "rowLimit": 25000,
+          "dimensions": [
+            "query",
+            "page"
+          ],
+          "aggregationType": "auto",
+          "dimensionFilterGroups": [
+            {
+              "groupType": "and",
+              "filters": [
+                {
+                  "dimension": "query",
+                  "operator": "equals",
+                  "expression": "steampunk gears"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "followup": {
+        "property_totals": {
+          "startDate": "2026-12-11",
+          "endDate": "2027-01-07",
+          "type": "web",
+          "dataState": "final",
+          "rowLimit": 25000,
+          "dimensions": [],
+          "aggregationType": "byProperty"
+        },
+        "costume_ideas": {
+          "startDate": "2026-12-11",
+          "endDate": "2027-01-07",
+          "type": "web",
+          "dataState": "final",
+          "rowLimit": 25000,
+          "dimensions": [
+            "query",
+            "page"
+          ],
+          "aggregationType": "auto",
+          "dimensionFilterGroups": [
+            {
+              "groupType": "and",
+              "filters": [
+                {
+                  "dimension": "query",
+                  "operator": "equals",
+                  "expression": "steampunk costume ideas"
+                },
+                {
+                  "dimension": "page",
+                  "operator": "equals",
+                  "expression": "https://steamgears.eu/steampunk-costume-ideas/"
+                }
+              ]
+            }
+          ]
+        },
+        "inventor_outfit": {
+          "startDate": "2026-12-11",
+          "endDate": "2027-01-07",
+          "type": "web",
+          "dataState": "final",
+          "rowLimit": 25000,
+          "dimensions": [
+            "query",
+            "page"
+          ],
+          "aggregationType": "auto",
+          "dimensionFilterGroups": [
+            {
+              "groupType": "and",
+              "filters": [
+                {
+                  "dimension": "query",
+                  "operator": "equals",
+                  "expression": "inventor outfit"
+                },
+                {
+                  "dimension": "page",
+                  "operator": "equals",
+                  "expression": "https://steamgears.eu/steampunk-mad-scientist-costume/"
+                }
+              ]
+            }
+          ]
+        },
+        "dieselpunk_vs_steampunk": {
+          "startDate": "2026-12-11",
+          "endDate": "2027-01-07",
+          "type": "web",
+          "dataState": "final",
+          "rowLimit": 25000,
+          "dimensions": [
+            "query",
+            "page"
+          ],
+          "aggregationType": "auto",
+          "dimensionFilterGroups": [
+            {
+              "groupType": "and",
+              "filters": [
+                {
+                  "dimension": "query",
+                  "operator": "equals",
+                  "expression": "dieselpunk vs steampunk"
+                },
+                {
+                  "dimension": "page",
+                  "operator": "equals",
+                  "expression": "https://steamgears.eu/steampunk-vs-dieselpunk/"
+                }
+              ]
+            }
+          ]
+        },
+        "steampunk_gears": {
+          "startDate": "2026-12-11",
+          "endDate": "2027-01-07",
+          "type": "web",
+          "dataState": "final",
+          "rowLimit": 25000,
+          "dimensions": [
+            "query",
+            "page"
+          ],
+          "aggregationType": "auto",
+          "dimensionFilterGroups": [
+            {
+              "groupType": "and",
+              "filters": [
+                {
+                  "dimension": "query",
+                  "operator": "equals",
+                  "expression": "steampunk gears"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "notes": [
+      "Begge perioder har 28 hele GSC-dage; fra ændringsdag til offentlig kontrol er udeladt.",
+      "settled_through skal komme fra datakildens faktiske datamodenhed, ikke et gæt.",
+      "GSC kan anonymisere søgeord og begrænse rækker; query/page-rækker er et udsnit.",
+      "Historisk 18/10–14/11-baseline går forud for butikslukningen og er kun kontekst.",
+      "En observeret ændring dokumenterer ikke alene årsagssammenhæng med SEO-ændringen."
+    ]
+  },
+  "deployment_aligned_baseline": {
+    "startDate": "2026-11-12",
+    "endDate": "2026-12-09",
+    "status": "not_retrieved",
+    "reason": "Dette præcise 28-dagesudtræk er endnu ikke hentet. Dokumenteret settledThrough er 2026-12-08, én dag før periodens slutdato.",
+    "metrics": null
+  },
+  "followup_comparison": {
+    "startDate": "2026-12-11",
+    "endDate": "2027-01-07",
+    "status": "pending",
+    "baseline_export_status": "not_retrieved",
+    "followup_export_status": "not_retrieved",
+    "effect_metrics": null,
+    "required_data_state": "final",
+    "required_settled_through": "2027-01-07",
+    "earliest_calendar_window_complete_at": {
+      "America/Los_Angeles": "2027-01-08T00:00:00-08:00",
+      "Europe/Copenhagen": "2027-01-08T09:00:00+01:00",
+      "UTC": "2027-01-08T08:00:00+00:00"
+    },
+    "finalized_data_available_at": null,
+    "availability_note": "Kalendervinduet er først afsluttet 2027-01-08 kl. 09:00 dansk tid. Det faktiske tidspunkt for komplette final-data er ukendt og skal kontrolleres hos datakilden; ingen trafik- eller CTR-effekt er målt."
+  },
+  "followup_automation": {
+    "status": "scheduled",
+    "title": "Steamgears SEO-eftermåling",
+    "scheduled_date": "2027-01-11",
+    "scheduled_local_time": "08:00:00",
+    "time_window": "morning",
+    "timezone": "Europe/Copenhagen",
+    "timing_mode": "flexible_schedule",
+    "frequency": "one_time",
+    "confirmation_source": "mcp__codex_apps__automations_create",
+    "note": "Engangsopfølgningen er oprettet til 11. januar 2027 om morgenen med fleksibel kørsel omkring kl. 08:00 dansk tid. Den skal kontrollere adgang og datamodenhed; final-data til og med 2027-01-07 er fortsat et krav, og tidspunktet for deres tilgængelighed er ukendt."
+  }
 }

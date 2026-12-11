@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "site_url": "https://steamgears.eu",
+  "url": "https://steamgears.eu/",
+  "scope": "homepage",
+  "form_factor": "PHONE",
+  "checked_at": "2026-12-11T00:57:48.986Z",
+  "method": "authenticated_wordpress_site_kit_ui",
+  "provenance": "Observed by the parent agent in the authorized WordPress Site Kit Speed UI; recorded from the parent handoff.",
+  "service": "Google Site Kit Speed / PageSpeed Insights",
+  "current_available_configured_service": true,
+  "field_data": {
+    "mode": "In the Field",
+    "device": "Mobile",
+    "data_available": false,
+    "ui_message": "Field data unavailable",
+    "reason": "The UI reports insufficient real-world experience and speed data for this homepage."
+  },
+  "quality_audit_done": true,
+  "core_web_vitals_pass": null,
+  "lab_data": {
+    "mode": "In the Lab",
+    "device": "Mobile",
+    "LCP_ms": 1400,
+    "CLS": 0,
+    "TBT_ms": 90,
+    "note": "These are separate lab metrics; TBT is not INP and these values are not real-user CrUX results."
+  },
+  "gsc_wizard": {
+    "access": "subscription_required",
+    "current_crux_key_configuration": "not_verified"
+  },
+  "limitations": [
+    "No field LCP, INP or CLS result is available from this observation.",
+    "No Core Web Vitals pass or fail is claimed. Homepage PHONE scope only; no sitewide or individual-guide field claim.",
+    "This verifies availability of the Site Kit speed service, not configuration of a personal CrUX API key in GSC Wizard."
+  ]
+}

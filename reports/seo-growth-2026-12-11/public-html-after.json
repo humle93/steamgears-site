@@ -1,0 +1,990 @@
+{
+  "schema_version": 1,
+  "site_url": "https://steamgears.eu",
+  "issue": 19,
+  "plan_sha256": "3ec0e14f01d5e3719db14916336061d297f9eedda8cea643a805b63a4fdba880",
+  "checked_at": "2026-12-11T00:59:49.240621+00:00",
+  "status": "passed",
+  "verification": {
+    "public_html": true
+  },
+  "pages": [
+    {
+      "requested_url": "https://steamgears.eu/",
+      "final_url": "https://steamgears.eu/",
+      "redirects": [],
+      "status_code": 200,
+      "error": null,
+      "kind": "home",
+      "readable": true,
+      "checks": [
+        {
+          "name": "document_title",
+          "status": "passed",
+          "actual": [
+            "Steamgears — Steampunk Guides, DIY & Free Resources"
+          ]
+        },
+        {
+          "name": "jsonld_valid",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "indexability_directives",
+          "status": "passed",
+          "meta_robots": [
+            "follow, index, max-snippet:-1, max-video-preview:-1, max-image-preview:large"
+          ],
+          "x_robots_tag": null,
+          "blocking_directives": []
+        },
+        {
+          "name": "final_url",
+          "status": "passed",
+          "expected": "https://steamgears.eu/",
+          "actual": "https://steamgears.eu/"
+        },
+        {
+          "name": "canonical",
+          "status": "passed",
+          "expected": "https://steamgears.eu/",
+          "actual": [
+            "https://steamgears.eu/"
+          ]
+        },
+        {
+          "name": "image_alt_attributes",
+          "status": "passed",
+          "missing": 0,
+          "images": 1,
+          "decorative_empty": 0
+        },
+        {
+          "name": "organization_logo",
+          "status": "passed",
+          "expected": "https://steamgears.eu/wp-content/uploads/2026/11/logo-mark.png",
+          "entities": [
+            {
+              "id": "https://steamgears.eu/#organization",
+              "logo_urls": [
+                "https://steamgears.eu/wp-content/uploads/2026/11/logo-mark.png"
+              ],
+              "consistent": true,
+              "source_indexes": [
+                0
+              ],
+              "definition_count": 1
+            }
+          ],
+          "unrelated_organizations": 0,
+          "duplicate_note": "Gentagelser med samme @id og ens logo er samlet; modstridende eller uløste logoer fejler.",
+          "multiple_site_entities": false
+        }
+      ],
+      "canonical": [
+        "https://steamgears.eu/"
+      ],
+      "title": [
+        "Steamgears — Steampunk Guides, DIY & Free Resources"
+      ],
+      "schema_types": [
+        "Article",
+        "ImageObject",
+        "Organization",
+        "Person",
+        "SearchAction",
+        "WebPage",
+        "WebSite"
+      ],
+      "jsonld_sources": [
+        {
+          "index": 0,
+          "id": null,
+          "class": "rank-math-schema"
+        }
+      ],
+      "status": "passed"
+    },
+    {
+      "requested_url": "https://steamgears.eu/steampunk-costume-ideas/",
+      "final_url": "https://steamgears.eu/steampunk-costume-ideas/",
+      "redirects": [],
+      "status_code": 200,
+      "error": null,
+      "kind": "post",
+      "readable": true,
+      "checks": [
+        {
+          "name": "document_title",
+          "status": "passed",
+          "actual": [
+            "15 Steampunk Costume Ideas: Captains, Inventors & Explorers"
+          ]
+        },
+        {
+          "name": "jsonld_valid",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "indexability_directives",
+          "status": "passed",
+          "meta_robots": [
+            "follow, index, max-snippet:-1, max-video-preview:-1, max-image-preview:large"
+          ],
+          "x_robots_tag": null,
+          "blocking_directives": []
+        },
+        {
+          "name": "final_url",
+          "status": "passed",
+          "expected": "https://steamgears.eu/steampunk-costume-ideas/",
+          "actual": "https://steamgears.eu/steampunk-costume-ideas/"
+        },
+        {
+          "name": "canonical",
+          "status": "passed",
+          "expected": "https://steamgears.eu/steampunk-costume-ideas/",
+          "actual": [
+            "https://steamgears.eu/steampunk-costume-ideas/"
+          ]
+        },
+        {
+          "name": "image_alt_attributes",
+          "status": "passed",
+          "missing": 0,
+          "images": 5,
+          "decorative_empty": 0
+        },
+        {
+          "name": "rank_math_title",
+          "status": "passed",
+          "expected": "15 Steampunk Costume Ideas: Captains, Inventors & Explorers",
+          "actual": [
+            "15 Steampunk Costume Ideas: Captains, Inventors & Explorers"
+          ]
+        },
+        {
+          "name": "rank_math_description",
+          "status": "passed",
+          "expected": "15 steampunk costume ideas with the key pieces for each — airship captain, mad scientist, sky pirate and more, plus budget shortcuts.",
+          "actual": [
+            "15 steampunk costume ideas with the key pieces for each — airship captain, mad scientist, sky pirate and more, plus budget shortcuts."
+          ]
+        },
+        {
+          "name": "post_h1",
+          "status": "passed",
+          "actual": [
+            "15 Steampunk Costume Ideas: Captains, Inventors & Explorers"
+          ],
+          "expected": "15 Steampunk Costume Ideas: Captains, Inventors & Explorers"
+        },
+        {
+          "name": "numbered_ideas",
+          "status": "passed",
+          "actual": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ]
+        },
+        {
+          "name": "content_replacement_1",
+          "status": "passed",
+          "expected": "Costume inspiration and DIY planning guide. Last updated: December 11, 2026.",
+          "old_fragment_absent": true
+        },
+        {
+          "name": "content_replacement_2",
+          "status": "passed",
+          "expected": "15 Steampunk Costume Ideas",
+          "old_fragment_absent": true
+        },
+        {
+          "name": "content_replacement_3",
+          "status": "passed",
+          "expected": "gives you 15 characters, the key pieces",
+          "old_fragment_absent": true
+        },
+        {
+          "name": "content_replacement_4",
+          "status": "passed",
+          "expected": "Three starting points for a steampunk costume are",
+          "old_fragment_absent": true
+        },
+        {
+          "name": "content_replacement_5",
+          "status": "passed",
+          "expected": "How to Choose and Assemble These Looks",
+          "old_fragment_absent": true
+        },
+        {
+          "name": "content_replacement_6",
+          "status": "passed",
+          "expected": "Use these three planning steps to turn a character idea into an outfit:",
+          "old_fragment_absent": true
+        },
+        {
+          "name": "content_replacement_7",
+          "status": "passed",
+          "expected": "Build from the base layer up:",
+          "old_fragment_absent": true
+        },
+        {
+          "name": "content_replacement_8",
+          "status": "passed",
+          "expected": "Try light bronze dry brushing on a scrap piece first. A consistent worn finish can tie together inexpensive accessories without replacing them.",
+          "old_fragment_absent": true
+        },
+        {
+          "name": "content_replacement_9",
+          "status": "passed",
+          "expected": "Choose a single clear focal point",
+          "old_fragment_absent": true
+        },
+        {
+          "name": "content_replacement_10",
+          "status": "passed",
+          "expected": "More from Steamgears.",
+          "old_fragment_absent": true
+        },
+        {
+          "name": "content_replacement_11",
+          "status": "passed",
+          "expected": "Steamgears publishes steampunk costume and DIY guides. Find step-by-step project ideas in our",
+          "old_fragment_absent": true
+        },
+        {
+          "name": "content_replacement_12",
+          "status": "passed",
+          "expected": "Find Steamgears on",
+          "old_fragment_absent": true
+        },
+        {
+          "name": "baseline_url_preservation",
+          "status": "passed"
+        }
+      ],
+      "canonical": [
+        "https://steamgears.eu/steampunk-costume-ideas/"
+      ],
+      "title": [
+        "15 Steampunk Costume Ideas: Captains, Inventors & Explorers"
+      ],
+      "schema_types": [
+        "Answer",
+        "BlogPosting",
+        "BreadcrumbList",
+        "FAQPage",
+        "ImageObject",
+        "ListItem",
+        "Organization",
+        "Person",
+        "Question",
+        "WebPage",
+        "WebSite"
+      ],
+      "jsonld_sources": [
+        {
+          "index": 0,
+          "id": null,
+          "class": "rank-math-schema"
+        },
+        {
+          "index": 1,
+          "id": null,
+          "class": null
+        }
+      ],
+      "status": "passed"
+    },
+    {
+      "requested_url": "https://steamgears.eu/steampunk-mad-scientist-costume/",
+      "final_url": "https://steamgears.eu/steampunk-mad-scientist-costume/",
+      "redirects": [],
+      "status_code": 200,
+      "error": null,
+      "kind": "post",
+      "readable": true,
+      "checks": [
+        {
+          "name": "document_title",
+          "status": "passed",
+          "actual": [
+            "Steampunk Inventor Outfit: 10 Mad Scientist Costume Ideas"
+          ]
+        },
+        {
+          "name": "jsonld_valid",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "indexability_directives",
+          "status": "passed",
+          "meta_robots": [
+            "follow, index, max-snippet:-1, max-video-preview:-1, max-image-preview:large"
+          ],
+          "x_robots_tag": null,
+          "blocking_directives": []
+        },
+        {
+          "name": "final_url",
+          "status": "passed",
+          "expected": "https://steamgears.eu/steampunk-mad-scientist-costume/",
+          "actual": "https://steamgears.eu/steampunk-mad-scientist-costume/"
+        },
+        {
+          "name": "canonical",
+          "status": "passed",
+          "expected": "https://steamgears.eu/steampunk-mad-scientist-costume/",
+          "actual": [
+            "https://steamgears.eu/steampunk-mad-scientist-costume/"
+          ]
+        },
+        {
+          "name": "image_alt_attributes",
+          "status": "passed",
+          "missing": 0,
+          "images": 2,
+          "decorative_empty": 0
+        },
+        {
+          "name": "rank_math_title",
+          "status": "passed",
+          "expected": "Steampunk Inventor Outfit: 10 Mad Scientist Costume Ideas",
+          "actual": [
+            "Steampunk Inventor Outfit: 10 Mad Scientist Costume Ideas"
+          ]
+        },
+        {
+          "name": "rank_math_description",
+          "status": "passed",
+          "expected": "Build a steampunk inventor outfit: the four core pieces, 10 mad scientist looks, props that tell your story and step-by-step finishing.",
+          "actual": [
+            "Build a steampunk inventor outfit: the four core pieces, 10 mad scientist looks, props that tell your story and step-by-step finishing."
+          ]
+        },
+        {
+          "name": "post_h1",
+          "status": "passed",
+          "actual": [
+            "Steampunk Inventor Outfit: 10 Mad Scientist Costume Ideas"
+          ],
+          "expected": "Steampunk Inventor Outfit: 10 Mad Scientist Costume Ideas"
+        },
+        {
+          "name": "numbered_ideas",
+          "status": "passed",
+          "actual": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ]
+        },
+        {
+          "name": "content_replacement_1",
+          "status": "passed",
+          "expected": "15 steampunk costume ideas",
+          "old_fragment_absent": true
+        },
+        {
+          "name": "content_replacement_2",
+          "status": "passed",
+          "expected": "Core Pieces for a Steampunk Inventor Outfit",
+          "old_fragment_absent": true
+        },
+        {
+          "name": "baseline_url_preservation",
+          "status": "passed"
+        }
+      ],
+      "canonical": [
+        "https://steamgears.eu/steampunk-mad-scientist-costume/"
+      ],
+      "title": [
+        "Steampunk Inventor Outfit: 10 Mad Scientist Costume Ideas"
+      ],
+      "schema_types": [
+        "Answer",
+        "BlogPosting",
+        "BreadcrumbList",
+        "FAQPage",
+        "HowTo",
+        "HowToStep",
+        "ImageObject",
+        "ListItem",
+        "Organization",
+        "Person",
+        "Question",
+        "WebPage",
+        "WebSite"
+      ],
+      "jsonld_sources": [
+        {
+          "index": 0,
+          "id": null,
+          "class": "rank-math-schema"
+        },
+        {
+          "index": 1,
+          "id": null,
+          "class": "sgap-howto"
+        },
+        {
+          "index": 2,
+          "id": null,
+          "class": null
+        }
+      ],
+      "status": "passed"
+    },
+    {
+      "requested_url": "https://steamgears.eu/steampunk-vs-dieselpunk/",
+      "final_url": "https://steamgears.eu/steampunk-vs-dieselpunk/",
+      "redirects": [],
+      "status_code": 200,
+      "error": null,
+      "kind": "post",
+      "readable": true,
+      "checks": [
+        {
+          "name": "document_title",
+          "status": "passed",
+          "actual": [
+            "Steampunk Vs Dieselpunk: Which Look Is Yours? | Steamgears"
+          ]
+        },
+        {
+          "name": "jsonld_valid",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "indexability_directives",
+          "status": "passed",
+          "meta_robots": [
+            "follow, index, max-snippet:-1, max-video-preview:-1, max-image-preview:large"
+          ],
+          "x_robots_tag": null,
+          "blocking_directives": []
+        },
+        {
+          "name": "final_url",
+          "status": "passed",
+          "expected": "https://steamgears.eu/steampunk-vs-dieselpunk/",
+          "actual": "https://steamgears.eu/steampunk-vs-dieselpunk/"
+        },
+        {
+          "name": "canonical",
+          "status": "passed",
+          "expected": "https://steamgears.eu/steampunk-vs-dieselpunk/",
+          "actual": [
+            "https://steamgears.eu/steampunk-vs-dieselpunk/"
+          ]
+        },
+        {
+          "name": "image_alt_attributes",
+          "status": "passed",
+          "missing": 0,
+          "images": 5,
+          "decorative_empty": 0
+        },
+        {
+          "name": "rank_math_description",
+          "status": "passed",
+          "expected": "Dieselpunk vs steampunk: Victorian brass and clockwork vs. 1920s–40s riveted steel and aviation gear. Compare eras, materials and how to mix both.",
+          "actual": [
+            "Dieselpunk vs steampunk: Victorian brass and clockwork vs. 1920s–40s riveted steel and aviation gear. Compare eras, materials and how to mix both."
+          ]
+        },
+        {
+          "name": "content_replacement_1",
+          "status": "passed",
+          "expected": "Dieselpunk vs Steampunk: Key Differences",
+          "old_fragment_absent": true
+        },
+        {
+          "name": "content_replacement_2",
+          "status": "passed",
+          "expected": "Dieselpunk vs steampunk: what is the difference?",
+          "old_fragment_absent": true
+        },
+        {
+          "name": "faq_question_2",
+          "status": "passed",
+          "question": "Dieselpunk vs steampunk: what is the difference?",
+          "visible_count": 1,
+          "schema_count": 1,
+          "old_schema_count": 0
+        },
+        {
+          "name": "content_replacement_3",
+          "status": "passed",
+          "expected": "How to Choose Goggles for a Dieselpunk Look",
+          "old_fragment_absent": true
+        },
+        {
+          "name": "content_replacement_4",
+          "status": "passed",
+          "expected": "Choose goggles by shape, finish and how you plan to wear them. Vintage pilot and driver styles can suit a dieselpunk costume; brass and copper details can bridge both aesthetics. Three options to consider:",
+          "old_fragment_absent": true
+        },
+        {
+          "name": "content_replacement_5",
+          "status": "passed",
+          "expected": "Dieselpunk costumes often use aviator goggles and respirator-style props as part of the silhouette. Choose steel-toned or copper goggles to suit the rest of your outfit. If you add a costume half-mask, try wearing it down around the neck for a pilot-off-duty look that keeps your face visible.",
+          "old_fragment_absent": true
+        },
+        {
+          "name": "content_replacement_6",
+          "status": "passed",
+          "expected": "Try a simple comparison: pair your goggles with a waistcoat and brass details for a steampunk outfit, then try a flight jacket and gunmetal details for a dieselpunk version. Compare the whole silhouette before adding more props.",
+          "old_fragment_absent": true
+        },
+        {
+          "name": "content_replacement_7",
+          "status": "passed",
+          "expected": "",
+          "old_fragment_absent": true
+        },
+        {
+          "name": "content_replacement_8",
+          "status": "passed",
+          "expected": "How to Compare Your Two Looks",
+          "old_fragment_absent": true
+        },
+        {
+          "name": "content_replacement_9",
+          "status": "passed",
+          "expected": "Lay out a Victorian-inspired outfit and an aviation-inspired outfit using clothes you already own. Keep the goggles the same while you compare the jacket, headgear and metal finish. This makes it easier to decide which changes are worth making.",
+          "old_fragment_absent": true
+        },
+        {
+          "name": "content_replacement_10",
+          "status": "passed",
+          "expected": "Check each combination in daylight as well as indoor light: warm lighting can make steel and leather look more copper-toned. Try a top hat or bowler for the Victorian version and a flat cap or flight cap for the aviation version. Use the result as styling inspiration, not a rule about what you must buy.",
+          "old_fragment_absent": true
+        },
+        {
+          "name": "content_replacement_11",
+          "status": "passed",
+          "expected": "brass and Victorian tailoring suggest steampunk; gunmetal and aviation clothing suggest dieselpunk. The full outfit matters more than a single accessory.",
+          "old_fragment_absent": true
+        },
+        {
+          "name": "content_replacement_12",
+          "status": "passed",
+          "expected": "turns the choice into a step-by-step build plan.",
+          "old_fragment_absent": true
+        },
+        {
+          "name": "content_replacement_13",
+          "status": "passed",
+          "expected": "More from Steamgears.",
+          "old_fragment_absent": true
+        },
+        {
+          "name": "content_replacement_14",
+          "status": "passed",
+          "expected": "Explore the styling ideas and step-by-step projects in our",
+          "old_fragment_absent": true
+        },
+        {
+          "name": "content_replacement_15",
+          "status": "passed",
+          "expected": "or find Steamgears on",
+          "old_fragment_absent": true
+        },
+        {
+          "name": "baseline_url_preservation",
+          "status": "passed"
+        }
+      ],
+      "canonical": [
+        "https://steamgears.eu/steampunk-vs-dieselpunk/"
+      ],
+      "title": [
+        "Steampunk Vs Dieselpunk: Which Look Is Yours? | Steamgears"
+      ],
+      "schema_types": [
+        "Answer",
+        "BlogPosting",
+        "BreadcrumbList",
+        "FAQPage",
+        "ImageObject",
+        "ListItem",
+        "Organization",
+        "Person",
+        "Question",
+        "WebPage",
+        "WebSite"
+      ],
+      "jsonld_sources": [
+        {
+          "index": 0,
+          "id": null,
+          "class": "rank-math-schema"
+        },
+        {
+          "index": 1,
+          "id": null,
+          "class": null
+        }
+      ],
+      "status": "passed"
+    },
+    {
+      "requested_url": "https://steamgears.eu/shop/",
+      "final_url": "https://steamgears.eu/",
+      "redirects": [
+        {
+          "from": "https://steamgears.eu/shop/",
+          "status": 301,
+          "to": "https://steamgears.eu/"
+        }
+      ],
+      "status_code": 200,
+      "error": null,
+      "kind": "retired",
+      "readable": true,
+      "checks": [
+        {
+          "name": "document_title",
+          "status": "passed",
+          "actual": [
+            "Steamgears — Steampunk Guides, DIY & Free Resources"
+          ]
+        },
+        {
+          "name": "jsonld_valid",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "indexability_directives",
+          "status": "passed",
+          "meta_robots": [
+            "follow, index, max-snippet:-1, max-video-preview:-1, max-image-preview:large"
+          ],
+          "x_robots_tag": null,
+          "blocking_directives": []
+        },
+        {
+          "name": "final_url",
+          "status": "passed",
+          "expected": "https://steamgears.eu/",
+          "actual": "https://steamgears.eu/"
+        },
+        {
+          "name": "canonical",
+          "status": "passed",
+          "expected": "https://steamgears.eu/",
+          "actual": [
+            "https://steamgears.eu/"
+          ]
+        },
+        {
+          "name": "image_alt_attributes",
+          "status": "passed",
+          "missing": 0,
+          "images": 1,
+          "decorative_empty": 0
+        },
+        {
+          "name": "redirect_present",
+          "status": "passed",
+          "chain": [
+            {
+              "from": "https://steamgears.eu/shop/",
+              "status": 301,
+              "to": "https://steamgears.eu/"
+            }
+          ]
+        },
+        {
+          "name": "closed_shop_no_commercial_schema",
+          "status": "passed",
+          "found": []
+        },
+        {
+          "name": "baseline_url_preservation",
+          "status": "passed"
+        }
+      ],
+      "canonical": [
+        "https://steamgears.eu/"
+      ],
+      "title": [
+        "Steamgears — Steampunk Guides, DIY & Free Resources"
+      ],
+      "schema_types": [
+        "Article",
+        "ImageObject",
+        "Organization",
+        "Person",
+        "SearchAction",
+        "WebPage",
+        "WebSite"
+      ],
+      "jsonld_sources": [
+        {
+          "index": 0,
+          "id": null,
+          "class": "rank-math-schema"
+        }
+      ],
+      "status": "passed"
+    },
+    {
+      "requested_url": "https://steamgears.eu/product-category/steampunk-goggles/",
+      "final_url": "https://steamgears.eu/",
+      "redirects": [
+        {
+          "from": "https://steamgears.eu/product-category/steampunk-goggles/",
+          "status": 301,
+          "to": "https://steamgears.eu/"
+        }
+      ],
+      "status_code": 200,
+      "error": null,
+      "kind": "retired",
+      "readable": true,
+      "checks": [
+        {
+          "name": "document_title",
+          "status": "passed",
+          "actual": [
+            "Steamgears — Steampunk Guides, DIY & Free Resources"
+          ]
+        },
+        {
+          "name": "jsonld_valid",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "indexability_directives",
+          "status": "passed",
+          "meta_robots": [
+            "follow, index, max-snippet:-1, max-video-preview:-1, max-image-preview:large"
+          ],
+          "x_robots_tag": null,
+          "blocking_directives": []
+        },
+        {
+          "name": "final_url",
+          "status": "passed",
+          "expected": "https://steamgears.eu/",
+          "actual": "https://steamgears.eu/"
+        },
+        {
+          "name": "canonical",
+          "status": "passed",
+          "expected": "https://steamgears.eu/",
+          "actual": [
+            "https://steamgears.eu/"
+          ]
+        },
+        {
+          "name": "image_alt_attributes",
+          "status": "passed",
+          "missing": 0,
+          "images": 1,
+          "decorative_empty": 0
+        },
+        {
+          "name": "redirect_present",
+          "status": "passed",
+          "chain": [
+            {
+              "from": "https://steamgears.eu/product-category/steampunk-goggles/",
+              "status": 301,
+              "to": "https://steamgears.eu/"
+            }
+          ]
+        },
+        {
+          "name": "closed_shop_no_commercial_schema",
+          "status": "passed",
+          "found": []
+        },
+        {
+          "name": "baseline_url_preservation",
+          "status": "passed"
+        }
+      ],
+      "canonical": [
+        "https://steamgears.eu/"
+      ],
+      "title": [
+        "Steamgears — Steampunk Guides, DIY & Free Resources"
+      ],
+      "schema_types": [
+        "Article",
+        "ImageObject",
+        "Organization",
+        "Person",
+        "SearchAction",
+        "WebPage",
+        "WebSite"
+      ],
+      "jsonld_sources": [
+        {
+          "index": 0,
+          "id": null,
+          "class": "rank-math-schema"
+        }
+      ],
+      "status": "passed"
+    },
+    {
+      "requested_url": "https://steamgears.eu/product-category/accessories/",
+      "final_url": "https://steamgears.eu/",
+      "redirects": [
+        {
+          "from": "https://steamgears.eu/product-category/accessories/",
+          "status": 301,
+          "to": "https://steamgears.eu/"
+        }
+      ],
+      "status_code": 200,
+      "error": null,
+      "kind": "retired",
+      "readable": true,
+      "checks": [
+        {
+          "name": "document_title",
+          "status": "passed",
+          "actual": [
+            "Steamgears — Steampunk Guides, DIY & Free Resources"
+          ]
+        },
+        {
+          "name": "jsonld_valid",
+          "status": "passed",
+          "errors": []
+        },
+        {
+          "name": "indexability_directives",
+          "status": "passed",
+          "meta_robots": [
+            "follow, index, max-snippet:-1, max-video-preview:-1, max-image-preview:large"
+          ],
+          "x_robots_tag": null,
+          "blocking_directives": []
+        },
+        {
+          "name": "final_url",
+          "status": "passed",
+          "expected": "https://steamgears.eu/",
+          "actual": "https://steamgears.eu/"
+        },
+        {
+          "name": "canonical",
+          "status": "passed",
+          "expected": "https://steamgears.eu/",
+          "actual": [
+            "https://steamgears.eu/"
+          ]
+        },
+        {
+          "name": "image_alt_attributes",
+          "status": "passed",
+          "missing": 0,
+          "images": 1,
+          "decorative_empty": 0
+        },
+        {
+          "name": "redirect_present",
+          "status": "passed",
+          "chain": [
+            {
+              "from": "https://steamgears.eu/product-category/accessories/",
+              "status": 301,
+              "to": "https://steamgears.eu/"
+            }
+          ]
+        },
+        {
+          "name": "closed_shop_no_commercial_schema",
+          "status": "passed",
+          "found": []
+        },
+        {
+          "name": "baseline_url_preservation",
+          "status": "passed"
+        }
+      ],
+      "canonical": [
+        "https://steamgears.eu/"
+      ],
+      "title": [
+        "Steamgears — Steampunk Guides, DIY & Free Resources"
+      ],
+      "schema_types": [
+        "Article",
+        "ImageObject",
+        "Organization",
+        "Person",
+        "SearchAction",
+        "WebPage",
+        "WebSite"
+      ],
+      "jsonld_sources": [
+        {
+          "index": 0,
+          "id": null,
+          "class": "rank-math-schema"
+        }
+      ],
+      "status": "passed"
+    }
+  ],
+  "logo": {
+    "requested_url": "https://steamgears.eu/wp-content/uploads/2026/11/logo-mark.png",
+    "final_url": "https://steamgears.eu/wp-content/uploads/2026/11/logo-mark.png",
+    "redirects": [],
+    "status_code": 200,
+    "error": null,
+    "status": "passed",
+    "dimensions": [
+      512,
+      512
+    ],
+    "check": "logo_accessible_png_and_minimum_dimensions",
+    "minimum": [
+      112,
+      112
+    ]
+  },
+  "baseline_supplied": true,
+  "notes": [
+    "Kun offentlige GET-forespørgsler; ingen WordPress-ændringer.",
+    "Shop og gamle kategorier forventes at ende på forsiden, observeret 11/12 2026.",
+    "Uden læsbar baseline er redirectkædens historiske lighed ikke dokumenteret.",
+    "Tom alt er tilladt for dekorative billeder; motivbeskrivelse og CSS-synlighed kræver visuel kontrol."
+  ],
+  "manifest_updated": true
+}

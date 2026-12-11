@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "site_url": "https://steamgears.eu",
+  "issue": 19,
+  "method": "wordpress_admin_ui",
+  "provenance": "Observed by the parent agent in the authorized live WordPress browser session; recorded by the evidence agent from the parent handoff. No new browser action or server mutation was performed while writing this file.",
+  "plan_sha256": "3ec0e14f01d5e3719db14916336061d297f9eedda8cea643a805b63a4fdba880",
+  "updated_date_text": "December 11, 2026",
+  "applied_at": "2026-12-11T00:53:51.297Z",
+  "applied_at_semantics": "Conservative start: before the first potentially mutating form fill; not claimed as the exact database commit instant.",
+  "apply_completed_at": "2026-12-11T00:58:32.195Z",
+  "verified_at": "2026-12-11T00:58:35.875Z",
+  "hash_method": "Pure JavaScript SHA-256 over UTF-8 raw content; implementation checked with the standard abc test vector before use.",
+  "posts": [
+    {
+      "id": 15,
+      "slug": "steampunk-costume-ideas",
+      "slug_unchanged": true,
+      "checked_at": "2026-12-11T00:54:07.146Z",
+      "post_title": "15 Steampunk Costume Ideas: Captains, Inventors & Explorers",
+      "post_title_unchanged": false,
+      "rank_math_title_ui_value": "15 Steampunk Costume Ideas: Captains, Inventors &amp; Explorers",
+      "rank_math_title_normalized": "15 Steampunk Costume Ideas: Captains, Inventors & Explorers",
+      "rank_math_title_comparison": "HTML entity normalized; UI returned &amp; for &",
+      "rank_math_title_unchanged": false,
+      "rank_math_description": "15 steampunk costume ideas with the key pieces for each — airship captain, mad scientist, sky pirate and more, plus budget shortcuts.",
+      "description_matches_plan": true,
+      "raw_content": {
+        "before_sha256": "5e49bf01ec062fe4f7c7529fcf4ae8c7c6cddcd6aff8d2b46ebdaf38c5e30982",
+        "after_sha256": "e308bdbac0b04e119104fecdf97b39a68daae6041f3dbffc4d0aabd2ff48b0b5",
+        "before_length": 15494,
+        "after_length": 15089,
+        "length_unit": "JavaScript String.length (UTF-16 code units); hashes are over UTF-8 bytes.",
+        "hash_encoding": "UTF-8",
+        "exact_match_to_intended_content_after_editor_reload": true
+      },
+      "replacement_rules_matched": 12,
+      "replacement_occurrences": 12,
+      "verification_method": "Reloaded WordPress editor; read back title, slug, SEO fields and raw content; compared raw content to intended transformation."
+    },
+    {
+      "id": 1361,
+      "slug": "steampunk-mad-scientist-costume",
+      "slug_unchanged": true,
+      "checked_at": "2026-12-11T00:54:52.414Z",
+      "post_title": "Steampunk Inventor Outfit: 10 Mad Scientist Costume Ideas",
+      "post_title_unchanged": false,
+      "rank_math_title_ui_value": "Steampunk Inventor Outfit: 10 Mad Scientist Costume Ideas",
+      "rank_math_title_normalized": "Steampunk Inventor Outfit: 10 Mad Scientist Costume Ideas",
+      "rank_math_title_comparison": "exact",
+      "rank_math_title_unchanged": false,
+      "rank_math_description": "Build a steampunk inventor outfit: the four core pieces, 10 mad scientist looks, props that tell your story and step-by-step finishing.",
+      "description_matches_plan": true,
+      "raw_content": {
+        "before_sha256": "494f67aeea17821626aee978b2ff0825c7d0ceab6da3b0f0c20b1f9375931178",
+        "after_sha256": "a7496d9fb3123a8116b7dacd714ba9347fb1b735e5fa9f317c0fcd1bc22264bc",
+        "before_length": 13301,
+        "after_length": 13295,
+        "length_unit": "JavaScript String.length (UTF-16 code units); hashes are over UTF-8 bytes.",
+        "hash_encoding": "UTF-8",
+        "exact_match_to_intended_content_after_editor_reload": true
+      },
+      "replacement_rules_matched": 2,
+      "replacement_occurrences": 2,
+      "verification_method": "Reloaded WordPress editor; read back title, slug, SEO fields and raw content; compared raw content to intended transformation."
+    },
+    {
+      "id": 798,
+      "slug": "steampunk-vs-dieselpunk",
+      "slug_unchanged": true,
+      "checked_at": "2026-12-11T00:58:35.875Z",
+      "post_title": "Steampunk vs. Dieselpunk: How to Pick Your Look (2026 Guide)",
+      "post_title_unchanged": true,
+      "rank_math_title_ui_value": "Steampunk vs Dieselpunk: Which Look Is Yours? | Steamgears",
+      "rank_math_title_normalized": "Steampunk vs Dieselpunk: Which Look Is Yours? | Steamgears",
+      "rank_math_title_comparison": "exact",
+      "rank_math_title_unchanged": true,
+      "rank_math_description": "Dieselpunk vs steampunk: Victorian brass and clockwork vs. 1920s–40s riveted steel and aviation gear. Compare eras, materials and how to mix both.",
+      "description_matches_plan": true,
+      "raw_content": {
+        "before_sha256": "521c9b47cb9fc8e31ce57a0bf3a734a03e9c6b8ef7ca0b078ceb985d4063b886",
+        "after_sha256": "5609f59f615b4b6598387bf6981a866d036e6899d18e0f12fbb37467d161ca06",
+        "before_length": 15279,
+        "after_length": 14464,
+        "length_unit": "JavaScript String.length (UTF-16 code units); hashes are over UTF-8 bytes.",
+        "hash_encoding": "UTF-8",
+        "exact_match_to_intended_content_after_editor_reload": true
+      },
+      "replacement_rules_matched": 15,
+      "replacement_occurrences": 16,
+      "verification_method": "Reloaded WordPress editor; read back title, slug, SEO fields and raw content; compared raw content to intended transformation.",
+      "intermediate_readbacks": [
+        {
+          "checked_at": "2026-12-11T00:55:27.161Z",
+          "raw_content_sha256": "735e621d3ebe5c7bb0d4578542b4081a0edef1001b5097c7e2553f330add4047",
+          "raw_content_length": 14699,
+          "replacement_rules_matched": 14,
+          "replacement_occurrences": 15,
+          "note": "Initial update before the final closed-shop paragraph was replaced."
+        }
+      ],
+      "final_browser_reload": {
+        "new_paragraph_present": true,
+        "old_current_lineup_claim_present": false,
+        "old_our_aviator_goggles_claim_present": false,
+        "source": "Parent agent public browser reload after final editor update."
+      }
+    }
+  ],
+  "logo": {
+    "media_id": 1028,
+    "before_ui_selection": "No selected file shown",
+    "after_ui_selection": {
+      "url": "https://steamgears.eu/wp-content/uploads/2026/11/logo-mark.png",
+      "width": 512,
+      "height": 512
+    },
+    "reloaded_image_src": "https://steamgears.eu/wp-content/uploads/2026/11/logo-mark.png",
+    "settings_reloaded": true,
+    "checked_at": "2026-12-11T00:56:33.869Z"
+  },
+  "limitations": [
+    "Readback is through the WordPress admin UI, not CLI, authenticated REST or a whole-option dump.",
+    "No CLI backup, rollback snapshot or whole-option readback is claimed.",
+    "Public HTML, schema, cache freshness and unchanged redirects are verified separately by seo_growth_verify.py.",
+    "Post 15 SEO title used HTML entity normalization for the ampersand; its raw UI value is retained above."
+  ]
+}
