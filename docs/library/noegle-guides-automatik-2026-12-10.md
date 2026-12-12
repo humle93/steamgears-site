@@ -14,6 +14,8 @@ kun i WP-admin.
 
 ## 1. Hvor nøglerne bor i pluginnet
 
+Fra 7.119.2 har hvert kort under **Keys** en **Forbind**-knap. Den åbner opsætningen i en ny fane, så du kan vende tilbage til samme kort med nøglen. Facebook åbner Graph API Explorer, og MCP åbner fanen **MCP access** i pluginnet.
+
 | Sted i WP-admin | Hvad der står der |
 | --- | --- |
 | **Autopilot → Settings → Keys** (`admin.php?page=sgap-settings#keys`) | Ét kort pr. tjeneste med feltet til nøglen, et link til hvor den hentes, og status: *Saved*, *Not set* eller *wp-config.php*. Selve nøglen vises aldrig igen efter gem |

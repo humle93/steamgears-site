@@ -101,10 +101,9 @@ class SGAP_Keys {
             'owner' => 'You — your own account on the instance whose address is set under Publishing.',
             'why' => 'Posts to that instance directly. The token is only valid on the server it was created on, so it travels with the instance address.',
             'body' => 'Posts to your own Mastodon instance. The token needs write access.',
-            'links' => [],
+            'links' => [['Mastodon servers', 'https://joinmastodon.org/servers']],
             'hint' => 'On your instance: Preferences → Development → New application.',
-            'optional' => true,
-            'instance_link' => 'mastodon_instance'
+            'optional' => true
         ],
         'pinterest' => [
             'title' => 'Pinterest',
@@ -135,7 +134,7 @@ class SGAP_Keys {
             'owner' => 'You — the Facebook Page you administer, through your own Meta app.',
             'why' => 'Publishes link posts to the page directly when facebook_direct is on, reads the page and its posts, and can answer or hide a comment.',
             'body' => 'Direct link posts with the tracking link, page insights and comment moderation, with one Page access token.',
-            'links' => [['Meta app dashboard', 'https://developers.facebook.com/apps/'], ['Graph API Explorer', 'https://developers.facebook.com/tools/explorer/'], ['Access Token Debugger', 'https://developers.facebook.com/tools/debug/accesstoken/']],
+            'links' => [['Graph API Explorer', 'https://developers.facebook.com/tools/explorer/'], ['Meta app dashboard', 'https://developers.facebook.com/apps/'], ['Access Token Debugger', 'https://developers.facebook.com/tools/debug/accesstoken/']],
             'hint' => 'A Page access token, not a user token. The page id and the Graph version live under Settings → Publishing. Scopes: pages_show_list, pages_read_engagement, pages_manage_posts, pages_manage_engagement.',
             'optional' => true
         ],
@@ -528,16 +527,20 @@ class SGAP_Keys {
                     . ' <span>' . esc_html((string) ($result['message'] ?? '')) . '</span></p>';
             }
         }
-        $links = [];
-        foreach ((array) ($provider['links'] ?? []) as [$label, $url]) {
-            $links[] = '<a href="' . esc_url($url) . '" target="_blank" rel="noopener">' . esc_html($label) . ' <span class="dashicons dashicons-external" aria-hidden="true"></span></a>';
+        $destinations = $provider['links'];
+        if ($id === 'mcp') {
+            $destinations[] = ['MCP access', admin_url('admin.php?page=sgap-settings#mcp')];
         }
-        if (isset($provider['instance_link'])) {
-            $instance = trim((string) SGAP_Settings::get((string) $provider['instance_link'], ''));
+        if ($id === 'mastodon') {
+            $instance = SGAP_Mastodon::instance();
             if ($instance !== '') {
-                $host = preg_replace('#^https?://#', '', $instance);
-                $links[] = '<a href="' . esc_url('https://' . $host . '/settings/applications') . '" target="_blank" rel="noopener">Your instance <span class="dashicons dashicons-external" aria-hidden="true"></span></a>';
+                array_unshift($destinations, ['Your instance', $instance . '/settings/applications']);
             }
+        }
+        $connect = array_shift($destinations);
+        $links = [];
+        foreach ($destinations as [$label, $url]) {
+            $links[] = '<a href="' . esc_url($url) . '" target="_blank" rel="noopener">' . esc_html($label) . ' <span class="dashicons dashicons-external" aria-hidden="true"></span></a>';
         }
         $steps = self::guide($id);
         if ($steps) {
@@ -572,10 +575,10 @@ class SGAP_Keys {
                 . ' <span>' . esc_html($history . '. The fingerprint is a hash, never the key itself.') . '</span></p>';
         }
         $detail = $state['detail'] !== '' ? $state['detail'] : (string) ($provider['hint'] ?? '');
-        if ($detail !== '' || $links) {
-            $html .= '<footer class="sgap-key-foot"><p>' . esc_html($detail) . '</p>'
-                . ($links ? '<nav class="sgap-key-links">' . implode('', $links) . '</nav>' : '') . '</footer>';
-        }
+        $html .= '<footer class="sgap-key-foot"><p>' . esc_html($detail) . '</p>'
+            . '<a class="button button-primary sgap-key-connect" href="' . esc_url($connect[1]) . '" target="_blank" rel="noopener"'
+            . ' aria-label="' . esc_attr('Forbind til ' . $provider['title']) . '">Forbind</a>'
+            . ($links ? '<nav class="sgap-key-links">' . implode('', $links) . '</nav>' : '') . '</footer>';
         return $html . '</div></section>';
     }
 

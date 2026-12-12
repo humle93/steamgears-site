@@ -10,6 +10,10 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.119.2 — 2026-12-12
+
+- **Tilføjet:** Alle nøglekort under **Settings → Keys** har nu en **Forbind**-knap. Den åbner tjenestens nøgle- eller kontoopsætning i en ny fane. Facebook åbner Graph API Explorer, Mastodon bruger den gemte instans eller serveroversigten, og MCP åbner pluginnets egen adgangsfane.
+
 ## 7.119.1 — 2026-12-11
 
 **Rettet: fjernet ugyldigt `--no-color`-argument fra `git push` i P27 Git-evnen (`SGAP_Git`).**
