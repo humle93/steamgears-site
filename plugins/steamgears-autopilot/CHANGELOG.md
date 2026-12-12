@@ -10,6 +10,10 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.119.4 — 2026-12-12
+
+- **Rettet:** Pinterest-kortet synkroniserer det gemte board med hovedformularen under Settings. Et efterfølgende klik på **Save settings** bevarer det nye board og gendanner ikke et board, der er ryddet ved miljøskift eller frakobling.
+
 ## 7.119.3 — 2026-12-12
 
 - **Tilføjet:** Pinterest Connect OAuth 2.0 med per-administrator state, dynamisk redirect URI og Sandbox/Production-valg under Settings → Keys.

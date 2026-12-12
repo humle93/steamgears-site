@@ -4,11 +4,19 @@
     if (!root) return;
     const env = root.querySelector('#sgap-pinterest-env');
     const board = root.querySelector('#sgap-pinterest-board');
+    const boardSetting = root.closest('form')?.elements.namedItem('sgap_pinterest_board_id');
     const image = root.querySelector('#sgap-pinterest-image');
     const result = root.querySelector('#sgap-pinterest-result');
     const buttons = Array.from(root.querySelectorAll('button[data-op]'));
     let busy = false;
     let savedEnv = env.value;
+    function syncBoardSetting(selected) {
+        // The main settings form submits every tab, including the Publishing board field.
+        if (boardSetting) {
+            boardSetting.defaultValue = selected;
+            boardSetting.value = selected;
+        }
+    }
     function resetBoards(items = [], selected = '') {
         board.replaceChildren(new Option('Select a board', ''));
         for (const item of items) board.add(new Option(item.name, item.id));
@@ -50,15 +58,20 @@
                 resetBoards(json.data.items, json.data.selected);
                 report(json.data.items.length + ' boards loaded.');
             } else if (op === 'environment') {
-                if (savedEnv !== json.data) resetBoards();
+                if (savedEnv !== json.data) {
+                    resetBoards();
+                    syncBoardSetting('');
+                }
                 savedEnv = json.data;
                 report('Environment saved: ' + savedEnv + '. Fetch boards before publishing.');
             } else if (op === 'save_board') {
+                syncBoardSetting(json.data.selected);
                 report('Board saved: ' + json.data.selected);
             } else if (op === 'test') {
                 report('Test pin created: ' + json.data.id + ' (' + savedEnv + ').', json.data.url);
             } else if (op === 'disconnect') {
                 resetBoards();
+                syncBoardSetting('');
                 report('Disconnected. Reload this settings page to update credential status.');
             }
         } catch (error) {
