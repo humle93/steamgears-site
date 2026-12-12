@@ -1,72 +1,196 @@
 ---
-last_mapped_commit: a601eb0049c1ed14cc5a8f5a8b301c5732903745
-last_mapped_at: 2026-12-11
+last_mapped_commit: 9fd68aed8a25747b0d008d2ed129da877f8b61d7
+last_mapped_at: 2026-12-13
 ---
-# Architecture
+<!-- refreshed: 2026-12-13 -->
+# Arkitektur
 
-**Analysedato:** 2026-12-11
+**Analysis Date:** 2026-12-13
 
-_Konceptuel arkitektur for `steamgears-site` og WordPress-pluginnet `Steamgears Autopilot` `7.119.0`._
+## Systemoversigt
+
+```text
+Admin, REST/MCP og cron                        GitHub Actions / lokal CLI
+          │                                               │
+WordPress hos Simply                              Status, audit og release
+          │                                               │
+Steamgears Autopilot + mu-plugins                 projektstatus.json, docs, reports
+          │                                               │
+WP-tabeller/options og eksterne API'er     ◀──  release-zip + SHA-256
+```
+
+Kortet dækker de trackede filer i `steamgears-site` ved `9fd68ae`. Autopilot-kilden
+er version `7.119.4`, som fremgår af `plugins/steamgears-autopilot/steamgears-autopilot.php`.
+Installation og aktivering på hvert WordPress-site har deres egen livscyklus.
+
+## Komponentansvar
+
+| Komponent | Ansvar | Kilde |
+| --- | --- | --- |
+| Autopilot-bootstrap | Guard mod dobbelte kopier, eksplicit indlæsning, init-kald og valgfri Cirla | `plugins/steamgears-autopilot/steamgears-autopilot.php` |
+| WordPress-kerne i pluginnet | DB-migrationer, options, tracking, kø, REST og admin-handlere | `plugins/steamgears-autopilot/includes/core.php` |
+| Generation og redaktion | Provider-routing, kildeudvalg, kladder og godkendelsesverdict | `plugins/steamgears-autopilot/includes/generator.php`, `plugins/steamgears-autopilot/includes/editor.php` |
+| Afsendelse | Hent planlagte køposter og send dem via kanaladapter eller Publer. RSS har egen feed-rute | `plugins/steamgears-autopilot/includes/publer.php`, `plugins/steamgears-autopilot/includes/direct.php`, `plugins/steamgears-autopilot/includes/rss.php` |
+| Admin og frontend | Menu, sideafhængige assets, site-design og mu-plugins | `plugins/steamgears-autopilot/includes/admin-menu.php`, `plugins/steamgears-autopilot/includes/assets.php`, `wordpress/mu-plugins/`, `css/` |
+| Command Center-bro | Parring, SSO, snapshot, idempotente operationer og draft-first nicheplaner | `plugins/steamgears-autopilot/includes/cc-pair.php`, `plugins/steamgears-autopilot/includes/command-center.php`, `plugins/steamgears-autopilot/includes/operations.php`, `plugins/steamgears-autopilot/includes/niche-deploy.php` |
+| Styring og dokumentation | Beregning og historik, PDF'er og GSD-planer | `projektstatus.py`, `projektstatus.json`, `tools/md_to_pdf.py`, `.planning/STATE.md` |
 
 ## Overordnet mønster
 
-**To-adskilt drifts- og kildebase-arkitektur:**
-Repoet er **ikke** produktionsserverens WordPress-rod, men et samlet **dokumentations-, kontrol- og plugin-kilderepo**. Produktionssitet (`steamgears.eu`) ligger hos Simply.com og ændres udelukkende over MCP eller WordPress-admin; pluginnet leveres via deterministisk zip og SHA-256 på GitHub Releases (`SGAP_Updater::release()`).
+Autopilot er et WordPress-plugin med statiske `SGAP_*`-klasser som
+funktionsmoduler. WordPress-hooks er forbindelsen fra request, admin eller
+scheduler til modulerne. Repoet kombinerer kildekode, deploybare assets og
+værktøjer til drift og release. WordPress-kernen og produktionsdatabasen
+forvaltes på hosten. Command Center er en separat tjeneste med en kontrakt på
+plugin-siden, se `docs/command-center-kilde.md`.
 
-**Tre lag i repoet:**
-1. **Sandheds- og styringslag (`projektstatus.json`, `projektstatus.py`, `tools/`, `.planning/`):** Beregner og håndhæver fremgang, drift-kontrol, commit-format, fejlscan og release-gates.
-2. **Applikationslag (`plugins/steamgears-autopilot/` + `wordpress/mu-plugins/`):** Klassisk OOP-struktureret WordPress-plugin (`64` includes + `modules/cirla/`) med eksplicit bootstrap i `steamgears-autopilot.php`.
-3. **Videns- og relaunch-lag (`docs/`, `docs/library/`, `reports/`):** Daterede audits, E2E-målinger, PDF-eksporter og relaunch-artikler (`docs/relaunch-artikler/`).
+## Lag
 
-## Lag i WordPress-pluginnet (`Steamgears Autopilot`)
+- **Indgange.** PHP-bootstrap, `admin_post_*` og `wp_ajax_*`, `sgap/v1` REST og
+  WordPress Abilities. Brug `plugins/steamgears-autopilot/includes/core.php`,
+  `plugins/steamgears-autopilot/includes/abilities.php` og
+  `plugins/steamgears-autopilot/includes/mcp-tools.php` til at finde registrering og tilladelse.
+- **Applikationslogik.** Generation, indholdsarbejde, sikker kødannelse og rapportering
+  ligger i `plugins/steamgears-autopilot/includes/`. Kanalernes API-detaljer ligger
+  i deres respektive adaptere. Brug de eksisterende adaptere til validering,
+  oversættelse af felter og håndtering af svar.
+- **State og planlægning.** `SGAP_Install`, `SGAP_Settings` og `SGAP_Queue`
+  deler WordPress-options og tabeller defineret i `plugins/steamgears-autopilot/includes/core.php`.
+  `SGAP_Scheduler` i `plugins/steamgears-autopilot/includes/scheduler.php` vælger
+  Action Scheduler, hvis tilgængelig og aktiveret, ellers WP-Cron.
+- **Driftsværktøjer.** Python-, shell- og CI-indgange udfører audits,
+  release-kontrol, verifikation og databasedrill. Start i
+  `tools/natlige-vaern.sh` og `.github/workflows/` for orkestreringen.
 
-**Bootstrap og livscyklus (`steamgears-autopilot.php`, `uninstall.php`, `includes/core.php`):**
-- Formål: Sikre enkelt-instans-guard (`defined('SGAP_VERSION')`), indlæse alle `64` filer under `includes/` og kun indlæse `modules/cirla/` når `sgap_cirla_enabled === 'yes'`.
-- Initialiserer statiske klasser via `::init()`, registrerer `10` databasetabeller (`SGAP_Install::TABLES`) plus cron-hooks (`SGAP_Install::GENERATE_CRON`, `SGAP_Rescue::CRON`, `SGAP_Auto::NEW_CONTENT_CRON` m.fl.) og `SGAP_Site::PRESETS`/`apply_preset()` for de `4` søstersites.
+## Dataflow
 
-**AI-routing og generationslag (`includes/generator.php`, `includes/openrouter-free.php`, `includes/mwapi.php`, `includes/studio.php`, `includes/editor.php`, `includes/chat.php`, `includes/campaign-agent.php`, `includes/coach.php`):**
-- Formål: Én fælles request-vej `SGAP_AI::chat_completions()` til alt AI-tekst (sociale opslag, Content Studio-artikler, SEO-optimering, AI Chat med tool-loop op til `MAX_ROUNDS = 500`, samt AI-redaktør).
-- Afhænger af: `SGAP_Settings` + `SGAP_OpenRouter` (verificeret live 10/12 på `steamgears.eu`) eller `SGAP_MWAPI`.
-- Sikkerhedsværn:
-  - `P31`/`P38`: `SGAP_Generator::stop_reason()` stopper daglig kørsel og dashboard-AJAX ved første kreditafvisning eller nøglefejl (`401`/`403`) uden at brænde nedkøling på ventende sider.
-  - `P42`: `SGAP_Auto::promote_new()` stopper tilsvarende ved `401`/`403`/kreditfejl, beholder resterende ID'er i `sgap_new_content` og planlægger nyt forsøg `+6` timer frem.
-  - `P39`: `SGAP_Meta_Audit::fit()`/`fit_meta()` tilpasser alle AI-skrevne SEO-metaer før `SGAP_Studio::set_seo_meta()` gemmer (`<= 60` tegn titel, `70–155` tegn beskrivelse).
-  - Draft-first: `SGAP_Campaign_Agent` og `SGAP_Cirla` gemmer kun `pending` kladder og må aldrig kalde `SGAP_Queue::from_draft()`.
+### Primær vej fra kilde til planlagt publicering
 
-**Kø-, kvalitets-, kort- og publiceringslag (`includes/core.php`, `includes/quality.php`, `includes/preflight.php`, `includes/blackout.php`, `includes/duplicate.php`, `includes/direct.php`, `includes/social-card.php`, `includes/publer.php`, `includes/rss.php` + kanaler):**
-- Formål: Godkendte kladder flyttes til `sgap_queue`, valideres af `SGAP_Quality`, respekterer `SGAP_Blackout` og `SGAP_Duplicate`, afstemmes pr. kanalformat (`SGAP_Preflight`, `SGAP_IGImage`, `SGAP_Social_Card` GD-kort fallback) og frigives direkte via `SGAP_Direct` (`9` kanaler: `facebook`, `instagram`, `pinterest`, `threads`, `twitter`, `linkedin`, `bluesky`, `mastodon`, `telegram`), `Publer API` eller `RSS`, fulgt af valgfri `auto_indexnow`-ping i `SGAP_Auto::on_publish()`.
+1. `SGAP_Generator::run()` vælger WordPress-indhold via `pick()`, herunder
+   prioriterede kilder og cooldown. Generering kører ved cron eller manuelt.
+   Se `plugins/steamgears-autopilot/includes/generator.php`.
+2. `SGAP_AI::chat_completions()` sender tekstkald til den valgte provider, se
+   `plugins/steamgears-autopilot/includes/openrouter-free.php` og
+   `plugins/steamgears-autopilot/includes/mwapi.php`. `SGAP_Generator::stop_reason()`
+   forhindrer fortsat batchforbrug ved kredit- eller nøgleafvisning.
+3. `write_for()` bruger redaktionsverdict, hvis redaktørfunktionen er aktiveret.
+   Kladder kan godkendes via `SGAP_Queue::from_draft()`. Godkendte resultater
+   kan køsættes automatisk, når generationen kører i konfigureret full-auto.
+   Kampagneagenten og Cirla gemmer kladder. Se
+   `plugins/steamgears-autopilot/includes/campaign-agent.php` og
+   `plugins/steamgears-autopilot/modules/cirla/class-cirla.php`.
+4. `SGAP_Queue::add()` anvender kvalitets-, duplikat- og kalenderregler frem
+   mod den planlagte udgivelse. `SGAP_Queue::claim()` koordinerer hentning til
+   afsendelse. Ruter til køen genbruger køklassen i
+   `plugins/steamgears-autopilot/includes/core.php`.
+5. Udgivelse følger kanal- og modevalget i
+   `plugins/steamgears-autopilot/includes/publer.php`,
+   `plugins/steamgears-autopilot/includes/direct.php` eller
+   `plugins/steamgears-autopilot/includes/rss.php`. Kanalens preflight bor i
+   `plugins/steamgears-autopilot/includes/preflight.php`.
 
-**Bro-, admin- og MCP-lag (`includes/command-center.php`, `includes/cc-pair.php`, `includes/deploy-requests.php`, `includes/abilities.php`, `includes/mcp-auth.php`, `includes/keys.php`, `includes/keycheck.php`, `includes/channel-setup.php`, `includes/setup.php`, `includes/assets.php`):**
-- Formål: Envejs REST API (`/wp-json/sgap/v1/...`), WordPress Abilities API til MCP/AI Chat, admin-sider med eksterne CSS/JS-assets (`SGAP_Assets`), `15` nøglekort med trin-for-trin guides (`SGAP_Keys::GUIDES`), provider-bevidst `SGAP_KeyCheck::check_ai()` (`P45`) og ægte `verify()` på alle `11` kanaler i `SGAP_Channel_Setup`.
+### Command Center og gentagelige operationer
 
-## Dataflows
+1. `SGAP_CC_Pair` håndterer parring og afparring over
+   `plugins/steamgears-autopilot/includes/cc-pair.php`. Plugin-indgangen
+   registrerer et separat SSO-link i
+   `plugins/steamgears-autopilot/includes/command-center.php`.
+2. Browserens admin-guard validerer capability og nonce, og
+   `SGAP_CC::login()` omdirigerer til tjenesten med en signeret billet.
+   Dashboardets nøglelink vælger den på forhånd tilladte destinationsfane.
+3. REST-operationer får en genkendelig identitet via `SGAP_Operations`.
+   `SGAP_Niche_Deploy` rapporterer en plan ved dry-run og registrerer
+   gennemførte kladdeoperationer med et afgrænset rollback. Se
+   `plugins/steamgears-autopilot/includes/operations.php` og
+   `plugins/steamgears-autopilot/includes/niche-deploy.php`.
 
-**1. Daglig AI-generering (`cron` / `wp_ajax_sgap_gen_one`):**
-1. `SGAP_Generator::pick()` vælger først prioriterede sider fra `SGAP_Priorities::due()`, derefter sider uden for `repost_cooldown_days`.
-2. `SGAP_Generator::write_for()` bygger prompt med `SGAP_Site` og `SGAP_Coach::block()`.
-3. `SGAP_AI::generate()` → `SGAP_AI::chat_completions()` → `SGAP_OpenRouter::chat()` (rotation over op til 4 `:free`-modeller med 600 s karantæne) eller `SGAP_MWAPI`.
-4. Ved `401`/`403` returnerer `SGAP_OpenRouter::chat()` øjeblikkeligt; `stop_reason() === 'key'` afbryder hele batchen.
-5. Ved `200` gennemgår `SGAP_Editor::review()` teksterne; kun `approve` i `full_auto` når `sgap_queue`, resten lander som `pending` i `sgap_ai_drafts`.
+### Pinterest-forbindelse
 
-**2. Command Center SSO & nøglelink (`P10` + `P41`, `7.115.0`):**
-1. Command Center sender `{url, secret, version}` til `POST /sgap/v1/cc-link` → gemmes i `sgap_cc_link` (`autoload = false`).
-2. Admin på *Steamgears → Dashboard* klikker *Command Center keys* (`<button name="to" value="forbindelser">`).
-3. Browseren sender `POST /wp-admin/admin-post.php?action=sgap_cc_login` med nonce og `to=forbindelser`.
-4. `SGAP_CC::login_target()` validerer `manage_options` + nonce + whitelist (`to === SGAP_CC::KEYS_TARGET`) og returnerer `login_url()`.
-5. `SGAP_CC::login()` sender `HTTP 303` til `{cc}/cc-sso?t=<HMAC-SHA256-billet>&to=forbindelser`.
+Admin starter OAuth fra Settings → Keys, og callbacken kontrollerer state
+knyttet til den aktuelle administrator. `SGAP_Pinterest` vælger API-miljø,
+gemmer roterede tokens under lås og serverer et pagineret boardvalg. Et
+gemt board synkroniseres til hovedformularen med
+`plugins/steamgears-autopilot/assets/pages/pinterest-keys.js`. Serverkoden
+ligger i `plugins/steamgears-autopilot/includes/pinterest.php`.
 
-## Tværgående mekanismer
+### Projektstatus og release
 
-- **Hemmeligheder:** `19` nøgler (`SGAP_Settings::SECRET_KEYS`) gemmes aldrig autoloaded og vises aldrig i HTML eller `/snapshot` (`SGAP_Keys` logger kun længde + 8-tegns SHA-256 fingerprint).
-- **Status-sandhed:** `projektstatus.json` beregnes deterministisk til `docs/projektstatus.md` (`AUTO:`-blokke); `tools/fejlscan.py` og `tools/commit_check.py` håndhæver konsistens på tværs af filer.
-- **Validering og escaping:** Alle admin-handlers kræver `current_user_can('manage_options')`, `check_admin_referer()` / `check_ajax_referer()`, `sanitize_*` ved input, `esc_*` ved output og `$wpdb->prepare()` ved custom SQL.
+`projektstatus.py` validerer og beregner `projektstatus.json`, låser og
+skriver statusdokumentets AUTO-regioner atomisk med backup. GitHub Actions
+kører samme kontrol via `.github/workflows/projektstatus.yml`.
+`tools/release.py` pakker pluginnet deterministisk med SHA-256, og
+`.github/workflows/release.yml` publicerer zip og checksum. Pluginets updater
+henter release-metadata og verificerer checksum før installation, se
+`plugins/steamgears-autopilot/includes/updater.php`.
 
-## REST-broen og admin i den aktuelle kode
+## Centrale abstraktioner
 
-- `includes/operations.php` registrerer idempotente Command Center-operationer. `includes/niche-deploy.php` håndterer nicheplaner, dry-run og rollback.
-- `includes/mcp-tools.php` normaliserer forsideindstillinger for Command Center ved friske WordPress-installationer.
-- `includes/admin-menu.php` fremhæver Status og Settings. Det tidligere driftsdashboard ligger under System.
+- `SGAP_Queue` indkapsler tidspunkt, aflevering, claim og køtilstand.
+  `SGAP_Quality`, `SGAP_Preflight` og `SGAP_Duplicate` dækker forskellige
+  kontroller før afsendelse. De tilsvarende filer ligger i
+  `plugins/steamgears-autopilot/includes/`.
+- `SGAP_Site` samler siteafhængige presets og kontekst.
+  Se `plugins/steamgears-autopilot/includes/site.php`.
+- `SGAP_Operations` genbruger resultater for et tidligere operation-ID.
+  Brug den fælles kontrakt i `plugins/steamgears-autopilot/includes/operations.php`
+  for muterende Command Center-operationer.
+- `SGAP_Assets` vælger admin-assets pr. skærm i
+  `plugins/steamgears-autopilot/includes/assets.php`.
+
+## Indgangspunkter
+
+- WordPress indlæser `plugins/steamgears-autopilot/steamgears-autopilot.php`.
+  Aktiverings- og deaktiveringshooks registreres af
+  `plugins/steamgears-autopilot/includes/core.php`. WordPress kalder
+  `plugins/steamgears-autopilot/uninstall.php` ved afinstallation.
+- `plugins/steamgears-autopilot/includes/abilities.php` og
+  `plugins/steamgears-autopilot/includes/mcp-tools.php` udstiller evner via
+  WordPress, hvor Abilities API er tilgængelig. CLI-værktøjer og MCP-klienter
+  kan også have separate indgange, se `tools/mcp_rest.py` og `docs/mcp-auth.md`.
+- `mu-plugins/sga-season.php` tilføjer sæson-CSS på frontend.
+  `wordpress/mu-plugins/sga-design-system.php` er en separat deploybar
+  designmodulfil. Trigger og aktivering følger hostens mu-plugin-placering.
+
+## Arkitekturbegrænsninger
+
+- Requests og cron-jobs kan overlappe. Brug `SGAP_Queue::claim()` for køarbejde
+  og Pinterest-modulets fælles tokenlås for roterende OAuth-oplysninger.
+- Bootstrap er eksplicit ordnet. Verificér indlæsning og hooks, når en klasse
+  tilføjes i `plugins/steamgears-autopilot/steamgears-autopilot.php`.
+- Versionen i kilden og en aktiv produktionsversion er hver sin måling.
+  Live-gates står i `.planning/STATE.md` og faseverifikationen.
+- Cirla registreres kun, når `sgap_cirla_enabled` er `yes`.
+
+## Mønstre der giver problemer
+
+- **Skrive status i Markdown.** Automatisk regenerering og drift-check bruger
+  `projektstatus.json`. Ændr målingen i kilden og kør `projektstatus.py`.
+- **Udgivelse uden godkendelsesvej.** Nye ideer og ekstern nicheudrulning
+  bruger en kladdevej. Direkte køindgang er en særskilt driftsfunktion.
+  Genbrug mønstret i `plugins/steamgears-autopilot/includes/niche-deploy.php`.
+- **Direkte kald til en AI-provider fra en ny tekstfunktion.** Fælles routing
+  samler provider-valg og fejlklassifikation. Brug
+  `SGAP_AI::chat_completions()` i `plugins/steamgears-autopilot/includes/generator.php`.
+
+## Fejlhåndtering
+
+Handlers og adaptere formidler fejl som `WP_Error` med domænekode og
+eventuelle statusdata. Køarbejde registrerer tilstand og fejl gennem kø- og
+kanalmodulerne. `SGAP_Diagnostics` og `SGAP_Alerts` samler driftsvisning og
+varsler, se `plugins/steamgears-autopilot/includes/diagnostics.php` og
+`plugins/steamgears-autopilot/includes/alerts.php`.
+
+## Tværgående hensyn
+
+- **Logning:** Brug auditlagets hændelser og opbevar credential-værdier uden
+  for log og rapport. Se `plugins/steamgears-autopilot/includes/audit.php`.
+- **Validering:** Genbrug WordPress-sanitization og output-escaping ved
+  indgangene, og `$wpdb->prepare()` ved parametriserede opslag.
+- **Adgang:** Capability og nonce beskytter relevante admin-handlinger.
+  REST og Abilities har deres egne permission callbacks.
+  Se `plugins/steamgears-autopilot/includes/core.php`,
+  `plugins/steamgears-autopilot/includes/abilities.php` og `docs/mcp-auth.md`.
 
 ---
 
-*Arkitekturanalyse: 2026-12-11 · plugin 7.119.0*
+*Arkitekturanalyse: 2026-12-13*
