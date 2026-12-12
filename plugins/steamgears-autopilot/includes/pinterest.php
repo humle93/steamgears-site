@@ -39,7 +39,11 @@ class SGAP_Pinterest {
     /** Daily hook; scheduled through SGAP_Scheduler on init. */
     const CRON = 'sgap_pinterest_refresh';
 
-    const API = 'https://api.pinterest.com/v5';
+    const API = 'https://api.pinterest.com/v5'; // Compatibility: production endpoint.
+    const ENV = 'sgap_pinterest_env';
+    const BOARDS = 'sgap_pinterest_boards';
+    const REFRESH_LOCK = 'sgap_pinterest_refresh_lock';
+    const SCOPES = 'user_accounts:read,boards:read,boards:write,pins:read,pins:write';
 
     /** Pinterest's documented maximum for a metrics window. */
     const WINDOW = 90;
@@ -90,6 +94,13 @@ class SGAP_Pinterest {
         add_action('update_option_sgap_pinterest_access_token', [__CLASS__, 'forget_refusal'], 10, 2);
         // Action Scheduler when another plugin supplies it, WP-Cron otherwise.
         SGAP_Scheduler::recurring(self::CRON, DAY_IN_SECONDS);
+        add_action('update_option_' . self::ENV, [__CLASS__, 'environment_changed'], 10, 2);
+        add_action('add_option_' . self::ENV, [__CLASS__, 'environment_added'], 10, 2);
+        add_action('admin_post_sgap_pinterest_oauth_start', [__CLASS__, 'oauth_start']);
+        add_action('admin_post_sgap_pinterest_oauth', [__CLASS__, 'oauth_callback']);
+        add_action('admin_notices', [__CLASS__, 'oauth_notice']);
+        add_action('admin_enqueue_scripts', [__CLASS__, 'enqueue_keys']);
+        add_action('wp_ajax_sgap_pinterest_controls', [__CLASS__, 'ajax_controls']);
     }
 
     /* ------------------------------------------------------------------ *
@@ -215,7 +226,8 @@ class SGAP_Pinterest {
         }
         if (self::own_refreshable() && self::constant_locked() === '') {
             $renewed = self::refresh();
-            return is_wp_error($renewed) ? '' : (string) ($renewed['access_token'] ?? '');
+            // An early refresh failure must not discard an otherwise still-valid token.
+            return is_wp_error($renewed) ? ($cached !== '' && $expires > time() ? $cached : '') : (string) ($renewed['access_token'] ?? '');
         }
         // No way to renew: a hand-pasted token is used until Pinterest refuses it.
         return $cached !== '' ? $cached : self::saved_token();
@@ -228,6 +240,18 @@ class SGAP_Pinterest {
      * @return array{access_token:string,expires_in:int,rotated:bool}|WP_Error
      */
     public static function refresh() {
+        // Atomic option insertion prevents two workers consuming the same rotating token.
+        if (!add_option(self::REFRESH_LOCK, time() + 120, '', false)) {
+            return new WP_Error('sgap_pinterest_busy', 'A Pinterest token operation is already running. If interrupted, clear the stale refresh lock after checking no worker is active.');
+        }
+        try {
+            return self::refresh_locked();
+        } finally {
+            delete_option(self::REFRESH_LOCK);
+        }
+    }
+
+    private static function refresh_locked() {
         if (self::constant_locked() !== '') {
             $message = 'The Pinterest refresh token is set in wp-config.php (' . self::constant_locked() . '), so a rotated token cannot be stored. Remove the constant and save it under Settings → Keys.';
             self::record(['ok' => false, 'error' => $message]);
@@ -245,7 +269,7 @@ class SGAP_Pinterest {
 
         $secret = self::client_secret();
         $refresh = self::refresh_token();
-        $response = self::send('POST', self::API . '/oauth/token', [
+        $response = self::send('POST', self::api_base() . '/oauth/token', [
             'timeout' => 30,
             'headers' => [
                 'Accept' => 'application/json',
@@ -282,11 +306,13 @@ class SGAP_Pinterest {
 
         // Store first: a crash after the request but before the write would leave the
         // old, already-spent refresh token behind and force a new authorisation.
-        update_option(self::ACCESS, $access, false);
-        update_option(self::EXPIRES, time() + max(MINUTE_IN_SECONDS, $expires_in), false);
         if ($rotated) {
             SGAP_Settings::set('pinterest_refresh_token', (string) $body['refresh_token']);
         }
+        SGAP_Settings::set('pinterest_access_token', $access);
+        update_option(self::EXPIRES, time() + max(MINUTE_IN_SECONDS, $expires_in), false);
+        self::forget_refusal();
+        delete_transient(self::BOARDS);
         $refresh_expires = (int) ($body['refresh_token_expires_at'] ?? 0);
         if ($refresh_expires <= 0 && (int) ($body['refresh_token_expires_in'] ?? 0) > 0) {
             $refresh_expires = time() + (int) $body['refresh_token_expires_in'];
@@ -888,7 +914,7 @@ class SGAP_Pinterest {
 
     /** One HTTP GET to the v5 API, through the test seam when it is set. */
     private static function call(string $path, array $query, string $token) {
-        $url = self::API . $path;
+        $url = self::api_base() . $path;
         if ($query) {
             $url = add_query_arg(array_map('strval', $query), $url);
         }
@@ -951,22 +977,39 @@ class SGAP_Pinterest {
         if ($link !== '') {
             $payload['link'] = $link;
         }
-        $response = self::send('POST', self::API . '/pins', [
+        return self::create_pin($payload, $token);
+    }
+
+    /** Shared by queue publishing and an explicit, standalone admin test. */
+    private static function create_pin(array $payload, string $token) {
+        $send = static function (string $bearer) use ($payload) {
+            return self::send('POST', self::api_base() . '/pins', [
             'timeout' => 30,
             'headers' => [
                 'Accept' => 'application/json',
                 'Content-Type' => 'application/json',
-                'Authorization' => 'Bearer ' . $token,
+                'Authorization' => 'Bearer ' . $bearer,
                 'User-Agent' => 'steamgears-autopilot/' . (defined('SGAP_VERSION') ? SGAP_VERSION : '1')
             ],
             'body' => wp_json_encode($payload)
-        ]);
+            ]);
+        };
+        $response = $send($token);
+        if (!is_wp_error($response) && (int) wp_remote_retrieve_response_code($response) === 401
+            && self::scope_denial($response) === '' && self::own_refreshable() && self::constant_locked() === '') {
+            $renewed = self::refresh();
+            if (is_wp_error($renewed)) {
+                return $renewed;
+            }
+            $response = $send((string) $renewed['access_token']);
+        }
         if (is_wp_error($response)) {
             return $response;
         }
         $code = (int) wp_remote_retrieve_response_code($response);
         $body = json_decode((string) wp_remote_retrieve_body($response), true);
         if (($code === 200 || $code === 201) && is_array($body) && !empty($body['id'])) {
+            if (get_option(self::REFUSED, null) !== null) delete_option(self::REFUSED);
             return (string) $body['id'];
         }
         $denied = self::scope_denial($response);
@@ -979,6 +1022,7 @@ class SGAP_Pinterest {
 
     /** The single place both GET and POST leave through, so the tests can see every call. */
     private static function send(string $method, string $url, array $args) {
+        $args['redirection'] = 0; // Never forward bearer or Basic credentials to redirects.
         if (is_callable(self::$transport)) {
             return call_user_func(self::$transport, $method, $url, $args);
         }
@@ -991,11 +1035,11 @@ class SGAP_Pinterest {
      */
     private static function scope_denial($response): string {
         $body = json_decode((string) wp_remote_retrieve_body($response), true);
-        $message = is_array($body) ? (string) ($body['message'] ?? '') : '';
+        $message = is_array($body) ? self::detail($body) : '';
         if ($message === '') {
             return '';
         }
-        return (stripos($message, 'permission') !== false || stripos($message, 'Missing:') !== false) ? $message : '';
+        return (stripos($message, 'permission') !== false || stripos($message, 'Missing:') !== false || stripos($message, 'insufficient_scope') !== false || stripos($message, 'insufficient scope') !== false) ? $message : '';
     }
 
     /** HTTP status and JSON body, with the API's own message on anything but 200. */
@@ -1060,4 +1104,323 @@ class SGAP_Pinterest {
         }
         return 'No usable Pinterest token: paste an access token under Settings → Keys, or save the app credentials and a refresh token so it renews itself.';
     }
+
+    public static function environment(): string {
+        return get_option(self::ENV, 'production') === 'sandbox' ? 'sandbox' : 'production';
+    }
+
+    public static function api_base(): string {
+        return self::environment() === 'sandbox' ? 'https://api-sandbox.pinterest.com/v5' : self::API;
+    }
+
+    public static function environment_added($name, $value): void {
+        self::environment_changed('production', $value);
+    }
+
+    public static function environment_changed($old, $new): void {
+        if ($old === $new) return;
+        self::forget_refusal();
+        delete_transient(self::BOARDS);
+        delete_option(self::STATE);
+        delete_option(self::BOOKMARK);
+        delete_option(self::PINS);
+        // Keep pasted tokens for Trial-to-Sandbox migration, but never silently reuse a board.
+        SGAP_Settings::set('pinterest_board_id', '');
+    }
+
+    public static function set_environment(string $env) {
+        if (!in_array($env, ['sandbox', 'production'], true)) {
+            return new WP_Error('sgap_pinterest_env', 'Invalid Pinterest environment.');
+        }
+        $old = self::environment();
+        if ($old !== $env) {
+            update_option(self::ENV, $env, false);
+            // WordPress fires the option hook; explicit cleanup also covers CLI/test adapters.
+            self::environment_changed($old, $env);
+        }
+        return $env;
+    }
+
+    public static function redirect_uri(): string {
+        return admin_url('admin-post.php?action=sgap_pinterest_oauth');
+    }
+
+    private static function state_key(): string {
+        return 'sgap_pinterest_oauth_state_' . get_current_user_id();
+    }
+
+    private static function notice_key(): string {
+        return 'sgap_pinterest_oauth_notice_' . get_current_user_id();
+    }
+
+    private static function admin_only(): void {
+        if (!current_user_can('manage_options')) wp_die('Forbidden', '', ['response' => 403]);
+    }
+
+    private static function input(array $source, string $key): string {
+        return isset($source[$key]) && is_string($source[$key]) ? wp_unslash($source[$key]) : '';
+    }
+
+    private static function finish_oauth(bool $ok, string $message): void {
+        set_transient(self::notice_key(), ['ok' => $ok, 'message' => $message], 600);
+        wp_safe_redirect(admin_url('admin.php?page=sgap-settings#keys'));
+        exit;
+    }
+
+    public static function oauth_start(): void {
+        self::admin_only();
+        check_admin_referer('sgap_pinterest_oauth_start');
+        if (self::client_id() === '' || self::client_secret() === '') {
+            self::finish_oauth(false, 'Save the Pinterest App ID and client secret first.');
+        }
+        if (self::constant_locked() !== '') {
+            self::finish_oauth(false, 'Remove the token constants from wp-config.php before connecting.');
+        }
+        $state = bin2hex(random_bytes(16));
+        set_transient(self::state_key(), [
+            'state' => $state, 'env' => self::environment(), 'client_id' => self::client_id(),
+            'redirect_uri' => self::redirect_uri()
+        ], 600);
+        $url = 'https://www.pinterest.com/oauth/?' . http_build_query([
+            'client_id' => self::client_id(), 'redirect_uri' => self::redirect_uri(),
+            'response_type' => 'code', 'state' => $state, 'scope' => self::SCOPES
+        ], '', '&', PHP_QUERY_RFC3986);
+        // Fixed external host; no user-controlled redirect target.
+        wp_redirect($url);
+        exit;
+    }
+
+    public static function oauth_callback(): void {
+        self::admin_only();
+        $saved = get_transient(self::state_key());
+        $state = self::input($_GET, 'state');
+        if (!is_array($saved) || $state === '' || !hash_equals((string) ($saved['state'] ?? ''), $state)) {
+            self::finish_oauth(false, 'Invalid or expired Pinterest authorization state. Connect again.');
+        }
+        delete_transient(self::state_key());
+        if (($saved['env'] ?? '') !== self::environment() || ($saved['client_id'] ?? '') !== self::client_id()
+            || ($saved['redirect_uri'] ?? '') !== self::redirect_uri()) {
+            self::finish_oauth(false, 'Pinterest configuration changed during authorization. Connect again.');
+        }
+        $code = self::input($_GET, 'code');
+        if ($code === '' || self::input($_GET, 'error') !== '') {
+            self::finish_oauth(false, 'Pinterest authorization was declined or no code was returned.');
+        }
+        $result = self::exchange_code($code);
+        self::finish_oauth(!is_wp_error($result), is_wp_error($result)
+            ? $result->get_error_message() : 'Pinterest connected. Fetch boards and select the board for this site.');
+    }
+
+    public static function exchange_code(string $code) {
+        if ($code === '' || self::client_id() === '' || self::client_secret() === '' || self::constant_locked() !== '') {
+            return new WP_Error('sgap_pinterest_credentials', 'Pinterest app credentials or authorization code are missing, or token constants are locked.');
+        }
+        if (!add_option(self::REFRESH_LOCK, time() + 120, '', false)) {
+            return new WP_Error('sgap_pinterest_busy', 'Another Pinterest token operation is in progress.');
+        }
+        try {
+            $response = self::send('POST', self::api_base() . '/oauth/token', [
+                'timeout' => 30, 'headers' => [
+                    'Accept' => 'application/json',
+                    'Authorization' => 'Basic ' . base64_encode(self::client_id() . ':' . self::client_secret()),
+                    'Content-Type' => 'application/x-www-form-urlencoded'
+                ], 'body' => [
+                    'grant_type' => 'authorization_code', 'code' => $code,
+                    'redirect_uri' => self::redirect_uri(), 'continuous_refresh' => 'true'
+                ]
+            ]);
+            if (is_wp_error($response)) {
+                return new WP_Error('sgap_pinterest_transport', 'Pinterest OAuth token exchange could not be reached.');
+            }
+            $status = (int) wp_remote_retrieve_response_code($response);
+            $body = json_decode((string) wp_remote_retrieve_body($response), true);
+            if ($status !== 200 || !is_array($body) || !is_string($body['access_token'] ?? null)
+                || $body['access_token'] === '' || !is_string($body['refresh_token'] ?? null) || $body['refresh_token'] === '') {
+                return new WP_Error('sgap_pinterest_oauth', 'Pinterest did not return a usable token pair (HTTP ' . $status . '). Check the app, environment and redirect URI.');
+            }
+            SGAP_Settings::set('pinterest_refresh_token', $body['refresh_token']);
+            SGAP_Settings::set('pinterest_access_token', $body['access_token']);
+            update_option(self::EXPIRES, time() + max(60, (int) ($body['expires_in'] ?? 2592000)), false);
+            $expiry = (int) ($body['refresh_token_expires_at'] ?? 0);
+            if ($expiry <= 0 && (int) ($body['refresh_token_expires_in'] ?? 0) > 0) {
+                $expiry = time() + (int) $body['refresh_token_expires_in'];
+            }
+            if ($expiry > 0) update_option(self::REFRESH_EXPIRES, $expiry, false);
+            else delete_option(self::REFRESH_EXPIRES);
+            delete_option(self::LEGACY);
+            delete_option(self::STATE);
+            delete_option(self::BOOKMARK);
+            delete_option(self::PINS);
+            SGAP_Settings::set('pinterest_board_id', '');
+            self::forget_refusal();
+            delete_transient(self::BOARDS);
+            return true;
+        } finally {
+            delete_option(self::REFRESH_LOCK);
+        }
+    }
+
+    public static function disconnect() {
+        if (self::constant_locked() !== '') {
+            return new WP_Error('sgap_pinterest_constant', 'Remove Pinterest token constants from wp-config.php first.');
+        }
+        if (!add_option(self::REFRESH_LOCK, time() + 120, '', false)) {
+            return new WP_Error('sgap_pinterest_busy', 'Another Pinterest token operation is in progress.');
+        }
+        try {
+            SGAP_Settings::set('pinterest_access_token', '');
+            SGAP_Settings::set('pinterest_refresh_token', '');
+            foreach ([self::ACCESS, 'sgap_pinterest_refresh_token', self::LEGACY, self::EXPIRES,
+                self::REFRESH_EXPIRES, self::STATE, self::PINS, self::BOOKMARK] as $option) delete_option($option);
+            SGAP_Settings::set('pinterest_board_id', '');
+            self::forget_refusal();
+            delete_transient(self::BOARDS);
+            delete_transient(self::state_key());
+            return true;
+        } finally {
+            delete_option(self::REFRESH_LOCK);
+        }
+    }
+
+    public static function oauth_notice(): void {
+        if (!current_user_can('manage_options') || self::input($_GET, 'page') !== 'sgap-settings') return;
+        $notice = get_transient(self::notice_key());
+        if (!is_array($notice)) return;
+        delete_transient(self::notice_key());
+        echo '<div class="notice notice-' . (!empty($notice['ok']) ? 'success' : 'error')
+            . ' is-dismissible"><p>' . esc_html((string) $notice['message']) . '</p></div>';
+    }
+
+    /** Fetch all boards, including empty intermediate pages in Sandbox. */
+    public static function boards(bool $force = false) {
+        if (!$force) {
+            $cached = get_transient(self::BOARDS);
+            if (is_array($cached) && ($cached['env'] ?? '') === self::environment()
+                && ($cached['fingerprint'] ?? '') === self::fingerprint() && is_array($cached['items'] ?? null)) {
+                return $cached['items'];
+            }
+        }
+        $items = []; $seen = []; $bookmark = '';
+        for ($page = 0; $page < 100; $page++) {
+            $query = ['page_size' => 100];
+            if ($bookmark !== '') $query['bookmark'] = $bookmark;
+            $result = self::request('/boards', $query);
+            if (is_wp_error($result)) return $result;
+            if (!is_array($result['items'] ?? null)) {
+                return new WP_Error('sgap_pinterest_boards', 'Pinterest returned an invalid board list.');
+            }
+            foreach ($result['items'] as $item) {
+                if (!is_array($item)) continue;
+                $id = (string) ($item['id'] ?? '');
+                if ($id !== '') $items[$id] = ['id' => $id, 'name' => (string) ($item['name'] ?? $id)];
+            }
+            $bookmark = (string) ($result['bookmark'] ?? '');
+            if ($bookmark === '') {
+                $items = array_values($items);
+                set_transient(self::BOARDS, ['env' => self::environment(), 'fingerprint' => self::fingerprint(), 'items' => $items], 300);
+                return $items;
+            }
+            if (isset($seen[$bookmark])) break;
+            $seen[$bookmark] = true;
+        }
+        return new WP_Error('sgap_pinterest_pagination', 'Pinterest board pagination did not complete; no partial list was cached.');
+    }
+
+    public static function test_publish(string $image_url = '') {
+        if (self::board_id() === '') return new WP_Error('sgap_pinterest_board', 'Select and save a Pinterest board first.');
+        $image = trim($image_url);
+        if ($image === '') $image = trim((string) SGAP_Settings::get('default_social_image', ''));
+        if ($image === '') {
+            $posts = get_posts(['post_type' => 'post', 'post_status' => 'publish', 'numberposts' => 1,
+                'fields' => 'ids', 'meta_key' => '_thumbnail_id', 'orderby' => 'date', 'order' => 'DESC']);
+            if ($posts) $image = (string) get_the_post_thumbnail_url((int) $posts[0], 'full');
+        }
+        if ($image === '' || !wp_http_validate_url($image)) {
+            return new WP_Error('sgap_pinterest_image', 'Provide a public HTTP(S) image URL or configure a fallback image.');
+        }
+        $token = self::token();
+        if ($token === '') return new WP_Error('sgap_pinterest_no_token', self::token_problem());
+        $id = self::create_pin([
+            'board_id' => self::board_id(), 'title' => 'Pinterest integration test',
+            'description' => 'Test pin from the WordPress Pinterest integration.',
+            'alt_text' => 'Pinterest integration test', 'link' => home_url('/'),
+            'media_source' => ['source_type' => 'image_url', 'url' => $image]
+        ], $token);
+        if (is_wp_error($id)) return $id;
+        return ['id' => $id, 'url' => 'https://www.pinterest.com/pin/' . rawurlencode($id) . '/'];
+    }
+
+    public static function enqueue_keys(): void {
+        if (self::input($_GET, 'page') !== 'sgap-settings') return;
+        wp_enqueue_script('sgap-pinterest-keys', plugins_url('assets/pages/pinterest-keys.js', SGAP_FILE), [], SGAP_VERSION, true);
+    }
+
+    public static function keys_controls(): string {
+        $start = add_query_arg(['action' => 'sgap_pinterest_oauth_start',
+            '_wpnonce' => wp_create_nonce('sgap_pinterest_oauth_start')], admin_url('admin-post.php'));
+        $env = self::environment();
+        $board = self::board_id();
+        $html = '<div id="sgap-pinterest-controls" data-ajax="' . esc_attr(admin_url('admin-ajax.php'))
+            . '" data-nonce="' . esc_attr(wp_create_nonce('sgap_pinterest_controls')) . '">';
+        $html .= '<h4>Pinterest OAuth 2.0</h4><p>Save the App ID under Publishing and client secret above before connecting. Save other unsaved settings first.</p>'
+            . '<p><label for="sgap-pinterest-env">Environment</label> <select id="sgap-pinterest-env">'
+            . '<option value="production"' . ($env === 'production' ? ' selected' : '') . '>Production</option>'
+            . '<option value="sandbox"' . ($env === 'sandbox' ? ' selected' : '') . '>Sandbox (Trial testing)</option></select> '
+            . '<button type="button" class="button" data-op="environment">Save environment</button></p>'
+            . '<p>Redirect URI: <code>' . esc_html(self::redirect_uri()) . '</code></p>'
+            . '<p>' . (self::saved_token() !== '' ? 'Access token saved' : 'Not connected')
+            . (self::refreshable() ? ' · automatic refresh configured' : ' · automatic refresh unavailable') . '</p>'
+            . '<p><a class="button button-primary" href="' . esc_url($start) . '">Connect Pinterest</a> '
+            . '<button type="button" class="button" data-op="disconnect">Disconnect</button></p>'
+            . '<p><label for="sgap-pinterest-board">Board</label> <select id="sgap-pinterest-board"><option value="">Select a board</option>';
+        if ($board !== '') $html .= '<option selected value="' . esc_attr($board) . '">' . esc_html('Saved board: ' . $board) . '</option>';
+        $html .= '</select> <button type="button" class="button" data-op="boards">Fetch boards</button> '
+            . '<button type="button" class="button" data-op="save_board">Save board</button></p>'
+            . '<p><label for="sgap-pinterest-image">Test image URL (optional)</label> <input type="url" id="sgap-pinterest-image" placeholder="https://..."></p>'
+            . '<p><button type="button" class="button" data-op="test">Publish test pin</button></p>'
+            . '<p>Test publishing creates one real pin in the selected environment; it does not use the posting queue.</p>'
+            . '<p role="status" aria-live="polite" id="sgap-pinterest-result"></p></div>';
+        return $html;
+    }
+
+    public static function ajax_controls(): void {
+        if (!current_user_can('manage_options')) wp_send_json_error(['message' => 'Forbidden'], 403);
+        if (!check_ajax_referer('sgap_pinterest_controls', 'nonce', false)) wp_send_json_error(['message' => 'Invalid nonce. Reload the page.'], 403);
+        $op = self::input($_POST, 'op');
+        switch ($op) {
+            case 'environment':
+                if (get_option(self::REFRESH_LOCK, false)) {
+                    $result = new WP_Error('sgap_pinterest_busy', 'A token operation is running.');
+                } else {
+                    $result = self::set_environment(self::input($_POST, 'env'));
+                }
+                break;
+            case 'boards':
+                $result = self::boards(true);
+                if (!is_wp_error($result)) $result = ['items' => $result, 'selected' => self::board_id()];
+                break;
+            case 'save_board':
+                $id = self::input($_POST, 'board');
+                $boards = self::boards();
+                if (is_wp_error($boards)) { $result = $boards; break; }
+                if ($id === '' || !in_array($id, array_column($boards, 'id'), true)) {
+                    $result = new WP_Error('sgap_pinterest_board', 'Select a board returned by Pinterest.');
+                    break;
+                }
+                SGAP_Settings::set('pinterest_board_id', $id);
+                $result = ['selected' => $id];
+                break;
+            case 'test':
+                $result = self::test_publish(self::input($_POST, 'image'));
+                break;
+            case 'disconnect':
+                $result = self::disconnect();
+                break;
+            default:
+                $result = new WP_Error('sgap_pinterest_action', 'Unknown Pinterest action.');
+        }
+        if (is_wp_error($result)) wp_send_json_error(['message' => $result->get_error_message()], 400);
+        wp_send_json_success($result);
+    }
+
 }
