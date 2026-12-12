@@ -53,9 +53,21 @@ check('keys: the stored value is never echoed back', !str_contains($kh, 'PUBLER-
     && str_contains($kh, $tally['saved'] . ' of ' . $tally['total'] . ' saved'));
 check('keys: a saved key shows its state, not its value', str_contains($kh, 'sgap-keycard sgap-keycard--saved'));
 check('keys: the Mastodon card links to the saved instance', str_contains($kh, 'https://mastodon.example/settings/applications'));
+preg_match_all('#<a class="button button-primary sgap-key-connect" href="([^"]*)" target="_blank" rel="noopener" aria-label="Forbind til [^"]+">Forbind</a>#', $kh, $connect_links);
+$expected_links = [];
+foreach (SGAP_Keys::PROVIDERS as $id => $provider) {
+    $expected_links[] = match ($id) {
+        'mastodon' => 'https://mastodon.example/settings/applications',
+        'mcp' => admin_url('admin.php?page=sgap-settings#mcp'),
+        'facebook' => 'https://developers.facebook.com/tools/explorer/',
+        default => $provider['links'][0][1],
+    };
+}
+check('keys: every provider has one accessible Forbind button with its setup destination', $connect_links[1] === $expected_links);
+check('keys: extra provider resources remain available', str_contains($kh, 'https://developers.facebook.com/tools/debug/accesstoken/'));
 check('keys: every card that needs a source names one', (function () use ($kh) {
     foreach (SGAP_Keys::PROVIDERS as $p) {
-        if (empty($p['links']) && empty($p['instance_link']) && trim((string) ($p['hint'] ?? '')) === '') return false;
+        if (empty($p['links']) && trim((string) ($p['hint'] ?? '')) === '') return false;
     }
     return substr_count($kh, 'sgap-key-foot') >= count(SGAP_Keys::PROVIDERS) - 1;
 })());
@@ -174,6 +186,8 @@ ob_start();
 do_action('page_sgap-settings');
 $kh_guide = ob_get_clean();
 check('keys: the page renders one collapsible guide per card', substr_count($kh_guide, '<details class="sgap-key-guide">') === count(SGAP_Keys::PROVIDERS));
+check('keys: Mastodon Forbind can find servers before an instance is saved',
+    str_contains($kh_guide, 'class="button button-primary sgap-key-connect" href="https://joinmastodon.org/servers"'));
 check('keys: the guide summary says how many steps there are', str_contains($kh_guide, 'Step-by-step guide (' . count(SGAP_Keys::guide('facebook')) . ' steps)'));
 check('keys: guide steps are escaped, not raw HTML', !preg_match('#<ol class="sgap-key-steps">.*<script#s', $kh_guide));
 $stale = [];

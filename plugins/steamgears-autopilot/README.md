@@ -8,6 +8,9 @@ Tidligere OpenRouter-indstillinger bruges ikke. Brug **Indlæs modeller** igen, 
 
 
 Source, roadmap and releases: [github.com/humle93/steamgears-site](https://github.com/humle93/steamgears-site).
+
+Under **Settings → Keys** åbner **Forbind** den relevante nøgle- eller kontoopsætning i en ny fane. Kopiér den nye nøgle tilbage til kortet, og gem den i WordPress.
+
 The plugin reads its updates from that repository's latest **release**: the package and its `.sha256` are
 assets on the release, not files in `main`, so nothing is installed unless the checksum matches.
 

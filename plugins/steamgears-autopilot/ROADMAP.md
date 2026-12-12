@@ -39,6 +39,8 @@ and how long each missing piece takes.
 
 ## P46 — Admin-oprydning: Status + Settings, skjult System-side og nul butiksrester (10/12/2026, 7.119.0)
 
+**Opfølgning i 7.119.2:** **Forbind** på alle nøglekort i `includes/keys.php` med relevant opsætningslink. `plugins/tests/keys.php` dækker destinationer, sekundære links og Mastodon med og uden en gemt instans.
+
 **Mål:** Steamgears-menuen viser kun *Status* og *Settings* (samt *Setup* indtil den er fuldført), mens alle øvrige sider fortsat kan åbnes direkte og styres bag den skjulte `sgap-system`; samtidig fjernes alle ordre-, omsætnings-, ROI/ROAS- og WooCommerce-rester fra visninger, mailrapporter og AI-prompter, uden at bryde bagudkompatible REST-/ability-nøgler.
 
 **Filstruktur:** `includes/core.php` (`only_posted()`, `dashboard()`, `system()`, `redirect_legacy()`, click-only `reports()`/`campaigns()`, renset `HELP`) · `includes/admin-menu.php` + `assets/menu.css` (`.sgap-menu-hidden`, `menu.js` slettet) · `includes/admin-ui.php` (`Status · Settings · System`) · `includes/setup.php` (faner `basics`, `keys`, `schedule` først, `Economics` ud) · `includes/coach.php`, `includes/automation.php`, `includes/diagnostics.php`, `includes/chat.php`, `includes/keys.php`, `includes/scheduler.php`, `includes/deploy-requests.php` (butiks- og WooCommerce-rester fjernet) · `assets/status.css` + `includes/assets.php` (`SGAP_Assets::STATUS_STYLE`) · `plugins/tests/{smoke,menu,assets,coach,roi,diagnostics,deploy-requests}.php` + `tools/wp_{deploy_requests,cc_keys}_e2e.py`.
