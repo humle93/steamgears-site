@@ -384,6 +384,81 @@ check('pinterest: a refused pin listing still measures the pins already mapped',
 $GLOBALS['opts']['sgap_pinterest_pins'] = [];
 SGAP_Pinterest::$transport = null;
 
+// OAuth, environment and board regression tests (before immutable constant tests).
+$oauth_saved_opts = $GLOBALS['opts'];
+$oauth_saved_transients = $GLOBALS['transients'] ?? [];
+$oauth_saved_store = $GLOBALS['transient_store'] ?? false;
+$GLOBALS['transient_store'] = true;
+foreach ([SGAP_Pinterest::STATE, SGAP_Pinterest::EXPIRES, SGAP_Pinterest::REFRESH_EXPIRES,
+    SGAP_Pinterest::ENV, SGAP_Pinterest::REFRESH_LOCK, SGAP_Pinterest::LEGACY] as $opt) delete_option($opt);
+check('pinterest oauth: production is the default', SGAP_Pinterest::api_base() === 'https://api.pinterest.com/v5');
+SGAP_Settings::set('pinterest_client_id', 'test-app');
+SGAP_Settings::set('pinterest_client_secret', 'test-secret');
+SGAP_Settings::set('pinterest_access_token', 'trial-access');
+SGAP_Settings::set('pinterest_refresh_token', 'trial-refresh');
+SGAP_Settings::set('pinterest_board_id', '999');
+update_option(SGAP_Pinterest::REFUSED, ['at' => 'previous', 'code' => 401]);
+set_transient(SGAP_Pinterest::BOARDS, ['stale'], 300);
+check('pinterest oauth: unknown environment is rejected', is_wp_error(SGAP_Pinterest::set_environment('invalid')));
+SGAP_Pinterest::set_environment('sandbox');
+check('pinterest oauth: environment change clears stale verdict, board cache and selected board',
+    SGAP_Pinterest::api_base() === 'https://api-sandbox.pinterest.com/v5'
+    && SGAP_Pinterest::refused() === [] && get_transient(SGAP_Pinterest::BOARDS) === false
+    && SGAP_Pinterest::board_id() === '' && SGAP_Pinterest::saved_token() === 'trial-access');
+$GLOBALS['http_calls'] = [];
+$GLOBALS['http_queue'] = [
+    sgap_http(200, ['access_token' => 'oauth-access', 'refresh_token' => 'oauth-refresh',
+        'expires_in' => 2592000, 'refresh_token_expires_in' => 5184000]),
+    sgap_http(200, ['items' => [['id' => '123', 'name' => 'First']], 'bookmark' => 'next']),
+    sgap_http(200, ['items' => [], 'bookmark' => 'last']),
+    sgap_http(200, ['items' => [['id' => '456', 'name' => 'Second']]])
+];
+SGAP_Pinterest::$transport = static function ($method, $url, $args) {
+    $GLOBALS['http_calls'][] = [$method, $url, $args];
+    return array_shift($GLOBALS['http_queue']);
+};
+check('pinterest oauth: exchange persists both tokens and expiries', SGAP_Pinterest::exchange_code('authorization-code') === true
+    && SGAP_Pinterest::saved_token() === 'oauth-access' && SGAP_Pinterest::refresh_token() === 'oauth-refresh'
+    && get_option(SGAP_Pinterest::EXPIRES) > time() && get_option(SGAP_Pinterest::REFRESH_EXPIRES) > time());
+check('pinterest oauth: sandbox exchange uses Basic and exact redirect URI',
+    $GLOBALS['http_calls'][0][1] === SGAP_Pinterest::api_base() . '/oauth/token'
+    && $GLOBALS['http_calls'][0][2]['headers']['Authorization'] === 'Basic ' . base64_encode('test-app:test-secret')
+    && $GLOBALS['http_calls'][0][2]['body']['grant_type'] === 'authorization_code'
+    && $GLOBALS['http_calls'][0][2]['body']['redirect_uri'] === SGAP_Pinterest::redirect_uri());
+$boards = SGAP_Pinterest::boards(true);
+check('pinterest oauth: boards follow empty intermediate page and cache the complete list',
+    is_array($boards) && array_column($boards, 'id') === ['123', '456']
+    && str_contains($GLOBALS['http_calls'][3][1], 'bookmark=last')
+    && SGAP_Pinterest::boards() === $boards && count($GLOBALS['http_calls']) === 4);
+SGAP_Settings::set('pinterest_board_id', '123');
+$GLOBALS['http_calls'] = [];
+$GLOBALS['http_queue'] = [
+    sgap_http(401, ['message' => 'Authentication failed.']),
+    sgap_http(200, ['access_token' => 'renewed-access', 'refresh_token' => 'renewed-refresh', 'expires_in' => 2592000]),
+    sgap_http(201, ['id' => 'pin-123'])
+];
+$create = new ReflectionMethod(SGAP_Pinterest::class, 'create_pin');
+$create->setAccessible(true);
+$payload = ['board_id' => '123', 'media_source' => ['source_type' => 'image_url', 'url' => 'https://example.com/image.jpg']];
+check('pinterest oauth: pin creation refreshes once and retries identical payload with new bearer',
+    $create->invoke(null, $payload, 'oauth-access') === 'pin-123'
+    && count($GLOBALS['http_calls']) === 3
+    && $GLOBALS['http_calls'][1][1] === SGAP_Pinterest::api_base() . '/oauth/token'
+    && $GLOBALS['http_calls'][2][2]['headers']['Authorization'] === 'Bearer renewed-access'
+    && $GLOBALS['http_calls'][0][2]['body'] === $GLOBALS['http_calls'][2][2]['body']
+    && SGAP_Pinterest::refresh_token() === 'renewed-refresh');
+$GLOBALS['http_calls'] = [];
+$GLOBALS['http_queue'] = [sgap_http(401, ['message' => "Missing: ['pins:write']"])];
+check('pinterest oauth: scope denial is not retried', is_wp_error($create->invoke(null, $payload, 'renewed-access'))
+    && count($GLOBALS['http_calls']) === 1);
+check('pinterest oauth: disconnect removes both tokens, legacy fallback and board', SGAP_Pinterest::disconnect() === true
+    && !SGAP_Pinterest::configured() && SGAP_Pinterest::board_id() === ''
+    && !get_option(SGAP_Pinterest::EXPIRES) && !get_option(SGAP_Pinterest::REFRESH_EXPIRES));
+SGAP_Pinterest::$transport = null;
+$GLOBALS['opts'] = $oauth_saved_opts;
+$GLOBALS['transients'] = $oauth_saved_transients;
+$GLOBALS['transient_store'] = $oauth_saved_store;
+
 // --- a wp-config.php constant wins, so renewal must refuse rather than write a dead value
 // Defined last on purpose: a PHP constant cannot be removed, and the keys checks that follow
 // render the settings page, where a constant legitimately replaces the field with a note.
