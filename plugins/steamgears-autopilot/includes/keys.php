@@ -28,7 +28,9 @@ class SGAP_Keys {
         'openrouter_api_key' => ['sgap_openrouter_cooldown'],
         'publer_api_key' => ['sgap_publer_accounts'],
         'publer_workspace_id' => ['sgap_publer_accounts'],
-        'bluesky_app_password' => ['sgap_bluesky_session']
+        'bluesky_app_password' => ['sgap_bluesky_session'],
+        'pinterest_access_token' => ['sgap_pinterest_boards'],
+        'pinterest_refresh_token' => ['sgap_pinterest_boards']
     ];
     /** Keys written earlier in this request, so the settings hook cannot log the same write twice. */
     private static array $wrote = [];
@@ -251,13 +253,12 @@ class SGAP_Keys {
             'Paste it in the field on this card, and set the instance address under Settings → Publishing.'
         ],
         'pinterest' => [
-            'The account must be a Pinterest business account. Open developers.pinterest.com/apps and choose Connect app.',
-            'Copy the App ID and the App secret. The App ID goes in "Pinterest App ID" under Settings → Publishing; the secret goes in the client secret field on this card.',
-            'Authorise the app with the scopes boards:read, boards:write, pins:read and pins:write (tools/pinterest_connect.py --authorize and --finish in the site repo does it). Paste the access token and the refresh token on this card.',
-            'Find the board id (tools/pinterest_connect.py --verify lists the boards) and save it in "pinterest_board_id" under Settings → Publishing. One board per site.',
-            'The plugin uses the credentials saved on this card directly — no legacy integration switch is needed.',
-            'Apply for Standard access on the app page at once — new apps start on Trial access, which may limit pins.',
-            'When the first pin should go out, turn on pinterest_direct under Settings → Publishing. From then on the token renews itself with the refresh token.'
+            'Use a Pinterest business account and open developers.pinterest.com/apps. Create or select your developer app.',
+            'Save the App ID under Settings → Publishing and the client secret on this card.',
+            'Register the exact Redirect URI displayed below in the Pinterest developer portal for every WordPress site you connect.',
+            'Choose and save Sandbox for Trial testing or Production for approved production access. Click Connect Pinterest and approve user_accounts:read, boards:read, boards:write, pins:read and pins:write.',
+            'Fetch boards, select the board for this site and click Save board. Use Publish test pin only when you intend to create a pin.',
+            'For direct publishing, enable pinterest_direct under Publishing. The refresh token renews the access token automatically; use Disconnect to remove the local authorization.'
         ],
         'instagram' => [
             'Make the Instagram account professional: Instagram → Settings → Account type → Business or Creator.',
@@ -517,6 +518,9 @@ class SGAP_Keys {
         foreach ((array) ($provider['extra'] ?? []) as $extra) {
             $html .= '<div class="sgap-key-field"><label for="sgap_' . esc_attr($extra) . '">' . esc_html(SGAP_Setup::LABELS[$extra] ?? $extra) . '</label>'
                 . SGAP_Setup::field((string) $extra) . '</div>';
+        }
+        if ($id === 'pinterest') {
+            $html .= SGAP_Pinterest::keys_controls();
         }
         $test = $provider['test'] ?? '';
         if ($test !== '') {
