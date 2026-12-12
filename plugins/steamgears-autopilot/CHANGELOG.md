@@ -10,6 +10,13 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.119.3 — 2026-12-12
+
+- **Tilføjet:** Pinterest Connect OAuth 2.0 med per-administrator state, dynamisk redirect URI og Sandbox/Production-valg under Settings → Keys.
+- **Tilføjet:** Boardvælger med pagination og fem minutters cache, manuel test-pin og Disconnect. Tokenfornyelse gemmer roterede credentials; en almindelig HTTP 401 ved oprettelse af pins udløser ét refresh-forsøg og retry, ikke ved scope-fejl.
+- **Rettet:** Miljøskift rydder gamle 401/scope-verdicts, cache og valgt board.
+- **Målt:** Plugin CI på OAuth-ændringerne før versionsløft: PHP 8.0–8.5 lint/smoke, tre WordPress/MySQL-jobs og pakkevalidering bestået. Live OAuth og Sandbox API-verifikation udestår. En afbrudt tokenoperation kan kræve manuel fjernelse af en stale refresh-lås.
+
 ## 7.119.2 — 2026-12-12
 
 - **Tilføjet:** Alle nøglekort under **Settings → Keys** har nu en **Forbind**-knap. Den åbner tjenestens nøgle- eller kontoopsætning i en ny fane. Facebook åbner Graph API Explorer, Mastodon bruger den gemte instans eller serveroversigten, og MCP åbner pluginnets egen adgangsfane.
