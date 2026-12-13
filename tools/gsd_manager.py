@@ -6,8 +6,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 # Explicit gates, not inferred permissions. Unknown work stays in review.
-LIVE = {"p98", "p11", "p31", "p32", "p33", "p34", "p35", "p36", "p37"}
-PAUSED = {"bilinterioer"}
+LIVE = {"p98", "p11", "p31", "p32", "p33", "p34", "p35", "p36", "p37", "p41", "p43", "p44", "p45", "p46"}
+PAUSED = {"bilinterioer", "cirla"}
 
 def queue(data):
     result = []
@@ -21,7 +21,7 @@ def queue(data):
                 state, gate = "paused", "Projekt på pause"
             elif unverified_complete or (pid == "plugin" and mid in LIVE):
                 state, gate = "blocked", "Autoriseret live-verifikation; genmål version først"
-            elif pid in {"forum", "miljoe", "cirla", "brygguiden"} and project.get("blocked_by"):
+            elif pid in {"forum", "miljoe", "brygguiden", "relaunch"} and project.get("blocked_by"):
                 state, gate = "blocked", project["blocked_by"]
             else:
                 state, gate = "review", "Undersøg konkrete acceptkriterier før implementering"
@@ -65,6 +65,18 @@ def selftest():
         checks.append(True)
     else:
         checks.append(False)
+    gates = {"projects": [project("cirla", [("c7", 0, 1)]),
+                          project("relaunch", [("r4", 0, 1), ("r5", 0, 1)], "Owner gate"),
+                          project("plugin", [("p41", 0, 1), ("p43", 0, 1), ("p44", 0, 1),
+                                             ("p45", 0, 1), ("p46", 0, 1), ("p48", 0, 1)])]}
+    gate_before = json.dumps(gates, sort_keys=True)
+    checks.extend([
+        [r["module"] for r in select(gates, "cirla", "paused")] == ["c7"],
+        [r["module"] for r in select(gates, "relaunch", "blocked")] == ["r4", "r5"],
+        [r["module"] for r in select(gates, "plugin", "blocked")] == ["p41", "p43", "p44", "p45", "p46"],
+        [r["module"] for r in select(gates, state="review")] == ["p48"],
+        json.dumps(gates, sort_keys=True) == gate_before,
+    ])
     for i, passed in enumerate(checks, 1):
         if not passed:
             raise AssertionError(f"GSD selftest {i} fejlede")
