@@ -25,13 +25,13 @@ _Sidst opdateret: 2026-12-10, afstemt mod `projektstatus.json` (`99,4 %`, `49,56
 See: .planning/PROJECT.md (updated 2026-12-10)
 
 **Core value:** Målt sandhed og sikker automatisering (`projektstatus.py`, `fejlscan.py`, GitHub Releases, `draft-first`).
-**Current focus:** Phase 3 (`03-01-PLAN.md` / `03-VERIFICATION.md`) + Phase 6 AKUT DB-drill (`06-01-PLAN.md`, dag `31/31` pr. 2026-12-10) — alt autonomt agent-arbejde og planlægning for Phase 1–7 er udført; udestående skridt afventer ejerens live-gates.
+**Current focus:** Phase 3 (`03-01-PLAN.md` / `03-VERIFICATION.md`) + Phase 6 miljøkontrol (`06-01-PLAN.md`, manuel gendannelsesprøve bestået 13/12) — alt autonomt agent-arbejde og planlægning for Phase 1–7 er udført; udestående skridt afventer ejerens live-gates.
 
 ## Current Position
 
 Phase: 3 of 7 (Plugin live-verifikation og Command Center-bro)
 Plan: 7 planned (`01-01` til `07-01`), 2 completed (`01-01`, `02-01`)
-Status: `verification_deferred_human` — Command Center HTTPS og WordPress-SSO er verificeret på Steamgears. Øvrige fase 3-tests og S5-gendannelsesprøven afventer.
+Status: `verification_deferred_human` — Command Center HTTPS og WordPress-SSO er verificeret på Steamgears. Øvrige fase 3-tests og fase 6's staging- og driftskontroller afventer.
 Last activity: 2026-12-13 — Genmåling af fase 3–7.
 
 Progress: [███░░░░░░░] 29% (2/7 faser og 2/7 planer fuldt afsluttet; alle 5 resterende faser er planlagt op til ejer-gates)
@@ -55,7 +55,7 @@ Progress: [███░░░░░░░] 29% (2/7 faser og 2/7 planer fuldt af
 
 ## Gendannelsesprøve 2026-12-13
 
-Fase 6, Task 1–2. Efter ejerens godkendelse bestod anden Novamira-prøve med 285 af 285 tabeller, 11 s RTO, 0 rækkeafvigelser og 0 rester. Første forsøg havde to rækkeafvigelser. Begge forsøg er registreret. Backupværnet er grønt lokalt til og med 13. januar 2027. Staging, backup-opbevaring, DKIM, branch protection og automatisk CI-øvelse udestår. [Måling og PDF](../docs/library/db-gendannelsesproeve-2026-12-13.md).
+Fase 6, Task 1–2. Efter ejerens godkendelse bestod anden Novamira-prøve med 285 af 285 tabeller, 11 s RTO, 0 rækkeafvigelser og 0 rester. Første forsøg havde to rækkeafvigelser. Begge forsøg er registreret. Backuphistorikken er på GitHub `main`, og 31-dagesværnet er grønt til og med 13. januar 2027. Staging, backup-opbevaring, DKIM, branch protection og automatisk CI-øvelse udestår. [Måling og PDF](../docs/library/db-gendannelsesproeve-2026-12-13.md).
 
 ## Miljøkontrol 2026-12-13
 
@@ -118,6 +118,6 @@ python3 tools/db_drill_check.py --due
 php plugins/tests/smoke.php
 ```
 
-- Næste trin for **Phase 6** er Task 3. Den manuelle prøve er gyldig lokalt til og med 13. januar 2027.
+- Næste trin for **Phase 6** er Task 3. Den manuelle prøve er gyldig til og med 13. januar 2027.
 - Næste kerneudrulning: **Phase 3 (`03-01-PLAN.md` / `03-VERIFICATION.md`)** — behold hotfix-versionerne, genoptag med `$gsd-verify-work 3`, og luk `P41`, `P43`–`P46`, `P9.8` og `P33` (`0,29 d`).
 - Retter du et tal, retter du `projektstatus.json` og kører `python3 projektstatus.py --update` — skriv aldrig i hånden i `AUTO:`-blokke.
