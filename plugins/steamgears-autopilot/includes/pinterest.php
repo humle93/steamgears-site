@@ -1351,7 +1351,7 @@ class SGAP_Pinterest {
     }
 
     public static function enqueue_keys(): void {
-        if (self::input($_GET, 'page') !== 'sgap-settings') return;
+        if (!in_array(self::input($_GET, 'page'), ['sgap-settings', 'sgap-socialsteam'], true)) return;
         wp_enqueue_script('sgap-pinterest-keys', plugins_url('assets/pages/pinterest-keys.js', SGAP_FILE), [], SGAP_VERSION, true);
     }
 

@@ -13,6 +13,9 @@ class SGAP_Setup {
 
     /** Friendly labels for setting keys. */
     const LABELS = [
+        'youtube_client_id' => 'YouTube Client ID', 'youtube_client_secret' => 'YouTube Client Secret',
+        'youtube_refresh_token' => 'YouTube Refresh Token', 'youtube_privacy' => 'Video visibility',
+        'youtube_direct' => 'Publish directly to YouTube',
         'autopilot_enabled' => 'Autopilot', 'full_auto_enabled' => 'Full auto (skip approval)', 'channels' => 'Channels',
         'posts_per_day' => 'Pages to promote per day',
         'mwapi_api_key' => 'MWAPI key', 'openrouter_api_key' => 'OpenRouter key (free models)', 'ai_text_provider' => 'Text AI', 'mwapi_model' => 'MWAPI text model', 'mwapi_image_model' => 'MWAPI image model',
@@ -60,10 +63,10 @@ class SGAP_Setup {
      */
     const TABS = [
         'basics' => ['Basics', 'admin-home', ['autopilot_enabled', 'full_auto_enabled', 'channels', 'posts_per_day']],
-        'keys' => ['Keys', 'lock', ['publer_api_key', 'mwapi_api_key', 'openrouter_api_key', 'serpapi_key', 'telegram_bot_token', 'bluesky_app_password', 'mastodon_token', 'mcp_refresh_token', 'pinterest_access_token', 'pinterest_refresh_token', 'pinterest_client_secret', 'instagram_access_token', 'facebook_access_token', 'reddit_client_secret', 'reddit_password', 'reddit_refresh_token', 'threads_access_token', 'twitter_access_token', 'linkedin_access_token']],
+        'keys' => ['Keys', 'lock', ['youtube_client_secret', 'youtube_refresh_token', 'publer_api_key', 'mwapi_api_key', 'openrouter_api_key', 'serpapi_key', 'telegram_bot_token', 'bluesky_app_password', 'mastodon_token', 'mcp_refresh_token', 'pinterest_access_token', 'pinterest_refresh_token', 'pinterest_client_secret', 'instagram_access_token', 'facebook_access_token', 'reddit_client_secret', 'reddit_password', 'reddit_refresh_token', 'threads_access_token', 'twitter_access_token', 'linkedin_access_token']],
         'schedule' => ['Schedule & limits', 'clock', ['quiet_start', 'quiet_end', 'blackout_ranges', 'daily_cap', 'batch_size', 'repost_cooldown_days']],
         'ai' => ['AI', 'superhero-alt', ['ai_profile', 'ai_text_provider', 'mwapi_model', 'mwapi_image_model', 'site_about', 'site_voice', 'content_language']],
-        'publishing' => ['Publishing', 'megaphone', ['publish_mode', 'publer_workspace_id', 'publer_pinterest_board', 'pinterest_client_id', 'instagram_user_id', 'instagram_graph_host', 'facebook_page_id', 'facebook_graph_version', 'facebook_direct', 'instagram_direct', 'pinterest_direct', 'pinterest_board_id', 'threads_user_id', 'threads_direct', 'twitter_username', 'twitter_direct', 'linkedin_author_urn', 'linkedin_direct', 'bluesky_handle', 'mastodon_instance', 'mastodon_limit', 'telegram_chat_id', 'social_card_fallback', 'default_social_image', 'quality_gate', 'banned_words', 'dupe_days']],
+        'publishing' => ['Publishing', 'megaphone', ['youtube_privacy', 'youtube_direct', 'publish_mode', 'publer_workspace_id', 'publer_pinterest_board', 'pinterest_client_id', 'instagram_user_id', 'instagram_graph_host', 'facebook_page_id', 'facebook_graph_version', 'facebook_direct', 'instagram_direct', 'pinterest_direct', 'pinterest_board_id', 'threads_user_id', 'threads_direct', 'twitter_username', 'twitter_direct', 'linkedin_author_urn', 'linkedin_direct', 'bluesky_handle', 'mastodon_instance', 'mastodon_limit', 'telegram_chat_id', 'social_card_fallback', 'default_social_image', 'quality_gate', 'banned_words', 'dupe_days']],
         'evergreen' => ['Evergreen', 'update', ['evergreen_enabled', 'evergreen_after_days', 'evergreen_max_shares', 'evergreen_batch', 'winner_min_clicks', 'loser_min_clicks', 'repost_max']],
         'automation' => ['Automation', 'update-alt', ['auto_seo', 'auto_indexnow', 'articles_per_week', 'auto_publish_articles', 'weekly_report', 'rescue_hosts']],
         'mcp' => ['MCP access', 'admin-links', ['mcp_client_id']],
@@ -88,6 +91,7 @@ class SGAP_Setup {
     ];
 
     const CHANNEL_LABELS = [
+        'youtube' => 'YouTube',
         'facebook' => 'Facebook', 'instagram' => 'Instagram', 'pinterest' => 'Pinterest', 'linkedin' => 'LinkedIn', 'twitter' => 'X / Twitter',
         'threads' => 'Threads', 'bluesky' => 'Bluesky', 'mastodon' => 'Mastodon', 'telegram' => 'Telegram', 'google' => 'Google Business'
     ];

@@ -104,6 +104,9 @@ class SGAP_Install {
         'sgap_cirla_log_level' => 'actions',
         'sgap_threads_direct' => 'no',
         'sgap_twitter_direct' => 'no',
+        'sgap_youtube_direct' => 'no',
+        'sgap_youtube_privacy' => 'public',
+        'sgap_youtube_client_id' => '',
         'sgap_linkedin_direct' => 'no',
         'sgap_social_card_fallback' => 'no',
         'sgap_default_social_image' => '',
@@ -402,6 +405,7 @@ class SGAP_Settings {
     ];
     /** Never echoed back to the browser; can be overridden by SGAP_<KEY> constants in wp-config.php. */
     const SECRET_KEYS = [
+        'youtube_client_secret', 'youtube_refresh_token',
         'publer_api_key','mwapi_api_key','openrouter_api_key','serpapi_key',
         'telegram_bot_token',
         'bluesky_app_password','mastodon_token',
@@ -415,6 +419,7 @@ class SGAP_Settings {
     /** Multi-line text settings, shown as a textarea. */
     const TEXTAREA_KEYS = ['blackout_ranges', 'banned_words', 'forum_intro'];
     const TEXT_KEYS = [
+        'youtube_client_id',
         'publer_workspace_id','publer_pinterest_board','pinterest_board_id','channels','mwapi_model','mwapi_image_model','content_language','rescue_hosts',
         'telegram_chat_id',
         'alert_email','channel_caps',
@@ -427,6 +432,8 @@ class SGAP_Settings {
     ];
     /** Settings with a fixed list of values, shown as a select. */
     const CHOICE_KEYS = [
+        'youtube_privacy' => ['public' => 'Public', 'unlisted' => 'Unlisted', 'private' => 'Private'],
+        'youtube_direct' => ['no' => 'No', 'yes' => 'Yes'],
         'publish_mode' => ['rss' => 'RSS feeds (Publer)', 'api' => 'Publer API', 'direct' => 'Direct — publish from this site'],
         'cirla_log_level' => ['actions' => 'Every action — time and result', 'errors' => 'Errors only', 'off' => 'Off — no Cirla log entries'],
         'quality_gate' => ['block' => 'Block — keep the post out of the queue until it is fixed', 'warn' => 'Warn — queue it and report what is wrong', 'off' => 'Off — do not check'],
@@ -446,7 +453,7 @@ class SGAP_Settings {
     /** Shown in the settings page. Keys not listed here stay registered for older data but are unused. */
     const SECTIONS = [
         'General' => ['autopilot_enabled','full_auto_enabled','auto_indexnow','daily_cap','batch_size','quiet_start','quiet_end','blackout_ranges','quality_gate','banned_words','dupe_days','utm_campaign','command_center_url'],
-        'Publer' => ['publish_mode','publer_api_key','publer_workspace_id','publer_pinterest_board','pinterest_client_id','instagram_user_id','instagram_graph_host','facebook_page_id','facebook_access_token','facebook_graph_version','facebook_direct','instagram_direct','pinterest_direct','pinterest_board_id','threads_user_id','threads_access_token','threads_direct','twitter_username','twitter_access_token','twitter_direct','linkedin_author_urn','linkedin_access_token','linkedin_direct','channels','bluesky_handle','bluesky_app_password','mastodon_instance','mastodon_token','mastodon_limit','telegram_bot_token','telegram_chat_id','social_card_fallback','default_social_image'],
+        'Publer' => ['youtube_client_id','youtube_client_secret','youtube_refresh_token','youtube_privacy','youtube_direct','publish_mode','publer_api_key','publer_workspace_id','publer_pinterest_board','pinterest_client_id','instagram_user_id','instagram_graph_host','facebook_page_id','facebook_access_token','facebook_graph_version','facebook_direct','instagram_direct','pinterest_direct','pinterest_board_id','threads_user_id','threads_access_token','threads_direct','twitter_username','twitter_access_token','twitter_direct','linkedin_author_urn','linkedin_access_token','linkedin_direct','channels','bluesky_handle','bluesky_app_password','mastodon_instance','mastodon_token','mastodon_limit','telegram_bot_token','telegram_chat_id','social_card_fallback','default_social_image'],
         'AI' => ['ai_profile','ai_text_provider','openrouter_api_key','mwapi_api_key','mwapi_model','mwapi_image_model','posts_per_day','site_about','site_voice','content_language','locale_source','locales','serpapi_key'],
         'Economics' => ['labor_rate','monthly_budget','target_roi','winner_min_clicks','loser_min_clicks','repost_cooldown_days','repost_max'],
         'Evergreen' => ['evergreen_enabled','evergreen_after_days','evergreen_max_shares','evergreen_batch'],
@@ -459,6 +466,11 @@ class SGAP_Settings {
     ];
 
     const HELP = [
+        'youtube_client_id' => 'Web application client ID from Google Cloud.',
+        'youtube_client_secret' => 'OAuth client secret for the same application.',
+        'youtube_refresh_token' => 'Saved automatically when the channel owner grants access.',
+        'youtube_privacy' => 'Default visibility for uploads. Scheduled videos start private.',
+        'youtube_direct' => 'Send video posts directly through YouTube Data API v3.',
         'cirla_enabled' => 'The Cirla module: four safe actions over MCP (read the status, write one draft, run'
             . ' the SEO check, suggest social posts) and a daily job. Off by default. While it is off the module'
             . ' file is not loaded at all, so it cannot register an ability or a cron job; switching it on takes'
@@ -1835,6 +1847,7 @@ class SGAP_Maintenance {
 class SGAP_Admin {
     const PAGES = [
         ['Settings', 'sgap-settings', 'settings'],
+        ['Socialsteam', 'sgap-socialsteam', 'socialsteam'],
         ['Queue', 'sgap-queue', 'queue'],
         ['AI Drafts', 'sgap-ai', 'ai'],
         ['Campaigns', 'sgap-campaigns', 'campaigns'],
@@ -2272,6 +2285,17 @@ class SGAP_Admin {
             }
         }
         return implode("\n", $lines);
+    }
+
+    public static function socialsteam(): void {
+        if (!current_user_can('manage_options')) {
+            wp_die('Access denied.', '', ['response' => 403]);
+        }
+        echo '<div class="wrap sgap"><div class="sgap-head"><h1>Socialsteam</h1></div>'
+            . '<section class="sgap-card"><h2>Pinterest connection</h2>'
+            . '<p>Connect your Pinterest account, choose a board and publish a test Pin.</p>'
+            . '<a href="' . esc_url(admin_url('admin.php?page=sgap-settings#keys')) . '">Manage credentials</a>'
+            . SGAP_Pinterest::keys_controls() . '</section></div>';
     }
 
     public static function settings(): void {

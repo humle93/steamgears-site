@@ -455,3 +455,111 @@
 .sgap .sgap-jobpct{font-variant-numeric:tabular-nums;font-weight:600}
 .sgap .sgap-jobhours{color:var(--workspace-muted);font-variant-numeric:tabular-nums}
 @media(max-width:782px){.sgap .sgap-chat-layout{grid-template-columns:minmax(0,1fr)}.sgap .sgap-thread-list{max-height:180px}}
+
+/* Clean Graphite & Emerald */
+.sgap {
+  color-scheme: light;
+  --sg-bg: #f9fafb;
+  --sg-surface: #ffffff;
+  --sg-elev: #f3f4f6;
+  --sg-ink: #0f172a;
+  --sg-muted: #334155;
+  --sg-line: #cbd5e1;
+  --sg-accent: #047857;
+  --sg-accent-hover: #065f46;
+  --sg-accent-bg: #ecfdf5;
+  --sg-accent-ink: #ffffff;
+  --sg-ok: #047857;
+  --sg-ok-bg: #ecfdf5;
+  --sg-ok-line: #6ee7b7;
+  --sg-warn: #92400e;
+  --sg-warn-bg: #fffbeb;
+  --sg-warn-line: #fcd34d;
+  --sg-bad: #b91c1c;
+  --sg-bad-bg: #fef2f2;
+  --sg-bad-line: #fca5a5;
+}
+@media (prefers-color-scheme: dark) {
+  .sgap {
+    color-scheme: dark;
+    --sg-bg: #0f1215;
+    --sg-surface: #171b20;
+    --sg-elev: #20262e;
+    --sg-ink: #f8fafc;
+    --sg-muted: #cbd5e1;
+    --sg-line: #334155;
+    --sg-accent: #10b981;
+    --sg-accent-hover: #34d399;
+    --sg-accent-bg: #064e3b;
+    --sg-accent-ink: #041d15;
+    --sg-ok: #34d399;
+    --sg-ok-bg: #064e3b;
+    --sg-ok-line: #10b981;
+    --sg-warn: #fbbf24;
+    --sg-warn-bg: #451a03;
+    --sg-warn-line: #d97706;
+    --sg-bad: #f87171;
+    --sg-bad-bg: #450a0a;
+    --sg-bad-line: #ef4444;
+  }
+}
+.sgap {
+  --ink: var(--sg-ink);
+  --muted: var(--sg-muted);
+  --line: var(--sg-line);
+  --gold: var(--sg-accent);
+  --red: var(--sg-accent);
+  --paper: var(--sg-surface);
+  color: var(--sg-ink);
+  background: var(--sg-bg);
+  font-size: 15px;
+  line-height: 1.55;
+}
+.sgap .sgap-head {
+  background: var(--sg-surface);
+  border: 1px solid var(--sg-line);
+  border-inline-start: 5px solid var(--sg-accent);
+  box-shadow: none;
+  color: var(--sg-ink);
+}
+.sgap .sgap-head::after { display: none; }
+.sgap .sgap-head h1 { font-size: 24px; color: var(--sg-ink); font-weight: 700; }
+.sgap .sgap-head p, .sgap .description { color: var(--sg-muted); font-size: 15px; }
+.sgap h2, .sgap h3, .sgap .sgap-card h3 { font-size: 18px; font-weight: 700; color: var(--sg-ink); }
+.sgap label { font-size: 15px; font-weight: 600; }
+.sgap .sgap-card, .sgap .sgap-panel, .sgap .sgap-keycard, .sgap .sgap-savebar,
+.sgap .sgap-stat, .sgap .sgap-nav, .sgap .sgap-tabs, .sgap .button {
+  background: var(--sg-surface);
+  color: var(--sg-ink);
+  border-color: var(--sg-line);
+  box-shadow: none;
+}
+.sgap :is(input:not([type=checkbox],[type=radio],[type=hidden]), select, textarea) {
+  background: var(--sg-elev);
+  color: var(--sg-ink);
+  border: 1px solid var(--sg-line);
+  min-height: 44px;
+  font-size: 15px;
+}
+.sgap .sgap-nav, .sgap .sgap-tabs { padding: 5px; gap: 4px; border-radius: 12px; }
+.sgap .sgap-nav a, .sgap .sgap-tab, .sgap .button {
+  border-radius: 8px;
+  min-height: 40px;
+  font-size: 14px;
+  color: var(--sg-ink);
+}
+.sgap .sgap-nav a[aria-current=page], .sgap .sgap-tab.on, .sgap .button.button-primary {
+  background: var(--sg-accent);
+  border-color: var(--sg-accent);
+  color: var(--sg-accent-ink);
+  text-shadow: none;
+}
+.sgap .button.button-primary:hover { background: var(--sg-accent-hover); color: var(--sg-accent-ink); }
+.sgap :is(a, button, input, select, textarea):focus-visible { outline: 2px solid var(--sg-accent); outline-offset: 2px; }
+.sgap .sgap-pill.ok { background: var(--sg-ok-bg); color: var(--sg-ok); border-color: var(--sg-ok-line); }
+.sgap .sgap-pill.warn { background: var(--sg-warn-bg); color: var(--sg-warn); border-color: var(--sg-warn-line); }
+.sgap .sgap-pill.bad { background: var(--sg-bad-bg); color: var(--sg-bad); border-color: var(--sg-bad-line); }
+@media (max-width: 782px) {
+  .sgap .sgap-nav a, .sgap .sgap-tab, .sgap .button,
+  .sgap .sgap-settings .button, .sgap .sgap-status .button { min-height: 44px; }
+}

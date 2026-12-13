@@ -50,7 +50,46 @@ class SGAP_Abilities {
     /** name => [label, description, input schema properties, required, execute, readonly, idempotent] */
     private static function definitions(): array {
         $channel = ['type' => 'string', 'enum' => SGAP_Publer::CHANNELS];
+        $id = ['type' => 'string', 'minLength' => 1];
+        $attachment = ['type' => 'integer', 'minimum' => 1];
+        $limit = ['type' => 'integer', 'minimum' => 1, 'maximum' => 25];
+        $metadata = [
+            'title' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 100],
+            'description' => ['type' => 'string', 'maxLength' => 5000],
+            'privacy' => ['type' => 'string', 'enum' => ['public', 'unlisted', 'private']]
+        ];
+        $video = $metadata + [
+            'tags' => ['type' => 'array', 'items' => $id],
+            'category_id' => $id,
+            'publish_at' => ['type' => 'string', 'format' => 'date-time']
+        ];
         return [
+            'youtube-status' => [
+                'YouTube status', 'Verify the connected channel and optionally list recent videos.',
+                ['include_videos' => ['type' => 'boolean'], 'limit' => $limit],
+                [], [__CLASS__, 'youtube_status'], true, true
+            ],
+            'youtube-upload' => [
+                'Upload video', 'Upload from a WordPress attachment or file_path inside uploads. Defaults to the configured visibility.',
+                $video + ['attachment_id' => $attachment, 'file_path' => $id,
+                    'thumbnail_attachment_id' => $attachment, 'playlist_id' => $id],
+                ['title'], [__CLASS__, 'youtube_upload'], false, false
+            ],
+            'youtube-update-video' => [
+                'Edit video', 'Update only the supplied YouTube metadata and visibility fields.',
+                $video + ['video_id' => $id], ['video_id'], [__CLASS__, 'youtube_update_video'], false, true
+            ],
+            'youtube-set-thumbnail' => [
+                'Set video thumbnail', 'Set a JPEG or PNG media attachment as the YouTube thumbnail.',
+                ['video_id' => $id, 'attachment_id' => $attachment],
+                ['video_id', 'attachment_id'], [__CLASS__, 'youtube_set_thumbnail'], false, true
+            ],
+            'youtube-playlists' => [
+                'YouTube playlists', 'List playlists, create one with a title or add a video by playlist_id and video_id.',
+                $metadata + ['action' => ['type' => 'string', 'enum' => ['list', 'create', 'add_video']],
+                    'playlist_id' => $id, 'video_id' => $id, 'limit' => $limit],
+                [], [__CLASS__, 'youtube_playlists'], false, false
+            ],
             'status' => [
                 'Autopilot status',
                 'Overview of the Steamgears social autopilot: on/off switches, channels, whether Publer and the AI are configured, why sending is paused (if it is), queue counts by status, pending drafts, the last generation run, recent errors and 30-day results per channel.',
@@ -197,6 +236,105 @@ class SGAP_Abilities {
                 ], [], [__CLASS__, 'meta_audit'], true, true
             ],
         ];
+    }
+
+    private static function youtube_resolve_file(array $input, bool $image = false) {
+        $uploads = wp_upload_dir();
+        if (!empty($uploads['error']) || empty($uploads['basedir'])) {
+            return new WP_Error('sgap_youtube_uploads', 'WordPress uploads are unavailable.');
+        }
+        $base = realpath($uploads['basedir']);
+        $path = isset($input['attachment_id']) ? get_attached_file((int) $input['attachment_id']) : ($input['file_path'] ?? '');
+        $file = $path ? realpath($path) : false;
+        if (!$base || !$file || !str_starts_with($file, $base . DIRECTORY_SEPARATOR)
+            || !is_file($file) || !is_readable($file) || !filesize($file)) {
+            return new WP_Error('sgap_youtube_file', 'Choose a readable file inside WordPress uploads.');
+        }
+        $mime = (string) wp_check_filetype($file)['type'];
+        if ($image ? !in_array($mime, ['image/jpeg', 'image/png'], true) : !str_starts_with($mime, 'video/')) {
+            return new WP_Error('sgap_youtube_type', 'Unsupported media type.');
+        }
+        return $file;
+    }
+
+    public static function youtube_status($input = null) {
+        if (!SGAP_YouTube::configured()) {
+            return ['configured' => false];
+        }
+        $channel = SGAP_YouTube::verify();
+        if (is_wp_error($channel)) return $channel;
+        $result = ['configured' => true, 'channel' => $channel];
+        if (!empty($input['include_videos'])) {
+            $videos = SGAP_YouTube::list_videos($input['limit'] ?? 10);
+            if (is_wp_error($videos)) return $videos;
+            $result['videos'] = $videos;
+        }
+        return $result;
+    }
+
+    public static function youtube_upload($input) {
+        $file = self::youtube_resolve_file($input);
+        if (is_wp_error($file)) return $file;
+        if (isset($input['thumbnail_attachment_id'])) {
+            $thumbnail = self::youtube_resolve_file(['attachment_id' => $input['thumbnail_attachment_id']], true);
+            if (is_wp_error($thumbnail)) return $thumbnail;
+        }
+        $id = SGAP_YouTube::upload_video($file, $input);
+        if (is_wp_error($id)) return $id;
+        // Report post-upload failures separately so retries do not duplicate the video.
+        $result = ['video_id' => $id, 'url' => 'https://youtu.be/' . $id];
+        if (isset($thumbnail)) {
+            $result['thumbnail_set'] = !is_wp_error(SGAP_YouTube::set_thumbnail($id, $thumbnail));
+        }
+        if (!empty($input['playlist_id'])) {
+            $result['playlist_added'] = !is_wp_error(SGAP_YouTube::add_to_playlist($input['playlist_id'], $id));
+        }
+        return $result;
+    }
+
+    public static function youtube_update_video($input) {
+        $video = SGAP_YouTube::get_video($input['video_id']);
+        if (is_wp_error($video)) return $video;
+        $snippet = array_intersect_key($video['snippet'], array_flip(['title', 'description', 'tags', 'categoryId', 'defaultLanguage']));
+        foreach (['title', 'description', 'tags', 'category_id'] as $key) {
+            if (isset($input[$key])) {
+                $snippet[$key === 'category_id' ? 'categoryId' : $key] = $input[$key];
+            }
+        }
+        $status = null;
+        if (isset($input['privacy']) || isset($input['publish_at'])) {
+            $status = array_intersect_key($video['status'], array_flip([
+                'privacyStatus', 'license', 'embeddable', 'publicStatsViewable', 'selfDeclaredMadeForKids', 'publishAt'
+            ]));
+            if (isset($input['privacy'])) {
+                $status['privacyStatus'] = $input['privacy'];
+                if ($input['privacy'] !== 'private') unset($status['publishAt']);
+            }
+            if (isset($input['publish_at'])) {
+                $status['privacyStatus'] = 'private';
+                $status['publishAt'] = $input['publish_at'];
+            }
+        }
+        return SGAP_YouTube::update_video($input['video_id'], $snippet, $status);
+    }
+
+    public static function youtube_set_thumbnail($input) {
+        $file = self::youtube_resolve_file($input, true);
+        if (is_wp_error($file)) return $file;
+        $result = SGAP_YouTube::set_thumbnail($input['video_id'], $file);
+        return is_wp_error($result) ? $result : ['video_id' => $input['video_id'], 'thumbnail_set' => true];
+    }
+
+    public static function youtube_playlists($input = null) {
+        $action = $input['action'] ?? 'list';
+        if ($action === 'list') return SGAP_YouTube::list_playlists($input['limit'] ?? 25);
+        if ($action === 'create' && trim($input['title'] ?? '') !== '') {
+            return SGAP_YouTube::create_playlist($input['title'], $input['description'] ?? '', $input['privacy'] ?? SGAP_YouTube::default_privacy());
+        }
+        if ($action === 'add_video' && !empty($input['playlist_id']) && !empty($input['video_id'])) {
+            return SGAP_YouTube::add_to_playlist($input['playlist_id'], $input['video_id']);
+        }
+        return new WP_Error('sgap_youtube_playlist', 'Create requires a title. Add video requires playlist_id and video_id.');
     }
 
     public static function register(): void {

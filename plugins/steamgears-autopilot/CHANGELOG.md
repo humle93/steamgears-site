@@ -10,6 +10,12 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.120.1 — 2026-12-13
+
+- **Tilføjet:** Socialsteam samler Pinterest OAuth, miljøvalg, boardvalg og test-Pin på en separat administrationsside.
+- **Tilføjet:** YouTube Data API v3 med OAuth, kanalstatus, videoupload, metadata, thumbnails og playlister via fem MCP-værktøjer.
+- **Ændret:** Graphite & Emerald følger systemets lyse eller mørke tema i administrationen.
+
 ## 7.119.4 — 2026-12-12
 
 - **Rettet:** Pinterest-kortet synkroniserer det gemte board med hovedformularen under Settings. Et efterfølgende klik på **Save settings** bevarer det nye board og gendanner ikke et board, der er ryddet ved miljøskift eller frakobling.

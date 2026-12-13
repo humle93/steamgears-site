@@ -11,7 +11,7 @@ class SGAP_Publer {
     const API = 'https://app.publer.com/api/v1/';
 
     /** Queue channels this publisher can post to (Publer provider keys). */
-    const CHANNELS = ['facebook', 'instagram', 'pinterest', 'linkedin', 'twitter', 'threads', 'bluesky', 'mastodon', 'telegram', 'google'];
+    const CHANNELS = ['youtube', 'facebook', 'instagram', 'pinterest', 'linkedin', 'twitter', 'threads', 'bluesky', 'mastodon', 'telegram', 'google'];
 
     /** Channels whose posts need a photo. */
     const NEEDS_PHOTO = ['instagram', 'pinterest'];
