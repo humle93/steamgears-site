@@ -6,8 +6,8 @@ current_phase: '3'
 current_phase_name: Plugin live-verifikation og Command Center-bro
 current_plan: '03-01'
 status: verification_deferred_human
-last_updated: '2026-12-13T19:23:35Z'
-last_activity: 2026-12-13 — Live-versioner, Command Center, forum og S5 genmålt. Ejerbeslutninger og ekstern adgang afventes.
+last_updated: '2026-12-13T19:28:15Z'
+last_activity: 2026-12-13 — Command Center HTTPS og WordPress-SSO verificeret på Steamgears.
 progress:
   total_phases: 7
   completed_phases: 2
@@ -31,7 +31,7 @@ See: .planning/PROJECT.md (updated 2026-12-10)
 
 Phase: 3 of 7 (Plugin live-verifikation og Command Center-bro)
 Plan: 7 planned (`01-01` til `07-01`), 2 completed (`01-01`, `02-01`)
-Status: `verification_deferred_human` — live-versioner målt. Command Center er ikke forbundet på Steamgears. S5-gendannelsesprøven er tre dage over fristen.
+Status: `verification_deferred_human` — Command Center HTTPS og WordPress-SSO er verificeret på Steamgears. Øvrige fase 3-tests og S5-gendannelsesprøven afventer.
 Last activity: 2026-12-13 — Genmåling af fase 3–7.
 
 Progress: [███░░░░░░░] 29% (2/7 faser og 2/7 planer fuldt afsluttet; alle 5 resterende faser er planlagt op til ejer-gates)
@@ -40,7 +40,7 @@ Progress: [███░░░░░░░] 29% (2/7 faser og 2/7 planer fuldt af
 
 | Fase | Måling | Åbent |
 | --- | --- | --- |
-| 3 | Autopilot er aktiv på Steamgears `7.119.5` med hotfix `7.120.0`, Brygguiden `7.120.3`, PhotonSleep `7.119.3` og Warpstorm `7.119.3`. Steamgears har hverken gemt Command Center-URL eller aktivt link. Produktionens Command Center svarer `7.118.0` på `/health` via den HTTP-adresse, der er konfigureret på serveren. | SSO kræver HTTPS. Eksempeladressen `cc.steamgears.eu` fejler TLS-hostnavnetjek, og Ultra.cc-proxyen på `/cc/` svarer HTTP 502. Proxyfilen peger på `127.0.0.1:8000`, mens Command Center svarer `7.118.0` på `127.0.0.1:39414/health`. Produktionens konfiguration bruger HTTP og har ingen base path. Broens accepttests afventer en fungerende HTTPS-adresse. Ingen sites skal nedgraderes til `7.119.0`. |
+| 3 | Autopilot er aktiv på Steamgears `7.119.5` med hotfix `7.120.0`, Brygguiden `7.120.3`, PhotonSleep `7.119.3` og Warpstorm `7.119.3`. Ultra.cc-proxyen bruger nu Command Centers port `39414`. [Command Center](https://humle91.laser.usbx.me/cc/) svarer `7.118.0` og HTTP 200 på `/cc/health` og `/cc/login`. WordPress-broen bekræftede den nye HTTPS-adresse. En rigtig WordPress-SSO-billet gav HTTP 303 til `/cc/` og en sessionscookie med `Secure`, `HttpOnly` og `Path=/cc`. | Øvrige live-accepttests for Command Center-broen og pluginopgaverne. |
 | 4 | Alle 20 planlagte ID-URL'er `2399–2418` svarede HTTP 404 offentligt. | Publicerings- og noindex-afklaring, affiliate-ID'er og Pinterest-adgang. |
 | 5 | `/forum/` svarede HTTP 200. Shortcoden er registreret, men WordPress returnerede ingen side med sluggen `forum`. | Verificér den faktiske forumside og Spor A efter fase 3. |
 | 6 | DMARC er publiceret med `p=reject`, og SPF inkluderer Simply. Den sidste registrerede gendannelsesprøve var 9. november. Seneste CI-kørsel fejlede på fristværnet. `DB_*`-secrets er fraværende. Standardadressen til staging havde et certifikat, der ikke matchede værtsnavnet. Der var ingen branch protection eller aktive branch rules på `main`. | Godkendt gendannelsesmiljø, backup-opbevaring, DKIM-selector og GitHub-beskyttelse. |
@@ -50,7 +50,7 @@ Progress: [███░░░░░░░] 29% (2/7 faser og 2/7 planer fuldt af
 
 | Phase | Plan / Artifact | Status | Blokerende ejer-handling |
 | --- | --- | --- | --- |
-| Phase 3 (`03-plugin-live-og-cc-bro`) | `03-01-PLAN.md` / `03-VERIFICATION.md` | `verification_deferred_human` (`human_needed`) | Udrul `steamgears-autopilot-v7.119.0.zip` (`575 317 B`, SHA-256 `f902aabbd9e03dbbe04256c07e7ddbb4530eff5bfd4d907438b15a329b7ed82e`) på `steamgears.eu` (`7.115.0 → 7.119.0`) + søstersites, opgradér produktions-Command Center (`v7.103.0 → v7.118.0` med `CC_PUBLIC_URL`), og gennemfør live-verifikation af `P41`, `P47`, `P9.8`, `P33`, `P43`, `P44`, `P45`, `P46` og `7.118.2` (`0,29 d` rest) |
+| Phase 3 (`03-plugin-live-og-cc-bro`) | `03-01-PLAN.md` / `03-VERIFICATION.md` | `verification_deferred_human` (`human_needed`) | HTTPS og WordPress-SSO på Steamgears er verificeret. Gennemfør de øvrige accepttests. |
 | Phase 6 (`06-miljoe-server-og-sandbox`) | `06-01-PLAN.md` (Task 1 — **AKUT P0**) | `planned` (owner gate) | **Frist 2026-12-10/11 (dag 31 af 31):** Læg `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` i GitHub Secrets (`S5.12`) eller godkend MCP-kørsel af `tools/wp_db_drill.py` (`S5.8`/`S5.11`), plus Simply staging/DNS (`S5.1`, `S5.7`) og GitHub branch protection (`S5.9`) |
 | Phase 4 (`04-passive-income-relaunch`) | `04-01-PLAN.md` | `planned` (owner gate) | Awin/Amazon Associates tracking-ID'er, GSC/GA4, `noindex`-valg, publicerings-ja for `#2399–#2418` (`R4`) samt Pinterest `boards:read` + billednøgle (`R5`) |
 | Phase 5 (`05-forum-og-reddit`) | `05-01-PLAN.md` | `planned` (owner gate) | Godkend `[steamgears_forum]`-side og vælg Spor B (Reddit script-app i *Settings → Keys*) eller Spor A (manuel UTM med scope-ændring) (`F6`, `0,1 d`) |
