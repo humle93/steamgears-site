@@ -1877,6 +1877,7 @@ require __DIR__.'/direct.php';
 require __DIR__.'/mcp.php';
 require __DIR__.'/evergreen.php';
 require __DIR__.'/keys.php';
+require __DIR__.'/youtube.php';
 require __DIR__.'/channel-health.php';
 require __DIR__.'/menu.php';
 require __DIR__.'/assets.php';

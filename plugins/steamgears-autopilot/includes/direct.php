@@ -26,6 +26,7 @@ class SGAP_Direct {
             'pinterest' => ['Pinterest', 'Add a token with boards:read, boards:write, pins:read and pins:write, plus a destination board ID.', SGAP_Pinterest::configured() && SGAP_Pinterest::board_id() !== ''],
             'threads' => ['Threads', 'Add a Threads user ID and token with threads_basic and threads_content_publish.', SGAP_Threads::configured()],
             'twitter' => ['X / Twitter', 'Add an X / Twitter OAuth 2.0 user token (tweet.write, users.read).', SGAP_Twitter::configured()],
+            'youtube' => ['YouTube', 'Add YouTube OAuth Client ID, Client Secret and Refresh Token.', SGAP_YouTube::configured()],
             'linkedin' => ['LinkedIn', 'Add a LinkedIn author URN/ID and token with w_member_social.', SGAP_LinkedIn::configured()],
             'bluesky' => ['Bluesky', 'Add a Bluesky handle and app password.', SGAP_Bluesky::configured()],
             'mastodon' => ['Mastodon', 'Add the Mastodon server and access token.', SGAP_Mastodon::configured()],
@@ -68,6 +69,7 @@ class SGAP_Direct {
         'SGAP_Pinterest' => 'Pinterest pin ',
         'SGAP_Threads' => 'Threads post ',
         'SGAP_Twitter' => 'X / Twitter post ',
+        'SGAP_YouTube' => 'YouTube video ',
         'SGAP_LinkedIn' => 'LinkedIn post '
     ];
 

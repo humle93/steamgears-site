@@ -1,5 +1,14 @@
 # Steamgears Autopilot — audit, roadmap and effort estimates
 
+## 7.120.1 · Socialsteam, YouTube og tilgængelighed
+
+Estimat 25 minutter. 0–20 % integration af eksisterende Pinterest-kontrol i Socialsteam
+(`includes/core.php`, `includes/pinterest.php`). 20–60 % OAuth, publicering og fem MCP-værktøjer
+(`steamgears-autopilot.php`, `includes/{youtube,abilities,direct,publer,keys,setup}.php`).
+60–75 % Graphite & Emerald (`assets/admin.css`, `assets/status.css`).
+75–100 % regressionstest, lint, pakning og CI. Filoversigten nedenfor suppleres med
+`includes/youtube.php` til YouTube Data API v3.
+
 _Last audited: 2026-11-12 (7.83.0) · the audit further down was of **7.15.0** (`ab676db` on `main`); the site runs
 **7.65.5** (measured 9/11 2026 through Novamira: the zip was installed with `Plugin_Upgrader` and the installed
 version reads back as 7.65.5). The repo, and the zip in `plugins/`, is **7.76.1** (7.76.0 made OpenRouter the

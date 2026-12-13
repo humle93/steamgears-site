@@ -24,6 +24,9 @@ class SGAP_Keys {
      * session fetched with the old key would otherwise answer 401 until it expired on its own.
      */
     const CACHE_MAP = [
+        'youtube_client_id' => ['sgap_youtube_access_token'],
+        'youtube_client_secret' => ['sgap_youtube_access_token'],
+        'youtube_refresh_token' => ['sgap_youtube_access_token'],
         'mwapi_api_key' => ['sgap_ai_catalog_mwapi'],
         'openrouter_api_key' => ['sgap_openrouter_cooldown'],
         'publer_api_key' => ['sgap_publer_accounts'],
@@ -195,6 +198,16 @@ class SGAP_Keys {
             'hint' => 'Add an OAuth 2.0 user access token with tweet.write and users.read scopes; optionally set your handle under Publishing.',
             'optional' => true
         ],
+        'youtube' => [
+            'title' => 'YouTube', 'icon' => 'video-alt3', 'optional' => true,
+            'keys' => ['youtube_client_secret', 'youtube_refresh_token'],
+            'extra' => ['youtube_client_id'],
+            'owner' => 'Your Google Cloud project and the channel owner.',
+            'why' => 'Upload videos and manage metadata, thumbnails and playlists.',
+            'body' => 'Enable YouTube Data API v3 and create a Web application OAuth client.',
+            'links' => [['Google Cloud Credentials', 'https://console.cloud.google.com/apis/credentials']],
+            'hint' => 'Register the redirect URI below, save the client ID and secret, then connect the channel.'
+        ],
         'linkedin' => [
             'title' => 'LinkedIn direct publishing',
             'icon' => 'businessman',
@@ -215,6 +228,11 @@ class SGAP_Keys {
      * documentation() so docs/library/noegle-guides-automatik-2026-12-10.md can follow the screen.
      */
     const GUIDES = [
+        'youtube' => [
+            'Enable YouTube Data API v3 and configure the OAuth consent screen in Google Cloud.',
+            'Create a Web application client with the exact redirect URI shown here.',
+            'Save the client ID and secret, then connect and authorize the intended channel.'
+        ],
         'mwapi' => [
             'Sign in at api.mwapi.dev and top up the balance — a key without balance is refused, and the run stops at the first refusal without losing a post.',
             'Open api.mwapi.dev/keys, create a key named after this site, and copy it.',
@@ -521,6 +539,8 @@ class SGAP_Keys {
         }
         if ($id === 'pinterest') {
             $html .= SGAP_Pinterest::keys_controls();
+        } elseif ($id === 'youtube') {
+            $html .= SGAP_YouTube::keys_controls();
         }
         $test = $provider['test'] ?? '';
         if ($test !== '') {
