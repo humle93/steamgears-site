@@ -122,6 +122,9 @@ Plans:
 
 ## Progress
 
+**Genmåling 2026-12-13:** 2 af 7 faser er verificeret. Se [livekontrollen i STATE.md](STATE.md#livekontrol-2026-12-13) for aktive pluginversioner og de konkrete afhængigheder før næste fase.
+
+
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Onboarding og kodebasekort | 1/1 | Complete | 2026-12-02 |

@@ -6,8 +6,8 @@ current_phase: '3'
 current_phase_name: Plugin live-verifikation og Command Center-bro
 current_plan: '03-01'
 status: verification_deferred_human
-last_updated: '2026-12-10T16:10:00Z'
-last_activity: 2026-12-10 — GSD Phase 1–2 normaliseret (2/7 complete), Phase 3 7.119.0 pre-flight bestået (1 895 smoke PASS, SHA-256 f902aabbd9e03dbbe04256c07e7ddbb4530eff5bfd4d907438b15a329b7ed82e) og Phase 4–7 planlagt op til ejer-gates
+last_updated: '2026-12-13T18:46:37Z'
+last_activity: 2026-12-13 — Live-versioner, Command Center, forum og S5 genmålt. Ejerbeslutninger og ekstern adgang afventes.
 progress:
   total_phases: 7
   completed_phases: 2
@@ -31,10 +31,20 @@ See: .planning/PROJECT.md (updated 2026-12-10)
 
 Phase: 3 of 7 (Plugin live-verifikation og Command Center-bro)
 Plan: 7 planned (`01-01` til `07-01`), 2 completed (`01-01`, `02-01`)
-Status: `verification_deferred_human` — Phase 3 pre-flight grøn på `7.119.0`; Phase 3–7 afventer ejer-gates (OBS: Phase 6 DB-drill er på dag 31/31 i dag)
-Last activity: 2026-12-10 — GSD autonom gennemførelse af Phase 1–7 (normalisering, `7.119.0` pre-flight og `04-01`..`07-01` planer)
+Status: `verification_deferred_human` — live-versioner målt. Command Center er ikke forbundet på Steamgears. S5-gendannelsesprøven er tre dage over fristen.
+Last activity: 2026-12-13 — Genmåling af fase 3–7.
 
 Progress: [███░░░░░░░] 29% (2/7 faser og 2/7 planer fuldt afsluttet; alle 5 resterende faser er planlagt op til ejer-gates)
+
+## Livekontrol 2026-12-13
+
+| Fase | Måling | Åbent |
+| --- | --- | --- |
+| 3 | Autopilot er aktiv på Steamgears `7.119.5` med hotfix `7.120.0`, Brygguiden `7.120.3`, PhotonSleep `7.119.3` og Warpstorm `7.119.3`. Steamgears har hverken gemt Command Center-URL eller aktivt link. | Produktionsbroen og dens accepttests afventer forbindelse. Ingen sites skal nedgraderes til `7.119.0`. |
+| 4 | Alle 20 planlagte ID-URL'er `2399–2418` svarede HTTP 404 offentligt. | Publicerings- og noindex-afklaring, affiliate-ID'er og Pinterest-adgang. |
+| 5 | `/forum/` svarede HTTP 200. Shortcoden er registreret, men WordPress returnerede ingen side med sluggen `forum`. | Verificér den faktiske forumside og Spor A efter fase 3. |
+| 6 | DMARC er publiceret med `p=reject`, og SPF inkluderer Simply. Den sidste registrerede gendannelsesprøve var 9. november. Seneste CI-kørsel fejlede på fristværnet. `DB_*`-secrets er fraværende. Standardadressen til staging havde et certifikat, der ikke matchede værtsnavnet. Der var ingen branch protection eller aktive branch rules på `main`. | Godkendt gendannelsesmiljø, backup-opbevaring, DKIM-selector og GitHub-beskyttelse. |
+| 7 | Planens standard er fortsat deaktiveret Cirla. | En 24-timers måling kræver en separat beslutning om genaktivering. |
 
 ## Deferred Verification
 

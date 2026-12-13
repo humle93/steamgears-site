@@ -18,7 +18,7 @@ konteksten komprimeres. Filen er repoets hukommelse om **hvorfor** tingene blev 
   hvad blev målt, og hvad var fælden.
 
 <!-- AUTO:SAMTALEPUNKTER:START -->
-_Opdateret 2026-12-11 af `tools/samtalepunkter.py`. Blokken er maskinelt genereret — ret i `projektstatus.json`, ikke her._
+_Opdateret 2026-12-13 af `tools/samtalepunkter.py`. Blokken er maskinelt genereret — ret i `projektstatus.json`, ikke her._
 
 ### Status
 
@@ -70,12 +70,12 @@ _Opdateret 2026-12-11 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 
 ### Seneste commits
 
-- `cf244f4 Opdatér daglig status (2026-12-11) og synkronisér GSD PROJECT.md til 7.119.0`
-- `c8eb88b Merge pull request #94: SEO-vækstplan verificeret live`
-- `c941161 Verificér SEO-vækstplanen live og registrér GSC-eftermålingen`
-- `032bd1e Modul: GSD — kodebasekort for SteamGears Autopilot 7.119.0 Før: — → Efter: — (Δ —) Grundlag: ingen ændring i projektstatus. Opdaterede kodebasekortet og verificerede 1 895 lokale smoke-checks.`
-- `2266a3b Merge pull request #92: SEO-vækstplanens opdatering og måling`
-- `ac485e5 Implementér SEO-vækstplanens værktøjer og indholdsrettelser (#19)`
+- `c0c2943 chore(status): live-tilstand 2026-12-13`
+- `28e0335 Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
+- `637a7a7 Ret MP4-farveområde i medieeksporten`
+- `d0d2ca2 Merge pull request #97 from humle93/codex/socialsteam-youtube-71201`
+- `8520bc1 feat(youtube,ui): add YouTube Data API v3 + OAuth2 + MCP abilities, Socialsteam and Clean Graphite & Emerald UI (v7.120.1)`
+- `e890cd1 Opdatér GSD-kodebasekortet`
 <!-- AUTO:SAMTALEPUNKTER:END -->
 
 ## Beslutninger og fund (nyeste først)
