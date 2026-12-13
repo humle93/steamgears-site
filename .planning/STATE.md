@@ -6,7 +6,7 @@ current_phase: '3'
 current_phase_name: Plugin live-verifikation og Command Center-bro
 current_plan: '03-01'
 status: verification_deferred_human
-last_updated: '2026-12-13T18:46:37Z'
+last_updated: '2026-12-13T18:58:35Z'
 last_activity: 2026-12-13 — Live-versioner, Command Center, forum og S5 genmålt. Ejerbeslutninger og ekstern adgang afventes.
 progress:
   total_phases: 7
@@ -40,7 +40,7 @@ Progress: [███░░░░░░░] 29% (2/7 faser og 2/7 planer fuldt af
 
 | Fase | Måling | Åbent |
 | --- | --- | --- |
-| 3 | Autopilot er aktiv på Steamgears `7.119.5` med hotfix `7.120.0`, Brygguiden `7.120.3`, PhotonSleep `7.119.3` og Warpstorm `7.119.3`. Steamgears har hverken gemt Command Center-URL eller aktivt link. | Produktionsbroen og dens accepttests afventer forbindelse. Ingen sites skal nedgraderes til `7.119.0`. |
+| 3 | Autopilot er aktiv på Steamgears `7.119.5` med hotfix `7.120.0`, Brygguiden `7.120.3`, PhotonSleep `7.119.3` og Warpstorm `7.119.3`. Steamgears har hverken gemt Command Center-URL eller aktivt link. Produktionens Command Center svarer `7.118.0` på `/health` via den HTTP-adresse, der er konfigureret på serveren. | SSO kræver HTTPS. Eksempeladressen `cc.steamgears.eu` fejler TLS-hostnavnetjek, og Ultra.cc-proxyen på `/cc/` svarer HTTP 502. Broens accepttests afventer en fungerende HTTPS-adresse. Ingen sites skal nedgraderes til `7.119.0`. |
 | 4 | Alle 20 planlagte ID-URL'er `2399–2418` svarede HTTP 404 offentligt. | Publicerings- og noindex-afklaring, affiliate-ID'er og Pinterest-adgang. |
 | 5 | `/forum/` svarede HTTP 200. Shortcoden er registreret, men WordPress returnerede ingen side med sluggen `forum`. | Verificér den faktiske forumside og Spor A efter fase 3. |
 | 6 | DMARC er publiceret med `p=reject`, og SPF inkluderer Simply. Den sidste registrerede gendannelsesprøve var 9. november. Seneste CI-kørsel fejlede på fristværnet. `DB_*`-secrets er fraværende. Standardadressen til staging havde et certifikat, der ikke matchede værtsnavnet. Der var ingen branch protection eller aktive branch rules på `main`. | Godkendt gendannelsesmiljø, backup-opbevaring, DKIM-selector og GitHub-beskyttelse. |
