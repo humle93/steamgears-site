@@ -1,0 +1,23 @@
+{
+ "dato": "2026-12-13",
+ "database": "steamgears_eu_db",
+ "prefix": "clk857797e3d3_",
+ "legacy_tables_excluded": 12,
+ "dump_bytes": 8455063,
+ "dump_sha256": "9540dfb20bbedcd0aa354f01874bf399546117dc10073914f86e8a9c3a84fe1d",
+ "dump_seconds": 5,
+ "restore_seconds": 11,
+ "parity_seconds": 1,
+ "cleanup_seconds": 1,
+ "rpo_hours": 0,
+ "rto_seconds": 11,
+ "tables_expected": 285,
+ "tables_restored": 285,
+ "row_mismatches": 2,
+ "missing_tables": 0,
+ "dropped_tables": 285,
+ "dropped_views": 4,
+ "left_behind": 0,
+ "errors": {},
+ "ok": false
+}

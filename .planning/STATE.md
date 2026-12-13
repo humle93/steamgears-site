@@ -48,19 +48,27 @@ Progress: [███░░░░░░░] 29% (2/7 faser og 2/7 planer fuldt af
 
 ## Kontrol ved genoptagelse 2026-12-13
 
-- Fase 3 er fortsat `verification_deferred_human`. Public health gav HTTP 200 og Command Center `7.118.0`. Steamgears-snapshot gav HTTP 401 uden autorisation, og den lokale Novamira-klient fandt ingen credential. Se [03-UAT.md](phases/03-plugin-live-og-cc-bro/03-UAT.md).
+- Fase 3 er fortsat `verification_deferred_human`. Public health gav HTTP 200 og Command Center `7.118.0`. Steamgears-snapshot gav HTTP 401 uden autorisation. En efterfølgende autentificeret Novamira-kontrol bekræftede adgang til Steamgears, Autopilot `7.119.5` og at W3 Total Cache-pluginet var inaktivt på hovedsitet. Se [03-UAT.md](phases/03-plugin-live-og-cc-bro/03-UAT.md).
 - Fase 5. `/forum/` gav HTTP 200, og det offentlige REST-opslag på WordPress-sider med sluggen `forum` returnerede `[]`. Selve shortcodens side og Spor A mangler verifikation.
-- Fase 6. Gendannelsesprøven fra 9. november er 34 dage gammel og tre dage over 31-dagesfristen. GitHub har ingen `DB_*`-secrets, de to seneste CI-kørsler fejlede, og staging-certifikatet matcher stadig ikke værtsnavnet.
+- Fase 6. Gendannelsesprøven fra 9. november er 34 dage gammel og tre dage over 31-dagesfristen. GitHub har ingen `DB_*`-secrets, de to seneste CI-kørsler fejlede, `main` mangler aktive branch rules, og staging-certifikatet matcher stadig ikke værtsnavnet. Novamira-adgangen virker, og en restore-prøve i produktionsdatabasen kræver den særskilte godkendelse i Task 1. Offline-testene bestod (46 + 15 fixtures).
 - Fase 4 afventer ejerens publicerings- og noindex-valg samt kanaladgang. Fase 7 afventer et eventuelt eksplicit ønske om genaktivering.
+
+## Gendannelsesprøve 2026-12-13
+
+Fase 6, Task 1–2. Efter ejerens godkendelse bestod anden Novamira-prøve med 285 af 285 tabeller, 11 s RTO, 0 rækkeafvigelser og 0 rester. Første forsøg havde to rækkeafvigelser. Begge forsøg er registreret. Backupværnet er grønt lokalt til og med 13. januar 2027. Staging, backup-opbevaring, DKIM, branch protection og automatisk CI-øvelse udestår. [Måling og PDF](../docs/library/db-gendannelsesproeve-2026-12-13.md).
+
+## Miljøkontrol 2026-12-13
+
+Fase 6. Google og Cloudflare bekræftede DKIM via `simplycom2` og DMARC `p=reject` med Simplys rapportadresse. Simply dokumenterer 30 dages opbevaring som standard. Restore til staging og kontoens gendannelsespunkter udestår. `staging.steamgears.eu` fejler stadig TLS-navnekontrollen. GitHub-repoet er offentligt, så branch protection er tilgængelig; API'et viste hverken beskyttelse, aktive regler eller `DB_*`-secrets. [Dokumentation](../docs/library/db-gendannelsesproeve-2026-12-13.md).
 
 ## Deferred Verification
 
 | Phase | Plan / Artifact | Status | Blokerende ejer-handling |
 | --- | --- | --- | --- |
 | Phase 3 (`03-plugin-live-og-cc-bro`) | `03-01-PLAN.md` / `03-VERIFICATION.md` | `verification_deferred_human` (`human_needed`) | HTTPS og WordPress-SSO på Steamgears er verificeret. Gennemfør de øvrige accepttests. |
-| Phase 6 (`06-miljoe-server-og-sandbox`) | `06-01-PLAN.md` (Task 1 — **AKUT P0**) | `planned` (owner gate) | **Frist 2026-12-10/11 (dag 31 af 31):** Læg `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` i GitHub Secrets (`S5.12`) eller godkend MCP-kørsel af `tools/wp_db_drill.py` (`S5.8`/`S5.11`), plus Simply staging/DNS (`S5.1`, `S5.7`) og GitHub branch protection (`S5.9`) |
+| Phase 6 (`06-miljoe-server-og-sandbox`) | `06-01-PLAN.md` | `planned` (Task 2 målt grøn) | Godkend staging-gendannelse og bekræft backup-opbevaring. Bekræft DKIM og branch protection, samt sæt `DB_*`-secrets til en automatisk prøve. |
 | Phase 4 (`04-passive-income-relaunch`) | `04-01-PLAN.md` | `planned` (owner gate) | Awin/Amazon Associates tracking-ID'er, GSC/GA4, `noindex`-valg, publicerings-ja for `#2399–#2418` (`R4`) samt Pinterest `boards:read` + billednøgle (`R5`) |
-| Phase 5 (`05-forum-og-reddit`) | `05-01-PLAN.md` | `planned` (owner gate) | Godkend `[steamgears_forum]`-side og vælg Spor B (Reddit script-app i *Settings → Keys*) eller Spor A (manuel UTM med scope-ændring) (`F6`, `0,1 d`) |
+| Phase 5 (`05-forum-og-reddit`) | `05-01-PLAN.md` | `planned` (owner gate) | Aktivér og verificér `[steamgears_forum]`-siden efter fase 3. Ejeren valgte Spor A (manuel UTM-deling) 10/12 (`F6`, `0,1 d`). |
 | Phase 7 (`07-cirla-c7-overvaagning`) | `07-01-PLAN.md` | `planned` (conditional) | Kun hvis ejeren aktivt ønsker at genaktivere Cirla (slukket 28/11); ellers forbliver Cirla urørt på `98,3 %` |
 
 ## Status lige nu (beregnet, ikke skrevet i hånden)
@@ -93,7 +101,7 @@ Kilde: `projektstatus.json` (opdateret 2026-12-10). Summer beregnet fra `done`/`
 
 ## Blokeringer (afventer ejeren / eksterne konti)
 
-- **AKUT Miljø (`S5`, `60,3 %`, Phase 6):** Månedlig DB-backup-øvelse fra `2026-11-09` er på dag `31 af 31` pr. `2026-12-10` (`DB_*`-secrets til `S5.12` eller MCP `wp_db_drill.py`), plus Simply subdomæne/certifikat (`S5.1`), DNS (`_dmarc`/DKIM, `S5.7`), backup-politik `≥ 14 d` (`S5.8`) og GitHub Pro branch protection (`S5.9`).
+- **Miljø (`S5`, `60,3 %`, Phase 6):** Den manuelle gendannelsesprøve bestod 13/12 med 11 s RTO. Tilbage står staging, DKIM, backup-opbevaring, branch protection og en fuld CI-prøve.
 - **Plugin (`0,29 d` tilbage af `49,85 d`, Phase 3):** GitHub Release `v7.119.0` er tagget/udgivet; de installerede liveversioner og Command Center `v7.118.0` er målt. Autentificerede snapshots, cache og resterende accepttests afventer for `P41` (`0,025 d`), `P43` (`0,045 d`), `P44` (`0,05 d`), `P45` (`0,01 d`), `P46` (`0,10 d`), `P9.8` (`0,05 d`), `P33` (`0,01 d`) og `P47` REST-bro.
 - **Relaunch Fase 3–4 (`r4`, `r5`, Phase 4):** Awin- og Amazon Associates-konti, Search Console/GA4-tilkobling, `noindex`-valg, publicerings-ja for `#2399–#2418` samt Pinterest `boards:read`-scope + billednøgle.
 - **Forum + Reddit (`P5`, `0,1 d`, Phase 5):** **Spor A låst af ejeren 10/12** (manuel 14-dages UTM-deling uden Reddit API-nøgler); afventer kun live-aktivering af `[steamgears_forum]`-siden på `7.119.0+`.
@@ -110,6 +118,6 @@ python3 tools/db_drill_check.py --due
 php plugins/tests/smoke.php
 ```
 
-- Næste akutte driftsgate: **Phase 6 Task 1 (`06-01-PLAN.md`)** — kør månedlig DB-backup-øvelse inden dag 32 (`2026-12-11`).
+- Næste trin for **Phase 6** er Task 3. Den manuelle prøve er gyldig lokalt til og med 13. januar 2027.
 - Næste kerneudrulning: **Phase 3 (`03-01-PLAN.md` / `03-VERIFICATION.md`)** — behold hotfix-versionerne, genoptag med `$gsd-verify-work 3`, og luk `P41`, `P43`–`P46`, `P9.8` og `P33` (`0,29 d`).
 - Retter du et tal, retter du `projektstatus.json` og kører `python3 projektstatus.py --update` — skriv aldrig i hånden i `AUTO:`-blokke.

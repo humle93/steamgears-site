@@ -3,7 +3,7 @@ status: testing
 phase: 03-plugin-live-og-cc-bro
 source: [03-VERIFICATION.md]
 started: 2026-12-13T00:00:00Z
-updated: 2026-12-13T20:44:04+01:00
+updated: 2026-12-13T21:06:36+01:00
 ---
 
 ## Current Test
@@ -20,7 +20,16 @@ awaiting: user response
 expected: Confirm current live versions and cache state on all four sites; keep the deployed hotfix versions and do not downgrade to the older 7.119.0 target in this plan.
 result: [pending]
 
-**Delvis evidens 2026-12-13:** De installerede versioner er registreret i STATE.md. Det offentlige snapshot på Steamgears returnerede HTTP 401. Autoriserede snapshots og W3TC-kontroller udestår.
+**Delvis evidens 2026-12-13:** Den autentificerede Autopilot-status gav samme aktive version som pluginlisten på alle fire sites. Novamiras pluginliste viste følgende cachetilstand.
+
+| Site | Autopilot | W3 Total Cache |
+| --- | --- | --- |
+| steamgears.eu | `7.119.5` | `2.11.1`, inaktiv |
+| brygguiden.dk | `7.120.3` | `2.11.1`, aktiv |
+| photonsleep.com | `7.119.3` | Fremgår ikke af pluginlisten |
+| warpstorm.online | `7.119.3` | `2.11.1`, aktiv |
+
+Autopilot-status har ikke felterne `site_url` og `request_id`. Det autentificerede Command Center-snapshot på `/sgap/v1/snapshot` udestår på alle fire sites.
 
 ### 2. Command Center bridge polls and REST contract
 expected: Verify the already configured HTTPS Command Center bridge, P47 X-Op-Id dry-run and operations lookup, one priorities poll, and one draft-first deploy-request poll. The WordPress SSO redirect and secure session cookie were already verified on 2026-12-13.

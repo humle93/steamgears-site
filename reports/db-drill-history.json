@@ -12,5 +12,33 @@
   "left_behind": 0,
   "ok": true,
   "tidspunkt": "05:07"
+ },
+ {
+  "dato": "2026-12-13",
+  "database": "steamgears_eu_db",
+  "legacy_tables_excluded": 12,
+  "dump_bytes": 8455063,
+  "restore_seconds": 11,
+  "rto_seconds": 11,
+  "tables_expected": 285,
+  "row_mismatches": 2,
+  "missing_tables": 0,
+  "left_behind": 0,
+  "ok": false,
+  "tidspunkt": "21:00"
+ },
+ {
+  "dato": "2026-12-13",
+  "database": "steamgears_eu_db",
+  "legacy_tables_excluded": 12,
+  "dump_bytes": 8458239,
+  "restore_seconds": 11,
+  "rto_seconds": 11,
+  "tables_expected": 285,
+  "row_mismatches": 0,
+  "missing_tables": 0,
+  "left_behind": 0,
+  "ok": true,
+  "tidspunkt": "21:01"
  }
 ]
