@@ -822,6 +822,8 @@ def render_video_slides_and_encode(
         slides.append(slide_file)
 
     f1, f2, f3 = spec["chord_hz"]
+    # Convert full-range JPEG levels before xfade so H.264 is flagged as limited-range.
+    slide_filter = f"scale={W}:{H}:out_range=tv,setsar=1,format=yuv420p"
     cmd = [
         "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
         "-loop", "1", "-framerate", "30", "-t", "4.0", "-i", str(slides[0]),
@@ -832,9 +834,9 @@ def render_video_slides_and_encode(
         "-f", "lavfi", "-t", "12.0", "-i", f"sine=frequency={f3}:sample_rate=44100",
         "-filter_complex",
         (
-            f"[0:v]scale={W}:{H},setsar=1,format=yuv420p[v0];"
-            f"[1:v]scale={W}:{H},setsar=1,format=yuv420p[v1];"
-            f"[2:v]scale={W}:{H},setsar=1,format=yuv420p[v2];"
+            f"[0:v]{slide_filter}[v0];"
+            f"[1:v]{slide_filter}[v1];"
+            f"[2:v]{slide_filter}[v2];"
             f"[v0][v1]xfade=transition=fade:duration=0.4:offset=3.6[vx1];"
             f"[vx1][v2]xfade=transition=fade:duration=0.4:offset=7.6,format=yuv420p[vout];"
             f"[3:a][4:a][5:a]amix=inputs=3:normalize=0,volume=0.03,"
@@ -1844,7 +1846,9 @@ def selftest() -> int:
             "srt_path": str(root / "out.srt"),
         }
         res = render_video_slides_and_encode(spec, root)
-        probe_ok, _ = ffprobe_verify(root / "out.mp4", 1280, 720)
+        probe_ok, probe_details = ffprobe_verify(root / "out.mp4", 1280, 720)
+        if not probe_ok:
+            print(f"  {probe_details}")
         ok("mini-video-ffmpeg-ffprobe", probe_ok and res["mp4_bytes"] > 50 * 1024 and (root / "out.srt").exists())
 
     failed = [name for name, cond in checks if not cond]

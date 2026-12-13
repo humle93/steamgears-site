@@ -40,6 +40,8 @@ Samlet produktion af nye/opgraderede artikler, WebP-illustrationer, redaktionell
 - Specifikation pr. fil: `12,0` s varighed (`3` storyboard-slides a `4,0 s` med bløde `0,4 s` crossfades), `30 fps`, H.264 (`libx264`, `yuv420p`, `+faststart`), stereo `AAC` (`44,1 kHz`, `128 kbps`) med rolig ambient treklang ved ca. `-28 dBFS`.
 - Offline selftest (`python3 -B tools/build_portfolio_media_backup.py --selftest`) bestod `6/6` fixtures, og `--verify` bekræftede **85/85** MP4-filer med `ffprobe` (`1080x1920` for `70` Shorts, `1280x720` for `15` Hub-videoer, varighed `>= 11,5 s`, størrelse `> 50 KB`) og non-empty `.srt`.
 
+**Efterprøvet 13/12 2026 på FFmpeg 9.1.** JPEG-slides bevarede fuldt farveområde gennem overblændingen, så `ffprobe` rapporterede `yuvj420p` trods `-pix_fmt yuv420p`. Eksporten konverterer nu hver slide til begrænset farveområde med `scale=…:out_range=tv` før overblændingen. `ffprobe` målte `yuv420p` og `color_range=tv` efter rettelsen. Medieselvtesten bestod 6 af 6 kontroller.
+
 ---
 
 ## 4. Lokal tar.gz-pakke og Google Drive-upload
