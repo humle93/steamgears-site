@@ -11,8 +11,20 @@ class ManagerTests(unittest.TestCase):
         rows = queue({"projects": [project("bilinterioer", "b8"), project("plugin", "p37"), project("new", "x")]})
         self.assertEqual([r["state"] for r in rows], ["review", "blocked", "paused"])
     def test_project_gate(self):
-        rows = queue({"projects": [project("cirla", "c7", blocked="token")]})
+        rows = queue({"projects": [project("forum", "f6", blocked="token")]})
         self.assertEqual(rows[0]["gate"], "token")
+    def test_cirla_pause_overrides_owner_gate(self):
+        rows = queue({"projects": [project("cirla", "c7", blocked="token")]})
+        self.assertEqual((rows[0]["state"], rows[0]["gate"]), ("paused", "Projekt på pause"))
+    def test_relaunch_owner_gate(self):
+        for mid in ("r4", "r5"):
+            with self.subTest(mid=mid):
+                rows = queue({"projects": [project("relaunch", mid, blocked="owner")]})
+                self.assertEqual((rows[0]["state"], rows[0]["gate"]), ("blocked", "owner"))
+    def test_phase_three_live_gates(self):
+        for mid in ("p41", "p43", "p44", "p45", "p46"):
+            with self.subTest(mid=mid):
+                self.assertEqual(queue({"projects": [project("plugin", mid)]})[0]["state"], "blocked")
     def test_unknown_module_requires_review(self):
         self.assertEqual(queue({"projects": [project("plugin", "future") ]})[0]["state"], "review")
 
