@@ -2,20 +2,20 @@
 phase: 03-plugin-live-og-cc-bro
 verified: 2026-12-10T16:08:00Z
 status: human_needed
-score: "Task 1 lokal pre-flight på 7.119.0 bestået (1 895/1 895 smoke PASS, release-guards grønne, deterministisk zip SHA-256 verificeret); Tasks 2–4 afventer ejerens live-opgradering og Command Center v7.118.0"
+score: "Task 1 lokal pre-flight på 7.119.0 bestået (1 895/1 895 smoke PASS, release-guards grønne, deterministisk zip SHA-256 verificeret); Tasks 2–4 har delvis live-evidens og udestående autentificerede kontroller"
 truths:
   - truth: "Steamgears Autopilot 7.119.0 består alle lokale smoke-tests, release-guards og deterministisk zip-pakning uden zip-filer i repoet"
     status: verified
     evidence: "php plugins/tests/smoke.php: 1 895 PASS / 0 FAIL; python3 tools/release.py --check --guards --build-zip --out /tmp/sgap-dist-test: steamgears-autopilot-v7.119.0.zip (575 317 bytes), SHA-256 f902aabbd9e03dbbe04256c07e7ddbb4530eff5bfd4d907438b15a329b7ed82e, 0 zip i git-træet"
-  - truth: "Live-versionen på steamgears.eu (og søstersites) er opdateret fra 7.115.0 til 7.119.0 med tømt W3TC-cache"
+  - truth: "De installerede hotfix-versioner på steamgears.eu og søstersites er verificeret med snapshots og W3TC-cachetilstand"
     status: human_needed
-    evidence: "Live steamgears.eu kører aktuelt 7.115.0 (målt 2026-12-10); kræver ejerens godkendelse af GitHub Release v7.119.0 eller Novamira MCP plugin-install"
+    evidence: "Liveversioner målt 13. december i STATE.md. Snapshot svarede HTTP 401 uden login. Autoriserede snapshots og cachekontroller udestår."
   - truth: "P41, P47, P9.8 og P33 er verificeret live mod et opgraderet Command Center v7.118.0 (>= 7.116.0 med CC_PUBLIC_URL sat)"
     status: human_needed
-    evidence: "Produktions-CC kører v7.103.0 (repo main er på v7.118.0 efter PR #174 55df3ed); lokal WP 7.2 E2E (17/17 + 22/22) og cc-bridge-contract.php (30/30) er grønne, men live SSO-klik og polls udestår"
+    evidence: "HTTPS-health bekræftede v7.118.0. Tidligere samme dag gav WordPress-SSO HTTP 303 med sikker sessionscookie. Landing på Moduler → Forbindelser, jti-afvisning, P47 og polls udestår."
   - truth: "P43 (15 guide-kort), P44 (direkte kanaler/GD-kort/presets på 4 domæner), P45 (OpenRouter GET /key + inline Last test-pille), P46 (Status + Settings uden butiksrester) og 7.118.2 Rank Math-bro er målt live før de sidste 0,29 d sættes til verified: true"
     status: human_needed
-    evidence: "Lokal WP 7.2 E2E grøn (wp_openrouter_e2e 26/26, wp_blog_home_meta_e2e 17/17, P46 nul-WooCommerce smoke PASS); afventer Task 2 live-udrulning til 7.119.0"
+    evidence: "Lokal WP 7.2 E2E grøn (wp_openrouter_e2e 26/26, wp_blog_home_meta_e2e 17/17, P46 nul-WooCommerce smoke PASS); live-tjek af admin, nøgler, kanaler og Rank Math udestår"
 artifacts:
   - path: "plugins/steamgears-autopilot/steamgears-autopilot.php"
     status: verified
@@ -31,10 +31,10 @@ artifacts:
     details: "575 317 bytes, SHA-256 f902aabbd9e03dbbe04256c07e7ddbb4530eff5bfd4d907438b15a329b7ed82e (uden for git-træet jf. AGENTS.md §7.3)"
 human_verification:
   - id: "task-2-live-upgrade-7.119.0"
-    description: "Udrul steamgears-autopilot-v7.119.0.zip (SHA-256 f902aabbd9e03dbbe04256c07e7ddbb4530eff5bfd4d907438b15a329b7ed82e) på steamgears.eu (op fra 7.115.0) + søstersites og kør w3tc_flush_all()"
+    description: "Bekræft installerede hotfix-versioner, autentificerede snapshots og W3TC-cachetilstand på alle fire sites"
     blocking: "Alle 7 åbne plugin-poster (0,29 d)"
   - id: "task-3-cc-v7.118.0-bridge"
-    description: "Opgradér produktions-Command Center fra v7.103.0 til v7.118.0 (med CC_PUBLIC_URL), klik Command Center keys på page=sgap-system (P41), kør X-Op-Id /operations + /niche dry-run (P47), samt 1 priorities-poll (P9.8) og 1 deploy-requests-poll (P33)"
+    description: "Bekræft P41-landing og jti-afvisning, P47 X-Op-Id dry-run og operationsopslag samt ét poll hver for priorities og deploy-requests"
     blocking: "P41 (0,025 d), P9.8 (0,05 d), P33 (0,01 d) og P47 live-kontrakt"
   - id: "task-4-live-ui-and-channels"
     description: "Verificér P46 (Status + Settings uden butiksrester), P43 (15 guide-kort på Settings -> Keys), P45 (Test connections med OpenRouter -> Last test ✓), P44 (verify()/GD-kort/presets på 4 sites) og 7.118.2 Rank Math-bro live"
@@ -43,7 +43,7 @@ human_verification:
 
 # Phase 3 Verification — Pre-flight Bevis (`7.119.0`) & Ejerens Live-tjekliste
 
-**Verifikationsstatus:** `human_needed` — Task 1 (autonom lokal pre-flight og pakning af **`7.119.0`**) er gennemført og bestået `100 %`. Tasks 2–4 kræver ejerens godkendelse af live-udrulning på `steamgears.eu` (+ søstersites) og opgradering af produktions-Command Center fra `v7.103.0` til **`v7.118.0`**.
+**Verifikationsstatus:** `human_needed`. Den lokale pre-flight fra 10. december er bestået. Den 13. december blev WordPress-SSO målt, og Command Centers offentlige health-endpoint bekræftede `7.118.0` med HTTP 200. De resterende live-tests er i [03-UAT.md](03-UAT.md). Behold de installerede hotfix-versioner.
 
 ---
 
@@ -61,11 +61,10 @@ human_verification:
 
 ## 2. Præcis live-tjekliste til ejeren (`0,29 d` rest → `100 %`)
 
-1. **Udrul `7.119.0` på `steamgears.eu` (og søstersites):**
-   - Tag og udgiv `v7.119.0` på GitHub Releases (`python3 tools/release.py --tag --confirm 7.119.0 && git push origin v7.119.0`) **eller** lad agenten installere pakken over autoriseret Novamira MCP (`novamira_create-upload-link` + `PUT` + `novamira_run-wp-cli` med `{"args":["plugin","install","<sti>","--force","--activate"]}` + `novamira_delete-file` + `w3tc_flush_all()`).
-   - Verificér at pakkens SHA-256 matcher `f902aabbd9e03dbbe04256c07e7ddbb4530eff5bfd4d907438b15a329b7ed82e`, og at `GET /wp-json/sgap/v1/snapshot` returnerer `"version": "7.119.0"` samt topniveau `"site_url"`.
-2. **Opgradér produktions-Command Center (`v7.103.0 → v7.118.0`) og verificér CC-broen (`0,085 d` + `P47`):**
-   - Sæt `CC_PUBLIC_URL=https://...` og kør én CC-synkronisering (`POST /wp-json/sgap/v1/cc-link`).
+1. **Bekræft installerede liveversioner og cache:**
+   - Læs aktiv Autopilot-version på de fire sites og sammenhold med målingen i `.planning/STATE.md`.
+   - Bekræft `version` og topniveau `site_url` i det autentificerede snapshot. Kontrollér W3TC-cachetilstanden.
+2. **Afslut resterende kontrol af Command Center-broen (`0,085 d` + `P47`):**
    - **`P41` (`0,025 d`):** Klik på **Command Center keys** under *Steamgears → Status → System & tools* (`admin.php?page=sgap-system`), bekræft landing på **Moduler → Forbindelser** (`/?tab=moduler#forbindelser`) og at genbrug af samme `jti`-billet afvises.
    - **`P47` (`7.118.3+` REST-bro):** Bekræft `X-Op-Id`-replay mod `POST /wp-json/sgap/v1/niche` (`dry_run: true`) og opslag på `GET /wp-json/sgap/v1/operations/{op_id}`.
    - **`P9.8` (`0,05 d`):** Bekræft ét rigtigt CC-poll på `POST /wp-json/sgap/v1/priorities` + `GET /wp-json/sgap/v1/snapshot`.

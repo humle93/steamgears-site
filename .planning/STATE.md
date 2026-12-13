@@ -46,6 +46,13 @@ Progress: [███░░░░░░░] 29% (2/7 faser og 2/7 planer fuldt af
 | 6 | DMARC er publiceret med `p=reject`, og SPF inkluderer Simply. Den sidste registrerede gendannelsesprøve var 9. november. Seneste CI-kørsel fejlede på fristværnet. `DB_*`-secrets er fraværende. Standardadressen til staging havde et certifikat, der ikke matchede værtsnavnet. Der var ingen branch protection eller aktive branch rules på `main`. | Godkendt gendannelsesmiljø, backup-opbevaring, DKIM-selector og GitHub-beskyttelse. |
 | 7 | Planens standard er fortsat deaktiveret Cirla. | En 24-timers måling kræver en separat beslutning om genaktivering. |
 
+## Kontrol ved genoptagelse 2026-12-13
+
+- Fase 3 er fortsat `verification_deferred_human`. Public health gav HTTP 200 og Command Center `7.118.0`. Steamgears-snapshot gav HTTP 401 uden autorisation, og den lokale Novamira-klient fandt ingen credential. Se [03-UAT.md](phases/03-plugin-live-og-cc-bro/03-UAT.md).
+- Fase 5. `/forum/` gav HTTP 200, og det offentlige REST-opslag på WordPress-sider med sluggen `forum` returnerede `[]`. Selve shortcodens side og Spor A mangler verifikation.
+- Fase 6. Gendannelsesprøven fra 9. november er 34 dage gammel og tre dage over 31-dagesfristen. GitHub har ingen `DB_*`-secrets, de to seneste CI-kørsler fejlede, og staging-certifikatet matcher stadig ikke værtsnavnet.
+- Fase 4 afventer ejerens publicerings- og noindex-valg samt kanaladgang. Fase 7 afventer et eventuelt eksplicit ønske om genaktivering.
+
 ## Deferred Verification
 
 | Phase | Plan / Artifact | Status | Blokerende ejer-handling |
@@ -87,7 +94,7 @@ Kilde: `projektstatus.json` (opdateret 2026-12-10). Summer beregnet fra `done`/`
 ## Blokeringer (afventer ejeren / eksterne konti)
 
 - **AKUT Miljø (`S5`, `60,3 %`, Phase 6):** Månedlig DB-backup-øvelse fra `2026-11-09` er på dag `31 af 31` pr. `2026-12-10` (`DB_*`-secrets til `S5.12` eller MCP `wp_db_drill.py`), plus Simply subdomæne/certifikat (`S5.1`), DNS (`_dmarc`/DKIM, `S5.7`), backup-politik `≥ 14 d` (`S5.8`) og GitHub Pro branch protection (`S5.9`).
-- **Plugin (`0,29 d` tilbage af `49,85 d`, Phase 3):** GitHub Release `v7.119.0` er tagget/udgivet; afventer kun live-udrulning `7.115.0 → 7.119.0` + Command Center `v7.103.0 → v7.118.0` for `P41` (`0,025 d`), `P43` (`0,045 d`), `P44` (`0,05 d`), `P45` (`0,01 d`), `P46` (`0,10 d`), `P9.8` (`0,05 d`), `P33` (`0,01 d`) og `P47` REST-bro.
+- **Plugin (`0,29 d` tilbage af `49,85 d`, Phase 3):** GitHub Release `v7.119.0` er tagget/udgivet; de installerede liveversioner og Command Center `v7.118.0` er målt. Autentificerede snapshots, cache og resterende accepttests afventer for `P41` (`0,025 d`), `P43` (`0,045 d`), `P44` (`0,05 d`), `P45` (`0,01 d`), `P46` (`0,10 d`), `P9.8` (`0,05 d`), `P33` (`0,01 d`) og `P47` REST-bro.
 - **Relaunch Fase 3–4 (`r4`, `r5`, Phase 4):** Awin- og Amazon Associates-konti, Search Console/GA4-tilkobling, `noindex`-valg, publicerings-ja for `#2399–#2418` samt Pinterest `boards:read`-scope + billednøgle.
 - **Forum + Reddit (`P5`, `0,1 d`, Phase 5):** **Spor A låst af ejeren 10/12** (manuel 14-dages UTM-deling uden Reddit API-nøgler); afventer kun live-aktivering af `[steamgears_forum]`-siden på `7.119.0+`.
 - **Brygguiden (`BG3` `0/39`):** mangler OpenAI-billednøgle og WP App Password på `brygguiden.dk`.
@@ -104,5 +111,5 @@ php plugins/tests/smoke.php
 ```
 
 - Næste akutte driftsgate: **Phase 6 Task 1 (`06-01-PLAN.md`)** — kør månedlig DB-backup-øvelse inden dag 32 (`2026-12-11`).
-- Næste kerneudrulning: **Phase 3 (`03-01-PLAN.md` / `03-VERIFICATION.md`)** — opgradér `steamgears.eu` fra `7.115.0` til `7.119.0` og Command Center `v7.103.0` → `v7.118.0`, og luk `P41`, `P43`–`P46`, `P9.8` og `P33` (`0,29 d`).
+- Næste kerneudrulning: **Phase 3 (`03-01-PLAN.md` / `03-VERIFICATION.md`)** — behold hotfix-versionerne, genoptag med `$gsd-verify-work 3`, og luk `P41`, `P43`–`P46`, `P9.8` og `P33` (`0,29 d`).
 - Retter du et tal, retter du `projektstatus.json` og kører `python3 projektstatus.py --update` — skriv aldrig i hånden i `AUTO:`-blokke.

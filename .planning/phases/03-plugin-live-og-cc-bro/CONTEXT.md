@@ -3,6 +3,8 @@
 **Gathered:** 2026-12-10 (afstemt mod **`7.119.0`** på `origin/main` inkl. `P46` Fase A–F `8ff943c`, `P47` CC REST-bro `037e75e` og Command Center **`v7.118.0`** `55df3ed`)
 **Status:** Pre-flight verified locally (`1 895` smoke PASS, deterministisk `7.119.0` zip bygget); afventer ejerens live-udrulning
 
+**Opdatering 2026-12-13:** Afgrænsningen nedenfor dokumenterer den oprindelige releaseplan. Behold de installerede hotfix-versioner og brug den opdaterede `03-01-PLAN.md` og `03-UAT.md` til de resterende live-tests. Command Center `v7.118.0`, HTTPS og WordPress-SSO er målt.
+
 <domain>
 ## Phase Boundary
 
