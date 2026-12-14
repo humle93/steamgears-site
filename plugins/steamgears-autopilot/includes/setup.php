@@ -14,7 +14,7 @@ class SGAP_Setup {
     /** Friendly labels for setting keys. */
     const LABELS = [
         'youtube_client_id' => 'YouTube Client ID', 'youtube_client_secret' => 'YouTube Client Secret',
-        'youtube_refresh_token' => 'YouTube Refresh Token', 'youtube_privacy' => 'Video visibility',
+        'youtube_refresh_token' => 'YouTube Refresh Token', 'youtube_privacy' => 'Playlist visibility',
         'youtube_direct' => 'Publish directly to YouTube',
         'autopilot_enabled' => 'Autopilot', 'full_auto_enabled' => 'Full auto (skip approval)', 'channels' => 'Channels',
         'posts_per_day' => 'Pages to promote per day',

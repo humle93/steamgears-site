@@ -1,0 +1,48 @@
+{
+  "contract": "1.0.0",
+  "flavor": "core",
+  "milestone": null,
+  "phases": [
+    {
+      "number": "1",
+      "name": "Onboarding og kodebasekort",
+      "status": "complete"
+    },
+    {
+      "number": "2",
+      "name": "P41–P45 acceptkriterier og P40 live-evidens",
+      "status": "complete"
+    },
+    {
+      "number": "3",
+      "name": "Plugin live-verifikation og Command Center-bro",
+      "status": "complete"
+    },
+    {
+      "number": "4",
+      "name": "Passive income-relaunch (R4 og R5)",
+      "status": "in_progress"
+    },
+    {
+      "number": "5",
+      "name": "Forum og Reddit i drift (F6)",
+      "status": "pending"
+    },
+    {
+      "number": "6",
+      "name": "Miljø, server og sandbox (S5)",
+      "status": "pending"
+    },
+    {
+      "number": "7",
+      "name": "Cirla C7-overvågning",
+      "status": "in_progress"
+    }
+  ],
+  "next": {
+    "command": "$gsd-progress --next",
+    "label": "Advance to the next step",
+    "reason": "Phase 4 of 7 · 43% · executing"
+  },
+  "updated_at": "2026-12-14T09:40:05.057Z"
+}

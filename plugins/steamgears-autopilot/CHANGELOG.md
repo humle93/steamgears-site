@@ -10,10 +10,17 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+<<<<<<< Updated upstream
 ## 7.120.2 — 2026-12-14
 
 - **Sikkerhed:** Nye YouTube-videoer uploades kun privat, også med en tidligere gemt offentlig standard. Offentlig/ulistet synlighed og planlagt udgivelse kræver manuel godkendelse i YouTube Studio. MCP og direkte API-kald afviser disse statusændringer.
 - **Test:** Offline-regressioner for gamle indstillinger, direkte omgåelsesforsøg og afvisning før netværkskald. Produktionsupload er ikke udført.
+=======
+## 7.120.4 — 2026-12-13
+
+- **Rettet:** YouTube-videoer i køen og uploads uden eksplicit synlighed starter privat, også når en ældre indstilling står til offentlig.
+- **Præciseret:** Den gemte YouTube-synlighed gælder nye playlister. En eksplicit angivet videosynlighed eller publiceringstid bevares.
+>>>>>>> Stashed changes
 
 ## 7.120.1 — 2026-12-13
 

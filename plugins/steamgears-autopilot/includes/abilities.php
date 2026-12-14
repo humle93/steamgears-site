@@ -70,7 +70,11 @@ class SGAP_Abilities {
                 [], [__CLASS__, 'youtube_status'], true, true
             ],
             'youtube-upload' => [
+<<<<<<< Updated upstream
                 'Upload video', 'Upload from a WordPress attachment or file_path inside uploads. Always uploads privately; approve publication manually in YouTube Studio.',
+=======
+                'Upload video', 'Upload from a WordPress attachment or file_path inside uploads. Starts private unless visibility or a publication time is explicitly supplied.',
+>>>>>>> Stashed changes
                 $video + ['attachment_id' => $attachment, 'file_path' => $id,
                     'thumbnail_attachment_id' => $attachment, 'playlist_id' => $id],
                 ['title'], [__CLASS__, 'youtube_upload'], false, false

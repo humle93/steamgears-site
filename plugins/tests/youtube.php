@@ -64,6 +64,26 @@ if (!function_exists('wp_check_filetype')) {
         check('youtube: upload uses the session URL and correct byte range', !is_wp_error($result)
             && $result['video_id'] === 'mock-video' && $requests[3][0] === 'PUT'
             && $requests[3][2]['headers']['Content-Range'] === 'bytes 0-3/4');
+        $GLOBALS['opts']['sgap_youtube_privacy'] = 'public';
+        $requests = [];
+        $result = SGAP_Abilities::youtube_upload(['file_path' => $file, 'title' => 'Fixture']);
+        $init = json_decode($requests[0][2]['body'] ?? '{}', true);
+        check('youtube: omission keeps a manual upload private despite a legacy public setting',
+            !is_wp_error($result) && ($init['status']['privacyStatus'] ?? '') === 'private'
+            && !isset($init['status']['publishAt']));
+
+        $requests = [];
+        $result = SGAP_YouTube::publish(['video_path' => $file, 'title' => 'Fixture']);
+        $init = json_decode($requests[0][2]['body'] ?? '{}', true);
+        check('youtube: queued video stays private despite a legacy public setting',
+            !is_wp_error($result) && ($init['status']['privacyStatus'] ?? '') === 'private'
+            && !isset($init['status']['publishAt']));
+
+        $requests = [];
+        $result = SGAP_Abilities::youtube_upload(['file_path' => $file, 'title' => 'Fixture', 'privacy' => 'public']);
+        $init = json_decode($requests[0][2]['body'] ?? '{}', true);
+        check('youtube: an explicitly public upload retains the requested visibility',
+            !is_wp_error($result) && ($init['status']['privacyStatus'] ?? '') === 'public');
     } finally {
         unlink($file);
         SGAP_YouTube::$transport = null;

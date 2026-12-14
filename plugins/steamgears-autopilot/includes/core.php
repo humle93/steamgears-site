@@ -469,7 +469,11 @@ class SGAP_Settings {
         'youtube_client_id' => 'Web application client ID from Google Cloud.',
         'youtube_client_secret' => 'OAuth client secret for the same application.',
         'youtube_refresh_token' => 'Saved automatically when the channel owner grants access.',
+<<<<<<< Updated upstream
         'youtube_privacy' => 'Uploads are always private. Approve public visibility or scheduling manually in YouTube Studio.',
+=======
+        'youtube_privacy' => 'Default visibility for new playlists. Video uploads start private unless visibility is explicitly supplied.',
+>>>>>>> Stashed changes
         'youtube_direct' => 'Send video posts directly through YouTube Data API v3.',
         'cirla_enabled' => 'The Cirla module: four safe actions over MCP (read the status, write one draft, run'
             . ' the SEO check, suggest social posts) and a daily job. Off by default. While it is off the module'
