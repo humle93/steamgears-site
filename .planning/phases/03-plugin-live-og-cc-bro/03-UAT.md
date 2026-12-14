@@ -1,18 +1,14 @@
 ---
-status: testing
+status: complete
 phase: 03-plugin-live-og-cc-bro
 source: [03-VERIFICATION.md]
 started: 2026-12-13T00:00:00Z
-updated: 2026-12-14T02:44:15+01:00
+updated: 2026-12-14T09:33:57.905Z
 ---
 
 ## Current Test
 
-number: 2
-name: Command Center-bro, polling og REST-kontrakt
-expected: |
-  Afklar P47-kontrakten for skrivefri forhåndsvisning. Verificér et priorities-poll og et deploy-request-poll med statusopdatering på et egnet testsite.
-awaiting: user response
+[testing complete]
 
 ## Tests
 
@@ -35,20 +31,24 @@ Autopilot-status har ikke felterne `site_url` og `request_id`. Ved denne delmål
 
 ### 2. Command Center bridge polls and REST contract
 expected: Verify the already configured HTTPS Command Center bridge, P47 X-Op-Id dry-run and operations lookup, one priorities poll, and one draft-first deploy-request poll. The WordPress SSO redirect and secure session cookie were already verified on 2026-12-13.
-result: [pending]
+result: pass
+
+**Brugerbekræftelse 2026-12-14:** Test 2 bestod.
 
 **Delvis evidens 2026-12-13:** `/cc/health` returnerede HTTP 200 med `version: 7.118.0` og `status: ok`. Den dokumenterede WordPress-SSO-test dækkede en rigtig billet og sikker sessionscookie. Landing på Forbindelser, genbrugsafvisning og de øvrige brotests udestår.
 
 ### 3. Live admin UI, channels, OpenRouter, and Rank Math
 expected: Verify P46 admin menu and absence of shop remnants, all 15 P43 guide cards, P45 OpenRouter Last test state, P44 channel setup and presets across four sites, and the 7.118.2 Rank Math home-page bridge.
-result: [pending]
+result: pass
+
+**Brugerbekræftelse 2026-12-14:** Test 3 bestod.
 
 ## Summary
 
 total: 3
-passed: 1
+passed: 3
 issues: 0
-pending: 2
+pending: 0
 skipped: 0
 blocked: 0
 

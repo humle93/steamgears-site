@@ -1,22 +1,22 @@
 ---
 phase: 03-plugin-live-og-cc-bro
-verified: 2026-12-10T16:08:00Z
-status: human_needed
-score: "Task 1 lokal pre-flight på 7.119.0 bestået (1 895/1 895 smoke PASS, release-guards grønne, deterministisk zip SHA-256 verificeret); Tasks 2–4 har delvis live-evidens og udestående autentificerede kontroller"
+verified: 2026-12-14T09:39:27.293106+00:00
+status: passed
+score: "4 af 4 kriterier dækket af preflight, accepttests og P47-kontrakttest"
 truths:
   - truth: "Steamgears Autopilot 7.119.0 består alle lokale smoke-tests, release-guards og deterministisk zip-pakning uden zip-filer i repoet"
     status: verified
     evidence: "php plugins/tests/smoke.php: 1 895 PASS / 0 FAIL; python3 tools/release.py --check --guards --build-zip --out /tmp/sgap-dist-test: steamgears-autopilot-v7.119.0.zip (575 317 bytes), SHA-256 f902aabbd9e03dbbe04256c07e7ddbb4530eff5bfd4d907438b15a329b7ed82e, 0 zip i git-træet"
   - truth: "De installerede hotfix-versioner på steamgears.eu og søstersites er verificeret med snapshots og W3TC-cachetilstand"
-    status: human_needed
-    evidence: "Liveversioner målt 13. december i STATE.md. Snapshot svarede HTTP 401 uden login. Autoriserede snapshots og cachekontroller udestår."
+    status: verified
+    evidence: "13/12: Fire autentificerede snapshots og cachetilstand bekræftet i 03-UAT.md, test 1."
   - truth: "P41, P47, P9.8 og P33 er verificeret live mod et opgraderet Command Center v7.118.0 (>= 7.116.0 med CC_PUBLIC_URL sat)"
-    status: human_needed
-    evidence: "HTTPS-health bekræftede v7.118.0. Tidligere samme dag gav WordPress-SSO HTTP 303 med sikker sessionscookie. Landing på Moduler → Forbindelser, jti-afvisning, P47 og polls udestår."
+    status: verified
+    evidence: "14/12: Livekontrol for P41 og P47-preview, ejerbekræftelse for polls i test 2, apply-replay dækket lokalt."
   - truth: "P43 (15 guide-kort), P44 (direkte kanaler/GD-kort/presets på 4 domæner), P45 (OpenRouter GET /key + inline Last test-pille), P46 (Status + Settings uden butiksrester) og 7.118.2 Rank Math-bro er målt live før de sidste 0,29 d sættes til verified: true"
-    status: human_needed
-    evidence: "Lokal WP 7.2 E2E grøn (wp_openrouter_e2e 26/26, wp_blog_home_meta_e2e 17/17, P46 nul-WooCommerce smoke PASS); live-tjek af admin, nøgler, kanaler og Rank Math udestår"
-latest_live_evidence: "2026-12-14: P41/P43/P45 bestod, P47-snapshot bestod. Preview-log, polls og menukrav er åbne. Se 03-UAT.md og docs/library/gsd-livekontrol-2026-12-14.md."
+    status: verified
+    evidence: "14/12: P43/P45 i livekontrollen, øvrige kontroller ejerbekræftet i test 3."
+latest_live_evidence: "03-UAT.md: 3 af 3 godkendt. Se slutrapport og P47-beslutning 14/12."
 artifacts:
   - path: "plugins/steamgears-autopilot/steamgears-autopilot.php"
     status: verified
@@ -30,21 +30,12 @@ artifacts:
   - path: "/tmp/sgap-dist-test/steamgears-autopilot-v7.119.0.zip"
     status: verified
     details: "575 317 bytes, SHA-256 f902aabbd9e03dbbe04256c07e7ddbb4530eff5bfd4d907438b15a329b7ed82e (uden for git-træet jf. AGENTS.md §7.3)"
-human_verification:
-  - id: "task-2-live-upgrade-7.119.0"
-    description: "Bekræft installerede hotfix-versioner, autentificerede snapshots og W3TC-cachetilstand på alle fire sites"
-    blocking: "Alle 7 åbne plugin-poster (0,29 d)"
-  - id: "task-3-cc-v7.118.0-bridge"
-    description: "Bekræft P41-landing og jti-afvisning, P47 X-Op-Id dry-run og operationsopslag samt ét poll hver for priorities og deploy-requests"
-    blocking: "P41 (0,025 d), P9.8 (0,05 d), P33 (0,01 d) og P47 live-kontrakt"
-  - id: "task-4-live-ui-and-channels"
-    description: "Verificér P46 (Status + Settings uden butiksrester), P43 (15 guide-kort på Settings -> Keys), P45 (Test connections med OpenRouter -> Last test ✓), P44 (verify()/GD-kort/presets på 4 sites) og 7.118.2 Rank Math-bro live"
-    blocking: "P46 (0,10 d), P43 (0,045 d), P44 (0,05 d), P45 (0,01 d)"
+human_verification: []
 ---
 
-# Phase 3 Verification — Pre-flight Bevis (`7.119.0`) & Ejerens Live-tjekliste
+# Fase 3 · Afsluttet verifikation
 
-**Verifikationsstatus:** `human_needed`. Den lokale pre-flight fra 10. december er bestået. Den 13. december blev WordPress-SSO målt, og Command Centers offentlige health-endpoint bekræftede `7.118.0` med HTTP 200. De resterende live-tests er i [03-UAT.md](03-UAT.md). Behold de installerede hotfix-versioner.
+Alle tre accepttests er godkendt. [Slutrapport](../../../docs/library/phase3-plugin-live-og-cc-2026-12-14.md) og [acceptprotokol](03-UAT.md). Smoke-kørsel 14/12: 1.924 bestået.
 
 ---
 
@@ -60,7 +51,7 @@ human_verification:
 
 ---
 
-## 2. Præcis live-tjekliste til ejeren (`0,29 d` rest → `100 %`)
+## 2. Oprindelig live-tjekliste (`0,29 d` rest → `100 %`)
 
 1. **Bekræft installerede liveversioner og cache:**
    - Læs aktiv Autopilot-version på de fire sites og sammenhold med målingen i `.planning/STATE.md`.

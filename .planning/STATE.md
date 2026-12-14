@@ -1,19 +1,21 @@
 ---
-gsd_state_version: '1.0'
-milestone: null
-milestone_name: Relaunch & drift (steamgears.eu)
-current_phase: '3'
-current_phase_name: Plugin live-verifikation og Command Center-bro
-current_plan: '03-01'
-status: verification_deferred_human
-last_updated: '2026-12-14T01:44:15Z'
-last_activity: 2026-12-14 — P41, P43 og P45 verificeret live.
+gsd_state_version: "1.0"
+current_phase: 04
+current_phase_name: Passive income-relaunch (R4 og R5)
+status: ready_to_execute
+last_updated: "2026-12-14T09:40:04.977Z"
+last_activity: 2026-12-14
+last_activity_desc: Phase 3 complete, transitioned to Phase 04
+state_head: a8aa4a99cbe625aeadad83da41b59c4785c697df
 progress:
   total_phases: 7
-  completed_phases: 2
+  completed_phases: 3
   total_plans: 7
-  completed_plans: 2
-  percent: 29
+  completed_plans: 3
+  percent: 43
+milestone_name: Relaunch & drift (steamgears.eu)
+milestone: null
+current_plan: 04-01
 ---
 
 # STATE
@@ -25,18 +27,22 @@ _Sidst opdateret: 2026-12-10, afstemt mod `projektstatus.json` (`99,4 %`, `49,56
 See: .planning/PROJECT.md (updated 2026-12-10)
 
 **Core value:** Målt sandhed og sikker automatisering (`projektstatus.py`, `fejlscan.py`, GitHub Releases, `draft-first`).
-**Current focus:** Phase 3 (`03-01-PLAN.md` / `03-VERIFICATION.md`) + Phase 6 miljøkontrol (`06-01-PLAN.md`, manuel gendannelsesprøve bestået 13/12) — alt autonomt agent-arbejde og planlægning for Phase 1–7 er udført; udestående skridt afventer ejerens live-gates.
+**Current focus:** Phase 4 afventer ejerens R4/R5-beslutninger. Fase 3 blev afsluttet 14/12.
 
 ## Current Position
 
-Phase: 3 of 7 (Plugin live-verifikation og Command Center-bro)
-Plan: 7 planned (`01-01` til `07-01`), 2 completed (`01-01`, `02-01`)
-Status: `verification_deferred_human` — Command Center HTTPS og WordPress-SSO er verificeret på Steamgears. Øvrige fase 3-tests og fase 6's staging- og driftskontroller afventer.
-Last activity: 2026-12-13 — Genmåling af fase 3–7.
+Phase: 04 of 7 (Passive income-relaunch (R4 og R5))
+Plan: Not started
+Status: Ready to execute
+Last activity: 2026-12-14 — Phase 3 complete, transitioned to Phase 04
 
-Progress: [███░░░░░░░] 29% (2/7 faser og 2/7 planer fuldt afsluttet; alle 5 resterende faser er planlagt op til ejer-gates)
+Progress: [████░░░░░░] 43% (3/7 faser og 3/7 planer fuldt afsluttet; alle 4 resterende faser er planlagt op til ejer-gates)
 
-## Livekontrol 2026-12-14
+## Afslutning 2026-12-14
+
+Tre godkendte accepttests og 1.924 beståede smoke-checks. [Slutrapport](../docs/library/phase3-plugin-live-og-cc-2026-12-14.md).
+
+## Tidligere livekontrol 2026-12-14
 
 Fase 1–2 bestået. Fase 3 har livebevis for P41, P43 og P45. Autopilot er på 99,6 % efter målingen. P47-forhåndsvisning og P46-menu afviger fra faseplanens forventninger. Fase 4 har 20 verificerede kladder. Fase 5 mangler en verificeret shortcode-side, og fase 6 mangler staging med gyldig TLS. Se [målinger og åbne punkter](../docs/library/gsd-livekontrol-2026-12-14.md).
 
@@ -69,7 +75,6 @@ Fase 6. Google og Cloudflare bekræftede DKIM via `simplycom2` og DMARC `p=rejec
 
 | Phase | Plan / Artifact | Status | Blokerende ejer-handling |
 | --- | --- | --- | --- |
-| Phase 3 (`03-plugin-live-og-cc-bro`) | `03-01-PLAN.md` / `03-VERIFICATION.md` | `verification_deferred_human` (`human_needed`) | HTTPS og WordPress-SSO på Steamgears er verificeret. Gennemfør de øvrige accepttests. |
 | Phase 6 (`06-miljoe-server-og-sandbox`) | `06-01-PLAN.md` | `planned` (Task 2 målt grøn) | Godkend staging-gendannelse og bekræft backup-opbevaring. Bekræft DKIM og branch protection, samt sæt `DB_*`-secrets til en automatisk prøve. |
 | Phase 4 (`04-passive-income-relaunch`) | `04-01-PLAN.md` | `planned` (owner gate) | Awin/Amazon Associates tracking-ID'er, GSC/GA4, `noindex`-valg, publicerings-ja for `#2399–#2418` (`R4`) samt Pinterest `boards:read` + billednøgle (`R5`) |
 | Phase 5 (`05-forum-og-reddit`) | `05-01-PLAN.md` | `planned` (owner gate) | Aktivér og verificér `[steamgears_forum]`-siden efter fase 3. Ejeren valgte Spor A (manuel UTM-deling) 10/12 (`F6`, `0,1 d`). |
@@ -84,7 +89,7 @@ Kilde: `projektstatus.json` (opdateret 2026-12-10). Summer beregnet fra `done`/`
 | Forum + Reddit (P5) | 96,7 % | 2,9 af 3 d |
 | Site-optimering | 100 % | 20,95 af 20,95 d (verified) — historik, butiksdelen er fjernet |
 | Miljø, server og sandbox (S5) | 60,3 % | 1,9 af 3,15 d |
-| Steamgears Autopilot | 99,4 % | 49,56 af 49,85 d (live `7.115.0`, repo `7.119.0`, inkl. `P46` `1,4/1,5 d` og `P47` CC REST-bro) |
+| Steamgears Autopilot | 100 % | 49,85 af 49,85 d ifølge projektstatus.json 14/12 |
 | Dark academia-rebrand | 100 % | 12,4 af 12,4 t — historik, butiksdelen er fjernet |
 | SEO-indholdsproduktion | 100 % | 14 af 14 guides |
 | Døde internlinks | 100 % | 39 af 39 links |
@@ -106,7 +111,6 @@ Kilde: `projektstatus.json` (opdateret 2026-12-10). Summer beregnet fra `done`/`
 ## Blokeringer (afventer ejeren / eksterne konti)
 
 - **Miljø (`S5`, `60,3 %`, Phase 6):** Den manuelle gendannelsesprøve bestod 13/12 med 11 s RTO. Tilbage står staging, DKIM, backup-opbevaring, branch protection og en fuld CI-prøve.
-- **Plugin (`0,29 d` tilbage af `49,85 d`, Phase 3):** GitHub Release `v7.119.0` er tagget/udgivet; de installerede liveversioner og Command Center `v7.118.0` er målt. Autentificerede snapshots, cache og resterende accepttests afventer for `P41` (`0,025 d`), `P43` (`0,045 d`), `P44` (`0,05 d`), `P45` (`0,01 d`), `P46` (`0,10 d`), `P9.8` (`0,05 d`), `P33` (`0,01 d`) og `P47` REST-bro.
 - **Relaunch Fase 3–4 (`r4`, `r5`, Phase 4):** Awin- og Amazon Associates-konti, Search Console/GA4-tilkobling, `noindex`-valg, publicerings-ja for `#2399–#2418` samt Pinterest `boards:read`-scope + billednøgle.
 - **Forum + Reddit (`P5`, `0,1 d`, Phase 5):** **Spor A låst af ejeren 10/12** (manuel 14-dages UTM-deling uden Reddit API-nøgler); afventer kun live-aktivering af `[steamgears_forum]`-siden på `7.119.0+`.
 - **Brygguiden (`BG3` `0/39`):** mangler OpenAI-billednøgle og WP App Password på `brygguiden.dk`.
@@ -123,5 +127,5 @@ php plugins/tests/smoke.php
 ```
 
 - Næste trin for **Phase 6** er Task 3. Den manuelle prøve er gyldig til og med 13. januar 2027.
-- Næste kerneudrulning: **Phase 3 (`03-01-PLAN.md` / `03-VERIFICATION.md`)** — behold hotfix-versionerne, genoptag med `$gsd-verify-work 3`, og luk `P41`, `P43`–`P46`, `P9.8` og `P33` (`0,29 d`).
+- Næste fase er 4, passiv indtjening. Ejerens publicerings- og indekseringsvalg fremgår af faseplanen.
 - Retter du et tal, retter du `projektstatus.json` og kører `python3 projektstatus.py --update` — skriv aldrig i hånden i `AUTO:`-blokke.

@@ -18,7 +18,7 @@ konteksten komprimeres. Filen er repoets hukommelse om **hvorfor** tingene blev 
   hvad blev målt, og hvad var fælden.
 
 <!-- AUTO:SAMTALEPUNKTER:START -->
-_Opdateret 2026-12-13 af `tools/samtalepunkter.py`. Blokken er maskinelt genereret — ret i `projektstatus.json`, ikke her._
+_Opdateret 2026-12-14 af `tools/samtalepunkter.py`. Blokken er maskinelt genereret — ret i `projektstatus.json`, ikke her._
 
 ### Status
 
@@ -27,7 +27,7 @@ _Opdateret 2026-12-13 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 | **Forum + Reddit — trafikaccelerator (P5)** | **96,7 %** | 2,9 af 3 d (F1 1,2/1,2 · F2 0,8/0,8 · F3 0,3/0,3 · F4 0,3/0,3 · F5 0,3/0,3 · F6 0/0,1) |
 | **steamgears.eu — site-optimering** | **100 %** | 20,95 af 20,95 d (S0 2,35/2,35 · S1 3,6/3,6 · S2 6,9/6,9 · S3 4,05/4,05 · S4 4,05/4,05) |
 | **steamgears.eu — miljø, server og sandbox (S5)** | **60,3 %** | 1,9 af 3,15 d (S5 1,9/3,15) |
-| **Steamgears Autopilot — plugin** | **99,4 %** | 49,56 af 49,85 d (P0 4,65/4,65 · P1 14,45/14,45 · P2 4,75/4,75 · P3 2/2 · P0S 1/1 · P0C 0,25/0,25 · P1D 0,25/0,25 · P1E 0,25/0,25 · P1F 0,25/0,25 · P1G 0,5/0,5 · P2F 1,5/1,5 · P3OPT 0,6/0,6 · P3JS 0,3/0,3 · P3LIVE 0,25/0,25 · P1KEYDIAGNOSE 0,15/0,15 · P1FALLBACK 0,35/0,35 · P1OR 0,25/0,25 · P6 0,9/0,9 · P7 0,3/0,3 · P8 0,8/0,8 · P9 0,35/0,35 · P91 0,3/0,3 · P92 0,2/0,2 · P93 0,25/0,25 · P94 0,2/0,2 · P10 0,5/0,5 · P95 0,25/0,25 · P96 0,25/0,25 · P97 0,15/0,15 · P98 0,35/0,4 · P99 0,3/0,3 · P11 0,6/0,6 · P12 4/4 · P13 0,25/0,25 · P14 0,2/0,2 · P15 0,6/0,6 · P16 0,15/0,15 · P17 0,3/0,3 · P18 0,4/0,4 · P19 0,15/0,15 · P22 0,15/0,15 · P23 0,5/0,5 · P24 0,3/0,3 · P25 0,3/0,3 · P31 0,15/0,15 · P38 0,1/0,1 · P39 0,1/0,1 · P40 0,2/0,2 · P41 0,07/0,1 · P42 0,1/0,1 · P43 0,26/0,3 · P44 0,35/0,4 · P45 0,09/0,1 · P26 0,3/0,3 · P27 0,3/0,3 · P28 0,25/0,25 · P29 0,15/0,15 · P30 0,2/0,2 · P32 0,2/0,2 · P33 0,19/0,2 · P34 0,1/0,1 · P35 0,1/0,1 · P36 0,1/0,1 · P37 0,1/0,1 · P46 1,4/1,5) |
+| **Steamgears Autopilot — plugin** | **100 %** | 49,85 af 49,85 d (P0 4,65/4,65 · P1 14,45/14,45 · P2 4,75/4,75 · P3 2/2 · P0S 1/1 · P0C 0,25/0,25 · P1D 0,25/0,25 · P1E 0,25/0,25 · P1F 0,25/0,25 · P1G 0,5/0,5 · P2F 1,5/1,5 · P3OPT 0,6/0,6 · P3JS 0,3/0,3 · P3LIVE 0,25/0,25 · P1KEYDIAGNOSE 0,15/0,15 · P1FALLBACK 0,35/0,35 · P1OR 0,25/0,25 · P6 0,9/0,9 · P7 0,3/0,3 · P8 0,8/0,8 · P9 0,35/0,35 · P91 0,3/0,3 · P92 0,2/0,2 · P93 0,25/0,25 · P94 0,2/0,2 · P10 0,5/0,5 · P95 0,25/0,25 · P96 0,25/0,25 · P97 0,15/0,15 · P98 0,4/0,4 · P99 0,3/0,3 · P11 0,6/0,6 · P12 4/4 · P13 0,25/0,25 · P14 0,2/0,2 · P15 0,6/0,6 · P16 0,15/0,15 · P17 0,3/0,3 · P18 0,4/0,4 · P19 0,15/0,15 · P22 0,15/0,15 · P23 0,5/0,5 · P24 0,3/0,3 · P25 0,3/0,3 · P31 0,15/0,15 · P38 0,1/0,1 · P39 0,1/0,1 · P40 0,2/0,2 · P41 0,1/0,1 · P42 0,1/0,1 · P43 0,3/0,3 · P44 0,4/0,4 · P45 0,1/0,1 · P26 0,3/0,3 · P27 0,3/0,3 · P28 0,25/0,25 · P29 0,15/0,15 · P30 0,2/0,2 · P32 0,2/0,2 · P33 0,2/0,2 · P34 0,1/0,1 · P35 0,1/0,1 · P36 0,1/0,1 · P37 0,1/0,1 · P46 1,5/1,5) |
 | **Dark academia-rebrand** | **100 %** | 12,4 af 12,4 t (TEKSTER 8,5/8,5 · BATCH4 0,5/0,5 · GENTILDELING 0,4/0,4 · MOBIL-OG-SAESON 3/3) |
 | **SEO-indholdsproduktion** | **100 %** | 14 af 14 guides (BATCH 3/3 · COPY 4/4 · CORSET 1/1 · DKK 6/6) |
 | **Døde internlinks** | **100 %** | 39 af 39 links (FIX 39/39) |
@@ -57,7 +57,7 @@ _Opdateret 2026-12-13 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 - **Forum + Reddit — trafikaccelerator (P5)** — Følg docs/publiceringskoersel-2026-11-09.md §6. Ejer-guiden ligger i docs/library/reddit-opsaetning-2026-11-09.md (+ PDF): to spor, fordi Reddits vilkår (5/10 2026) kræver forhåndsgodkendelse til Data API og en skriftlig aftale ved kommerciel brug — spor A poster i hånden med UTM og virker i dag, spor B kræver Reddits ja og app-type script. Koden er bygget og grøn i smoke (1 277 PASS / 0 FAIL): CPT med native kommentarer, formularværn, DiscussionForumPosting, OAuth med tre grants, link-post-kø med loft/interval/backoff, radar og admin-side. Tilbage er kun det der kræver ejeren: installer plugins/steamgears-autopilot-v7.66.0.zip (repoet er privat, så selvopdateringen kan ikke hente den), opret en Reddit script-app og gem app-id, secret, brugernavn og adgangskode, indsæt [steamgears_forum] på en side, og map tavler til subreddits via term meta reddit_sub. Intet HTTP-kald er kørt mod Reddit endnu — klienten er testet gennem SGAP_Reddit::$transport.
 - **steamgears.eu — site-optimering** — Butiksdelen er fjernet 2/12 2026 sammen med WooCommerce; der er ingen butiksmåling, katalog-, pris- eller betalingsarbejde tilbage i projektet. Status rækken er historik og flyttes ikke.
 - **steamgears.eu — miljø, server og sandbox (S5)** — Følg docs/publiceringskoersel-2026-11-09.md §5. Tilbage er fire poster, alle ejerens: sandkassen (S5.1, subdomæne + certifikat hos Simply), DKIM/DMARC (S5.7 — målt igen 9/11 efter ejerens melding: zonen er **uændret**, `_dmarc.steamgears.eu` er stadig en CNAME til `dmarc.simply.com` med Simplys egne `rua`/`ruf`, apex har kun SPF, og 32 DKIM-selektorer plus CNAME-pejl på otte svarer tomt), de sidste 0,05 d af S5.8 (gendannelse til staging — resten er målt på live 9/11 med 269/269 tabeller og RTO 6 s; værtens backup-politik ≥ 14 dage er stadig ikke dokumenteret) og branch protection (S5.9, GitHub svarer 403 »Upgrade to GitHub Pro«, målt 9/11). S5.7 lukkes af en TXT med butikkens egen adresse plus `v=DKIM1; k=rsa; p=…` på en selector. S5.12 mangler kun den første grønne CI-kørsel: fire repository-secrets (DB_HOST, DB_NAME, DB_USER, DB_PASSWORD) og en fjernadgangstilladelse hos værten — uden dem springes øvelsen over med en ::notice, mens frist-målingen kører videre.
-- **Steamgears Autopilot — plugin** — Målt live 10/12 2026 på steamgears.eu (WP 7.2 · PHP 8.5.13 · plugin 7.115.0 · Command Center 7.103.0 forbundet): P38, P39 og P42 er lukket via WordPress E2E (26/26 og 18/18 med Rank Math 1.0.284), og **P40** er lukket live mod openrouter.ai (13 gratis modeller, karantæne + HTTP 200 til cost 0). Tilbage er 0,085 d — alle tre mod kørende Command Center: P9.8 (0,05), P41 (0,025, kræver command_center_url og live-klik) og P33 (0,01).
+- **Steamgears Autopilot — plugin** — Fase 3 er ejerverificeret. Følg op på nye pluginversioner via den normale releasekontrol.
 - **Dark academia-rebrand** — Butiksarbejdet (produkttekster, mockups, kollektioner) er udgået 2/12 2026 sammen med WooCommerce. Rebrand-projektets designarbejde står uændret; de resterende butiksposter er historik.
 - **SEO-indholdsproduktion** — Følg docs/publiceringskoersel-2026-11-09.md §2.1 og §3. Indsæt copyen i 292/296/295, side 550 og post 699 med fotos, Rank Math-felter og FAQPage-schema, og skift 699's dollartekst til kroner; kør derefter python3 tools/guide_check.py som efterkontrol. Publiceringen kræver ejerens OAuth-godkendelse af MCP eller et WordPress application password — der findes ingen credential i sandkassen.
 - **Døde internlinks** — Vedligehold: tjek nye indlæg mod live-URL'er
@@ -70,12 +70,12 @@ _Opdateret 2026-12-13 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 
 ### Seneste commits
 
-- `c0c2943 chore(status): live-tilstand 2026-12-13`
-- `28e0335 Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
-- `637a7a7 Ret MP4-farveområde i medieeksporten`
-- `d0d2ca2 Merge pull request #97 from humle93/codex/socialsteam-youtube-71201`
-- `8520bc1 feat(youtube,ui): add YouTube Data API v3 + OAuth2 + MCP abilities, Socialsteam and Clean Graphite & Emerald UI (v7.120.1)`
-- `e890cd1 Opdatér GSD-kodebasekortet`
+- `a8aa4a9 test(03): complete UAT - 3 passed, 0 issues`
+- `3871830 Auto-sync fra Termux (2026-12-13 22:01)`
+- `25df85d Modul: GSD — dokumentér API-dækning for fase 3`
+- `bee9cd4 Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
+- `03b00cf Auto-sync fra Termux (2026-12-13 21:23)`
+- `9913dc5 Modul: GSD — afstem liveverifikation med installerede hotfixes`
 <!-- AUTO:SAMTALEPUNKTER:END -->
 
 ## Beslutninger og fund (nyeste først)

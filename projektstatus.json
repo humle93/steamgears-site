@@ -133,7 +133,7 @@
     {
       "id": "plugin",
       "name": "Steamgears Autopilot — plugin",
-      "next": "Målt live 10/12 2026 på steamgears.eu (WP 7.2 · PHP 8.5.13 · plugin 7.115.0 · Command Center 7.103.0 forbundet): P38, P39 og P42 er lukket via WordPress E2E (26/26 og 18/18 med Rank Math 1.0.284), og **P40** er lukket live mod openrouter.ai (13 gratis modeller, karantæne + HTTP 200 til cost 0). Tilbage er 0,085 d — alle tre mod kørende Command Center: P9.8 (0,05), P41 (0,025, kræver command_center_url og live-klik) og P33 (0,01).",
+      "next": "Fase 3 er ejerverificeret. Følg op på nye pluginversioner via den normale releasekontrol.",
       "blocked_by": "Syv led kræver ejeren, alle målt 8/11: (1) **Pinterest-scope** — `token_source` er **`woocommerce`**, og det token svarer **401 `Missing: ['boards:read']`** på `/v5/boards` (målt 10/11 00:12). Vores eget felt har en 40-tegns client secret, men **intet client id**, og `token()` foretrækker integrationen — så et eget token bruges først, når integrationen er afbrudt. Client id'et blev søgt i repo, hele git-historikken, samtalepunkter og backups, `wp_options`/transients/postmeta/usermeta, `wp-config`-konstanter, integrationens nøgler, GitHub-variabler, CI-workflows, tre MCP-klientfiler og agent-loggen: 0 træf (se `docs/library/pinterest-genforbindelse-2026-11-09.md`). Det er offentligt og skal indsættes i Settings → Keys, hvorefter `tools/pinterest_connect.py --authorize` og `--finish '<callback>'` gør resten; (2) **de øvrige kanal-tokens** — Instagram, Bluesky, Mastodon, Telegram og Facebook har intet token (5 af 6 mangler); (3) **AI-kredit** — AI-nøglen er løst uden ejeren: der findes ingen `sk-or-`/`sk-ant-`/`sk-proj-`-nøgle i databasen (0 rækker), AIMLAPI-nøglen autentificerer men svarer 403 »run out of funds«, og i WordPress' connector-lager lå en Google-nøgle (53 tegn, `AQ.`) gemt inde i en curl-kommando — den blev læst med `WP_Secret::reveal()`, testet mod Geminis OpenAI-endpoint (`models/gemini-flash-lite-latest` = 200) og sat som provider, så genereringen kører (målt 9/11 23:56). Tilbage til ejeren: Pinterest `boards:read`, fem kanal-tokens og et eventuelt ønske om OpenRouter i stedet for Gemini; (4) **`sgap_alert_email`** er tom, så fejl registreres men ingen mail sendes; (5) **full auto vs. godkendelse** — `sgap_full_auto_enabled = no` og 40 elementer venter; (6) **distributionsvej** — `publish_mode = rss` og 0 Publer-konti; (7) **P2.1–P2.3** kræver ejerens beslutning om Command Center-retningen. Intet af det må gættes.",
       "modules": [
         {
@@ -383,11 +383,11 @@
         {
           "id": "p98",
           "name": "P9.8 — prioriteter fra Command Center (sider tæt på toppen først)",
-          "done": 0.35,
+          "done": 0.4,
           "total": 0.4,
           "unit": "d",
-          "note": "7.82.0: SGAP_Priorities + POST/GET /sgap/v1/priorities; pick() tager CC's sider på plads 4-20 først (7 dages pause), og søgeordet går med i prompten; /snapshot viser cc_priorities. 13 smoke-checks, 1 587 → 1 600 PASS. CC-siden: flow-blokken 'prioriteter' (Command Center v7.33.0). Installeret 12/11 over MCP (aktiv). Målt live med rest_do_request: POST /priorities = 200, en ukendt side afvist som 'unknown page', keyword_for() på 1361 virker, /snapshot viser cc_priorities, GET uden login = 401; post 1361 blev korrekt ikke valgt (promoveret under 7 dage siden). Testlisten slettet bagefter. CC-siden er Command Center v7.33.0 (flow-blok 'prioriteter'). Mangler (0,05 d): et rigtigt kald fra CC på serveren, som kræver WP-oplysningerne i CC's .env.",
-          "verified": false
+          "note": "7.82.0: SGAP_Priorities + POST/GET /sgap/v1/priorities; pick() tager CC's sider på plads 4-20 først (7 dages pause), og søgeordet går med i prompten; /snapshot viser cc_priorities. 13 smoke-checks, 1 587 → 1 600 PASS. CC-siden: flow-blokken 'prioriteter' (Command Center v7.33.0). Installeret 12/11 over MCP (aktiv). Målt live med rest_do_request: POST /priorities = 200, en ukendt side afvist som 'unknown page', keyword_for() på 1361 virker, /snapshot viser cc_priorities, GET uden login = 401; post 1361 blev korrekt ikke valgt (promoveret under 7 dage siden). Testlisten slettet bagefter. CC-siden er Command Center v7.33.0 (flow-blok 'prioriteter'). Mangler (0,05 d): et rigtigt kald fra CC på serveren, som kræver WP-oplysningerne i CC's .env. 14/12 2026: Ejeren bekræftede fase 3, accepttest 2. Se 03-UAT.md.",
+          "verified": true
         },
         {
           "id": "p99",
@@ -581,11 +581,11 @@
         {
           "id": "p44",
           "name": "P44 — alle direkte kanaler, lokale social-kort, domæne-presets og kanalopsætning uden chat",
-          "done": 0.35,
+          "done": 0.4,
           "total": 0.4,
           "unit": "d",
-          "verified": false,
-          "note": "7.117.0: SGAP_Threads, SGAP_Twitter, SGAP_LinkedIn (+ step-by-step guides i SGAP_Keys::GUIDES), verify()+$transport på alle 11 kanaler, Instagram DIRECT_MAP, SGAP_Social_Card (lokale GD JPEG-kort + fallback_for_post), SGAP_Site::PRESETS for 4 domæner, direkte preset/åbn-knapper i Channels uden chat og auto_indexnow i on_publish(). Checks i plugins/tests/channel-setup-all.php. IKKE målt: live-kørsel på de 4 sites (0,05 d)."
+          "verified": true,
+          "note": "7.117.0: SGAP_Threads, SGAP_Twitter, SGAP_LinkedIn (+ step-by-step guides i SGAP_Keys::GUIDES), verify()+$transport på alle 11 kanaler, Instagram DIRECT_MAP, SGAP_Social_Card (lokale GD JPEG-kort + fallback_for_post), SGAP_Site::PRESETS for 4 domæner, direkte preset/åbn-knapper i Channels uden chat og auto_indexnow i on_publish(). Checks i plugins/tests/channel-setup-all.php. IKKE målt: live-kørsel på de 4 sites (0,05 d). 14/12 2026: Ejeren bekræftede fase 3, accepttest 3. Se 03-UAT.md."
         },
         {
           "id": "p45",
@@ -653,11 +653,11 @@
         {
           "id": "p33",
           "name": "P33 — søgeord fra pluginnet til Command Center",
-          "done": 0.19,
+          "done": 0.2,
           "total": 0.2,
           "unit": "d",
-          "verified": false,
-          "note": "7.105.0: SGAP_Deploy_Requests — GET /sgap/v1/deploy-requests og POST /sgap/v1/deploy-requests/{id} efter CC v7.88.0's kontrakt (plugin_requests.py), formular under System → Command Center (AdSense/affiliate, da/en/de/sv/no), højst 5 åbne. 16 smoke-checks (plugins/tests/deploy-requests.php), fejler på 7.104.1. IKKE målt: installeret på et site og en rigtig anmodning gennem CC. Rest 0,05 d = live-verifikation. **8/12 2026 er sitets halvdel målt:** `tools/wp_deploy_requests_e2e.py` kørte formularen på System → Command Center gennem den rigtige admin-post (admin + nonce) på et rigtigt WordPress og kaldte derefter begge ruter over HTTP med en applikationsadgangskode — CC's egen vej. Målt: søgeordet blev gemt som `pending` med sprog og indtjeningsform og vist på dashboardet som «Venter på Command Center»; dublet giver 409-beskeden, det sjette åbne søgeord 429-beskeden, og et ukendt sprog afvises. `GET /wp-json/sgap/v1/deploy-requests` svarede 200 med præcis kontraktens seks felter, 401 uden credential og 403 for en abonnents app-adgangskode; `POST …/{id}` med `drafts` + besked + `deployment_id` svarede `{\"ok\": true}` og blev vist som «Kladder klar til godkendelse», og `live` fjernede anmodningen fra listen. Ukendt id 404, ukendt status 400, skrivning uden credential 401, og WordPress' `last_used`/`last_ip` på adgangskoden beviser at det var credentialen der lukkede ruten op. 22/22 PASS to gange. Fund: en senere status uden besked rydder den gamle, og `drafts` er ikke afsluttende. Rest 0,01 d = ét rigtigt poll gennem den kørende Command Center-installation."
+          "verified": true,
+          "note": "7.105.0: SGAP_Deploy_Requests — GET /sgap/v1/deploy-requests og POST /sgap/v1/deploy-requests/{id} efter CC v7.88.0's kontrakt (plugin_requests.py), formular under System → Command Center (AdSense/affiliate, da/en/de/sv/no), højst 5 åbne. 16 smoke-checks (plugins/tests/deploy-requests.php), fejler på 7.104.1. IKKE målt: installeret på et site og en rigtig anmodning gennem CC. Rest 0,05 d = live-verifikation. **8/12 2026 er sitets halvdel målt:** `tools/wp_deploy_requests_e2e.py` kørte formularen på System → Command Center gennem den rigtige admin-post (admin + nonce) på et rigtigt WordPress og kaldte derefter begge ruter over HTTP med en applikationsadgangskode — CC's egen vej. Målt: søgeordet blev gemt som `pending` med sprog og indtjeningsform og vist på dashboardet som «Venter på Command Center»; dublet giver 409-beskeden, det sjette åbne søgeord 429-beskeden, og et ukendt sprog afvises. `GET /wp-json/sgap/v1/deploy-requests` svarede 200 med præcis kontraktens seks felter, 401 uden credential og 403 for en abonnents app-adgangskode; `POST …/{id}` med `drafts` + besked + `deployment_id` svarede `{\"ok\": true}` og blev vist som «Kladder klar til godkendelse», og `live` fjernede anmodningen fra listen. Ukendt id 404, ukendt status 400, skrivning uden credential 401, og WordPress' `last_used`/`last_ip` på adgangskoden beviser at det var credentialen der lukkede ruten op. 22/22 PASS to gange. Fund: en senere status uden besked rydder den gamle, og `drafts` er ikke afsluttende. Rest 0,01 d = ét rigtigt poll gennem den kørende Command Center-installation. 14/12 2026: Ejeren bekræftede fase 3, accepttest 2. Se 03-UAT.md."
         },
         {
           "id": "p34",
@@ -697,11 +697,11 @@
         {
           "id": "p46",
           "name": "P46 — admin-oprydning: Status + Settings (7.119.0)",
-          "done": 1.4,
+          "done": 1.5,
           "total": 1.5,
           "unit": "d",
-          "verified": false,
-          "note": "Design docs/superpowers/specs/2026-12-10-admin-oprydning-design.md, plan docs/superpowers/plans/2026-12-10-admin-oprydning.md. Faser: A settings-værn+faner 0,2 · B menu 0,15 · C status/system/etsy 0,4 · D butiksrester 0,35 · E status.css 0,2 · F version/docs/release/live 0,2. Faser A–E + lokal del af F (7.119.0) færdige 10/12 (1,4 af 1,5 d): A–C + D butiksrester fjernet fra UI, Coach, ugerapport, diagnostics, chat og kommentarer (REST/ability-nøgler bevaret; 0 WooCommerce i plugin-PHP); E stille mørkt messing-tema i assets/status.css (141 linjer) enqueuet selektivt på Status/Settings; F 7.119.0, CHANGELOG/ROADMAP/README, release-zip og tests grønne (smoke.php 1895 PASS / 0 FAIL, updater_cache 10/10, wp_deploy_requests_e2e 22/22, wp_cc_keys_e2e 17/17, wp_openrouter_e2e 26/26, wp_blog_home_meta_e2e 17/17 på WP 7.2). Sidste 0,1 d afventer live-installation og måling på sitet."
+          "verified": true,
+          "note": "Design docs/superpowers/specs/2026-12-10-admin-oprydning-design.md, plan docs/superpowers/plans/2026-12-10-admin-oprydning.md. Faser: A settings-værn+faner 0,2 · B menu 0,15 · C status/system/etsy 0,4 · D butiksrester 0,35 · E status.css 0,2 · F version/docs/release/live 0,2. Faser A–E + lokal del af F (7.119.0) færdige 10/12 (1,4 af 1,5 d): A–C + D butiksrester fjernet fra UI, Coach, ugerapport, diagnostics, chat og kommentarer (REST/ability-nøgler bevaret; 0 WooCommerce i plugin-PHP); E stille mørkt messing-tema i assets/status.css (141 linjer) enqueuet selektivt på Status/Settings; F 7.119.0, CHANGELOG/ROADMAP/README, release-zip og tests grønne (smoke.php 1895 PASS / 0 FAIL, updater_cache 10/10, wp_deploy_requests_e2e 22/22, wp_cc_keys_e2e 17/17, wp_openrouter_e2e 26/26, wp_blog_home_meta_e2e 17/17 på WP 7.2). Sidste 0,1 d afventer live-installation og måling på sitet. 14/12 2026: Ejeren bekræftede fase 3, accepttest 3. Se 03-UAT.md."
         }
       ],
       "total": 41.85,
@@ -6446,6 +6446,15 @@
       "after": 99.6,
       "delta": 0.2,
       "basis": "49,64 af 49,85 d (P0 4,65/4,65 · P1 14,45/14,45 · P2 4,75/4,75 · P3 2/2 · P0.7 1/1 · P0.7c 0,25/0,25 · P1.19 0,25/0,25 · P1.20 0,25/0,25 · P1.21 0,25/0,25 · P1.22 0,5/0,5 · P2.6 1,5/1,5 · P3.7 0,6/0,6 · P3.8 0,3/0,3 · P3.9 0,25/0,25 · P1.25 0,15/0,15 · P1.24 0,35/0,35 · P1.23 0,25/0,25 · P6 0,9/0,9 · P7 0,3/0,3 · P8 0,8/0,8 · P9 0,35/0,35 · P9.1 0,3/0,3 · P9.2 0,2/0,2 · P9.3 0,25/0,25 · P9.4 0,2/0,2 · P10 0,5/0,5 · P9.5 0,25/0,25 · P9.6 0,25/0,25 · P9.7 0,15/0,15 · P9.8 0,35/0,4 · P9.9 0,3/0,3 · P11 0,6/0,6 · P12 4/4 · P13 0,25/0,25 · P14 0,2/0,2 · P15 0,6/0,6 · P16 0,15/0,15 · P17 0,3/0,3 · P18 0,4/0,4 · P19 0,15/0,15 · P22 0,15/0,15 · P23 0,5/0,5 · P24 0,3/0,3 · P25 0,3/0,3 · P31 0,15/0,15 · P38 0,1/0,1 · P39 0,1/0,1 · P40 0,2/0,2 · P41 0,1/0,1 · P42 0,1/0,1 · P43 0,3/0,3 · P44 0,35/0,4 · P45 0,1/0,1 · P26 0,3/0,3 · P27 0,3/0,3 · P28 0,25/0,25 · P29 0,15/0,15 · P30 0,2/0,2 · P32 0,2/0,2 · P33 0,19/0,2 · P34 0,1/0,1 · P35 0,1/0,1 · P36 0,1/0,1 · P37 0,1/0,1 · P46 1,4/1,5)"
+    },
+    {
+      "date": "2026-12-14",
+      "project": "Steamgears Autopilot — plugin",
+      "module": "daglig måling",
+      "before": 99.6,
+      "after": 100.0,
+      "delta": 0.4,
+      "basis": "49,85 af 49,85 d (P0 4,65/4,65 · P1 14,45/14,45 · P2 4,75/4,75 · P3 2/2 · P0.7 1/1 · P0.7c 0,25/0,25 · P1.19 0,25/0,25 · P1.20 0,25/0,25 · P1.21 0,25/0,25 · P1.22 0,5/0,5 · P2.6 1,5/1,5 · P3.7 0,6/0,6 · P3.8 0,3/0,3 · P3.9 0,25/0,25 · P1.25 0,15/0,15 · P1.24 0,35/0,35 · P1.23 0,25/0,25 · P6 0,9/0,9 · P7 0,3/0,3 · P8 0,8/0,8 · P9 0,35/0,35 · P9.1 0,3/0,3 · P9.2 0,2/0,2 · P9.3 0,25/0,25 · P9.4 0,2/0,2 · P10 0,5/0,5 · P9.5 0,25/0,25 · P9.6 0,25/0,25 · P9.7 0,15/0,15 · P9.8 0,4/0,4 · P9.9 0,3/0,3 · P11 0,6/0,6 · P12 4/4 · P13 0,25/0,25 · P14 0,2/0,2 · P15 0,6/0,6 · P16 0,15/0,15 · P17 0,3/0,3 · P18 0,4/0,4 · P19 0,15/0,15 · P22 0,15/0,15 · P23 0,5/0,5 · P24 0,3/0,3 · P25 0,3/0,3 · P31 0,15/0,15 · P38 0,1/0,1 · P39 0,1/0,1 · P40 0,2/0,2 · P41 0,1/0,1 · P42 0,1/0,1 · P43 0,3/0,3 · P44 0,4/0,4 · P45 0,1/0,1 · P26 0,3/0,3 · P27 0,3/0,3 · P28 0,25/0,25 · P29 0,15/0,15 · P30 0,2/0,2 · P32 0,2/0,2 · P33 0,2/0,2 · P34 0,1/0,1 · P35 0,1/0,1 · P36 0,1/0,1 · P37 0,1/0,1 · P46 1,5/1,5)"
     }
   ]
 }

@@ -87,3 +87,32 @@ workflow — så det kan efterprøves uden at huske samtalen._
 | Backup-øvelse i CI (REQ-18) | Fire `DB_*`-secrets og fjernadgang hos værten | `backup-doelse.yml` |
 
 - **REQ-24** — Manageren læser projektstatus, registrerer adgangsblokeringer, springer KABINE over og viser næste ublokerede arbejde. Den må ikke ændre procenter eller publicere. Se `tools/gsd_manager.py`.
+
+## Traceability
+
+| Requirement | Phase | Status |
+| --- | --- | --- |
+| REQ-1 | 1 | Complete |
+| REQ-2 | — | Ingen fasetilknytning i roadmap |
+| REQ-3 | — | Ingen fasetilknytning i roadmap |
+| REQ-4 | — | Ingen fasetilknytning i roadmap |
+| REQ-5 | — | Ingen fasetilknytning i roadmap |
+| REQ-6 | — | Ingen fasetilknytning i roadmap |
+| REQ-7 | 1 | Complete |
+| REQ-8 | — | Ingen fasetilknytning i roadmap |
+| REQ-9 | — | Ingen fasetilknytning i roadmap |
+| REQ-10 | 3 | Complete |
+| REQ-11 | 3 | Complete |
+| REQ-12 | 3 | Complete |
+| REQ-13 | 3 | Complete |
+| REQ-14 | — | Ingen fasetilknytning i roadmap |
+| REQ-15 | 4 | Planlagt |
+| REQ-16 | 2, 3, 4, 5 | Delvist dækket |
+| REQ-17 | 2, 3, 4, 5, 6, 7 | Delvist dækket |
+| REQ-18 | 6 | Planlagt |
+| REQ-19 | — | Ingen fasetilknytning i roadmap |
+| REQ-20 | — | Ingen fasetilknytning i roadmap |
+| REQ-21 | 6 | Planlagt |
+| REQ-22 | 1 | Complete |
+| REQ-23 | 2 | Complete |
+| REQ-24 | 2 | Complete |
