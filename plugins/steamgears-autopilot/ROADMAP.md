@@ -1,5 +1,9 @@
 # Steamgears Autopilot — audit, roadmap and effort estimates
 
+## 7.120.2 · YouTube private-first (P0)
+
+Afgrænset sikkerhedsrettelse: private uploads, blokér offentlig/ulistet synlighed og tidsplan i automatisering, bevar manuel godkendelse i YouTube Studio. Filer: `includes/youtube.php`, `includes/core.php`, `includes/abilities.php`, `plugins/tests/youtube.php`, pluginheader og changelog. Accept: offline smoke og Plugin CI grøn; ingen liveupload. OAuth, upload-idempotens og kanalkontrol er separate opgaver.
+
 ## 7.120.1 · Socialsteam, YouTube og tilgængelighed
 
 Estimat 25 minutter. 0–20 % integration af eksisterende Pinterest-kontrol i Socialsteam

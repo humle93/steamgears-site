@@ -105,7 +105,7 @@ class SGAP_Install {
         'sgap_threads_direct' => 'no',
         'sgap_twitter_direct' => 'no',
         'sgap_youtube_direct' => 'no',
-        'sgap_youtube_privacy' => 'public',
+        'sgap_youtube_privacy' => 'private',
         'sgap_youtube_client_id' => '',
         'sgap_linkedin_direct' => 'no',
         'sgap_social_card_fallback' => 'no',
@@ -432,7 +432,7 @@ class SGAP_Settings {
     ];
     /** Settings with a fixed list of values, shown as a select. */
     const CHOICE_KEYS = [
-        'youtube_privacy' => ['public' => 'Public', 'unlisted' => 'Unlisted', 'private' => 'Private'],
+        'youtube_privacy' => ['private' => 'Private'],
         'youtube_direct' => ['no' => 'No', 'yes' => 'Yes'],
         'publish_mode' => ['rss' => 'RSS feeds (Publer)', 'api' => 'Publer API', 'direct' => 'Direct — publish from this site'],
         'cirla_log_level' => ['actions' => 'Every action — time and result', 'errors' => 'Errors only', 'off' => 'Off — no Cirla log entries'],
@@ -469,7 +469,7 @@ class SGAP_Settings {
         'youtube_client_id' => 'Web application client ID from Google Cloud.',
         'youtube_client_secret' => 'OAuth client secret for the same application.',
         'youtube_refresh_token' => 'Saved automatically when the channel owner grants access.',
-        'youtube_privacy' => 'Default visibility for uploads. Scheduled videos start private.',
+        'youtube_privacy' => 'Uploads are always private. Approve public visibility or scheduling manually in YouTube Studio.',
         'youtube_direct' => 'Send video posts directly through YouTube Data API v3.',
         'cirla_enabled' => 'The Cirla module: four safe actions over MCP (read the status, write one draft, run'
             . ' the SEO check, suggest social posts) and a daily job. Off by default. While it is off the module'
