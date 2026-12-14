@@ -70,13 +70,13 @@ class SGAP_Abilities {
                 [], [__CLASS__, 'youtube_status'], true, true
             ],
             'youtube-upload' => [
-                'Upload video', 'Upload from a WordPress attachment or file_path inside uploads. Defaults to the configured visibility.',
+                'Upload video', 'Upload from a WordPress attachment or file_path inside uploads. Always uploads privately; approve publication manually in YouTube Studio.',
                 $video + ['attachment_id' => $attachment, 'file_path' => $id,
                     'thumbnail_attachment_id' => $attachment, 'playlist_id' => $id],
                 ['title'], [__CLASS__, 'youtube_upload'], false, false
             ],
             'youtube-update-video' => [
-                'Edit video', 'Update only the supplied YouTube metadata and visibility fields.',
+                'Edit video', 'Update supplied metadata or set private visibility. Public visibility and scheduling require YouTube Studio.',
                 $video + ['video_id' => $id], ['video_id'], [__CLASS__, 'youtube_update_video'], false, true
             ],
             'youtube-set-thumbnail' => [
@@ -293,6 +293,10 @@ class SGAP_Abilities {
     }
 
     public static function youtube_update_video($input) {
+        if ((array_key_exists('privacy', $input) && $input['privacy'] !== 'private')
+            || array_key_exists('publish_at', $input)) {
+            return new WP_Error('sgap_youtube_approval', 'Approve publication manually in YouTube Studio.');
+        }
         $video = SGAP_YouTube::get_video($input['video_id']);
         if (is_wp_error($video)) return $video;
         $snippet = array_intersect_key($video['snippet'], array_flip(['title', 'description', 'tags', 'categoryId', 'defaultLanguage']));
@@ -308,11 +312,7 @@ class SGAP_Abilities {
             ]));
             if (isset($input['privacy'])) {
                 $status['privacyStatus'] = $input['privacy'];
-                if ($input['privacy'] !== 'private') unset($status['publishAt']);
-            }
-            if (isset($input['publish_at'])) {
-                $status['privacyStatus'] = 'private';
-                $status['publishAt'] = $input['publish_at'];
+                unset($status['publishAt']);
             }
         }
         return SGAP_YouTube::update_video($input['video_id'], $snippet, $status);

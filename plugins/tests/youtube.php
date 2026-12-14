@@ -43,9 +43,24 @@ if (!function_exists('wp_check_filetype')) {
     $file = $base . '/' . bin2hex(random_bytes(8)) . '.mp4';
     file_put_contents($file, 'mock');
     try {
-        $result = SGAP_Abilities::youtube_upload(['file_path' => $file, 'title' => 'Fixture', 'publish_at' => '2030-01-01T10:00:00Z']);
+        $GLOBALS['opts']['sgap_youtube_privacy'] = 'public';
+        check('youtube: legacy public setting cannot authorize upload', SGAP_YouTube::default_privacy() === 'private');
+        foreach ([['privacy' => 'public'], ['privacy' => 'unlisted'], ['privacy' => 'invalid'], ['publish_at' => '2030-01-01T10:00:00Z']] as $unsafe) {
+            $before = count($requests);
+            check('youtube: unsafe upload blocked before network ' . json_encode($unsafe),
+                is_wp_error(SGAP_Abilities::youtube_upload(['file_path' => $file, 'title' => 'Fixture'] + $unsafe))
+                && count($requests) === $before);
+            check('youtube: unsafe update blocked before network ' . json_encode($unsafe),
+                is_wp_error(SGAP_Abilities::youtube_update_video(['video_id' => 'mock-video'] + $unsafe))
+                && count($requests) === $before);
+        }
+        check('youtube: direct request cannot bypass visibility gate',
+            is_wp_error(SGAP_YouTube::request('PUT', '/videos', ['id' => 'mock-video', 'status' => ['privacyStatus' => 'public']]))
+            && count($requests) === 2);
+        $result = SGAP_Abilities::youtube_upload(['file_path' => $file, 'title' => 'Fixture']);
         $init = json_decode($requests[2][2]['body'] ?? '{}', true);
-        check('youtube: scheduled video starts private', ($init['status']['privacyStatus'] ?? '') === 'private');
+        check('youtube: new video is private with no automatic release',
+            ($init['status']['privacyStatus'] ?? '') === 'private' && !isset($init['status']['publishAt']));
         check('youtube: upload uses the session URL and correct byte range', !is_wp_error($result)
             && $result['video_id'] === 'mock-video' && $requests[3][0] === 'PUT'
             && $requests[3][2]['headers']['Content-Range'] === 'bytes 0-3/4');
