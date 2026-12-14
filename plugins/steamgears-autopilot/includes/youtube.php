@@ -40,8 +40,8 @@ class SGAP_YouTube {
     }
 
     public static function default_privacy(): string {
-        $v = trim((string) SGAP_Settings::get('youtube_privacy', 'public'));
-        return in_array($v, ['public', 'unlisted', 'private'], true) ? $v : 'public';
+        // Saved legacy visibility settings must never authorize disclosure.
+        return 'private';
     }
 
     public static function configured(): bool {
@@ -261,6 +261,14 @@ class SGAP_YouTube {
     }
 
     public static function request(string $method, string $path, ?array $json = null, array $query = []) {
+        // Public/unlisted visibility and scheduled release require manual action in YouTube Studio.
+        if (strtoupper($method) !== 'GET' && trim($path, '/') === 'videos' && isset($json['status'])) {
+            $status = $json['status'];
+            if (!is_array($status) || (isset($status['privacyStatus']) && $status['privacyStatus'] !== 'private')
+                || array_key_exists('publishAt', $status)) {
+                return new WP_Error('sgap_youtube_approval', 'Change visibility or schedule publication manually in YouTube Studio.');
+            }
+        }
         $token = self::access_token();
         if (is_wp_error($token)) {
             return $token;
@@ -348,6 +356,10 @@ class SGAP_YouTube {
     }
 
     public static function upload_video(string $file_path, array $meta) {
+        if ((array_key_exists('privacy', $meta) && $meta['privacy'] !== 'private')
+            || array_key_exists('publish_at', $meta)) {
+            return new WP_Error('sgap_youtube_approval', 'Upload privately, then approve publication in YouTube Studio.');
+        }
         if (!is_readable($file_path)) {
             return new WP_Error('sgap_youtube_file', 'Videofilen kan ikke læses: ' . $file_path);
         }
@@ -361,12 +373,7 @@ class SGAP_YouTube {
         if (!$size || !str_starts_with($mime, 'video/')) {
             return new WP_Error('sgap_youtube_file', 'Select a non-empty video file.');
         }
-        $privacy = (string) ($meta['privacy'] ?? self::default_privacy());
-        $status  = ['privacyStatus' => $privacy, 'selfDeclaredMadeForKids' => false];
-        if (!empty($meta['publish_at'])) {
-            $status['privacyStatus'] = 'private';
-            $status['publishAt'] = (string) $meta['publish_at'];
-        }
+        $status = ['privacyStatus' => 'private', 'selfDeclaredMadeForKids' => false];
 
         $payload = [
             'snippet' => [
