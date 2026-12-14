@@ -11,8 +11,25 @@ class ManagerTests(unittest.TestCase):
         rows = queue({"projects": [project("bilinterioer", "b8"), project("plugin", "p37"), project("new", "x")]})
         self.assertEqual([r["state"] for r in rows], ["review", "blocked", "paused"])
     def test_project_gate(self):
+        rows = queue({"projects": [project("forum", "f6", blocked="token")]})
+        self.assertEqual((rows[0]["state"], rows[0]["gate"]), ("blocked", "token"))
+
+    def test_paused_cirla_overrides_token_gate(self):
         rows = queue({"projects": [project("cirla", "c7", blocked="token")]})
-        self.assertEqual(rows[0]["gate"], "token")
+        self.assertEqual((rows[0]["state"], rows[0]["gate"]), ("paused", "Projekt på pause"))
+
+    def test_relaunch_respects_owner_gate(self):
+        rows = queue({"projects": [project("relaunch", "r4", blocked="Owner gate"),
+                                  project("relaunch", "r5", blocked="Owner gate")]})
+        self.assertEqual([(r["module"], r["state"], r["gate"]) for r in rows],
+                         [("r4", "blocked", "Owner gate"), ("r5", "blocked", "Owner gate")])
+
+    def test_phase_three_live_gates_do_not_dispatch(self):
+        rows = queue({"projects": [project("plugin", m) for m in
+                                  ("p41", "p43", "p44", "p45", "p46", "p48")]})
+        self.assertEqual([r["module"] for r in rows if r["state"] == "blocked"],
+                         ["p41", "p43", "p44", "p45", "p46"])
+        self.assertEqual([r["module"] for r in rows if r["state"] == "review"], ["p48"])
     def test_unknown_module_requires_review(self):
         self.assertEqual(queue({"projects": [project("plugin", "future") ]})[0]["state"], "review")
 
