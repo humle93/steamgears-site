@@ -52,7 +52,11 @@ require_once __DIR__ . '/includes/quality.php';
 require_once __DIR__ . '/includes/duplicate.php';
 require_once __DIR__ . '/includes/evergreen.php';
 require_once __DIR__ . '/includes/generator.php';
-require_once __DIR__ . '/includes/mwapi.php';
+if (is_file(__DIR__ . '/includes/mwapi.php') && is_readable(__DIR__ . '/includes/mwapi.php')) {
+    require_once __DIR__ . '/includes/mwapi.php';
+} else {
+    error_log('Steamgears Autopilot: optional legacy MWAPI module missing or unreadable; skipping.');
+}
 require_once __DIR__ . '/includes/openrouter-free.php';
 require_once __DIR__ . '/includes/campaign-agent.php';
 require_once __DIR__ . '/includes/coach.php';
