@@ -129,10 +129,10 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Onboarding og kodebasekort | 1/1 | Complete | 2026-12-02 |
 | 2. P41–P45 acceptkriterier og P40 live-evidens | 1/1 | Complete | 2026-12-10 |
-| 3. Plugin live-verifikation og Command Center-bro | 0/1 | Pre-flight verified (awaiting live upgrade/CC v7.118.0) | - |
+| 3. Plugin live-verifikation og Command Center-bro | 0/1 | P41/P43/P45 verificeret live 14/12. P47-kontrakt, polls og øvrige UI-tests åbne | - |
 | 4. Passive income-relaunch (R4 og R5) | 0/1 | Planned (awaiting owner R4/R5 gates) | - |
-| 5. Forum og Reddit i drift (F6) | 0/1 | Planned (awaiting owner Spor A/B gate) | - |
-| 6. Miljø, server og sandbox (S5) | 0/1 | Planned (AKUT DB-drill + owner panel gates) | - |
+| 5. Forum og Reddit i drift (F6) | 0/1 | Spor A valgt. Shortcode-side og UTM-verifikation afventer fase 3 | - |
+| 6. Miljø, server og sandbox (S5) | 0/1 | Manuel gendannelse bestået 13/12. Staging, konto og CI afventer | - |
 | 7. Cirla C7-overvågning | 0/1 | Planned (conditional — off unless owner reactivates) | - |
 
 ---

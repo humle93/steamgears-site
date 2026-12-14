@@ -6,8 +6,8 @@ current_phase: '3'
 current_phase_name: Plugin live-verifikation og Command Center-bro
 current_plan: '03-01'
 status: verification_deferred_human
-last_updated: '2026-12-13T19:28:15Z'
-last_activity: 2026-12-13 — Command Center HTTPS og WordPress-SSO verificeret på Steamgears.
+last_updated: '2026-12-14T01:44:15Z'
+last_activity: 2026-12-14 — P41, P43 og P45 verificeret live.
 progress:
   total_phases: 7
   completed_phases: 2
@@ -35,6 +35,10 @@ Status: `verification_deferred_human` — Command Center HTTPS og WordPress-SSO 
 Last activity: 2026-12-13 — Genmåling af fase 3–7.
 
 Progress: [███░░░░░░░] 29% (2/7 faser og 2/7 planer fuldt afsluttet; alle 5 resterende faser er planlagt op til ejer-gates)
+
+## Livekontrol 2026-12-14
+
+Fase 1–2 bestået. Fase 3 har livebevis for P41, P43 og P45. Autopilot er på 99,6 % efter målingen. P47-forhåndsvisning og P46-menu afviger fra faseplanens forventninger. Fase 4 har 20 verificerede kladder. Fase 5 mangler en verificeret shortcode-side, og fase 6 mangler staging med gyldig TLS. Se [målinger og åbne punkter](../docs/library/gsd-livekontrol-2026-12-14.md).
 
 ## Livekontrol 2026-12-13
 

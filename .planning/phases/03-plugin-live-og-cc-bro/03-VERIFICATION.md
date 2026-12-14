@@ -16,6 +16,7 @@ truths:
   - truth: "P43 (15 guide-kort), P44 (direkte kanaler/GD-kort/presets på 4 domæner), P45 (OpenRouter GET /key + inline Last test-pille), P46 (Status + Settings uden butiksrester) og 7.118.2 Rank Math-bro er målt live før de sidste 0,29 d sættes til verified: true"
     status: human_needed
     evidence: "Lokal WP 7.2 E2E grøn (wp_openrouter_e2e 26/26, wp_blog_home_meta_e2e 17/17, P46 nul-WooCommerce smoke PASS); live-tjek af admin, nøgler, kanaler og Rank Math udestår"
+latest_live_evidence: "2026-12-14: P41/P43/P45 bestod, P47-snapshot bestod. Preview-log, polls og menukrav er åbne. Se 03-UAT.md og docs/library/gsd-livekontrol-2026-12-14.md."
 artifacts:
   - path: "plugins/steamgears-autopilot/steamgears-autopilot.php"
     status: verified

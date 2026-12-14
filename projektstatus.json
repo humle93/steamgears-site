@@ -554,11 +554,11 @@
         {
           "id": "p41",
           "name": "P41 — knap direkte til Command Centers nøgler",
-          "done": 0.075,
+          "done": 0.1,
           "total": 0.1,
           "unit": "d",
-          "verified": false,
-          "note": "7.115.0: knappen Command Center keys (SGAP_CC::dashboard_button) bruger samme engangsbillet som Log ind i Command Center, men sender to=forbindelser, så Command Center 7.98+ (command-center PR) åbner Moduler -> Forbindelser. Kun det faste mål sendes; uden login-link er det et almindeligt link til command_center_url + /?tab=moduler#forbindelser. 6 smoke-checks i plugins/tests/cc-login.php (fejler på 7.114.0). IKKE målt: et klik på et site med 7.115.0 og CC 7.98 (0,025 d)."
+          "verified": true,
+          "note": "7.115.0: knappen Command Center keys (SGAP_CC::dashboard_button) bruger samme engangsbillet som Log ind i Command Center, men sender to=forbindelser, så Command Center 7.98+ (command-center PR) åbner Moduler -> Forbindelser. Kun det faste mål sendes; uden login-link er det et almindeligt link til command_center_url + /?tab=moduler#forbindelser. 6 smoke-checks i plugins/tests/cc-login.php (fejler på 7.114.0). IKKE målt: et klik på et site med 7.115.0 og CC 7.98 (0,025 d). Live-verificeret 14/12 2026. Knappen på Steamgears gav HTTP 303 til Forbindelser, HTTP 200 med det tilsvarende element og ved genbrug HTTP 303 til login uden session."
         },
         {
           "id": "p42",
@@ -572,11 +572,11 @@
         {
           "id": "p43",
           "name": "P43 — trin-for-trin-guide på hvert nøglekort",
-          "done": 0.255,
+          "done": 0.3,
           "total": 0.3,
           "unit": "d",
-          "verified": false,
-          "note": "7.116.0: SGAP_Keys::GUIDES/guide() — sammenklappelig Step-by-step guide på alle 12 kort under Settings → Keys, også i documentation() (steps); Facebook/Instagram/Pinterest-kortene beskriver direkte udgivelse i stedet for Publer. 11 smoke-checks i plugins/tests/keys.php (fejler på 7.115.1); smoke 1772 PASS / 0 FAIL. Rest 0,045 d = Keys-siden vist på et site med 7.116.0."
+          "verified": true,
+          "note": "7.116.0: SGAP_Keys::GUIDES/guide() — sammenklappelig Step-by-step guide på alle 12 kort under Settings → Keys, også i documentation() (steps); Facebook/Instagram/Pinterest-kortene beskriver direkte udgivelse i stedet for Publer. 11 smoke-checks i plugins/tests/keys.php (fejler på 7.115.1); smoke 1772 PASS / 0 FAIL. Rest 0,045 d = Keys-siden vist på et site med 7.116.0. Live-verificeret 14/12 2026. Alle 15 kort havde fold-ud-guide med nummererede trin. Facebook, Instagram og Pinterest beskrev direkte publicering."
         },
         {
           "id": "p44",
@@ -590,11 +590,11 @@
         {
           "id": "p45",
           "name": "P45 — AI-nøgletesten følger den valgte udbyder (OpenRouter)",
-          "done": 0.09,
+          "done": 0.1,
           "total": 0.1,
           "unit": "d",
-          "verified": false,
-          "note": "7.118.0: målt live 10/12 på steamgears.eu: udbyder openrouter, men key_test.ai sagde »MWAPI refused the key (HTTP 401)«. SGAP_OpenRouter::check() (GET /key, gratis) og SGAP_KeyCheck::check_ai() vælger efter SGAP_AI::provider(); WATCH har openrouter_api_key og ai_text_provider. 6 smoke-checks i plugins/tests/openrouter.php (5 fejler på 7.117.0); smoke 1821 PASS / 0 FAIL. Rest 0,01 d = nøgletesten vist på et site med 7.118.0."
+          "verified": true,
+          "note": "7.118.0: målt live 10/12 på steamgears.eu: udbyder openrouter, men key_test.ai sagde »MWAPI refused the key (HTTP 401)«. SGAP_OpenRouter::check() (GET /key, gratis) og SGAP_KeyCheck::check_ai() vælger efter SGAP_AI::provider(); WATCH har openrouter_api_key og ai_text_provider. 6 smoke-checks i plugins/tests/openrouter.php (5 fejler på 7.117.0); smoke 1821 PASS / 0 FAIL. Rest 0,01 d = nøgletesten vist på et site med 7.118.0. Live-verificeret 14/12 2026. Test connections blev kørt fra System. OpenRouter viste Last test ✓ og bekræftede nøglen. Ingen tomme kort havde en rød test."
         },
         {
           "id": "p26",
@@ -6437,6 +6437,15 @@
       "after": 66.7,
       "delta": 0,
       "basis": "4 af 6 faser (Plan og måling af det levende site 1/1 · Fase 0: backup og butiksrester hos ejeren 1/1 · Fase 1: ret døde links, priser og kategorier 1/1 · Fase 2: fem søjler og de første 20 artikler 1/1 · Fase 3: monetisering med Awin, Amazon og annoncer 0/1 · Fase 4: Pinterest 0/1)"
+    },
+    {
+      "date": "2026-12-14",
+      "project": "Steamgears Autopilot — plugin",
+      "module": "daglig måling",
+      "before": 99.4,
+      "after": 99.6,
+      "delta": 0.2,
+      "basis": "49,64 af 49,85 d (P0 4,65/4,65 · P1 14,45/14,45 · P2 4,75/4,75 · P3 2/2 · P0.7 1/1 · P0.7c 0,25/0,25 · P1.19 0,25/0,25 · P1.20 0,25/0,25 · P1.21 0,25/0,25 · P1.22 0,5/0,5 · P2.6 1,5/1,5 · P3.7 0,6/0,6 · P3.8 0,3/0,3 · P3.9 0,25/0,25 · P1.25 0,15/0,15 · P1.24 0,35/0,35 · P1.23 0,25/0,25 · P6 0,9/0,9 · P7 0,3/0,3 · P8 0,8/0,8 · P9 0,35/0,35 · P9.1 0,3/0,3 · P9.2 0,2/0,2 · P9.3 0,25/0,25 · P9.4 0,2/0,2 · P10 0,5/0,5 · P9.5 0,25/0,25 · P9.6 0,25/0,25 · P9.7 0,15/0,15 · P9.8 0,35/0,4 · P9.9 0,3/0,3 · P11 0,6/0,6 · P12 4/4 · P13 0,25/0,25 · P14 0,2/0,2 · P15 0,6/0,6 · P16 0,15/0,15 · P17 0,3/0,3 · P18 0,4/0,4 · P19 0,15/0,15 · P22 0,15/0,15 · P23 0,5/0,5 · P24 0,3/0,3 · P25 0,3/0,3 · P31 0,15/0,15 · P38 0,1/0,1 · P39 0,1/0,1 · P40 0,2/0,2 · P41 0,1/0,1 · P42 0,1/0,1 · P43 0,3/0,3 · P44 0,35/0,4 · P45 0,1/0,1 · P26 0,3/0,3 · P27 0,3/0,3 · P28 0,25/0,25 · P29 0,15/0,15 · P30 0,2/0,2 · P32 0,2/0,2 · P33 0,19/0,2 · P34 0,1/0,1 · P35 0,1/0,1 · P36 0,1/0,1 · P37 0,1/0,1 · P46 1,4/1,5)"
     }
   ]
 }
