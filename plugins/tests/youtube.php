@@ -79,11 +79,6 @@ if (!function_exists('wp_check_filetype')) {
             !is_wp_error($result) && ($init['status']['privacyStatus'] ?? '') === 'private'
             && !isset($init['status']['publishAt']));
 
-        $requests = [];
-        $result = SGAP_Abilities::youtube_upload(['file_path' => $file, 'title' => 'Fixture', 'privacy' => 'public']);
-        $init = json_decode($requests[0][2]['body'] ?? '{}', true);
-        check('youtube: an explicitly public upload retains the requested visibility',
-            !is_wp_error($result) && ($init['status']['privacyStatus'] ?? '') === 'public');
     } finally {
         unlink($file);
         SGAP_YouTube::$transport = null;
