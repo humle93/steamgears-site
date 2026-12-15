@@ -18,6 +18,8 @@ class SGAP_OpenRouter {
     const URL = 'https://openrouter.ai/api/v1';
     const FALLBACK = 'openrouter/free';
     const CATALOG = 'sgap_openrouter_free_models';
+    /** 7.120.5: model => supported_parameters from the catalog, so a call only goes to models that can answer it. */
+    const CAPS = 'sgap_openrouter_free_caps';
     const COOLDOWN = 'sgap_openrouter_cooldown';
     const COOLDOWN_SECONDS = 600;
     const MAX_TRIES = 4;
@@ -92,11 +94,15 @@ class SGAP_OpenRouter {
         }
         $response = wp_remote_get(self::URL . '/models', ['timeout' => 20, 'redirection' => 0]);
         $ids = [];
+        $caps = [];
         if (!is_wp_error($response) && (int) wp_remote_retrieve_response_code($response) === 200) {
             $body = json_decode((string) wp_remote_retrieve_body($response), true);
             foreach ((array) ($body['data'] ?? []) as $row) {
                 if (is_array($row) && self::is_free($row)) {
                     $ids[] = (string) $row['id'];
+                    if (is_array($row['supported_parameters'] ?? null)) {
+                        $caps[(string) $row['id']] = array_values(array_map('strval', $row['supported_parameters']));
+                    }
                 }
             }
         }
@@ -107,7 +113,37 @@ class SGAP_OpenRouter {
         $ids = array_values(array_diff(array_unique($ids), [self::FALLBACK]));
         $ids[] = self::FALLBACK;
         set_transient(self::CATALOG, $ids, 12 * HOUR_IN_SECONDS);
+        set_transient(self::CAPS, $caps, 12 * HOUR_IN_SECONDS);
         return $ids;
+    }
+
+    /**
+     * 7.120.5: only the models that support what the request asks for (response_format, tools).
+     * Measured 15/12 2026 on steamgears.eu: 2 of 4 articles failed because the rotation picked a
+     * tool-call-only model ("response_format is not supported") and a reasoning model that answered
+     * nothing. A model the catalog says nothing about is kept (unknown is not refused), and so is the
+     * openrouter/free meta-router. If nothing would be left, the full list is used as before.
+     * @return string[]
+     */
+    public static function suited(array $models, array $body): array {
+        $need = [];
+        if (!empty($body['response_format'])) {
+            $need[] = 'response_format';
+        }
+        if (!empty($body['tools'])) {
+            $need[] = 'tools';
+        }
+        $caps = get_transient(self::CAPS);
+        if (!$need || !is_array($caps) || !$caps) {
+            return array_values($models);
+        }
+        $kept = array_values(array_filter($models, function ($m) use ($caps, $need) {
+            if ($m === self::FALLBACK || !isset($caps[$m]) || !is_array($caps[$m])) {
+                return true;
+            }
+            return !array_diff($need, $caps[$m]);
+        }));
+        return array_diff($kept, [self::FALLBACK]) ? $kept : array_values($models);
     }
 
     /** @return array<string,int> model => until (unix time) */
@@ -149,7 +185,7 @@ class SGAP_OpenRouter {
         if ($key === '') {
             return new WP_Error('sgap_ai_key', 'Add your OpenRouter key under Settings → Keys.');
         }
-        $models = self::pick(self::free_models());
+        $models = self::pick(self::suited(self::free_models(), $body));
         if (!$models) {
             return new WP_Error('sgap_ai_busy', "{$who}: every free model is busy right now - the next run tries again.", ['status' => 429]);
         }
