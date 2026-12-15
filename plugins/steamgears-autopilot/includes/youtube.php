@@ -40,13 +40,8 @@ class SGAP_YouTube {
     }
 
     public static function default_privacy(): string {
-<<<<<<< Updated upstream
         // Saved legacy visibility settings must never authorize disclosure.
         return 'private';
-=======
-        $v = trim((string) SGAP_Settings::get('youtube_privacy', 'private'));
-        return in_array($v, ['public', 'unlisted', 'private'], true) ? $v : 'private';
->>>>>>> Stashed changes
     }
 
     public static function configured(): bool {
@@ -378,19 +373,7 @@ class SGAP_YouTube {
         if (!$size || !str_starts_with($mime, 'video/')) {
             return new WP_Error('sgap_youtube_file', 'Select a non-empty video file.');
         }
-<<<<<<< Updated upstream
         $status = ['privacyStatus' => 'private', 'selfDeclaredMadeForKids' => false];
-=======
-        $privacy = $meta['privacy'] ?? 'private';
-        if (!in_array($privacy, ['public', 'unlisted', 'private'], true)) {
-            return new WP_Error('sgap_youtube_privacy', 'Select a valid YouTube visibility.');
-        }
-        $status = ['privacyStatus' => $privacy, 'selfDeclaredMadeForKids' => false];
-        if (!empty($meta['publish_at'])) {
-            $status['privacyStatus'] = 'private';
-            $status['publishAt'] = (string) $meta['publish_at'];
-        }
->>>>>>> Stashed changes
 
         $payload = [
             'snippet' => [
