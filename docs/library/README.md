@@ -31,6 +31,7 @@ lukkedes research-bibliotek.
 
 | Dokument | Indhold | Dato |
 | --- | --- | --- |
+| [Søgesynlighed og roadmap-kontrol](soegesynlighed-roadmap-2026-12-15.md) · [PDF](../../reports/soegesynlighed-roadmap-2026-12-15.pdf) | Offentlig søgning, 250 sitemap-URL’er og livekontrol af relaunch | 15/12 2026 |
 | [Fase 3 · Plugin og Command Center](phase3-plugin-live-og-cc-2026-12-14.md) · [PDF](../../reports/phase3-plugin-live-og-cc-2026-12-14.pdf) | Tre godkendte accepttests, P47-kontrakt og endelig pluginstatus | 14/12 2026 |
 | [Livekontrol af relaunch og drift](gsd-livekontrol-2026-12-14.md) · [PDF](../../reports/gsd-livekontrol-2026-12-14.pdf) | P41, P43, P45, skrivefri P47-forhåndsvisning og åbne livekontroller | 14/12 2026 |
 | [social-deployment-2026-12-13.md](social-deployment-2026-12-13.md) · [PDF](../../reports/social-deployment-2026-12-13.pdf) | Social API- og køstatus på fire sites, 36 kombinationer, 49 Pinterest-kandidater med verificerede destinationer og privat YouTube-standard på Brygguiden. | 2026-12-13 |

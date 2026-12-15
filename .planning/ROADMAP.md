@@ -85,6 +85,8 @@ Plans:
 Plans:
 - [ ] 04-01: Monetisering med Awin/Amazon/GSC/GA4 + publicering af `#2399–#2418` (`R4`) samt Pinterest `boards:read` & AI-billedkørsel (`R5`) — beskrevet i `.planning/phases/04-passive-income-relaunch/04-01-PLAN.md`
 
+**Livekontrol 15/12:** Alle 20 indlæg `#2399–#2418` er offentlige og svarer HTTP 200 med selvrefererende canonical. Det annoncerede sitemap er `/sitemap_index.xml`. GSC-inspektion, GA4 og de øvrige R4/R5-kontroller udestår. [Fase 4-verifikation](phases/04-passive-income-relaunch/04-VERIFICATION.md).
+
 ### Phase 5: Forum og Reddit i drift (F6)
 **Goal**: Luk `F6` (`0,1 d` tilbage af `3 d`), så `[steamgears_forum]` er i drift og Reddit-sporet kører på **Spor A** (manuel 14-dages UTM-deling uden Reddit API-nøgler, valgt af ejeren 10/12, med eksplicit `scope_change_pending`).
 **Depends on**: Phase 3

@@ -145,6 +145,8 @@ GTM/Site Kit, og fjern den ene af to GA4-destinationer hvis der igen står to.
 
 Butikken er lukket: `/shop/` og de gamle produktkategorier ender på forsiden. Der tilføjes ikke Product/Offer-schema eller nye salgsløfter. `site_logo = 0` i REST er ikke alene bevis for årsagen til Rank Maths manglende Organization-logo; manglen er bekræftet direkte i offentlig JSON-LD.
 
+Den [offentlige kontrol 15/12](library/soegesynlighed-roadmap-2026-12-15.md) fandt 90 af 90 tilgængelige sitemap-URL'er og 20 af 20 offentlige relaunch-indlæg. De offentlige domænesøgninger viste ingen SteamGears-sider. Den daterede GSC-baseline dokumenterer historisk søgetrafik. Indekseringsstatus for udvalgte URL'er udestår.
+
 ### Historisk baseline — 17/11 2026
 
 GSC Wizards 20-klik-milepæl er analyseret i [`library/gsc-seo-growth-plan-2026-11-17.md`](library/gsc-seo-growth-plan-2026-11-17.md) (+ PDF), og prioriteringen står i [`roadmap.md`](roadmap.md) §11. Vinduet er 18/10–14/11 2026, før posters-only-skiftet 15/11. Brug den som dateret baseline; den er ikke bevis for, at anbefalingerne er implementeret. Næste GSC-sammenligning skal dække én fuld, afklaret 28-dagesperiode efter eventuelle ændringer.

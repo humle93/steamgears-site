@@ -71,6 +71,10 @@ Fase 6, Task 1–2. Efter ejerens godkendelse bestod anden Novamira-prøve med 2
 
 Fase 6. Google og Cloudflare bekræftede DKIM via `simplycom2` og DMARC `p=reject` med Simplys rapportadresse. Simply dokumenterer 30 dages opbevaring som standard. Restore til staging og kontoens gendannelsespunkter udestår. `staging.steamgears.eu` fejler stadig TLS-navnekontrollen. GitHub-repoet er offentligt, så branch protection er tilgængelig; API'et viste hverken beskyttelse, aktive regler eller `DB_*`-secrets. [Dokumentation](../docs/library/db-gendannelsesproeve-2026-12-13.md).
 
+## Søgesynlighed og roadmap-kontrol 2026-12-15
+
+Fase 4: De 20 relaunch-indlæg er verificeret offentligt. Search Console-status pr. URL udestår. Fase 5: Forumets stylesheet indlæses, og `DiscussionForumPosting` mangler i live-HTML. Fase 6: Backupfristen blev kontrolleret og er 13. januar 2027. [Måling](../docs/library/soegesynlighed-roadmap-2026-12-15.md).
+
 ## Deferred Verification
 
 | Phase | Plan / Artifact | Status | Blokerende ejer-handling |
