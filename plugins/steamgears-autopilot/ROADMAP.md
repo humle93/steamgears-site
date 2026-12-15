@@ -1,5 +1,9 @@
 # Steamgears Autopilot — audit, roadmap and effort estimates
 
+## 7.120.5 · OpenRouter-rotation efter modelkapacitet (P1, live-fund)
+
+Live 15/12 21:40: sidste generering gav 4 kladder af 4 kilder, men 2 artikler blev afvist af rotationen (tool-call-model uden `response_format`, tomt svar fra en reasoning-model). Katalogets `supported_parameters` gemmes nu, og `SGAP_OpenRouter::suited()` filtrerer pr. kald. Accept: smoke grøn, Plugin CI grøn. Ikke verificeret live, før Henning installerer 7.120.5. Steamgears kører 7.119.5; GitHub-release står på 7.119.3.
+
 ## 7.120.2 · YouTube private-first (P0)
 
 Afgrænset sikkerhedsrettelse: private uploads, blokér offentlig/ulistet synlighed og tidsplan i automatisering, bevar manuel godkendelse i YouTube Studio. Filer: `includes/youtube.php`, `includes/core.php`, `includes/abilities.php`, `plugins/tests/youtube.php`, pluginheader og changelog. Accept: offline smoke og Plugin CI grøn; ingen liveupload. OAuth, upload-idempotens og kanalkontrol er separate opgaver.
