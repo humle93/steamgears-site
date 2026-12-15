@@ -12,6 +12,7 @@ status: human_needed
 | R4 · Sitemap | Verificeret offentligt. robots.txt annoncerer /sitemap_index.xml; /wp-sitemap.xml viderestiller dertil. |
 | R4 · Search Console og GA4 | Search Console-forbindelsen leverede 66 visninger og 0 klik for 10.–12. december. Indsendelsesstatus for sitemappet og URL Inspection er åbne. GA4-ejendommen findes, men rapportlæsning blev afvist på grund af Windsors kontogrænse. Forsidens offentlige HTML viste intet GA4-måle-ID. |
 | R4 · SEO-oprydning og noindex | #2261, #2259 og Short Stories #973, #993, #994, #1347 og #1355 svarede HTTP 200 uden `noindex` i robots-meta eller HTTP-header. Ejeren valgte 15. december at beholde alle syv sider indekserbare. Godkendte affiliate-ID'er udestår. |
+| R4 · SEO-mål, kontrolleret 16. december | WordPress fandt ingen poster med de gamle ID’er #292, #295 og #296. #550 og #699 er publicerede, svarer HTTP 200 og har både Rank Math-titel, beskrivelse og interne links i hovedindholdet. Der er endnu ingen verificeret erstatningsside for hvert af de tre gamle ID’er. |
 | R5 · Pinterest | Autopilot rapporterer et konfigureret token uden kendt udløb eller afvisning. Seneste kørsel bestod ikke, og der er ingen tilknyttede pins. `boards:read` og billednøglen er endnu ikke verificeret. Ingen af de 20 publicerede artikler har et fremhævet billede. |
 
 [Komplet måling og metode](../../../docs/library/soegesynlighed-roadmap-2026-12-15.md).
