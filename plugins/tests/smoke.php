@@ -1877,6 +1877,14 @@ require __DIR__.'/direct.php';
 require __DIR__.'/mcp.php';
 require __DIR__.'/evergreen.php';
 require __DIR__.'/keys.php';
+// Termux-synk 14/12 committede en stash-konflikt: pluginnet kunne ikke aktiveres.
+$sgap_conflicts = [];
+$sgap_root = dirname(__DIR__).'/steamgears-autopilot';
+foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($sgap_root, FilesystemIterator::SKIP_DOTS)) as $sgap_f) {
+    if (!preg_match('/\.(php|md|js|css|json|txt)$/', $sgap_f->getFilename())) continue;
+    if (preg_match('/^(<{7}|>{7}) /m', (string) file_get_contents($sgap_f->getPathname()))) $sgap_conflicts[] = substr($sgap_f->getPathname(), strlen($sgap_root) + 1);
+}
+check('repo: no merge/stash conflict markers in the plugin '.json_encode($sgap_conflicts), $sgap_conflicts === []);
 require __DIR__.'/youtube.php';
 require __DIR__.'/channel-health.php';
 require __DIR__.'/menu.php';

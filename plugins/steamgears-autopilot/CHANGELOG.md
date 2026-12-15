@@ -10,17 +10,21 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
-<<<<<<< Updated upstream
+## 7.120.5 — 2026-12-15
+
+- **Rettet:** Den gratis OpenRouter-rotation sender kun JSON-kald (`response_format`) og værktøjskald til modeller, hvis katalog siger, at de understøtter det. Målt 15/12 på steamgears.eu: 2 af 4 artikler fejlede med "response_format is not supported by the toolcall model" og et tomt svar fra en ræsonnerende model.
+- **Uændret:** Modeller uden oplysninger og `openrouter/free` bruges stadig; passer ingen, bruges hele listen som før. Et katalog gemt før 7.120.5 bruges ufiltreret, til det fornyes (højst 12 timer).
+- **Test:** 7 nye checks i `plugins/tests/openrouter.php` (fejler på 7.120.2). Ikke målt mod det rigtige OpenRouter.
+- **Rettet i repoet:** Konfliktmarkører fra Termux-synk 14/12 er fjernet (PR #103), og smoke afviser nu konfliktmarkører i pluginmappen.
+
+## 7.120.4 — 2026-12-13
+
+- **Ikke udgivet:** Lokal kandidat fra Termux (eksplicit offentlig YouTube-synlighed). Den kom kun på `main` som konfliktmarkører i `ec582b2` og er droppet til fordel for 7.120.2's private uploads (PR #103).
+
 ## 7.120.2 — 2026-12-14
 
 - **Sikkerhed:** Nye YouTube-videoer uploades kun privat, også med en tidligere gemt offentlig standard. Offentlig/ulistet synlighed og planlagt udgivelse kræver manuel godkendelse i YouTube Studio. MCP og direkte API-kald afviser disse statusændringer.
 - **Test:** Offline-regressioner for gamle indstillinger, direkte omgåelsesforsøg og afvisning før netværkskald. Produktionsupload er ikke udført.
-=======
-## 7.120.4 — 2026-12-13
-
-- **Rettet:** YouTube-videoer i køen og uploads uden eksplicit synlighed starter privat, også når en ældre indstilling står til offentlig.
-- **Præciseret:** Den gemte YouTube-synlighed gælder nye playlister. En eksplicit angivet videosynlighed eller publiceringstid bevares.
->>>>>>> Stashed changes
 
 ## 7.120.1 — 2026-12-13
 

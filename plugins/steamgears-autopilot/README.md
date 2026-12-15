@@ -50,6 +50,10 @@ version ships without notes.
 
 The key test on the dashboard, the admin notice and the status ability test the provider the AI really uses: with an OpenRouter key (and *OpenRouter free* chosen under *Settings → AI*) it asks `GET openrouter.ai/api/v1/key`, which spends nothing; with MWAPI chosen it lists MWAPI's models as before. Saving the OpenRouter key or the provider choice runs the test again.
 
+## Free models that fit the request (7.120.5)
+
+The free rotation now reads each model's `supported_parameters` from OpenRouter's catalog. A request that asks for JSON (`response_format`) or tools only goes to models that list them; models without that information and `openrouter/free` are still tried. Before 7.120.5 a tool-call-only model could be picked for an article and fail it.
+
 ## OpenRouter only, and the Command Center login (7.85)
 
 **OpenRouter is the only AI provider.** *Settings → AI* has one key card and one model dropdown; the model

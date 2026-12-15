@@ -225,6 +225,42 @@ check('7.118.1 keys: when ai_text_provider=mwapi with a saved OpenRouter key, ru
     && str_contains($p45_or_mw_mode, 'Last test ✓'),
     [$p45_run, $GLOBALS['http_calls']]);
 
+// ---- 7.120.5: only models that support what the request needs ----
+$GLOBALS['transients'] = [];
+$GLOBALS['http_calls'] = [];
+$GLOBALS['http_queue'] = [sgap_http(200, ['data' => [
+    ['id' => 'json/ok:free', 'pricing' => ['prompt' => '0', 'completion' => '0'], 'supported_parameters' => ['max_tokens', 'response_format', 'tools']],
+    ['id' => 'tool/only:free', 'pricing' => ['prompt' => '0', 'completion' => '0'], 'supported_parameters' => ['max_tokens', 'tools']],
+    ['id' => 'plain/text:free', 'pricing' => ['prompt' => '0', 'completion' => '0'], 'supported_parameters' => ['max_tokens']],
+    ['id' => 'unknown/caps:free', 'pricing' => ['prompt' => '0', 'completion' => '0']],
+]])];
+$p120_all = SGAP_OpenRouter::free_models(true);
+$p120_caps = $GLOBALS['transients']['sgap_openrouter_free_caps'] ?? null;
+check('7.120.5 openrouter: the catalog keeps each free model\'s supported parameters',
+    is_array($p120_caps) && ($p120_caps['tool/only:free'] ?? null) === ['max_tokens', 'tools'] && !isset($p120_caps['unknown/caps:free']), $p120_caps);
+$p120_json = SGAP_OpenRouter::suited($p120_all, ['response_format' => ['type' => 'json_object']]);
+check('7.120.5 openrouter: a JSON request skips models without response_format, keeps unknown ones and openrouter/free',
+    $p120_json === ['json/ok:free', 'unknown/caps:free', 'openrouter/free'], $p120_json);
+check('7.120.5 openrouter: a tools request needs tools',
+    SGAP_OpenRouter::suited($p120_all, ['tools' => [['type' => 'function']]]) === ['json/ok:free', 'tool/only:free', 'unknown/caps:free', 'openrouter/free']);
+check('7.120.5 openrouter: a plain request uses every model',
+    SGAP_OpenRouter::suited($p120_all, ['messages' => []]) === $p120_all);
+check('7.120.5 openrouter: when no listed model fits, the full list is used as before',
+    SGAP_OpenRouter::suited(['tool/only:free', 'openrouter/free'], ['response_format' => ['type' => 'json_object']]) === ['tool/only:free', 'openrouter/free']);
+$GLOBALS['transients']['sgap_openrouter_cooldown'] = [];
+$p120_sent = [];
+for ($i = 0; $i < 4; $i++) {
+    $GLOBALS['http_calls'] = [];
+    $GLOBALS['http_queue'] = [$p40_ok('x')];
+    SGAP_OpenRouter::chat($p40_body + ['response_format' => ['type' => 'json_object']]);
+    $p120_sent[] = $p40_sent(0);
+}
+check('7.120.5 openrouter: JSON calls never go to a tool-call-only or plain model (measured 15/12 on steamgears.eu)',
+    !array_intersect($p120_sent, ['tool/only:free', 'plain/text:free']) && in_array('json/ok:free', $p120_sent, true), $p120_sent);
+unset($GLOBALS['transients']['sgap_openrouter_free_caps']);
+check('7.120.5 openrouter: a catalog cached before 7.120.5 (no capabilities) is used unfiltered',
+    SGAP_OpenRouter::suited($p120_all, ['response_format' => ['type' => 'json_object']]) === $p120_all);
+
 [$GLOBALS['opts'], $GLOBALS['http_queue'], $GLOBALS['transients'], $GLOBALS['transient_store']] = $p40_saved;
 $GLOBALS['http_calls'] = [];
 check('7.114 openrouter: the module is loaded by the plugin', str_contains(file_get_contents(__DIR__.'/../steamgears-autopilot/steamgears-autopilot.php'), "require_once __DIR__ . '/includes/openrouter-free.php';") && class_exists('SGAP_OpenRouter'));
