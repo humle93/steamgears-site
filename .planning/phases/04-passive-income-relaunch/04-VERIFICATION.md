@@ -8,7 +8,7 @@ status: human_needed
 
 | Kriterium | Måling |
 | --- | --- |
-| R4 · Publicering | Verificeret via offentligt WordPress REST-opslag. Alle 20 ID'er 2399 til 2418 er publiceret. Samtlige URL'er svarer HTTP 200 med selvrefererende canonical og uden `noindex`. |
+| R4 · Publicering | Verificeret via offentligt WordPress REST-opslag. Alle 20 ID'er 2399 til 2418 er publiceret. Samtlige URL'er svarer HTTP 200 med selvrefererende canonical og uden `noindex`. Alle 20 sider indeholder JSON-LD, der kunne parses. Linkkontrollen fandt ingen direkte Awin- eller Amazon-links og ingen `/go/`-links på de 20 sider. |
 | R4 · Sitemap | Verificeret offentligt. robots.txt annoncerer /sitemap_index.xml; /wp-sitemap.xml viderestiller dertil. |
 | R4 · Search Console og GA4 | Search Console-forbindelsen leverede 66 visninger og 0 klik for 10.–12. december. Indsendelsesstatus for sitemappet og URL Inspection er åbne. GA4-ejendommen findes, men rapportlæsning blev afvist på grund af Windsors kontogrænse. Forsidens offentlige HTML viste intet GA4-måle-ID. |
 | R4 · SEO-oprydning og noindex | #2261, #2259 og Short Stories #973, #993, #994, #1347 og #1355 svarede HTTP 200 uden `noindex` i robots-meta eller HTTP-header. Ejeren valgte 15. december at beholde alle syv sider indekserbare. Godkendte affiliate-ID'er udestår. |
