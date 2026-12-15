@@ -19,5 +19,26 @@
    "action": "toggle"
   },
   "version": "7.79.0"
+ },
+ {
+  "at": "2026-12-15T22:06:20Z",
+  "enabled": true,
+  "actions": [
+   "status",
+   "draft",
+   "seo",
+   "social"
+  ],
+  "cron_next": "2026-12-15T23:04:42+00:00",
+  "cron_scheduled": true,
+  "ai_calls_used": 0,
+  "ai_calls_limit": 5,
+  "pending_drafts": 0,
+  "log_rows": 5,
+  "log_newest": {
+   "at": "2026-11-28 23:30:39",
+   "action": "toggle"
+  },
+  "version": "7.119.5"
  }
 ]
