@@ -50,6 +50,10 @@ version ships without notes.
 
 The key test on the dashboard, the admin notice and the status ability test the provider the AI really uses: with an OpenRouter key (and *OpenRouter free* chosen under *Settings → AI*) it asks `GET openrouter.ai/api/v1/key`, which spends nothing; with MWAPI chosen it lists MWAPI's models as before. Saving the OpenRouter key or the provider choice runs the test again.
 
+## Campaign name per site (7.120.7)
+
+Links without their own campaign carry `<first part of the domain>_evergreen` (e.g. `brygguiden_evergreen`); steamgears.eu keeps `steamgears_premium_evergreen`. Before 7.120.7 every site carried Steamgears' campaign name, so GA4 could not tell the sites apart.
+
 ## Readable errors from the free rotation (7.120.6)
 
 When every free model fails, the error now names how many were tried and the last one, and an upstream "Provider returned error" carries the provider's name and its own short message. Before 7.120.6 brygguiden.dk only showed "OpenRouter: Provider returned error", which could not tell a busy model from a refused prompt.

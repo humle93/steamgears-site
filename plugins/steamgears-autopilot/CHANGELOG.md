@@ -10,6 +10,13 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.120.7 — 2026-12-16
+
+- **Rettet:** `utm_campaign` følger sitet. Uden egen kampagne får et site `<første del af domænet>_evergreen` (fx `brygguiden_evergreen`); steamgears.eu beholder `steamgears_premium_evergreen`. Den gemte standardværdi `steamgears_premium_evergreen` tæller som "ikke sat" på andre sites. Målt 16/12 på brygguiden.dk: alle køede links bar Steamgears' kampagnenavn, så GA4 blandede sitene sammen.
+- **Uændret:** Ejerens egen kampagne og et opslags egen kampagne vinder stadig. Allerede køede opslag beholder deres link.
+- **Uændret:** En IP-adresse eller vært uden punktum (fx `localhost`, CI) beholder `steamgears_premium_evergreen`.
+- **Test:** 10 nye checks i `plugins/tests/utm-site.php` (fejler på 7.120.6). Ikke målt live.
+
 ## 7.120.6 — 2026-12-16
 
 - **Rettet:** Fejl fra den gratis OpenRouter-rotation siger nu, hvor mange modeller der blev prøvet, hvilken der fejlede sidst, og — når OpenRouter svarer "Provider returned error" — hvilken udbyder og hvad den selv svarede (højst 160 tegn, uden tags). Målt 15/12 23:39 på brygguiden.dk: 0 af 2 artikler, begge kun med "OpenRouter: Provider returned error".

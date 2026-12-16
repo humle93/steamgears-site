@@ -555,7 +555,7 @@ class SGAP_Settings {
         'channel_caps' => 'Optional cap per channel, one per line or comma-separated: pinterest=2, facebook=3. Each channel then gets its own runway, and a channel with a cap warns when its own queue runs below the warning level — a healthy total can hide a channel that is about to stop. A channel without a cap is measured against Max posts per day.',
         'audit_keep_days' => 'How long the publish log is kept: one row per attempt, with channel, HTTP status, response and who started it. 0 = keep everything.',
         'rescue_hosts' => 'Images on these servers are copied into your media library and every link is rewritten (comma-separated).',
-        'utm_campaign' => 'The campaign name every link from this site carries as utm_campaign: set it once per campaign (e.g. clockwork_punk_2026_11) and GA4 can tell campaigns apart. A single post can override it with its own campaign. Letters, digits, -            and _ only; empty = steamgears_premium_evergreen. Posts queued before the change keep the value they were queued with.',
+        'utm_campaign' => 'The campaign name every link from this site carries as utm_campaign: set it once per campaign (e.g. clockwork_punk_2026_11) and GA4 can tell campaigns apart. A single post can override it with its own campaign. Letters, digits, -            and _ only; empty = steamgears_premium_evergreen on steamgears.eu, otherwise <first part of the domain>_evergreen (e.g. brygguiden_evergreen). Posts queued before the change keep the value they were queued with.',
         'mcp_client_id' => 'The public client ID from the one-time MCP approval (tools/mcp_oauth.py --start prints it). It is not a secret.',
         'mcp_refresh_token' => 'The refresh token from that approval (tools/mcp_oauth.py --finish saves it in ~/.config/steamgears-mcp/tokens.json). The plugin renews the access token every 30 minutes and writes the rotated refresh token back here, so it must live in the database — a wp-config.php constant cannot be updated by the server. Never shown again after saving; an empty field keeps the stored value.',
         'forum_enabled' => 'Open or close the forum. Closing it hides the shortcode and stops new threads; existing threads stay readable, because a dead link is worse than a closed door.',
@@ -744,9 +744,30 @@ class SGAP_UTM {
     public static function campaign(string $campaign = '', bool $default_only = false): string {
         $campaign = sanitize_key($campaign);
         if ($campaign === '' && !$default_only) {
-            $campaign = sanitize_key((string) SGAP_Settings::get('utm_campaign', self::DEFAULT_CAMPAIGN));
+            $campaign = sanitize_key((string) SGAP_Settings::get('utm_campaign', ''));
+            // 7.120.7: the setting was stored with steamgears.eu's name on every site the plugin
+            // runs on (measured 16/12 on brygguiden.dk), so another site's GA4 got Steamgears'
+            // campaign. That stored value counts as "not set" off steamgears.eu.
+            if ($campaign === self::DEFAULT_CAMPAIGN && !SGAP_Site::is_home()) {
+                $campaign = '';
+            }
         }
-        return $campaign === '' ? self::DEFAULT_CAMPAIGN : substr($campaign, 0, 60);
+        return $campaign === '' ? self::site_default() : substr($campaign, 0, 60);
+    }
+
+    /**
+     * The campaign a link carries when nothing else is set: the historical name on
+     * steamgears.eu (old links stay comparable), else "<first part of the domain>_evergreen",
+     * e.g. brygguiden_evergreen on brygguiden.dk.
+     */
+    public static function site_default(): string {
+        $domain = SGAP_Site::domain();
+        // An IP address or a host without a dot (localhost, a test server) is no site name.
+        if (SGAP_Site::is_home() || !str_contains($domain, '.') || filter_var($domain, FILTER_VALIDATE_IP)) {
+            return self::DEFAULT_CAMPAIGN;
+        }
+        $label = sanitize_key((string) strtok($domain, '.'));
+        return $label === '' ? self::DEFAULT_CAMPAIGN : substr($label, 0, 48) . '_evergreen';
     }
 }
 

@@ -1,5 +1,9 @@
 # Steamgears Autopilot — audit, roadmap and effort estimates
 
+## 7.120.7 · Kampagnenavn pr. site (P2, live-fund)
+
+Live 16/12 07:05 (kun læsning): brygguiden.dk (7.120.3) har 81 udgivne opslag, og alle køede links bar `utm_campaign=steamgears_premium_evergreen`. `SGAP_UTM::site_default()` giver nu `<domæne>_evergreen` uden for steamgears.eu. Accept: smoke grøn, Plugin CI grøn. Ikke verificeret live, før Henning installerer 7.120.7. Samme måling: 0 klik på `/go/` (tabellen `sgap_cro` er tom), selv om RSS-feedene linker til `/go/`; om Publer læser feedene, skal Henning tjekke i Publer.
+
 ## 7.120.6 · Læsbare fejl fra OpenRouter-rotationen (P1, live-fund)
 
 Live 16/12 01:05 (kun læsning): brygguiden.dk (7.120.3) gav 0 kladder af 2 kilder 15/12 23:39, begge "OpenRouter: Provider returned error" uden model eller udbyder. Fejlen siger nu antal prøvede modeller, sidste model og udbyderens egen besked (`SGAP_AI::provider_detail()`). Accept: smoke grøn, Plugin CI grøn. Ikke verificeret live, før Henning installerer 7.120.6. Steamgears kører 7.119.5 (7.120.5's rettelse af response_format-fejlen er ikke installeret); GitHub-release står på 7.119.3.
