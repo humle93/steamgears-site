@@ -741,6 +741,10 @@ class SGAP_Auto {
         if (class_exists('SGAP_PhpFatals') && ($fatal = SGAP_PhpFatals::problem()) !== '') {
             $problems[] = $fatal;
         }
+        // 7.120.9: a filter outside the plugin refused /sgap/v1/tick for 3 days (16/12) without a word.
+        if (class_exists('SGAP_PublicRoutes') && ($routes = SGAP_PublicRoutes::problem()) !== '') {
+            $problems[] = $routes;
+        }
         $rescue = SGAP_Rescue::status();
         if ($rescue['given_up'] > 0) {
             $problems[] = "{$rescue['given_up']} images on another server could not be copied.";
