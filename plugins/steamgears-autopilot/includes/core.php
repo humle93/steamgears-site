@@ -761,10 +761,12 @@ class SGAP_UTM {
      * e.g. brygguiden_evergreen on brygguiden.dk.
      */
     public static function site_default(): string {
-        if (SGAP_Site::is_home()) {
+        $domain = SGAP_Site::domain();
+        // An IP address or a host without a dot (localhost, a test server) is no site name.
+        if (SGAP_Site::is_home() || !str_contains($domain, '.') || filter_var($domain, FILTER_VALIDATE_IP)) {
             return self::DEFAULT_CAMPAIGN;
         }
-        $label = sanitize_key((string) strtok(SGAP_Site::domain(), '.'));
+        $label = sanitize_key((string) strtok($domain, '.'));
         return $label === '' ? self::DEFAULT_CAMPAIGN : substr($label, 0, 48) . '_evergreen';
     }
 }

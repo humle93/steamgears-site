@@ -34,5 +34,10 @@ $GLOBALS['test_home_host'] = 'www.warpstorm.online';
 unset($GLOBALS['opts']['sgap_utm_campaign']);
 check('7.120.7 utm: www. is dropped before the domain gives the name', SGAP_UTM::site_default() === 'warpstorm_evergreen', SGAP_UTM::site_default());
 
+$GLOBALS['test_home_host'] = '127.0.0.1:8080';
+check('7.120.7 utm: an IP address keeps the historical default', SGAP_UTM::site_default() === 'steamgears_premium_evergreen', SGAP_UTM::site_default());
+$GLOBALS['test_home_host'] = 'localhost';
+check('7.120.7 utm: localhost keeps the historical default', SGAP_UTM::site_default() === 'steamgears_premium_evergreen');
+
 if ($utm_saved[0] === null) { unset($GLOBALS['test_home_host']); } else { $GLOBALS['test_home_host'] = $utm_saved[0]; }
 if ($utm_saved[1] === null) { unset($GLOBALS['opts']['sgap_utm_campaign']); } else { $GLOBALS['opts']['sgap_utm_campaign'] = $utm_saved[1]; }
