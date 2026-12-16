@@ -190,7 +190,9 @@ class SGAP_OpenRouter {
             return new WP_Error('sgap_ai_busy', "{$who}: every free model is busy right now - the next run tries again.", ['status' => 429]);
         }
         $last = null;
+        $tried = 0;
         foreach ($models as $model) {
+            $tried++;
             $body['model'] = $model;
             $response = wp_remote_post(self::URL . '/chat/completions', [
                 'timeout' => $timeout,
@@ -214,7 +216,21 @@ class SGAP_OpenRouter {
             }
             self::cool($model);
             $last = $decoded;
+            $last_model = $model;
         }
-        return $last ?? new WP_Error('sgap_ai_busy', "{$who}: no free model answered.", ['status' => 429]);
+        if ($last === null) {
+            return new WP_Error('sgap_ai_busy', "{$who}: no free model answered.", ['status' => 429]);
+        }
+        // 7.120.6: say how many models were tried and which one failed last, so "Provider returned error"
+        // is no longer the whole story. The original text is kept, so the credit and key checks still match.
+        $text = $last->get_error_message();
+        if (str_starts_with($text, "{$who}: ")) {
+            $text = substr($text, strlen($who) + 2);
+        }
+        if (str_starts_with($text, "{$last_model} ")) {
+            $text = substr($text, strlen($last_model) + 1);
+        }
+        $count = $tried === 1 ? '1 free model' : "{$tried} free models";
+        return new WP_Error($last->get_error_code(), "{$who}: {$count} tried, last {$last_model}: {$text}", $last->get_error_data());
     }
 }

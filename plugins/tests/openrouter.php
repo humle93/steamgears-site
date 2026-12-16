@@ -263,4 +263,48 @@ check('7.120.5 openrouter: a catalog cached before 7.120.5 (no capabilities) is 
 
 [$GLOBALS['opts'], $GLOBALS['http_queue'], $GLOBALS['transients'], $GLOBALS['transient_store']] = $p40_saved;
 $GLOBALS['http_calls'] = [];
+// ---- 7.120.6: say which provider and how many models failed ----
+// Measured 15/12 2026 on brygguiden.dk: 0 of 2 articles, both only "OpenRouter: Provider returned error".
+$p406_key = $GLOBALS['opts']['sgap_openrouter_api_key'] ?? null;
+update_option('sgap_openrouter_api_key', 'sk-or-v1-fixture');
+$p406_upstream = fn(string $raw) => sgap_http(502, ['error' => ['message' => 'Provider returned error', 'code' => 502,
+    'metadata' => ['provider_name' => 'Chutes', 'raw' => $raw]]]);
+$p406_d = SGAP_AI::decode($p406_upstream('{"error":{"message":"model overloaded, try later"}}'), 'OpenRouter');
+check('7.120.6 openrouter: "Provider returned error" names the provider and its own message',
+    is_wp_error($p406_d) && $p406_d->get_error_message() === 'OpenRouter: Provider returned error (Chutes: model overloaded, try later)', $p406_d);
+check('7.120.6 openrouter: the provider text is stripped of tags and cut to 160 characters',
+    SGAP_AI::provider_detail(['raw' => '<b>' . str_repeat('x', 300) . "</b>\n"]) === str_repeat('x', 159) . '…'
+    && SGAP_AI::provider_detail(null) === '' && SGAP_AI::provider_detail(['provider_name' => '', 'raw' => '']) === '');
+check('7.120.6 openrouter: an error without metadata reads as before',
+    SGAP_AI::decode(sgap_http(429, ['error' => ['message' => 'Rate limited']]), 'OpenRouter')->get_error_message() === 'OpenRouter: Rate limited');
+
+$p40_reset();
+$GLOBALS['http_queue'] = [$p406_upstream('boom'), $p406_upstream('boom'), $p406_upstream('busy'), $p406_upstream('busy')];
+$p406_r = SGAP_OpenRouter::chat($p40_body);
+check('7.120.6 openrouter: when every model fails, the error says how many were tried and which failed last',
+    is_wp_error($p406_r) && count($GLOBALS['http_calls']) === 4
+    && str_starts_with($p406_r->get_error_message(), 'OpenRouter: 4 free models tried, last ' . $p40_sent(3) . ': Provider returned error (Chutes: busy)')
+    && ($p406_r->get_error_data()['status'] ?? 0) === 502 && $p406_r->get_error_code() === 'sgap_ai_http', $p406_r);
+
+$p40_reset();
+$GLOBALS['transients']['sgap_openrouter_free_models'] = ['m/one:free'];
+$GLOBALS['http_queue'] = [$p40_ok('m/one:free', '')];
+$p406_r = SGAP_OpenRouter::chat($p40_body);
+check('7.120.6 openrouter: an empty answer names the model once',
+    is_wp_error($p406_r) && $p406_r->get_error_message() === 'OpenRouter: 1 free model tried, last m/one:free: gave an empty answer', $p406_r);
+
+$p40_reset();
+$GLOBALS['transients']['sgap_openrouter_free_models'] = ['m/one:free'];
+$GLOBALS['http_queue'] = [sgap_http(402, ['error' => ['message' => 'This request requires more credits, or fewer max_tokens. You requested up to 4000 tokens, but can only afford 623.']])];
+$p406_r = SGAP_OpenRouter::chat($p40_body);
+check('7.120.6 openrouter: the credit text survives the summary, so the credit stop still sees it',
+    is_wp_error($p406_r) && (bool) preg_match('/can only afford (\d+)/i', $p406_r->get_error_message())
+    && (bool) preg_match('/requires more credits/i', $p406_r->get_error_message()), $p406_r);
+
+if ($p406_key === null) {
+    unset($GLOBALS['opts']['sgap_openrouter_api_key']);
+} else {
+    $GLOBALS['opts']['sgap_openrouter_api_key'] = $p406_key;
+}
+
 check('7.114 openrouter: the module is loaded by the plugin', str_contains(file_get_contents(__DIR__.'/../steamgears-autopilot/steamgears-autopilot.php'), "require_once __DIR__ . '/includes/openrouter-free.php';") && class_exists('SGAP_OpenRouter'));

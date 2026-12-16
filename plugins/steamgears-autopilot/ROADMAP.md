@@ -1,5 +1,9 @@
 # Steamgears Autopilot — audit, roadmap and effort estimates
 
+## 7.120.6 · Læsbare fejl fra OpenRouter-rotationen (P1, live-fund)
+
+Live 16/12 01:05 (kun læsning): brygguiden.dk (7.120.3) gav 0 kladder af 2 kilder 15/12 23:39, begge "OpenRouter: Provider returned error" uden model eller udbyder. Fejlen siger nu antal prøvede modeller, sidste model og udbyderens egen besked (`SGAP_AI::provider_detail()`). Accept: smoke grøn, Plugin CI grøn. Ikke verificeret live, før Henning installerer 7.120.6. Steamgears kører 7.119.5 (7.120.5's rettelse af response_format-fejlen er ikke installeret); GitHub-release står på 7.119.3.
+
 ## 7.120.5 · OpenRouter-rotation efter modelkapacitet (P1, live-fund)
 
 Live 15/12 21:40: sidste generering gav 4 kladder af 4 kilder, men 2 artikler blev afvist af rotationen (tool-call-model uden `response_format`, tomt svar fra en reasoning-model). Katalogets `supported_parameters` gemmes nu, og `SGAP_OpenRouter::suited()` filtrerer pr. kald. Accept: smoke grøn, Plugin CI grøn. Ikke verificeret live, før Henning installerer 7.120.5. Steamgears kører 7.119.5; GitHub-release står på 7.119.3.
