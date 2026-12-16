@@ -1,5 +1,9 @@
 # Steamgears Autopilot — audit, roadmap and effort estimates
 
+## 7.120.9 · Selvtjek af offentlige REST-ruter (P1, live-fund)
+
+Live 16/12 12:05 (kun læsning via Novamira): årsagen til `cron-tick`'s 401 siden 13/12 er fundet. `wp-content/novamira-sandbox/sgap-hotfix-7120.php` (Novamira-sandkassefil, ikke i repoet, skrevet 13/12 17:19 UTC) hænger `SGAP_Hotfix_7120::quiet_anonymous_mcp_probes` på `rest_authentication_errors` (prioritet 99) og svarer 401 `sgap_rest_unauthorized` på alle anonyme `/wp-json/sgap/`- og `/wp-json/wp-abilities/`-kald. Det rammer `/sgap/v1/tick` (eneste ur, WP-Cron er slået fra), `/sgap/v1/pair` (link-koden til Command Center), `/openapi` og `/forum/topics`. Ruterne selv er `__return_true`. Nyt: `SGAP_PublicRoutes` i selvtjekket navngiver filteret. Accept: smoke grøn, Plugin CI grøn. **Henning:** ret eller slå sandkassefilen fra (Novamira → sandkassefiler), så `/sgap/` uden login slipper igennem — rettelsen sker ikke herfra (levende site).
+
 ## 7.120.8 · Pinterest-analysen hænger ikke på en død markør (P1, live-fund)
 
 Live 16/12 10:05 (kun læsning): steamgears.eu (7.119.5) selvtjek: "Pinterest analytics: The last Pinterest run failed: Pin listing: Pinterest answered HTTP 404 for /pins: Bookmark not found". `SGAP_Pinterest::scan()` gemte markøren og sendte den igen hver kørsel. Nu slettes en markør, Pinterest afviser med 400/404, og listen læses forfra én gang. Accept: smoke grøn, Plugin CI grøn. Ikke verificeret live, før Henning installerer 7.120.8. Samme måling: `cron-tick` på GitHub fejler siden 13/12, fordi `/wp-json/sgap/v1/tick` svarer 401 `sgap_rest_unauthorized` — den kode findes ikke i repoet, så noget på det levende site (plugin eller mu-plugin) kræver nu login på ruten. Henning skal finde, hvad der giver svaret.

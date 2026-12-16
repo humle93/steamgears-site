@@ -50,6 +50,10 @@ version ships without notes.
 
 The key test on the dashboard, the admin notice and the status ability test the provider the AI really uses: with an OpenRouter key (and *OpenRouter free* chosen under *Settings → AI*) it asks `GET openrouter.ai/api/v1/key`, which spends nothing; with MWAPI chosen it lists MWAPI's models as before. Saving the OpenRouter key or the provider choice runs the test again.
 
+## Public routes in the self-check (7.120.9)
+
+The daily self-check walks the `rest_authentication_errors` filter as a caller without a login would, for each public `/sgap/v1/` route (`__return_true`), and names the first callback that refuses it (class::method, file and line). On steamgears.eu a hotfix file outside the plugin refused every anonymous `/wp-json/sgap/` request from 13/12 2026, so the external cron tick failed for three days without a word. The check is read only: no HTTP request, nothing switched off.
+
 ## Pinterest analytics after an expired cursor (7.120.8)
 
 The pin list is read a few pages per run and remembers Pinterest's `bookmark` cursor between runs. When Pinterest no longer knows a saved cursor (HTTP 404 "Bookmark not found", or 400), the cursor is dropped and the list starts over once in the same run. Before 7.120.8 the dead cursor was sent again on every run, so the analytics stayed failed.

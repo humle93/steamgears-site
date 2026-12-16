@@ -10,6 +10,12 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.120.9 — 2026-12-16
+
+- **Tilføjet:** Selvtjekket melder, når pluginnets offentlige REST-ruter (`/sgap/v1/tick`, `/sgap/v1/pair`, `/sgap/v1/openapi`, `/sgap/v1/forum/topics` — alle med `__return_true`) afvises for kaldere uden login, og navngiver det filter på `rest_authentication_errors`, der afviser (klasse::metode, fil og linje). Målt 16/12 på steamgears.eu: `cron-tick` på GitHub har fejlet siden 13/12 med HTTP 401 `sgap_rest_unauthorized`; årsagen er `SGAP_Hotfix_7120::quiet_anonymous_mcp_probes` i `wp-content/novamira-sandbox/sgap-hotfix-7120.php` (skrevet 13/12 17:19 UTC), som afviser alle anonyme `/wp-json/sgap/`-kald — også link-koden til Command Center.
+- **Uændret:** Tjekket kun læser: ingen HTTP-kald, intet ændres eller slås fra. Kaldes kun i det daglige selvtjek.
+- **Test:** 15 nye checks i `plugins/tests/public-routes.php` (modulet findes ikke på 7.120.8). Ikke målt live, før Henning installerer 7.120.9.
+
 ## 7.120.8 — 2026-12-16
 
 - **Rettet:** Pinterest-analysens pinliste starter forfra, når Pinterest ikke længere kender den gemte side-markør (HTTP 404 "Bookmark not found"). Før blev den døde markør sendt igen hver kørsel, så analysen fejlede for altid. Målt 16/12 10:05 på steamgears.eu (7.119.5): selvtjekket meldte "Pinterest answered HTTP 404 for /pins: Bookmark not found".
