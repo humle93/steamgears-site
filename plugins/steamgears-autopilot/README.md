@@ -50,6 +50,10 @@ version ships without notes.
 
 The key test on the dashboard, the admin notice and the status ability test the provider the AI really uses: with an OpenRouter key (and *OpenRouter free* chosen under *Settings → AI*) it asks `GET openrouter.ai/api/v1/key`, which spends nothing; with MWAPI chosen it lists MWAPI's models as before. Saving the OpenRouter key or the provider choice runs the test again.
 
+## Pinterest analytics after an expired cursor (7.120.8)
+
+The pin list is read a few pages per run and remembers Pinterest's `bookmark` cursor between runs. When Pinterest no longer knows a saved cursor (HTTP 404 "Bookmark not found", or 400), the cursor is dropped and the list starts over once in the same run. Before 7.120.8 the dead cursor was sent again on every run, so the analytics stayed failed.
+
 ## Campaign name per site (7.120.7)
 
 Links without their own campaign carry `<first part of the domain>_evergreen` (e.g. `brygguiden_evergreen`); steamgears.eu keeps `steamgears_premium_evergreen`. Before 7.120.7 every site carried Steamgears' campaign name, so GA4 could not tell the sites apart.

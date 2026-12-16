@@ -10,6 +10,12 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.120.8 — 2026-12-16
+
+- **Rettet:** Pinterest-analysens pinliste starter forfra, når Pinterest ikke længere kender den gemte side-markør (HTTP 404 "Bookmark not found"). Før blev den døde markør sendt igen hver kørsel, så analysen fejlede for altid. Målt 16/12 10:05 på steamgears.eu (7.119.5): selvtjekket meldte "Pinterest answered HTTP 404 for /pins: Bookmark not found".
+- **Uændret:** En 404 uden gemt markør er stadig en fejl og prøves ikke igen; genstarten sker højst én gang pr. kørsel.
+- **Test:** 4 nye checks i `plugins/tests/pinterest.php` (2 fejler på 7.120.7). Ikke målt mod det rigtige Pinterest.
+
 ## 7.120.7 — 2026-12-16
 
 - **Rettet:** `utm_campaign` følger sitet. Uden egen kampagne får et site `<første del af domænet>_evergreen` (fx `brygguiden_evergreen`); steamgears.eu beholder `steamgears_premium_evergreen`. Den gemte standardværdi `steamgears_premium_evergreen` tæller som "ikke sat" på andre sites. Målt 16/12 på brygguiden.dk: alle køede links bar Steamgears' kampagnenavn, så GA4 blandede sitene sammen.

@@ -267,6 +267,31 @@ $GLOBALS['http_queue'] = [sgap_http(200, ['items' => [
 SGAP_Pinterest::scan();
 check('pinterest: a known pin keeps its snapshot time when the list is re-read', (SGAP_Pinterest::mapping()['pin-1']['synced_at'] ?? 0) === 123);
 
+// --- a stale bookmark (Pinterest: 404 "Bookmark not found") restarts the list once ----
+$GLOBALS['opts']['sgap_pinterest_bookmark'] = 'expired-cursor';
+$GLOBALS['opts']['sgap_pinterest_pins'] = [];
+$GLOBALS['http_calls'] = [];
+$GLOBALS['http_queue'] = [
+    sgap_http(404, ['code' => 404, 'message' => 'Bookmark not found.']),
+    sgap_http(200, ['items' => [
+        ['id' => 'pin-5', 'link' => 'https://steamgears.eu/go/5/', 'created_at' => '2026-12-01T10:00:00']
+    ], 'bookmark' => ''])
+];
+SGAP_Pinterest::$transport = function ($method, $url, $args) {
+    $GLOBALS['http_calls'][] = [$method, $url, $args];
+    return $GLOBALS['http_queue'] ? array_shift($GLOBALS['http_queue']) : sgap_http(500, []);
+};
+$stale = SGAP_Pinterest::scan();
+check('pinterest: a stale bookmark is dropped and the list starts over', is_array($stale)
+    && $stale['complete'] === true && $stale['pins'] === 1 && count($GLOBALS['http_calls']) === 2);
+check('pinterest: the restart asks without the dead bookmark', !str_contains((string) ($GLOBALS['http_calls'][1][1] ?? ''), 'bookmark='));
+check('pinterest: the dead bookmark is not saved again', get_option('sgap_pinterest_bookmark', '') === '');
+$GLOBALS['opts']['sgap_pinterest_bookmark'] = '';
+$GLOBALS['http_calls'] = [];
+$GLOBALS['http_queue'] = [sgap_http(404, ['message' => 'Not found.']), sgap_http(404, ['message' => 'Not found.'])];
+$plain404 = SGAP_Pinterest::scan();
+check('pinterest: a 404 without a bookmark is still an error and is not retried', is_wp_error($plain404) && count($GLOBALS['http_calls']) === 1);
+
 // --- one run: match, spend the budget, store a snapshot per row ---------------------
 $GLOBALS['opts']['sgap_pinterest_pins'] = [];
 $GLOBALS['rows'] = [
