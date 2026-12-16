@@ -1,5 +1,9 @@
 # Steamgears Autopilot — audit, roadmap and effort estimates
 
+## 7.120.8 · Pinterest-analysen hænger ikke på en død markør (P1, live-fund)
+
+Live 16/12 10:05 (kun læsning): steamgears.eu (7.119.5) selvtjek: "Pinterest analytics: The last Pinterest run failed: Pin listing: Pinterest answered HTTP 404 for /pins: Bookmark not found". `SGAP_Pinterest::scan()` gemte markøren og sendte den igen hver kørsel. Nu slettes en markør, Pinterest afviser med 400/404, og listen læses forfra én gang. Accept: smoke grøn, Plugin CI grøn. Ikke verificeret live, før Henning installerer 7.120.8. Samme måling: `cron-tick` på GitHub fejler siden 13/12, fordi `/wp-json/sgap/v1/tick` svarer 401 `sgap_rest_unauthorized` — den kode findes ikke i repoet, så noget på det levende site (plugin eller mu-plugin) kræver nu login på ruten. Henning skal finde, hvad der giver svaret.
+
 ## 7.120.7 · Kampagnenavn pr. site (P2, live-fund)
 
 Live 16/12 07:05 (kun læsning): brygguiden.dk (7.120.3) har 81 udgivne opslag, og alle køede links bar `utm_campaign=steamgears_premium_evergreen`. `SGAP_UTM::site_default()` giver nu `<domæne>_evergreen` uden for steamgears.eu. Accept: smoke grøn, Plugin CI grøn. Ikke verificeret live, før Henning installerer 7.120.7. Samme måling: 0 klik på `/go/` (tabellen `sgap_cro` er tom), selv om RSS-feedene linker til `/go/`; om Publer læser feedene, skal Henning tjekke i Publer.

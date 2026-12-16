@@ -390,6 +390,14 @@ class SGAP_Pinterest {
             }
             $body = self::request('/pins', $query);
             if (is_wp_error($body)) {
+                // A saved cursor expires on Pinterest's side ("Bookmark not found", HTTP 404).
+                // Kept, it would fail every run forever, so drop it and start the list over once.
+                $status = (int) (((array) $body->get_error_data())['status'] ?? 0);
+                if ($bookmark !== '' && in_array($status, [400, 404], true)) {
+                    $bookmark = '';
+                    delete_option(self::BOOKMARK);
+                    continue;
+                }
                 return $body;
             }
             $pages++;
