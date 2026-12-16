@@ -82,13 +82,13 @@ cat > "$DIR/union_orig.sql" <<SQL
 SET SESSION group_concat_max_len=16777216;
 SELECT GROUP_CONCAT(CONCAT("SELECT '", REPLACE(table_name,'${PREFIX}',''), "' k, COUNT(*) c FROM ", table_name) SEPARATOR ' UNION ALL ')
 FROM information_schema.tables
-WHERE table_schema=DATABASE() AND table_name LIKE '${PREFIX}%' AND table_type='BASE TABLE';
+WHERE table_schema=DATABASE() AND BINARY LEFT(table_name, ${#PREFIX}) = '${PREFIX}' AND table_type='BASE TABLE';
 SQL
 cat > "$DIR/union_scr.sql" <<SQL
 SET SESSION group_concat_max_len=16777216;
 SELECT GROUP_CONCAT(CONCAT("SELECT '", REPLACE(table_name,'${SCRATCH}',''), "' k, COUNT(*) c FROM ", table_name) SEPARATOR ' UNION ALL ')
 FROM information_schema.tables
-WHERE table_schema=DATABASE() AND table_name LIKE '${SCRATCH}%' AND table_type='BASE TABLE';
+WHERE table_schema=DATABASE() AND BINARY LEFT(table_name, ${#SCRATCH}) = '${SCRATCH}' AND table_type='BASE TABLE';
 SQL
 mysql --defaults-extra-file="$CNF" -N -B "$DB" < "$DIR/union_orig.sql" 2>>"$DIR/sql.err" | tail -1 > "$DIR/union_orig.out"
 mysql --defaults-extra-file="$CNF" -N -B "$DB" < "$DIR/union_scr.sql" 2>>"$DIR/sql.err" | tail -1 > "$DIR/union_scr.out"
@@ -107,13 +107,15 @@ MISSING=$(comm -23 <(cut -f1 "$DIR/orig.counts") <(cut -f1 "$DIR/scratch.counts"
 t3=$(date +%s); stage counted
 
 # 4) Oprydning: tabeller først, derefter visninger (DROP TABLE fejler på en visning).
-mysql --defaults-extra-file="$CNF" -N -B "$DB" -e "SELECT CONCAT('DROP TABLE IF EXISTS \`', table_name, '\`;') FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name LIKE '${SCRATCH}%' AND table_type='BASE TABLE'" > "$DIR/drop.sql" 2>>"$DIR/sql.err"
+SCRATCH_FILTER="table_schema=DATABASE() AND BINARY LEFT(table_name, ${#SCRATCH}) = '${SCRATCH}'"
+mysql --defaults-extra-file="$CNF" -N -B "$DB" -e "SELECT CONCAT('DROP TABLE IF EXISTS \`', table_name, '\`;') FROM information_schema.tables WHERE $SCRATCH_FILTER AND table_type='BASE TABLE'" > "$DIR/drop.sql" 2>>"$DIR/sql.err"
 [ -s "$DIR/drop.sql" ] && mysql --defaults-extra-file="$CNF" "$DB" < "$DIR/drop.sql" 2>"$DIR/drop.err"
-DROPPED=$(grep -c 'DROP TABLE' "$DIR/drop.sql" 2>/dev/null || echo 0)
-mysql --defaults-extra-file="$CNF" -N -B "$DB" -e "SELECT CONCAT('DROP VIEW IF EXISTS \`', table_name, '\`;') FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name LIKE '${SCRATCH}%' AND table_type='VIEW'" > "$DIR/dropview.sql" 2>>"$DIR/sql.err"
+DROPPED=$(wc -l < "$DIR/drop.sql")
+mysql --defaults-extra-file="$CNF" -N -B "$DB" -e "SELECT CONCAT('DROP VIEW IF EXISTS \`', table_name, '\`;') FROM information_schema.tables WHERE $SCRATCH_FILTER AND table_type='VIEW'" > "$DIR/dropview.sql" 2>>"$DIR/sql.err"
 [ -s "$DIR/dropview.sql" ] && mysql --defaults-extra-file="$CNF" "$DB" < "$DIR/dropview.sql" 2>>"$DIR/drop.err"
-VIEWS_DROPPED=$(grep -c 'DROP VIEW' "$DIR/dropview.sql" 2>/dev/null || echo 0)
-LEFT=$(mysql --defaults-extra-file="$CNF" -N -B "$DB" -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name LIKE '${SCRATCH}%'" 2>>"$DIR/sql.err")
+VIEWS_DROPPED=$(wc -l < "$DIR/dropview.sql")
+LEFT=$(mysql --defaults-extra-file="$CNF" -N -B "$DB" -e "SELECT COUNT(*) FROM information_schema.tables WHERE $SCRATCH_FILTER" 2>>"$DIR/sql.err") || LEFT=-1
+[[ "$LEFT" =~ ^[0-9]+$ ]] || LEFT=-1
 t4=$(date +%s); stage dropped
 
 printf '{"dump_rc":%s,"restore_rc":%s,"bytes":%s,"sha256":"%s","dump_s":%s,"restore_s":%s,"parity_s":%s,"cleanup_s":%s,"tables_expected":%s,"tables_restored":%s,"mismatch":%s,"missing":%s,"dropped":%s,"views_dropped":%s,"left":%s}\n' \
@@ -150,22 +152,36 @@ def mcp(code: str, timeout: int = 180) -> dict:
 
 def start() -> dict:
     php = (
-        '$dir = sys_get_temp_dir()."/sgbk-".date("YmdHis");'
-        '@mkdir($dir, 0700, true);'
+        '$db = $GLOBALS["wpdb"]; $prefix = $db->prefix; '
+        '$scratch = ' + json.dumps(SCRATCH) + '; '
+        'if (!preg_match("/^[A-Za-z0-9_]+$/D", $prefix) || '
+        'stripos($scratch, $prefix) === 0 || stripos($prefix, $scratch) === 0) '
+        'return ["error"=>"WordPress-prefixet er ugyldigt eller overlapper testprefixet"];'
+        '$tables = $db->get_col("SHOW TABLES"); '
+        'if ($db->last_error || !$tables) return ["error"=>"Kunne ikke læse tabeloversigten"];'
+        '$legacy = []; $live = 0; foreach ($tables as $table) { '
+        'if (stripos($table, $scratch) === 0) return ["error"=>"Testprefixet er allerede i brug"]; '
+        'if (strpos($table, $prefix) === 0) { $live++; } else { '
+        'if (!preg_match("/^[A-Za-z0-9_]+$/D", $table)) '
+        'return ["error"=>"Tabeloversigten indeholder et ikke-understøttet navn"]; '
+        '$legacy[] = $table; }} '
+        'if (!$live) return ["error"=>"Ingen tabeller matchede WordPress-prefixet"];'
+        '$dir = sys_get_temp_dir()."/sgbk-".bin2hex(random_bytes(8));'
+        'if (!mkdir($dir, 0700)) return ["error"=>"Kunne ikke oprette testmappen"];'
         'file_put_contents($dir."/my.cnf", "[client]\\nuser=".DB_USER."\\npassword=".DB_PASSWORD."\\nhost=".DB_HOST."\\n");'
         'chmod($dir."/my.cnf", 0600);'
         'file_put_contents($dir."/dbname", DB_NAME);'
-        'file_put_contents($dir."/prefix", $GLOBALS["wpdb"]->prefix);'
-        # Forældede tabeller = alt der ikke bærer det levende WordPress-prefix.
-        '$legacy=[]; foreach($GLOBALS["wpdb"]->get_col("SHOW TABLES") as $t){'
-        '  if(strpos($t, $GLOBALS["wpdb"]->prefix)!==0) { $legacy[]=$t; } }'
+        'file_put_contents($dir."/prefix", $prefix);'
         'file_put_contents($dir."/legacy", implode(" ", $legacy));'
         'file_put_contents($dir."/drill.sh", base64_decode(' + repr(base64.b64encode(DRILL.replace("__SCRATCH__", SCRATCH).encode()).decode()) + '));'
         'chmod($dir."/drill.sh", 0700);'
         '$pid = trim((string)shell_exec("nohup bash ".escapeshellarg($dir."/drill.sh")." > ".escapeshellarg($dir."/nohup.log")." 2>&1 & echo $!"));'
-        'return ["dir"=>$dir,"pid"=>$pid,"prefix"=>$GLOBALS["wpdb"]->prefix,"legacy"=>count($legacy)];'
+        'return ["dir"=>$dir,"pid"=>$pid,"prefix"=>$prefix,"legacy"=>count($legacy)];'
     )
-    return mcp(php)
+    result = mcp(php)
+    if result.get("error"):
+        sys.exit(f"DB-øvelsen blev stoppet før gendannelse: {result['error']}")
+    return result
 
 
 def poll(directory: str, pid: str, timeout: int = 240) -> dict:
