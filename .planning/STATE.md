@@ -1,12 +1,12 @@
 ---
 gsd_state_version: "1.0"
-current_phase: 04
-current_phase_name: Passive income-relaunch (R4 og R5)
-status: ready_to_execute
-last_updated: "2026-12-14T09:40:04.977Z"
-last_activity: 2026-12-14
-last_activity_desc: Phase 3 complete, transitioned to Phase 04
-state_head: a8aa4a99cbe625aeadad83da41b59c4785c697df
+current_phase: 05
+current_phase_name: Forum og Reddit i drift (F6)
+status: executing
+last_updated: "2026-12-14T23:24:17.000Z"
+last_activity: 2026-12-15
+last_activity_desc: Fase 4 sprunget over efter ejerens valg. Fase 5 afventer godkendelse af forumsiden.
+state_head: ec582b28766e21b4d7cc62748cc0383a0e4d6cdb
 progress:
   total_phases: 7
   completed_phases: 3
@@ -15,7 +15,7 @@ progress:
   percent: 43
 milestone_name: Relaunch & drift (steamgears.eu)
 milestone: null
-current_plan: 04-01
+current_plan: 05-01
 ---
 
 # STATE
@@ -27,16 +27,22 @@ _Sidst opdateret: 2026-12-10, afstemt mod `projektstatus.json` (`99,4 %`, `49,56
 See: .planning/PROJECT.md (updated 2026-12-10)
 
 **Core value:** Målt sandhed og sikker automatisering (`projektstatus.py`, `fejlscan.py`, GitHub Releases, `draft-first`).
-**Current focus:** Phase 4 afventer ejerens R4/R5-beslutninger. Fase 3 blev afsluttet 14/12.
+**Current focus:** Fase 5, plan 05-01, opgave 1. Ejeren skal godkende offentlig aktivering af forumsiden og tilknytning af tavlerne til Reddit.
 
 ## Current Position
 
-Phase: 04 of 7 (Passive income-relaunch (R4 og R5))
-Plan: Not started
-Status: Ready to execute
-Last activity: 2026-12-14 — Phase 3 complete, transitioned to Phase 04
+Phase: 05 of 7 (Forum og Reddit i drift (F6))
+Plan: 05-01
+Status: Executing
+Last activity: 2026-12-15 — Fase 4 sprunget over efter ejerens valg. Fase 5 afventer godkendelse af forumsiden.
 
 Progress: [████░░░░░░] 43% (3/7 faser og 3/7 planer fuldt afsluttet; alle 4 resterende faser er planlagt op til ejer-gates)
+
+## Ejerbeslutning og forumkontrol 2026-12-15
+
+Ejeren valgte at springe fase 4 over i denne kørsel. R4/R5 er stadig åbne. Ingen publicering eller ændring af indeksering er godkendt.
+
+Fase 5: Autopilot 7.119.5 er aktivt på steamgears.eu. Et læseopslag i WordPress dækkede alle 23 tilgængelige sider, inklusive kladder. Ingen havde sluggen `forum` eller indeholdt `[steamgears_forum]`. Pluginets trådarkiv bruger som standard `/forum/`. Kontrollér derfor den faktiske adresse ved aktivering og verificér `DiscussionForumPosting` på en tråd. Der blev ikke skrevet til sitet eller delt noget på Reddit.
 
 ## Afslutning 2026-12-14
 
@@ -131,5 +137,5 @@ php plugins/tests/smoke.php
 ```
 
 - Næste trin for **Phase 6** er Task 3. Den manuelle prøve er gyldig til og med 13. januar 2027.
-- Næste fase er 4, passiv indtjening. Ejerens publicerings- og indekseringsvalg fremgår af faseplanen.
+- Genoptag fase 5 med `$gsd-autonomous --from 5`. Fase 4 kan genoptages separat med `$gsd-autonomous --only 4`, når ejeren har afklaret R4/R5.
 - Retter du et tal, retter du `projektstatus.json` og kører `python3 projektstatus.py --update` — skriv aldrig i hånden i `AUTO:`-blokke.
