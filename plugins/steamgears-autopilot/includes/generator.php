@@ -432,6 +432,35 @@ class SGAP_AI {
     }
 
     /** @return array|WP_Error */
+    /**
+     * 7.120.6: OpenRouter wraps an upstream failure as "Provider returned error" and puts the provider and
+     * its own answer in error.metadata. Measured 15/12 2026 on brygguiden.dk: 0 of 2 articles, both with
+     * only "Provider returned error", so nobody could tell a busy model from a refused prompt. Returns
+     * "provider: first 160 characters of its message", tags and line breaks removed, or ''.
+     */
+    public static function provider_detail($meta): string {
+        if (!is_array($meta)) {
+            return '';
+        }
+        $name = trim(preg_replace('/\s+/', ' ', wp_strip_all_tags((string) ($meta['provider_name'] ?? ''))));
+        $raw = $meta['raw'] ?? '';
+        if (is_string($raw)) {
+            $inner = json_decode($raw, true);
+            if (is_array($inner)) {
+                $raw = $inner['error']['message'] ?? ($inner['message'] ?? ($inner['error'] ?? $raw));
+            }
+        }
+        $raw = is_scalar($raw) ? (string) $raw : (string) wp_json_encode($raw);
+        $raw = trim(preg_replace('/\s+/', ' ', wp_strip_all_tags($raw)));
+        if (mb_strlen($raw) > 160) {
+            $raw = rtrim(mb_substr($raw, 0, 159)) . '…';
+        }
+        if ($name === '' && $raw === '') {
+            return '';
+        }
+        return $name === '' ? $raw : ($raw === '' ? $name : "{$name}: {$raw}");
+    }
+
     public static function decode($response, string $who) {
         if (is_wp_error($response)) {
             return $response;
@@ -440,7 +469,8 @@ class SGAP_AI {
         $body = json_decode((string) wp_remote_retrieve_body($response), true);
         if ($code !== 200 || !is_array($body)) {
             $message = is_array($body) ? (string) ($body['error']['message'] ?? 'HTTP ' . $code) : 'HTTP ' . $code;
-            return new WP_Error('sgap_ai_http', "{$who}: {$message}", ['status' => $code]);
+            $detail = is_array($body) ? self::provider_detail($body['error']['metadata'] ?? null) : '';
+            return new WP_Error('sgap_ai_http', "{$who}: {$message}" . ($detail !== '' ? " ({$detail})" : ''), ['status' => $code]);
         }
         return $body;
     }

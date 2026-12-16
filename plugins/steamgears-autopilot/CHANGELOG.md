@@ -10,6 +10,12 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.120.6 — 2026-12-16
+
+- **Rettet:** Fejl fra den gratis OpenRouter-rotation siger nu, hvor mange modeller der blev prøvet, hvilken der fejlede sidst, og — når OpenRouter svarer "Provider returned error" — hvilken udbyder og hvad den selv svarede (højst 160 tegn, uden tags). Målt 15/12 23:39 på brygguiden.dk: 0 af 2 artikler, begge kun med "OpenRouter: Provider returned error".
+- **Uændret:** Fejlkode, HTTP-status og den oprindelige tekst bevares, så kredit- og nøglestoppet genkender dem som før.
+- **Test:** 6 nye checks i `plugins/tests/openrouter.php` (fejler på 7.120.5). Ikke målt mod det rigtige OpenRouter.
+
 ## 7.120.5 — 2026-12-15
 
 - **Rettet:** Den gratis OpenRouter-rotation sender kun JSON-kald (`response_format`) og værktøjskald til modeller, hvis katalog siger, at de understøtter det. Målt 15/12 på steamgears.eu: 2 af 4 artikler fejlede med "response_format is not supported by the toolcall model" og et tomt svar fra en ræsonnerende model.
