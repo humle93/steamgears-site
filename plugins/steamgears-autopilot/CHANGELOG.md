@@ -10,6 +10,13 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.122.0 — 2026-12-17
+
+- **Tilføjet (`NIC-04`):** Ny REST-rute `POST /wp-json/sgap/v1/niche/draft` i `SGAP_Niche_Deploy` til kryds-kørsel-idempotent kladdeoprettelse for både Niche Scanner og WP Auto-Deployer i Command Center. Samme `X-Op-Id` returnerer altid det samme `post_id` — både fra `SGAP_Operations`-ringbufferen og via `_sgap_op_id` i `wp_postmeta` (så idempotens bevares efter genstart og ringbuffer-udløb). Ruten er hårdt låst til `post_status = 'draft'` (auto-publicerer aldrig), opretter/genbruger kategorier, sætter `featured_media` samt Rank Math SEO-meta (`rank_math_title`, `rank_math_description`, `rank_math_focus_keyword`) uden WooCommerce-afhængighed.
+- **Tilføjet (`SEO-07`):** `SGAP_Site::consent_status()` og `/wp-json/sgap/v1/snapshot` (`status.consent`) rapporterer aktiv CMP/cookie-samtykkeløsning (`complianz`, `cookieyes`, `cookiebot` eller `none`), publiceret privatlivspolitik-side, HTTPS og `adsense_ready`, så Command Center kan tjekke AdSense- og CMP-parathed direkte uden ekstra plugin.
+- **Rettet:** `SGAP_Updater::gitlab_token()` kalder nu `SGAP_Settings::get('gitlab_token', '')` med nøgleargument (med bagudkompatibelt fallback til `sgap_gitlab_token`/`sgap_settings`), så dashboard-render (`SGAP_Updater::update_available()`) kører fejlfrit uden `ArgumentCountError`.
+- **Test:** 6 nye checks i `plugins/tests/cc-bridge-contract.php` dækker `/niche/draft`-validering, kladdelås, kategori- og Rank Math-meta, replay fra `SGAP_Operations`, postmeta-replay efter tømt ringbuffer samt `consent_status()` med og uden Complianz/privatlivspolitik.
+
 ## 7.121.1 — 2026-12-17
 
 - **Tilføjet:** `SGAP_Updater` understøtter nu udgivelser og SHA-256-verificerede pakker fra **GitLab Releases & GitLab Generic Package Registry** (`gitlab.com/humle93/steamgears-site/-/releases`) ved siden af GitHub Releases. Når `SGAP_GITLAB_TOKEN` (eller `sgap_settings['gitlab_token']`) er sat, sammenlignes GitHub og GitLab, og den nyeste gyldige udgivelse med både `.zip` og `.zip.sha256` vælges (eller GitLab tager over, hvis GitHub er bagefter eller utilgængelig).

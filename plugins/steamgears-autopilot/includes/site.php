@@ -187,6 +187,60 @@ class SGAP_Site {
         ];
     }
 
+    /**
+     * Read-only Cookie Consent / CMP & AdSense preflight readiness (Complianz, CookieYes, etc.).
+     * Never guesses: checks active CMP constants/plugins, published privacy policy page, and HTTPS.
+     */
+    public static function consent_status(): array {
+        $active_plugins = get_option('active_plugins', []);
+        $plugin_list = is_array($active_plugins) ? implode(' ', array_map('strval', $active_plugins)) : '';
+        $provider = 'none';
+        $cmp_active = false;
+
+        if (defined('cmplz_version') || class_exists('COMPLIANZ') || str_contains($plugin_list, 'complianz-gdpr/')) {
+            $provider = 'complianz';
+            $cmp_active = true;
+        } elseif (defined('CKY_APP_URL') || str_contains($plugin_list, 'cookie-law-info/') || str_contains($plugin_list, 'cookieyes')) {
+            $provider = 'cookieyes';
+            $cmp_active = true;
+        } elseif (defined('COOKIEBOT_ADDONS_DIR') || str_contains($plugin_list, 'cookiebot/')) {
+            $provider = 'cookiebot';
+            $cmp_active = true;
+        } elseif (function_exists('is_plugin_active')) {
+            if (is_plugin_active('complianz-gdpr/complianz-gpdr.php') || is_plugin_active('complianz-gdpr-premium/complianz-gpdr-premium.php')) {
+                $provider = 'complianz';
+                $cmp_active = true;
+            } elseif (is_plugin_active('cookie-law-info/cookie-law-info.php')) {
+                $provider = 'cookieyes';
+                $cmp_active = true;
+            }
+        }
+
+        $privacy_page_id = (int) get_option('wp_page_for_privacy_policy', 0);
+        $privacy_published = false;
+        if ($privacy_page_id > 0 && function_exists('get_post_status')) {
+            $privacy_published = get_post_status($privacy_page_id) === 'publish';
+        }
+        if (!$privacy_published && function_exists('get_page_by_path')) {
+            foreach (['privatlivspolitik', 'privacy-policy', 'cookiepolitik', 'cookie-policy'] as $slug) {
+                $page = get_page_by_path($slug, defined('OBJECT') ? OBJECT : 'OBJECT', 'page');
+                if (is_object($page) && !empty($page->ID) && ($page->post_status ?? '') === 'publish') {
+                    $privacy_published = true;
+                    break;
+                }
+            }
+        }
+
+        $https = (function_exists('is_ssl') && is_ssl()) || str_starts_with(strtolower((string) home_url('/')), 'https://');
+        return [
+            'provider' => $provider,
+            'active' => $cmp_active,
+            'privacy_policy_published' => $privacy_published,
+            'https' => $https,
+            'adsense_ready' => $cmp_active && $privacy_published && $https,
+        ];
+    }
+
     /** Snapshot for the self-check, the REST snapshot and Command Center. */
     public static function info(): array {
         return [

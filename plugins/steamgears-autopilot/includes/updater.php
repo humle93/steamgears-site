@@ -50,7 +50,7 @@ class SGAP_Updater {
         return plugin_basename(SGAP_FILE);
     }
 
-    /** Optional GitLab token (from SGAP_GITLAB_TOKEN constant or sgap_settings['gitlab_token']). */
+    /** Optional GitLab token (from SGAP_GITLAB_TOKEN constant, sgap_gitlab_token option, or sgap_settings['gitlab_token']). */
     public static function gitlab_token(): string {
         if (defined('SGAP_GITLAB_TOKEN') && is_string(SGAP_GITLAB_TOKEN)) {
             return trim(SGAP_GITLAB_TOKEN);
@@ -59,9 +59,29 @@ class SGAP_Updater {
             return trim($GLOBALS['sgap_gitlab_token']);
         }
         if (class_exists('SGAP_Settings') && method_exists('SGAP_Settings', 'get')) {
-            $s = SGAP_Settings::get();
-            if (is_array($s) && !empty($s['gitlab_token']) && is_string($s['gitlab_token'])) {
-                return trim($s['gitlab_token']);
+            try {
+                $ref = new ReflectionMethod('SGAP_Settings', 'get');
+                $val = $ref->getNumberOfRequiredParameters() >= 1
+                    ? SGAP_Settings::get('gitlab_token', '')
+                    : SGAP_Settings::get();
+                if (is_string($val) && trim($val) !== '') {
+                    return trim($val);
+                }
+                if (is_array($val) && !empty($val['gitlab_token']) && is_string($val['gitlab_token'])) {
+                    return trim($val['gitlab_token']);
+                }
+            } catch (Throwable $e) {
+                // Ignore reflection/stub mismatch and check raw WP option below.
+            }
+        }
+        if (function_exists('get_option')) {
+            $opt = get_option('sgap_gitlab_token', '');
+            if (is_string($opt) && trim($opt) !== '') {
+                return trim($opt);
+            }
+            $legacy = get_option('sgap_settings', []);
+            if (is_array($legacy) && !empty($legacy['gitlab_token']) && is_string($legacy['gitlab_token'])) {
+                return trim($legacy['gitlab_token']);
             }
         }
         return '';

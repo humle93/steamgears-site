@@ -1714,6 +1714,7 @@ class SGAP_REST {
                 'cron_lag_minutes' => SGAP_Auto::cron_lag(),
                 'command_center' => SGAP_CC::status(),
                 'site' => SGAP_Site::info(),
+                'consent' => SGAP_Site::consent_status(),
                 'cc_priorities' => class_exists('SGAP_Priorities') ? SGAP_Priorities::status() : null,
                 'cc_keywords' => class_exists('SGAP_Keywords') ? SGAP_Keywords::status() : null,
                 'last_generation' => get_option('sgap_last_generate') ?: null,
