@@ -5,6 +5,14 @@
 
 Ejerens instruktion 17/12: *"Ændringer skal bare laves og testes. Ikke vente"* + *"komplet autonomt roadmap med live ændringer … inkl. Codex CLI til alle 4 websites via Novamira"*. Det er den løbende autorisation til [A-live]-batcherne nedenfor. Den dækker IKKE punkterne i §7 (hårde grænser).
 
+## 0. RETTELSE efter batch-1-undersøgelse (17/12, read-only mod live)
+
+`consent_check.js` kørte fra en server-IP **uden for EU** og gav derfor falske brud på Brygguiden og Steamgears. Målt i den serverede HTML + Novamira (read-only):
+- **brygguiden.dk og steamgears.eu har allerede Google Consent Mode v2:** `gtag('consent','default',{ad_storage:'denied',analytics_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',region:[AT…DK…SE…GB…CH…]})` + Complianz sender `consent update`. Site Kit consent mode `enabled=true`, DK/EØS/UK/CH på regionlisten. → **BG-L5 og SG-L1 = ingen ændring nødvendig** (kun verifikation fra EU-IP, jf. §8).
+- **photonsleep.com og warpstorm.online mangler consent mode og banner** (ingen `gtag('consent','default')`; GTM-WQ6Q89CT hhv. GTM-TJRRTLMH og GA ugated). → **PS-L2 og WS-L3 er de reelle consent-batches.**
+- **Blokering:** Codex/Claude har her ingen Novamira-forbindelse til photonsleep.com; Warpstorm kan kun nås via Royal MCP, hvis valgmuligheder ikke tillader `googlesitekit_consent_mode` (skal tilføjes under Royal MCP → Safety → Allowlisted plugin options). Warpstorm har intet Complianz installeret (Meow Analytics + Site Kit kører).
+- `consent_check.js` skal ændres til at skelne: (a) tag-kald før samtykke OG (b) om `gtag('consent','default')` med `denied` + region findes. Kun (a) uden (b) = brud.
+
 ---
 
 ## 1. Codex CLI → Novamira (alle 4 sites)

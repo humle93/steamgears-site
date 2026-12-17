@@ -16,8 +16,10 @@ const HOSTS = /googletagmanager\.com|google-analytics\.com|googlesyndication\.co
     await page.waitForTimeout(2500);
     const banner = await page.evaluate(() => !!document.querySelector('.cmplz-cookiebanner, #cmplz-cookiebanner-container, [class*="cookie"], [id*="cookie"], [id*="consent"]'));
     const pre = [...hits];
-    console.log(`${domain}${p}: banner=${banner} foer-samtykke=${pre.length ? pre.join(',') : 'ingen'}`);
-    if (pre.length) bad++;
+    const html = await page.content();
+    const cmode = /gtag\(\s*['"]consent['"]\s*,\s*['"]default['"][^)]*denied/s.test(html);
+    console.log(`${domain}${p}: banner=${banner} foer-samtykke=${pre.length ? pre.join(',') : 'ingen'} consent-mode-default-denied=${cmode}`);
+    if (pre.length && !cmode) bad++;
     await ctx.close();
   }
   await browser.close();
