@@ -1,5 +1,13 @@
 # Steamgears Autopilot — audit, roadmap and effort estimates
 
+## 7.121.1 · GitLab Releases & Package Registry i selvopdateringen (P1)
+
+`SGAP_Updater` understøtter nu udgivelser og SHA-256-verificerede pakker fra GitLab Releases & GitLab Generic Package Registry (`gitlab.com/humle93/steamgears-site/-/releases`) ved siden af GitHub Releases, når `SGAP_GITLAB_TOKEN` (eller `sgap_settings['gitlab_token']`) er sat, og `tools/gitlab_release.py` bygger og uploader `.zip` + `.sha256` direkte til GitLab. Accept: `updater_release.php`, `updater_cache.php`, `smoke.php` og `release.py --check` grønne.
+
+## 7.121.0 · Command Center `ts`-livstegn i `/sgap/v1/snapshot` (P0)
+
+`SGAP_CC::status()` returnerer nu Unix-tidsstemplet `ts` (`null` før første kald), så Command Centers `sgap_sync()` aldrig kasserer `command_center`-statusblokken. Accept: `cc-login.php` og `smoke.php` grønne.
+
 ## 7.120.9 · Selvtjek af offentlige REST-ruter (P1, live-fund)
 
 Live 16/12 12:05 (kun læsning via Novamira): årsagen til `cron-tick`'s 401 siden 13/12 er fundet. `wp-content/novamira-sandbox/sgap-hotfix-7120.php` (Novamira-sandkassefil, ikke i repoet, skrevet 13/12 17:19 UTC) hænger `SGAP_Hotfix_7120::quiet_anonymous_mcp_probes` på `rest_authentication_errors` (prioritet 99) og svarer 401 `sgap_rest_unauthorized` på alle anonyme `/wp-json/sgap/`- og `/wp-json/wp-abilities/`-kald. Det rammer `/sgap/v1/tick` (eneste ur, WP-Cron er slået fra), `/sgap/v1/pair` (link-koden til Command Center), `/openapi` og `/forum/topics`. Ruterne selv er `__return_true`. Nyt: `SGAP_PublicRoutes` i selvtjekket navngiver filteret. Accept: smoke grøn, Plugin CI grøn. **Henning:** ret eller slå sandkassefilen fra (Novamira → sandkassefiler), så `/sgap/` uden login slipper igennem — rettelsen sker ikke herfra (levende site).

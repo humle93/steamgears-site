@@ -10,6 +10,12 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.121.1 — 2026-12-17
+
+- **Tilføjet:** `SGAP_Updater` understøtter nu udgivelser og SHA-256-verificerede pakker fra **GitLab Releases & GitLab Generic Package Registry** (`gitlab.com/humle93/steamgears-site/-/releases`) ved siden af GitHub Releases. Når `SGAP_GITLAB_TOKEN` (eller `sgap_settings['gitlab_token']`) er sat, sammenlignes GitHub og GitLab, og den nyeste gyldige udgivelse med både `.zip` og `.zip.sha256` vælges (eller GitLab tager over, hvis GitHub er bagefter eller utilgængelig).
+- **Værktøj:** Nyt `tools/gitlab_release.py` publicerer den deterministiske zip + `.sha256` fra `tools/release.py` direkte til GitLab Generic Package Registry og opretter den tilhørende GitLab Release.
+- **Test:** 6 nye checks i `plugins/tests/updater_release.php` dækker GitLab-release-parsing, afvisning ved manglende `.sha256`, valg af nyere GitLab-version frem for ældre GitHub-release samt `PRIVATE-TOKEN`-header på checksum-hentning.
+
 ## 7.121.0 — 2026-12-17
 
 - **Rettet:** `SGAP_CC::status()` (og `/sgap/v1/snapshot` under `status.command_center`) returnerer nu Unix-tidsstemplet `ts` for sidste kald fra Command Center (`null` før første kald). Før gemte `SGAP_CC::note_call()` `ts` i `sgap_cc_seen`, men udelod feltet i svaret, så Command Centers `sgap_sync()` kasserede `command_center`-blokken og viste forbindelsen som *ukendt*.

@@ -25,11 +25,13 @@
 if (!defined('ABSPATH')) exit;
 
 class SGAP_Updater {
-    /** Latest published release, the single source of truth. */
+    /** Latest published release on GitHub (default) and GitLab mirror/primary when configured. */
     const API = 'https://api.github.com/repos/humle93/steamgears-site/releases/latest';
+    const GITLAB_API = 'https://gitlab.com/api/v4/projects/humle93%2Fsteamgears-site/releases/permalink/latest';
     /** Canonical asset address; the release listing may point elsewhere (it does not). */
     const DOWNLOAD = 'https://github.com/humle93/steamgears-site/releases/download/v%1$s/%2$s';
     const REPO = 'https://github.com/humle93/steamgears-site/releases';
+    const GITLAB_REPO = 'https://gitlab.com/humle93/steamgears-site/-/releases';
     const SLUG = 'steamgears-autopilot';
     const ZIP = 'steamgears-autopilot-v%s.zip';
     const CACHE = 'sgap_remote_release';
@@ -48,6 +50,31 @@ class SGAP_Updater {
         return plugin_basename(SGAP_FILE);
     }
 
+    /** Optional GitLab token (from SGAP_GITLAB_TOKEN constant or sgap_settings['gitlab_token']). */
+    public static function gitlab_token(): string {
+        if (defined('SGAP_GITLAB_TOKEN') && is_string(SGAP_GITLAB_TOKEN)) {
+            return trim(SGAP_GITLAB_TOKEN);
+        }
+        if (!empty($GLOBALS['sgap_gitlab_token']) && is_string($GLOBALS['sgap_gitlab_token'])) {
+            return trim($GLOBALS['sgap_gitlab_token']);
+        }
+        if (class_exists('SGAP_Settings') && method_exists('SGAP_Settings', 'get')) {
+            $s = SGAP_Settings::get();
+            if (is_array($s) && !empty($s['gitlab_token']) && is_string($s['gitlab_token'])) {
+                return trim($s['gitlab_token']);
+            }
+        }
+        return '';
+    }
+
+    /** True when a URL points to GitLab API / Package Registry for our project. Pure function. */
+    public static function is_gitlab_package(string $package): bool {
+        return (
+            str_contains($package, '://gitlab.com/api/v4/projects/')
+            && str_contains($package, '/packages/generic/steamgears-autopilot/')
+        ) || str_contains($package, '://gitlab.com/humle93/steamgears-site/-/releases/');
+    }
+
     /** "Version: x.y.z" from a plugin header. Pure function. */
     public static function parse_version(string $header): string {
         return preg_match('/^[\s\*#@]*Version:\s*([0-9][0-9A-Za-z.\-]*)\s*$/mi', $header, $m) ? $m[1] : '';
@@ -58,9 +85,10 @@ class SGAP_Updater {
         return sprintf(self::DOWNLOAD, rawurlencode($version), sprintf(self::ZIP, rawurlencode($version)));
     }
 
-    /** True for a package this plugin is allowed to install. Pure function. */
+    /** True for a package this plugin is allowed to install (GitHub Releases or GitLab Package Registry). Pure function. */
     public static function is_own_package(string $package): bool {
-        return str_contains($package, '/releases/download/')
+        $valid_source = str_contains($package, '/releases/download/') || self::is_gitlab_package($package);
+        return $valid_source
             && (bool) preg_match('#/steamgears-autopilot-v[0-9][0-9A-Za-z.\-]*\.zip$#', $package);
     }
 
@@ -96,7 +124,7 @@ class SGAP_Updater {
         return (string) preg_replace('/`([^`]+)`/', '<code>$1</code>', (string) $html);
     }
 
-    /** Escapes a GitHub release body and keeps line breaks. Pure function. */
+    /** Escapes a GitHub/GitLab release body and keeps line breaks. Pure function. */
     public static function body_html(string $markdown, int $limit = 4000): string {
         $text = trim($markdown);
         if ($text === '') {
@@ -110,17 +138,102 @@ class SGAP_Updater {
         return nl2br($html);
     }
 
-    /** GitHub's own message ("API rate limit exceeded", …), or ''. Pure function. */
+    /** GitHub/GitLab's own message ("API rate limit exceeded", …), or ''. Pure function. */
     private static function api_message(string $body): string {
         $data = json_decode($body, true);
         $message = is_array($data) ? (string) ($data['message'] ?? '') : '';
         return $message !== '' ? ': ' . substr($message, 0, 180) : '';
     }
 
+    /** Parses a GitLab Releases API v4 JSON response into the canonical release array. */
+    public static function parse_gitlab_release(array $data): array {
+        $release = ['version' => '', 'package' => '', 'notes' => '', 'url' => self::GITLAB_REPO, 'error' => ''];
+        $tag = is_string($data['tag_name'] ?? null) ? ltrim(trim($data['tag_name']), 'vV') : '';
+        if (!preg_match('/^[0-9][0-9A-Za-z.\-]*$/', $tag)) {
+            $release['error'] = 'GitLab-svaret har ingen udgivelse med et læsbart versionsnummer (tag).';
+            return $release;
+        }
+        $release['version'] = $tag;
+        $links_meta = is_array($data['_links'] ?? null) ? $data['_links'] : [];
+        $release['url'] = is_string($links_meta['self'] ?? null) ? $links_meta['self'] : self::GITLAB_REPO;
+        $release['notes'] = self::body_html((string) ($data['description'] ?? ''));
+
+        $zip = sprintf(self::ZIP, $tag);
+        $found = '';
+        $has_sum = false;
+        $assets = is_array($data['assets'] ?? null) ? $data['assets'] : [];
+        $asset_links = is_array($assets['links'] ?? null) ? $assets['links'] : [];
+        foreach ($asset_links as $asset) {
+            if (!is_array($asset)) {
+                continue;
+            }
+            $name = (string) ($asset['name'] ?? '');
+            $url = (string) ($asset['url'] ?? $asset['direct_asset_url'] ?? '');
+            if ($name === $zip . '.sha256') {
+                $has_sum = true;
+            } elseif ($name === $zip) {
+                $found = $url;
+            }
+        }
+        if ($found !== '' && !$has_sum) {
+            $release['error'] = sprintf(
+                'udgivelsen %s på GitLab mangler sin checksum (%s.sha256) — pakken installeres ikke uden.',
+                $tag,
+                $zip
+            );
+        } elseif ($found !== '') {
+            $release['package'] = $found;
+        } else {
+            $release['error'] = sprintf(
+                'udgivelsen %s på GitLab har ingen pakke (%s) — der er intet at installere.',
+                $tag,
+                $zip
+            );
+        }
+        return $release;
+    }
+
+    /** Queries GitLab's latest release when a GitLab token (or explicit flag) is configured. */
+    public static function fetch_gitlab_release(): array {
+        $empty = ['version' => '', 'package' => '', 'notes' => '', 'url' => self::GITLAB_REPO, 'error' => ''];
+        $headers = [
+            'Accept' => 'application/json',
+            'User-Agent' => 'Steamgears-Autopilot/' . SGAP_VERSION,
+        ];
+        $token = self::gitlab_token();
+        if ($token !== '') {
+            $headers['PRIVATE-TOKEN'] = $token;
+        }
+        $response = wp_remote_get(self::GITLAB_API, [
+            'timeout' => 10,
+            'headers' => $headers,
+        ]);
+        if (is_wp_error($response)) {
+            $empty['error'] = 'GitLab kunne ikke nås: ' . $response->get_error_message();
+            return $empty;
+        }
+        $code = (int) wp_remote_retrieve_response_code($response);
+        $body = (string) wp_remote_retrieve_body($response);
+        if ($code !== 200) {
+            $empty['error'] = sprintf('GitLab svarede HTTP %d%s', $code, self::api_message($body));
+            return $empty;
+        }
+        $data = json_decode($body, true);
+        if (!is_array($data)) {
+            $empty['error'] = 'GitLab-svaret kunne ikke læses som JSON.';
+            return $empty;
+        }
+        return self::parse_gitlab_release($data);
+    }
+
     /**
      * The latest published release, cached for 6 hours. A failure is cached too
      * (30 minutes, with its reason) so an unreachable GitHub cannot slow every
      * admin page — but it is returned as an error, never as "up to date".
+     *
+     * When a GitLab token is configured (`SGAP_GITLAB_TOKEN` or `gitlab_token`), GitLab
+     * Releases are also checked and win whenever GitLab has a newer valid release than GitHub
+     * or when GitHub cannot provide a valid release.
      *
      * @return array{version: string, package: string, notes: string, url: string, error: string}
      */
@@ -197,6 +310,18 @@ class SGAP_Updater {
             }
         }
 
+        $use_gitlab = self::gitlab_token() !== '' || !empty($GLOBALS['sgap_enable_gitlab_releases']);
+        if ($use_gitlab) {
+            $gl = self::fetch_gitlab_release();
+            if ($gl['error'] === '' && $gl['version'] !== '') {
+                if ($release['error'] !== '' || $release['version'] === '' || version_compare($gl['version'], $release['version'], '>=')) {
+                    $release = $gl;
+                }
+            } elseif ($release['error'] !== '') {
+                $release['error'] .= ' · GitLab: ' . $gl['error'];
+            }
+        }
+
         set_site_transient(
             self::CACHE,
             $release,
@@ -230,9 +355,16 @@ class SGAP_Updater {
         }
 
         $out = ['sha256' => '', 'error' => ''];
+        $headers = ['User-Agent' => 'Steamgears-Autopilot/' . SGAP_VERSION];
+        if (self::is_gitlab_package($package)) {
+            $token = self::gitlab_token();
+            if ($token !== '') {
+                $headers['PRIVATE-TOKEN'] = $token;
+            }
+        }
         $response = wp_remote_get($package . '.sha256', [
             'timeout' => 10,
-            'headers' => ['User-Agent' => 'Steamgears-Autopilot/' . SGAP_VERSION],
+            'headers' => $headers,
         ]);
         if (is_wp_error($response)) {
             $out['error'] = 'checksummen kunne ikke hentes: ' . $response->get_error_message();
@@ -279,7 +411,27 @@ class SGAP_Updater {
         if (!function_exists('download_url')) {
             require_once ABSPATH . 'wp-admin/includes/file.php';
         }
-        $file = download_url($package, 300);
+        $gl_filter = null;
+        if (self::is_gitlab_package($package)) {
+            $token = self::gitlab_token();
+            if ($token !== '' && function_exists('add_filter')) {
+                $gl_filter = static function ($args, $url) use ($package, $token) {
+                    if ($url === $package && is_array($args)) {
+                        $args['headers'] = is_array($args['headers'] ?? null) ? $args['headers'] : [];
+                        $args['headers']['PRIVATE-TOKEN'] = $token;
+                    }
+                    return $args;
+                };
+                add_filter('http_request_args', $gl_filter, 10, 2);
+            }
+        }
+        try {
+            $file = download_url($package, 300);
+        } finally {
+            if ($gl_filter !== null && function_exists('remove_filter')) {
+                remove_filter('http_request_args', $gl_filter, 10);
+            }
+        }
         if (is_wp_error($file)) {
             return new WP_Error(
                 'sgap_download',
