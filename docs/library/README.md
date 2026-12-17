@@ -31,6 +31,7 @@ lukkedes research-bibliotek.
 
 | Dokument | Indhold | Dato |
 | --- | --- | --- |
+| [Forum + Reddit (`P5` / `F6`) — Live-verifikation på Spor A](forum-reddit-f6-live-2026-12-17.md) · [PDF](../../reports/forum-reddit-f6-live-2026-12-17.pdf) | **Phase 5 (`F6`) lukket på `3,0 af 3,0 d` (`100 %`, `verified: true`) på Spor A.** Målt på `steamgears.eu` (`Autopilot 7.119.5`): WP Page `2512` (`[steamgears_forum]`), tråd `ID 2518` med gyldig `DiscussionForumPosting` JSON-LD, 4 tavler med `reddit_sub = "steampunk"`, isoleret forum-CSS, UTM-delingslink med ren canonical og `0` eksponerede hemmeligheder. | 17/12 2026 |
 | [Søgesynlighed og roadmap-kontrol](soegesynlighed-roadmap-2026-12-15.md) · [PDF](../../reports/soegesynlighed-roadmap-2026-12-15.pdf) | Offentlig søgning, 250 sitemap-URL’er og livekontrol af relaunch | 15/12 2026 |
 | [Fase 3 · Plugin og Command Center](phase3-plugin-live-og-cc-2026-12-14.md) · [PDF](../../reports/phase3-plugin-live-og-cc-2026-12-14.pdf) | Tre godkendte accepttests, P47-kontrakt og endelig pluginstatus | 14/12 2026 |
 | [Livekontrol af relaunch og drift](gsd-livekontrol-2026-12-14.md) · [PDF](../../reports/gsd-livekontrol-2026-12-14.pdf) | P41, P43, P45, skrivefri P47-forhåndsvisning og åbne livekontroller | 14/12 2026 |

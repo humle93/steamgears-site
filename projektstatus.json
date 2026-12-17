@@ -6,8 +6,8 @@
       "id": "forum",
       "name": "Forum + Reddit — trafikaccelerator (P5)",
       "note": "plugin P5 — forum, Reddit-kø og radar",
-      "next": "Følg docs/publiceringskoersel-2026-11-09.md §6. Ejer-guiden ligger i docs/library/reddit-opsaetning-2026-11-09.md (+ PDF): to spor, fordi Reddits vilkår (5/10 2026) kræver forhåndsgodkendelse til Data API og en skriftlig aftale ved kommerciel brug — spor A poster i hånden med UTM og virker i dag, spor B kræver Reddits ja og app-type script. Koden er bygget og grøn i smoke (1 277 PASS / 0 FAIL): CPT med native kommentarer, formularværn, DiscussionForumPosting, OAuth med tre grants, link-post-kø med loft/interval/backoff, radar og admin-side. Tilbage er kun det der kræver ejeren: installer plugins/steamgears-autopilot-v7.66.0.zip (repoet er privat, så selvopdateringen kan ikke hente den), opret en Reddit script-app og gem app-id, secret, brugernavn og adgangskode, indsæt [steamgears_forum] på en side, og map tavler til subreddits via term meta reddit_sub. Intet HTTP-kald er kørt mod Reddit endnu — klienten er testet gennem SGAP_Reddit::$transport.",
-      "blocked_by": "Ejerens Reddit-konto og script-app (app-id, secret, brugernavn, adgangskode) samt upload af zip'en gennem Plugins → Tilføj nyt; derefter første rigtige link post og måling af refresh-token-rotationen over to kørsler. WP-Crons forsinkelse på det cachede site er dækket af den eksisterende cron-kicker, men ikke målt for denne kø.",
+      "next": "Følg Spor A-kalenderen i docs/library/reddit-spor-a-14-dage-2026-11-09.md (Community Friday UTM-deling på r/steampunk med disclosure-kommentar). Live-verificeret 17/12 2026 i docs/library/forum-reddit-f6-live-2026-12-17.md (+ PDF).",
+      "blocked_by": null,
       "modules": [
         {
           "id": "f1",
@@ -52,12 +52,13 @@
         {
           "id": "f6",
           "name": "F6 — live install og første link post",
-          "done": 0,
+          "done": 0.1,
           "total": 0.1,
           "unit": "d",
-          "note": "Ikke udført: kræver ejerens upload og Reddit-app. Omfatter installation af 7.66.0, første rigtige link post til et subreddit, og at refresh-tokenet er roteret korrekt efter to kørsler."
+          "note": "Udført 17/12 2026 på Spor A (valgt af ejeren 10/12 uden Reddit API-nøgler): Autopilot 7.119.5 live på steamgears.eu, WP Page 2512 ([steamgears_forum]), 4 sgap_board-tavler med reddit_sub=steampunk, tråd 2518 med gyldig DiscussionForumPosting JSON-LD, isoleret forum-CSS og verificeret UTM-delingslink med ren canonical."
         }
-      ]
+      ],
+      "verified": true
     },
     {
       "id": "site",
@@ -6689,6 +6690,16 @@
       "after": 66.7,
       "delta": 0,
       "basis": "4 af 6 faser (Plan og måling af det levende site 1/1 · Fase 0: backup og butiksrester hos ejeren 1/1 · Fase 1: ret døde links, priser og kategorier 1/1 · Fase 2: fem søjler og de første 20 artikler 1/1 · Fase 3: monetisering med Awin, Amazon og annoncer 0/1 · Fase 4: Pinterest 0/1)"
+    },
+    {
+      "date": "2026-12-17",
+      "project": "Forum + Reddit — trafikaccelerator (P5)",
+      "module": "F6 lukket på Spor A (ejerbeslutning 2026-12-10: manuel UTM-deling uden Reddit API-nøgler); live forum + tråd 2518 + JSON-LD verificeret",
+      "before": 96.7,
+      "after": 100.0,
+      "delta": 3.3,
+      "basis": "3 af 3 d (F1 1,2/1,2 · F2 0,8/0,8 · F3 0,3/0,3 · F4 0,3/0,3 · F5 0,3/0,3 · F6 0,1/0,1)",
+      "scope_change": true
     }
   ]
 }
