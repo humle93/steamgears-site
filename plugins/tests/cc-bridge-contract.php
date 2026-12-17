@@ -490,6 +490,79 @@ check('7.122.0 consent: reports provider=none and adsense_ready=false when CMP o
     && ($consent_missing['active'] ?? true) === false
     && ($consent_missing['adsense_ready'] ?? true) === false);
 
+/* ---------------- 8. 7.123.0 Passive Multi-Site Core & CC v3.1 HMAC /cc-bridge/v1/ingest ---------------- */
+check('7.123.0 passive-core: all Passive Core + CC v3.1 Bridge classes loaded without colliding with existing classes',
+    defined('SGAP_PASSIVE_CORE_7121')
+    && class_exists('SGAP_Site_Presets')
+    && class_exists('SGAP_OpenRouter_Failover')
+    && class_exists('SGAP_Affiliate_Telemetry')
+    && class_exists('SGAP_Fresh_Pin_Card')
+    && class_exists('SGAP_Channel_Circuit_Breaker')
+    && class_exists('SGAP_Priority_Scheduler')
+    && class_exists('SGAP_CC_Bridge_Ingest')
+    && class_exists('SGAP_Channel_Health') && method_exists('SGAP_Channel_Health', 'report')
+    && class_exists('SGAP_Scheduler') && method_exists('SGAP_Scheduler', 'recurring')
+    && class_exists('SGAP_Social_Card') && method_exists('SGAP_Social_Card', 'fallback_for_post'));
+
+$GLOBALS['routes'] = [];
+SGAP_CC_Bridge_Ingest::routes();
+check('7.123.0 cc-bridge: POST /cc-bridge/v1/ingest route registered',
+    in_array('/ingest', $GLOBALS['routes']['cc-bridge/v1'] ?? [], true));
+
+delete_option(SGAP_CC_Bridge_Ingest::OPT_SECRET);
+delete_option(SGAP_CC::LINK);
+$unconf_res = SGAP_CC_Bridge_Ingest::rest_ingest(new WP_REST_Request(['slug' => 'test', 'title' => 'Test']));
+check('7.123.0 cc-bridge: fails closed with 503 when CC_BRIDGE_SECRET is unconfigured',
+    $unconf_res instanceof WP_Error && ($unconf_res->data['status'] ?? 0) === 503);
+
+$bridge_secret = 'cc-v31-test-bridge-secret-key-998877';
+update_option(SGAP_CC_Bridge_Ingest::OPT_SECRET, $bridge_secret, false);
+$ingest_payload_1 = [
+    'slug' => 'faux-brass-patina-eva-foam',
+    'title' => 'Faux Brass Patina Guide',
+    'content' => '<p class="cc-affiliate-disclosure"><em>Disclosure</em></p><p>Guide body.</p>',
+    'status' => 'publish', // Must be ignored — hard-locked to draft
+    'author_display' => 'Steamgears Workshop Editorial',
+    'json_ld' => ['@context' => 'https://schema.org', '@type' => 'Article', 'headline' => 'Faux Brass v1'],
+];
+$raw_json_1 = (string) wp_json_encode($ingest_payload_1);
+
+$bad_sig_res = SGAP_CC_Bridge_Ingest::rest_ingest(new WP_REST_Request($ingest_payload_1, ['X-CC-Signature' => 'sha256=' . str_repeat('0', 64)]));
+check('7.123.0 cc-bridge: rejects bad HMAC signature with 401',
+    $bad_sig_res instanceof WP_Error && ($bad_sig_res->data['status'] ?? 0) === 401);
+
+$good_sig_1 = 'sha256=' . hash_hmac('sha256', $raw_json_1, $bridge_secret);
+$GLOBALS['test_posts'] = [];
+$GLOBALS['post_by_id'] = [];
+$GLOBALS['postmeta'] = [];
+$GLOBALS['postmeta_history'] = [];
+$ok_ingest_1 = SGAP_CC_Bridge_Ingest::rest_ingest(new WP_REST_Request($ingest_payload_1, ['X-CC-Signature' => $good_sig_1]));
+$ok_data_1 = $ok_ingest_1 instanceof WP_REST_Response ? $ok_ingest_1->data : [];
+$ing_pid = (int) ($ok_data_1['post_id'] ?? 0);
+check('7.123.0 cc-bridge: valid HMAC creates draft, stores _cc_json_ld and editorial author',
+    $ok_ingest_1 instanceof WP_REST_Response && $ok_ingest_1->status === 201
+    && $ing_pid > 0 && ($ok_data_1['status'] ?? '') === 'draft'
+    && ($GLOBALS['test_posts'][$ing_pid]->post_status ?? '') === 'draft'
+    && str_contains((string) ($GLOBALS['postmeta'][$ing_pid]['_cc_json_ld'] ?? ''), 'Faux Brass v1')
+    && ($GLOBALS['postmeta'][$ing_pid]['_sgap_editorial_author'] ?? '') === 'Steamgears Workshop Editorial');
+
+// Second ingest with same slug updates existing draft in-place and archives previous JSON-LD in _cc_json_ld_history
+$ingest_payload_2 = $ingest_payload_1;
+$ingest_payload_2['title'] = 'Faux Brass Patina Guide v2';
+$ingest_payload_2['json_ld'] = ['@context' => 'https://schema.org', '@type' => 'Article', 'headline' => 'Faux Brass v2'];
+$raw_json_2 = (string) wp_json_encode($ingest_payload_2);
+$good_sig_2 = 'sha256=' . hash_hmac('sha256', $raw_json_2, $bridge_secret);
+$ok_ingest_2 = SGAP_CC_Bridge_Ingest::rest_ingest(new WP_REST_Request($ingest_payload_2, ['X-CC-Signature' => $good_sig_2]));
+$ok_data_2 = $ok_ingest_2 instanceof WP_REST_Response ? $ok_ingest_2->data : [];
+check('7.123.0 cc-bridge: same slug updates draft idempotently without duplicate and archives previous JSON-LD',
+    $ok_ingest_2 instanceof WP_REST_Response && $ok_ingest_2->status === 200
+    && (int) ($ok_data_2['post_id'] ?? 0) === $ing_pid
+    && ($ok_data_2['updated'] ?? false) === true
+    && count($GLOBALS['test_posts']) === 1
+    && str_contains((string) ($GLOBALS['postmeta'][$ing_pid]['_cc_json_ld'] ?? ''), 'Faux Brass v2')
+    && count($GLOBALS['postmeta_history'][$ing_pid] ?? []) === 1);
+unset($GLOBALS['postmeta_history']);
+
 $GLOBALS['postmeta'] = $p7122_saved_postmeta;
 $GLOBALS['post_by_id'] = $p7122_saved_post_by_id;
 $GLOBALS['poststatus'] = $p7122_saved_poststatus;

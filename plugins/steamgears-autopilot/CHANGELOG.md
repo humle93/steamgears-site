@@ -10,6 +10,18 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.123.0 — 2026-12-17
+
+- **Tilføjet (Passive Multi-Site Core Fase 0–5 fra Drive):** Integreret hele Passive Core-pakken uden navnekollision med eksisterende moduler via `includes/loader-7121.php`:
+  - `includes/site-presets.php` (`SGAP_Site_Presets`): Domæne-profiler for alle passive sites (`brygguiden_dk`, `photonsleep_com`, `warpstorm_online`, `steamgears_eu`, `dk_niche_passive`), EUR/sprog- og redaktionsforfatter-vagt samt `steamgears-autopilot/apply-preset` ability.
+  - `includes/openrouter-failover.php` (`SGAP_OpenRouter_Failover`): 3-trins OpenRouter `:free` failover-kæde med `banned_words`-injektion og auto-rewrite (`/sgap/v1/ai/failover-status`).
+  - `includes/affiliate-telemetry.php` (`SGAP_Affiliate_Telemetry`): Affiliate Pre-Flight (`hold_unmonetized` på `AFFILIATE_URL_`-pladsholdere) og 1st-party UTM -> `/go/`-klik-telemetri i `/sgap/v1/snapshot`.
+  - `includes/fresh-pin-card.php` (`SGAP_Fresh_Pin_Card`): 2:3 (`1000x1500`) og 1:1 (`1080x1080`) GD Fresh Pin-billedmotor med 4 roterende layouts og 6-ords GEO-hook.
+  - `includes/channel-circuit-breaker.php` (`SGAP_Channel_Circuit_Breaker`): OAuth Circuit Breaker (`paused_auth` / `needs_scope`), Publer RSS-fallback og 7-dages token-udløbsvarsel (`/sgap/v1/channel-health/breakers`).
+  - `includes/priority-scheduler.php` (`SGAP_Priority_Scheduler`): Atomar cron-mutex og 2-sporet kø (Prioritet 1 Launch Boost foran Prioritet 2 Evergreen).
+- **Tilføjet (Command Center Autopilot v3.1 HMAC Bridge):** Nyt `includes/cc-bridge-ingest.php` (`SGAP_CC_Bridge_Ingest`) med `POST /wp-json/cc-bridge/v1/ingest` signeret med `X-CC-Signature: sha256=<hex>` (`CC_BRIDGE_SECRET` / `sgap_cc_bridge_secret` / parret CC-link-nøgle), idempotent slug-opdatering låst til `draft` samt valideret `@graph` JSON-LD i `_cc_json_ld` med historik i `_cc_json_ld_history`. Hertil medfølger `wp-mu-plugin/cc-media-and-schema-optimizer.php` (v3.1) i repoet.
+- **Test:** Nye kontraktchecks i `plugins/tests/cc-bridge-contract.php` dækker Passive Core-indlæsning og HMAC-signeret `/cc-bridge/v1/ingest` (afvisning uden/forkert signatur, idempotent draft-opdatering og `_cc_json_ld_history`-arkivering).
+
 ## 7.122.0 — 2026-12-17
 
 - **Tilføjet (`NIC-04`):** Ny REST-rute `POST /wp-json/sgap/v1/niche/draft` i `SGAP_Niche_Deploy` til kryds-kørsel-idempotent kladdeoprettelse for både Niche Scanner og WP Auto-Deployer i Command Center. Samme `X-Op-Id` returnerer altid det samme `post_id` — både fra `SGAP_Operations`-ringbufferen og via `_sgap_op_id` i `wp_postmeta` (så idempotens bevares efter genstart og ringbuffer-udløb). Ruten er hårdt låst til `post_status = 'draft'` (auto-publicerer aldrig), opretter/genbruger kategorier, sætter `featured_media` samt Rank Math SEO-meta (`rank_math_title`, `rank_math_description`, `rank_math_focus_keyword`) uden WooCommerce-afhængighed.
