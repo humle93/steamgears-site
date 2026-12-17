@@ -10,6 +10,12 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.121.0 — 2026-12-17
+
+- **Rettet:** `SGAP_CC::status()` (og `/sgap/v1/snapshot` under `status.command_center`) returnerer nu Unix-tidsstemplet `ts` for sidste kald fra Command Center (`null` før første kald). Før gemte `SGAP_CC::note_call()` `ts` i `sgap_cc_seen`, men udelod feltet i svaret, så Command Centers `sgap_sync()` kasserede `command_center`-blokken og viste forbindelsen som *ukendt*.
+- **Dokumentation:** Pluginnets `README.md` er ajourført, så AI-udbydervalget (OpenRouter gratis-rotation eller MWAPI) og den aktive Command Center-bro beskrives konsistent.
+- **Test:** Nye smoke-checks i `plugins/tests/cc-login.php` bekræfter `ts === null` før første kald og `ts` som heltals-tidsstempel i både `SGAP_CC::status()` og `SGAP_REST::snapshot()`.
+
 ## 7.120.9 — 2026-12-16
 
 - **Tilføjet:** Selvtjekket melder, når pluginnets offentlige REST-ruter (`/sgap/v1/tick`, `/sgap/v1/pair`, `/sgap/v1/openapi`, `/sgap/v1/forum/topics` — alle med `__return_true`) afvises for kaldere uden login, og navngiver det filter på `rest_authentication_errors`, der afviser (klasse::metode, fil og linje). Målt 16/12 på steamgears.eu: `cron-tick` på GitHub har fejlet siden 13/12 med HTTP 401 `sgap_rest_unauthorized`; årsagen er `SGAP_Hotfix_7120::quiet_anonymous_mcp_probes` i `wp-content/novamira-sandbox/sgap-hotfix-7120.php` (skrevet 13/12 17:19 UTC), som afviser alle anonyme `/wp-json/sgap/`-kald — også link-koden til Command Center.

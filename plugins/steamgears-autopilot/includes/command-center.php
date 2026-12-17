@@ -180,15 +180,17 @@ class SGAP_CC {
     public static function status(): array {
         $seen = get_option(self::SEEN);
         if (!is_array($seen) || empty($seen['ts'])) {
-            return ['state' => 'never', 'connected' => false, 'last_seen' => null, 'version' => null, 'sso' => self::link() !== null];
+            return ['state' => 'never', 'connected' => false, 'ts' => null, 'last_seen' => null, 'version' => null, 'sso' => self::link() !== null];
         }
-        $age = time() - (int) $seen['ts'];
+        $ts = (int) $seen['ts'];
+        $age = time() - $ts;
         return [
             // Only whether the login button works — never the address' secret.
             'sso' => self::link() !== null,
             'state' => $age <= self::STALE ? 'connected' : 'stale',
             'connected' => $age <= self::STALE,
-            'last_seen' => wp_date('Y-m-d H:i', (int) $seen['ts']),
+            'ts' => $ts,
+            'last_seen' => wp_date('Y-m-d H:i', $ts),
             'minutes_ago' => (int) floor($age / 60),
             'version' => (string) ($seen['version'] ?? ''),
             'last_route' => (string) ($seen['route'] ?? ''),
