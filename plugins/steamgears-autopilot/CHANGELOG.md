@@ -10,6 +10,12 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.123.1 — 2026-12-18
+
+- **Rettet (OpenRouter-rotation):** JSON-kald (`response_format`) gik til tool-call-only gratis-modeller, når kataloget lå i cache uden capabilities (`sgap_openrouter_free_caps` tabt eller cachet før 7.120.5). `SGAP_OpenRouter::suited()` henter nu kataloget forfra én gang, når et kald kræver `response_format`/`tools`, og capabilities mangler. Mislykkes hentningen, huskes »ukendt« i 1 time, så der ikke hentes ved hvert kald. Målt 17.–18/12 2026 på steamgears.eu og photonsleep.com: `response_format is not supported by the toolcall model` (`scaledown/toolcall:free`), som gav tabte kladder og »held because no editor answered«.
+- **Ændret:** En model, der svarer »not supported«, holdes ude af rotationen i 24 timer i stedet for 10 minutter. Andre fejl (429/5xx/timeout) har stadig 10 minutters cooldown.
+- **Test:** 3 nye checks i `plugins/tests/openrouter.php` (selvhelende katalog, ingen ekstra hentning med cachede capabilities, 24 t cooldown ved »not supported«). Fixturen `p40_reset` cacher nu capabilities sammen med kataloget, som rigtig kode gør. `smoke.php`: 1993 PASS / 0 FAIL.
+
 ## 7.123.0 — 2026-12-17
 
 - **Tilføjet (Passive Multi-Site Core Fase 0–5 fra Drive):** Integreret hele Passive Core-pakken uden navnekollision med eksisterende moduler via `includes/loader-7121.php`:

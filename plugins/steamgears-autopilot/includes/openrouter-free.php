@@ -107,6 +107,10 @@ class SGAP_OpenRouter {
             }
         }
         if (!$ids) {
+            // 7.123.1: capabilities unknown - remember that for an hour, so suited() does not fetch on every call.
+            if (!is_array(get_transient(self::CAPS))) {
+                set_transient(self::CAPS, [], HOUR_IN_SECONDS);
+            }
             return is_array($cached) && $cached ? array_values($cached) : [self::FALLBACK];
         }
         sort($ids, SORT_STRING);
@@ -134,6 +138,13 @@ class SGAP_OpenRouter {
             $need[] = 'tools';
         }
         $caps = get_transient(self::CAPS);
+        if ($need && !is_array($caps)) {
+            // 7.123.1: a catalog cached without capabilities (lost CAPS transient or cached before 7.120.5)
+            // is fetched again once, otherwise JSON calls reach tool-call-only models. Measured 17-18/12 2026
+            // on steamgears.eu and photonsleep.com: "response_format is not supported by the toolcall model".
+            self::free_models(true);
+            $caps = get_transient(self::CAPS);
+        }
         if (!$need || !is_array($caps) || !$caps) {
             return array_values($models);
         }
@@ -153,10 +164,11 @@ class SGAP_OpenRouter {
         return array_filter(is_array($list) ? $list : [], fn($until) => (int) $until > $now);
     }
 
-    private static function cool(string $model): void {
+    private static function cool(string $model, int $seconds = self::COOLDOWN_SECONDS): void {
         $list = self::cooling();
-        $list[$model] = time() + self::COOLDOWN_SECONDS;
-        set_transient(self::COOLDOWN, $list, self::COOLDOWN_SECONDS);
+        $list[$model] = time() + $seconds;
+        $longest = max(array_map(fn($until) => (int) $until - time(), $list));
+        set_transient(self::COOLDOWN, $list, max(self::COOLDOWN_SECONDS, $longest));
     }
 
     /**
@@ -214,7 +226,8 @@ class SGAP_OpenRouter {
             if ($status === 401 || $status === 403) {
                 return $decoded; // a refused key: every model would say the same
             }
-            self::cool($model);
+            // 7.123.1: "not supported" will not fix itself in 10 minutes - keep that model out for a day.
+            self::cool($model, stripos($decoded->get_error_message(), "not supported") !== false ? DAY_IN_SECONDS : self::COOLDOWN_SECONDS);
             $last = $decoded;
             $last_model = $model;
         }
