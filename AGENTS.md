@@ -291,7 +291,7 @@ begrundelserne, når historikken komprimeres, og næste pas skal gætte dem igen
 
 ## Codex: autonom live-køreplan (tilføjet 17/12/2026)
 
-**Læs og følg `docs/CODEX-ROADMAP-LIVE.md` først** (batches, live-kørselsmodel med snapshot/måling/rollback, publiceringsgate og hårde grænser). Baggrund og målinger: `docs/CODEX-ROADMAP-4-SITES.md`.
+**Start med `docs/CODEX-KOEREPLAN.md` (kort, kørbar rækkefølge), og læs og følg `docs/CODEX-ROADMAP-LIVE.md`** (batches, live-kørselsmodel med snapshot/måling/rollback, publiceringsgate og hårde grænser). Baggrund og målinger: `docs/CODEX-ROADMAP-4-SITES.md`.
 
 - Dette repo → site `steamgears.eu` → Novamira-server `novamira_steamgears` i `~/.codex/config.toml`. Brug KUN den; ingen krydssite-skrivning.
 - Mål før/efter hver batch: `python3 tools/live_baseline.py steamgears.eu --out docs/baselines/<batch>`, `python3 tools/quality_gate.py steamgears.eu`, `node tools/consent_check.js steamgears.eu /`.
