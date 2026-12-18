@@ -79,3 +79,15 @@ De fem udvidelser kan leveres enkeltvis efter fase 6. Kør de relevante test fra
 - [ ] Aktivér én kanal ad gangen efter godkendt test. Ved fejl stoppes nye leverancer og automatisk hentning. Gendan seneste fungerende kode og konfiguration uden at rulle køhistorik tilbage. Kontrollér roterede tokens hos kilden før genstart.
 
 Køreplanens kontrolpunkter er åbne indtil implementering og test er dokumenteret.
+
+## Overdragelse til næste chatbot
+
+Start med at læse denne fil fra top til bund og kontrollér GitLab-issue for aktuel status. Arbejd i GitLab-projektet `humle93/steamgears-site`, branch `main`, under `plugins/steamgears-autopilot/`. Den lokale mappe `~/steamgears-plugin` rummer køreplan og pakke, men er ikke Git-repository.
+
+Før kodeændringer: læs repoets `AGENTS.md`, `docs/agent-profil.md`, pluginets `ROADMAP.md` og relevante filer i `includes/`. Kontrollér den aktuelle `main` og arbejdstræets ændringer. Tag tidsstemplet backup før ændring af eksisterende filer.
+
+Næste tekniske leverance er fase 1, afvikling af Publer. Kortlæg først alle indlæsninger, indstillinger, REST-ruter, cron-job og køafhængigheder. Fjern kun Publer-specifikke dele, og bevar kø, kladder, godkendelser, historik og RSS. Ret køreplanens afkrydsninger først, når den beskrevne kontrol er udført og dokumenteret.
+
+Følg derefter fase 2 kanal for kanal. Rækkefølgen er Facebook, Pinterest, YouTube og TikTok. Udvid Command Center-import, sikker tokenlagring og fornyelse før produktionsudgivelse. Implementér individuel leveringsvej pr. kanal før parallel drift med RSS. Brug staging og kunstige tokens. Foretag ingen offentlige testopslag.
+
+Opdatér issue med fremskridt og blokeringer. Commit ændringerne afgrænset, og push til GitLab. Medtag ikke andre lokale ændringer eller sikkerhedskopier.
