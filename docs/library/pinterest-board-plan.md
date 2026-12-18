@@ -1,9 +1,9 @@
 # Pinterest board-plan — Hot Steampunk (`cpaleadsis`)
 
-Opdateret **10/12 2026** efter overgangen til ren passive income-drift på **steamgears.eu**.
+Opdateret **18/12 2026** (omlagt **10/12 2026** til ren passive income-drift på **steamgears.eu**).
 
 - **Konto:** `Hot Steampunk` (`cpaleadsis`, Pinterest-id `688980580401955331`)
-- **Profil-URL:** `https://pinterest.com/cpaleadsis/`
+- **Profil-URL:** `https://pinterest.com/cpaleadsis/` (`228 followers · 253 following`, link `steamgears.eu`)
 - **Afløser:** den tidligere butiks- og plakatplan fra `25/10 2026` (som byggede på webshop, plakater og mobilcovers)
 
 ---
@@ -24,17 +24,17 @@ I `docs/relaunch-artikler/media/pins/` ligger der allerede **21 færdige `1000x1
 
 ## 2. Nyt board: `clockwork` (`https://pin.it/4HXwuLkP0`)
 
-| Felt | Målt tilstand 10/12 2026 |
+| Felt | Senest målt 18/12 2026 (første måling 10/12 2026) |
 | --- | --- |
 | Kortlink | `https://pin.it/4HXwuLkP0` |
 | Endelig URL | `https://dk.pinterest.com/cpaleadsis/clockwork/` |
 | Konto | `Hot Steampunk` (`cpaleadsis`) |
-| Antal pins | `0 Pins` |
-| Board-beskrivelse | Tom (ingen) |
+| Antal pins / alder | `0 Pins · 1w` (uændret fra `0 Pins` 10/12) |
+| Board-beskrivelse | Tom (ingen synlig beskrivelse) |
 
 ### Verificeret algoritme-fælde
 
-Når boardet hedder `clockwork` alene uden beskrivelse og uden pins, tolker Pinterests algoritme navnet som horror-/Creepypasta-karakteren *Clockwork*. Hele "More like this"-sektionen under det tomme board viser i dag manga- og fanart-portrætter af den fiktive karakter i stedet for messingtandhjul, mekaniske træbyggesæt eller steampunk-ure.
+Når boardet hedder `clockwork` alene uden beskrivelse og uden pins, tolker Pinterests algoritme navnet som horror-/Creepypasta-karakteren *Clockwork*. Hele "More like this"-sektionen under det tomme board viser pr. 18/12 fortsat manga- og fanart-portrætter af den fiktive karakter i stedet for messingtandhjul, mekaniske træbyggesæt eller steampunk-ure.
 
 ### Anbefalet omdøbning og copy-paste-beskrivelse
 
@@ -107,18 +107,53 @@ Steampunk inspiration to save: clockwork mechanics, Victorian industrial home de
 
 ---
 
-## 4. Udgåede og sæsonbetingede boards (oprydning fra 25/10 2026)
+## 4. Live board-inventar på `cpaleadsis` (målt 18/12 2026)
 
-| Tidligere board fra 25/10-planen | Status 10/12 2026 | Beslutning |
-| --- | --- | --- |
-| `Steampunk Posters & Wall Art` (`steampunk-posters-prints`) | Udgået | **Opret ikke** — plakater og POD-butik er nedlagt 2/12 2026. |
-| `Steampunk Pirate Girls` (`steampunk-pirate-girls`) | Udgået | **Opret ikke** — hørte til den nedlagte plakatserie. |
-| `Rave girls / mobilcovers` | Udgået | **Opret ikke** — covers-lancering er bortfaldet. |
-| `Steampunk Halloween & Goth` | Sæsonboard | Beholdes som sæsonboard til Halloween-guides og oktob-krydspins fra *Outfit Ideas & DIY*. |
+Aflæst offentligt på `https://dk.pinterest.com/cpaleadsis/` (`228 followers · 253 following`, profil-link `steamgears.eu`, fanen *Created* er tom: `No created Pins yet`). I alt **12 synlige boards**:
+
+### Aktive niche-boards (beholdes offentlige)
+
+| Board | Pins / alder | URL-slug | Rolle |
+| --- | --- | --- | --- |
+| `Steampunk` | `153 Pins · 3w` | `/cpaleadsis/steampunk/` | Flagship-board for `steamgears.eu` |
+| `goth` | `229 Pins · 1mo` | `/cpaleadsis/goth/` | Sæson- og æstetik-krydsboard (kan omdøbes til `Steampunk Halloween & Goth` eller beholdes) |
+| `Dieselpunk gear` | `22 Pins · 4d` | `/cpaleadsis/dieselpunk-gear/` | Nyt aktivt subgenre-board (kan udvides eller køre ved siden af `Steampunk Subgenres & History` til dieselpunk/atompunk-indhold) |
+
+### Klar til aktivering
+
+| Board | Pins / alder | URL-slug | Handling |
+| --- | --- | --- | --- |
+| `clockwork` | `0 Pins · 1w` | `/cpaleadsis/clockwork/` | Omdøbes til `Steampunk Clockwork & Mechanical Kits`, indsæt engelsk SEO-beskrivelse (afsnit 2) og upload Bølge 1-pin (`babbage-difference-engine-steampunk-pin.webp`) |
+
+### Tomme og off-topic boards (anbefaling: sæt til *Secret / Hemmeligt*)
+
+Slet **ikke** eksisterende pins eller personlige boards — sæt dem i stedet til **Secret / Hemmeligt** i board-indstillingerne. Det bevarer alle historiske pins uden datatab, samtidig med at støj fra ubeslægtede emner fjernes fra Pinterests offentlige konto-niche-signal.
+
+| Board | Pins / alder | URL-slug | Anbefaling |
+| --- | --- | --- | --- |
+| `rave girls` | `54 Pins · 4y` | `/cpaleadsis/rave-girls/` | Sæt til *Secret / Hemmeligt* |
+| `britisg` | `5 Pins · 4y` | `/cpaleadsis/britisg/` | Sæt til *Secret / Hemmeligt* |
+| `unicorn` | `5 Pins · 5y` | `/cpaleadsis/unicorn/` | Sæt til *Secret / Hemmeligt* |
+| `fortnite` | `5 Pins · 5y` | `/cpaleadsis/fortnite/` | Sæt til *Secret / Hemmeligt* |
+| `british food culture` | `1 Pin · 4y` | `/cpaleadsis/british-food-culture/` | Sæt til *Secret / Hemmeligt* |
+| `bagværk` | `0 Pins · 1w` | `/cpaleadsis/bagv%c3%a6rk/` | Sæt til *Secret / Hemmeligt* (tomt) |
+| `Pirate cosplay` | `0 Pins · 1mo` | `/cpaleadsis/pirate-cosplay/` | Sæt til *Secret / Hemmeligt* (tomt) |
+| `Socialt` | `0 Pins · 2mo` | `/cpaleadsis/_tpd_social/` | Sæt til *Secret / Hemmeligt* (tomt) |
 
 ---
 
-## 5. UTM-konvention for manuel pinning
+## 5. Udgåede og sæsonbetingede boards (oprydning fra 25/10 2026)
+
+| Tidligere board fra 25/10-planen | Status 18/12 2026 | Beslutning |
+| --- | --- | --- |
+| `Steampunk Posters & Wall Art` (`steampunk-posters-prints`) | Udgået | **Opret ikke** — plakater og POD-butik er nedlagt 2/12 2026. |
+| `Steampunk Pirate Girls` (`steampunk-pirate-girls`) | Udgået | **Opret ikke** — hørte til den nedlagte plakatserie. |
+| `Rave girls / mobilcovers` | Udgået | **Opret ikke** — covers-lancering er bortfaldet; eksisterende `rave girls` (`54 Pins`) sættes til *Secret / Hemmeligt*. |
+| `Steampunk Halloween & Goth` | Sæsonboard | Dækkes af det eksisterende `goth` (`229 Pins`); beholdes til Halloween-guides og oktober-krydspins fra *Outfit Ideas & DIY*. |
+
+---
+
+## 6. UTM-konvention for manuel pinning
 
 Alle manuelle pins på boards bruger fast UTM-sporing, så hvert board kan måles separat i GA4 uden at blande sig med Autopilot-pluginnets automatiske kø-standard (`utm_campaign=steamgears_premium_evergreen`):
 
@@ -131,14 +166,15 @@ Alle manuelle pins på boards bruger fast UTM-sporing, så hvert board kan måle
 | `Steampunk Gift Guides` | `gift_guides_board` |
 | `Steampunk Outfit Ideas & DIY` | `outfit_diy_board` |
 | `Steampunk Subgenres & History` | `subgenres_board` |
+| `Dieselpunk gear` (eksisterende live-board) | `dieselpunk_gear_board` |
 | `Steampunk` (flagship) | `steampunk_flagship` |
 
 ---
 
-## 6. Klargøring til senere automatisering i Steamgears Autopilot
+## 7. Klargøring til senere automatisering i Steamgears Autopilot
 
 Når du senere aktiverer direkte Pinterest-publicering i **Steamgears Autopilot** (`v7.119.0+`):
 
 1. Forbind egen Pinterest developer-app med scopes `boards:read`, `pins:read`, `pins:write` og `boards:write` (se [`noegle-guides-automatik-2026-12-10.md`](noegle-guides-automatik-2026-12-10.md) og [`pinterest-genforbindelse-2026-11-09.md`](pinterest-genforbindelse-2026-11-09.md)).
 2. Kør `python3 tools/pinterest_connect.py --verify` eller slå op i *Settings -> Keys* for at aflæse det numeriske **board ID** for `Steampunk Clockwork & Mechanical Kits`.
-3. Gem ID'et under `pinterest_board_id` i *Steamgears -> Settings -> Publishing* (`SGAP_Pinterest::board_id()` tager ét numerisk board-id pr. site; indtil automatikken er tændt, sker board-opdeling manuelt efter tabellen i afsnit 5).
+3. Gem ID'et under `pinterest_board_id` i *Steamgears -> Settings -> Publishing* (`SGAP_Pinterest::board_id()` tager ét numerisk board-id pr. site; indtil automatikken er tændt, sker board-opdeling manuelt efter tabellen i afsnit 6).
