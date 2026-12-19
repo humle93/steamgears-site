@@ -73,12 +73,12 @@ _Opdateret 2026-12-19 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 
 ### Seneste commits
 
+- `e7bf6b1 Tilføj Novamira fler-site kø-push i load_campaign.py og push-live.sh`
+- `dc0b7eb Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
+- `a564c10 Lever komplette social media-pakker til alle 4 sites × 13 kanaler (/gsd-new-project)`
 - `972705f chore(status): live-tilstand 2026-12-19`
 - `e951849 Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 2 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
 - `92bccc2 S5-måling 19/12 fra værn-kørslen`
-- `015edb6 Tilføj tools/meta_connect.py til 1-kliks Meta OAuth og permanente Page-tokens`
-- `3cb9832 Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
-- `8430b6c docs(pinterest): tilføj live-inventar (12 boards) på cpaleadsis pr. 18/12`
 <!-- AUTO:SAMTALEPUNKTER:END -->
 
 ## Beslutninger og fund (nyeste først)
