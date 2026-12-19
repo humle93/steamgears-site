@@ -25,8 +25,8 @@ Den gamle preflight-kørsel kan derfor ikke gentages.
 | Kontakt | `pages[7].body` | 1 300 | 7 |
 | Om os | `pages[1].body` | 1 183 | 3 |
 
-Tabellen tæller forekomster i de seks sider (29 unikke i 57 forekomster tilsammen). De sidste 7 unikke
-felter (12 forekomster) står i produkter og mails — se næste afsnit.
+Tabellen tæller forekomster i de seks sider. De sidste 7 felter står i produkter og mails — se afsnittet
+nedenfor.
 
 ## De 29 felter på siderne — indsæt-listen
 
@@ -36,14 +36,14 @@ en fysisk prøve, **Tekst** = en sætning med ejerens egne ord.
 
 | # | Pladsholder | Type | Står på | Hvad der skal ind |
 | --- | --- | --- | --- | --- |
-| 1 | `[EJER: registreret firmanavn]` | E1 | handelsbetingelser, privatliv, om os | det registrerede navn, ikke brandnavnet KABINE |
-| 2 | `[EJER: CVR-nummer]` | E1 | handelsbetingelser, privatliv | 8 cifre |
-| 3 | `[EJER: adresse]` | E1 | handelsbetingelser, privatliv | gade, postnr. og by |
+| 1 | `[EJER: registreret firmanavn]` | E1 | handelsbetingelser, privatliv, fortrydelse, kontakt, om os | det registrerede navn, ikke brandnavnet KABINE |
+| 2 | `[EJER: CVR-nummer]` | E1 | handelsbetingelser, privatliv, kontakt | 8 cifre |
+| 3 | `[EJER: adresse]` | E1 | handelsbetingelser, privatliv, fortrydelse, kontakt (5 steder i alt) | gade, postnr. og by |
 | 4 | `[EJER: butikkens e-mail]` | E1 | fem af de seks sider (9 steder) | én postkasse, der læses dagligt |
 | 5 | `[EJER: telefon]` | E1 | handelsbetingelser, kontakt | telefonnummer med landekode |
-| 6 | `[EJER: returadresse]` | E1 | levering og retur (2 steder) | hvor pakker faktisk kan modtages |
+| 6 | `[EJER: returadresse]` | E1 | levering og retur, fortrydelse | hvor pakker faktisk kan modtages |
 | 7 | `[EJER: timer]` | Valg | om os, kontakt | svartid i timer på hverdage |
-| 8 | `[EJER: dato]` | E1 | handelsbetingelser (2 steder) | datoen siden lægges op |
+| 8 | `[EJER: dato]` | E1 | handelsbetingelser, privatliv | datoen siden lægges op |
 | 9 | `[EJER: registreringsnummer]` | E3 | handelsbetingelser | nr. fra producentregistret for emballage |
 | 10 | `[EJER: navn og adresse på EU-ansvarlig person]` | E2 | handelsbetingelser | jer selv, hvis I er etableret i DK — ellers leverandøren |
 | 11 | `[EJER: e-mail for den EU-ansvarlige]` | E2 | handelsbetingelser | postkasse der kan svare på GPSR-spørgsmål |
@@ -52,7 +52,7 @@ en fysisk prøve, **Tekst** = en sætning med ejerens egne ord.
 | 14 | `[EJER: kunde/butik]` | Valg | handelsbetingelser | **slet det ene ord** — se fælde 1 |
 | 15 | `[EJER: eventuel brancheklageordning.]` | Valg | handelsbetingelser | en sætning, eller slet punktummet og feltet |
 | 16 | `[EJER: webshop-platform]` | E4 | privatliv (2 steder) | Shopify, når butikken er oprettet |
-| 17 | `[EJER: fragtfirma]` | E4 | levering og retur (2), privatliv | carrier ved navn |
+| 17 | `[EJER: fragtfirma]` | E4 | levering og retur, privatliv | carrier ved navn |
 | 18 | `[EJER: e-mail- og analyseværktøjer]` | E4 | privatliv | de apps der faktisk installeres |
 | 19 | `[EJER: statistikudbyder]` | E4 | privatliv | fx Google Analytics — eller slet rækken |
 | 20 | `[EJER: marketingudbyder]` | E4 | privatliv | Meta |
@@ -63,8 +63,8 @@ en fysisk prøve, **Tekst** = en sætning med ejerens egne ord.
 | 25 | `[EJER: pris pr. zone]` | Valg | levering og retur | fragtpris, som kassen også viser |
 | 26 | `[EJER: beløb]` | Valg | levering og retur | fri fragt-grænse — eller slet sætningen |
 | 27 | `[EJER: lande]` | Valg | levering og retur | de lande der faktisk kan bestilles til |
-| 28 | `[EJER: hvem betaler, og hvad den koster]` | Valg | levering og retur | fx »kunden, ca. 49 kr.« |
-| 29 | `[EJER: hvem står bag butikken, og hvorfor lige kabinen? …]` | Tekst | om os | to-tre sætninger med ejerens egne ord |
+| 28 | `[EJER: hvem betaler, og hvad den koster]` | Valg | levering og retur, fortrydelse | fx »kunden, ca. 49 kr.« |
+| 29 | `[EJER: hvem står bag butikken, og hvorfor lige kabinen? Skriv det med ejerens egne ord, ikke som en kampagne.]` | Tekst | om os | to-tre sætninger med ejerens egne ord |
 
 ## De 7 felter uden for siderne
 
@@ -73,13 +73,13 @@ forekomster.
 
 | # | Pladsholder | Type | Står i | Hvad der skal ind |
 | --- | --- | --- | --- | --- |
-| 30 | `[EJER: målt på prøve]` | Måling | Kabine Kit 01 og 02, `specs` (2 steder) | mål og vægt på det fysiske produkt, målt på en prøve |
-| 31 | `[EJER: fra leverandørens datablad]` | E2 | Kit 01, Kit 02 og Sæde-gap-organizer, `specs` (3 steder) | materialet som leverandøren skriver det i databladet |
-| 32 | `[EJER: længde, bredde og højde målt på prøve]` | Måling | Sæde-gap-organizer, `specs` | mål i cm på en fysisk prøve |
-| 33 | `[EJER: min.–maks. cm]` | Måling | Sæde-gap-organizer, `specs` | hvor smalt og bredt mellemrum organizer passer i |
-| 34 | `[EJER: længde, bredde og højde]` | Måling | Kabine Bundle 01, `specs` (tilkøbsorganizer) | mål i cm på den organizer, der følger med |
-| 35 | `[EJER: bekræft emballage på prøve]` | Måling | Kabine Bundle 01, `specs` | bekræft at emballagen er som lovet, når prøven er modtaget |
-| 36 | `[EJER: navn]` | E1 | `emails[0]`–`emails[2]`, underskrift (3 steder) | navnet der underskriver mails fra butikken |
+| 30 | `[EJER: målt på prøve]` | Måling | `products.kabine-kit-01.specs[1]`, `products.kabine-kit-02-aflevering.specs[1]` | mål og vægt på det fysiske produkt, målt på en prøve |
+| 31 | `[EJER: fra leverandørens datablad]` | E2 | `products.kabine-kit-01.specs[2]`, `products.kabine-kit-02-aflevering.specs[2]`, `products.saede-gap-organizer.specs[2]` | materialet som leverandøren skriver det i databladet |
+| 32 | `[EJER: længde, bredde og højde målt på prøve]` | Måling | `products.saede-gap-organizer.specs[0]` | mål i cm på en fysisk prøve |
+| 33 | `[EJER: min.–maks. cm]` | Måling | `products.saede-gap-organizer.specs[1]` | hvor smalt og bredt mellemrum organizer passer i |
+| 34 | `[EJER: længde, bredde og højde]` | Måling | `products.saede-gap-organizer-bump.specs[4]` (Sæde-gap-organizer — tilkøb) | mål i cm på tilkøbsorganizeren |
+| 35 | `[EJER: bekræft emballage på prøve]` | Måling | `products.kabine-bundle-01.specs[5]` | bekræft at emballagen er som lovet, når prøven er modtaget |
+| 36 | `[EJER: navn]` | E1 | `emails[0].body`–`emails[2].body`, underskrift (3 steder) | navnet der underskriver mails fra butikken |
 
 ## Fem fælder ved gennemlæsningen
 
