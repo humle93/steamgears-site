@@ -202,6 +202,9 @@ Derfor:
 - Reglerne i §1–2 og §6 findes også som **skill**: [`.agents/skills/projektstatus/SKILL.md`](.agents/skills/projektstatus/SKILL.md)
   (`/skill:projektstatus`). Den indlæses kun når et pas skal melde procenter eller røre statusfilerne —
   denne fil gælder stadig altid, og ved uenighed vinder den.
+- GSD-løkken (discuss → plan → execute → verify → ship med state i `.planning/`) ligger også som **skill**:
+  [`.agents/skills/gsd/SKILL.md`](.agents/skills/gsd/SKILL.md) (`/skill:gsd`). Den indlæses når et pas skal
+  følge GSD-løkken eller røre `.planning/`; reglerne i denne fil gælder stadig altid.
 
 ## 7. WordPress- og pluginregler
 
