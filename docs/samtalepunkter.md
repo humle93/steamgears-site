@@ -73,15 +73,21 @@ _Opdateret 2026-12-19 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 
 ### Seneste commits
 
+- `9d7c7e4 Modul: gsd-skill — installeret som projekt-skill Før: —  →  Efter: —  (Δ —) Grundlag: ingen ændring`
+- `af3fdbf Modul: samtalepunkter — AUTO-blok opdateret Før: 100 %  →  Efter: 100 %  (Δ 0) Grundlag: ingen ændring`
 - `e7bf6b1 Tilføj Novamira fler-site kø-push i load_campaign.py og push-live.sh`
 - `dc0b7eb Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
 - `a564c10 Lever komplette social media-pakker til alle 4 sites × 13 kanaler (/gsd-new-project)`
 - `972705f chore(status): live-tilstand 2026-12-19`
-- `e951849 Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 2 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
-- `92bccc2 S5-måling 19/12 fra værn-kørslen`
 <!-- AUTO:SAMTALEPUNKTER:END -->
 
 ## Beslutninger og fund (nyeste først)
+
+### 2026-12-19 (aften) — Autopilot 7.123.0: gråzone-debug, kilden er ikke offentlig
+- **Målt:** alle fire sites kører 7.123.0; repoet på `main` (`9d7c7e4`) er 7.120.9. Ingen GitHub-branch/tag/release og intet offentligt GitLab-projekt har 7.123.0 (GitLab `humle93/steamgears-site` svarer 404 anonymt). Brugerens nøgle er fortsat ikke brugt eller gemt.
+- **Fund:** live-installationen udstiller `CHANGELOG.md`, `README.md` og `ROADMAP.md` anonymt (HTTP 200). Live-changelogen viser 7.121.0 (`ts` i `SGAP_CC::status()`), 7.121.1 (GitLab-updater + `tools/gitlab_release.py`), 7.122.0 (`POST /sgap/v1/niche/draft`, `consent_status()`, rettelse af `gitlab_token()`), 7.123.0 (Passive Multi-Site Core via `includes/loader-7121.php` med seks nye moduler + HMAC-signeret `POST /cc-bridge/v1/ingest`). Live-README afviger fra repoets README (OpenRouter/CC-tekst), og live-ROADMAP mangler 7.122/7.123.
+- **Gråzone-tjek:** alle 7.123-ruter er registreret på alle fire sites (51 ruter på steamgears.eu, 48 på de øvrige — forskellen er `/sgap/v1/tick`, `/lead`, `/withdrawal`). `openapi` og `forum/topics` svarer 200; beskyttede ruter 401; `/cc-bridge/v1/ingest` afviser manglende, forkert og standard-HMAC med 401 `cc_bridge_bad_signature` (ingen omgåelse fundet). `cron-tick` var rød flere gange 14.–19/12, senest 08:44 UTC 19/12, men de seneste to GitHub-kørsler og en manuel tick kl. 21:08 UTC er grønne. Ingen anonym fatal fejl fundet.
+- **Blokering:** PHP-kilden til 7.121–7.123 kan ikke hentes anonymt. Videre debug kræver 7.123.0-zip/kilde i workspace eller adgang gemt som projekt-secret. Dokument: `docs/library/plugin-7-123-graa-zone-2026-12-19.md` + PDF.
 
 ### 2026-12-19 — `tools/meta_connect.py` bygget (1-kliks Meta OAuth og permanente Page-tokens)
 - Browser-agenten i fjern-sandkassen blev viderestillet fra `developers.facebook.com/tools/explorer/` til `business.facebook.com`-login (HTTP 200); interaktivt login er ikke tilgængeligt i fjern-sessioner.
