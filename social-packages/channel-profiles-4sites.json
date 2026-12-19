@@ -1,0 +1,959 @@
+{
+  "schema": 1,
+  "generated_at": "2026-12-19",
+  "plugin_version": "7.120.9",
+  "total_sites": 4,
+  "total_channels": 13,
+  "total_combinations": 52,
+  "channels_catalog": {
+    "facebook": {
+      "label": "Facebook Page",
+      "adapter": "SGAP_Facebook (direkte) / SGAP_Publer",
+      "keys": [
+        "facebook_page_id",
+        "facebook_access_token"
+      ],
+      "limits": "Op til 63.206 tegn · dedikeret linkfelt · ingen stille-timer 23–07"
+    },
+    "instagram": {
+      "label": "Instagram Professional",
+      "adapter": "SGAP_Instagram + SGAP_IG_Image (direkte) / SGAP_Publer",
+      "keys": [
+        "instagram_user_id",
+        "instagram_access_token"
+      ],
+      "limits": "Op til 2.200 tegn · maks. 30 hashtags · kræver billede (>= 320 px, ratio 0,8–1,91)"
+    },
+    "pinterest": {
+      "label": "Pinterest Business",
+      "adapter": "SGAP_Pinterest (direkte) / SGAP_Publer",
+      "keys": [
+        "pinterest_client_id",
+        "pinterest_client_secret",
+        "pinterest_access_token",
+        "pinterest_refresh_token",
+        "pinterest_board_id"
+      ],
+      "limits": "Titel <= 100 tegn · beskrivelse <= 500 tegn · kræver billede + board"
+    },
+    "threads": {
+      "label": "Threads",
+      "adapter": "SGAP_Threads (direkte) / SGAP_Publer",
+      "keys": [
+        "threads_user_id",
+        "threads_access_token"
+      ],
+      "limits": "500 tegn inkl. link+2 · præcis maks. 1 hashtag (SGAP_Preflight::HASHTAGS)"
+    },
+    "twitter": {
+      "label": "X / Twitter",
+      "adapter": "SGAP_Twitter (direkte) / SGAP_Publer",
+      "keys": [
+        "twitter_username",
+        "twitter_access_token"
+      ],
+      "limits": "280 tegn total · 255 tegn tekstbudget efter 25 tegn reserveret til link"
+    },
+    "linkedin": {
+      "label": "LinkedIn",
+      "adapter": "SGAP_LinkedIn (direkte) / SGAP_Publer",
+      "keys": [
+        "linkedin_author_urn",
+        "linkedin_access_token"
+      ],
+      "limits": "Op til 3.000 tegn · artikelkort med eget linkfelt"
+    },
+    "bluesky": {
+      "label": "Bluesky",
+      "adapter": "SGAP_Bluesky (direkte) / SGAP_Publer",
+      "keys": [
+        "bluesky_handle",
+        "bluesky_app_password"
+      ],
+      "limits": "300 tegn inkl. link+2 · rich-text link-facet"
+    },
+    "mastodon": {
+      "label": "Mastodon",
+      "adapter": "SGAP_Mastodon (direkte) / SGAP_Publer",
+      "keys": [
+        "mastodon_instance",
+        "mastodon_token"
+      ],
+      "limits": "500 tegn inkl. link+2 · instansspecifikt write:statuses-token"
+    },
+    "telegram": {
+      "label": "Telegram-kanal",
+      "adapter": "SGAP_Telegram (direkte) / SGAP_Publer",
+      "keys": [
+        "telegram_bot_token",
+        "telegram_chat_id"
+      ],
+      "limits": "4.096 tegn inkl. link+2 · BotFather-token + kanal/gruppe chat-ID"
+    },
+    "youtube": {
+      "label": "YouTube (Shorts & Video)",
+      "adapter": "SGAP_YouTube (OAuth2 direkte, private default) / SGAP_Publer",
+      "keys": [
+        "youtube_client_id",
+        "youtube_client_secret",
+        "youtube_refresh_token"
+      ],
+      "limits": "Titel <= 100 tegn · beskrivelse <= 5.000 tegn · starter ALTID som privacy='private'"
+    },
+    "google": {
+      "label": "Google Business Profile",
+      "adapter": "SGAP_Publer (provider 'google') + SGAP_Preflight",
+      "keys": [
+        "publer_api_key",
+        "publer_workspace_id"
+      ],
+      "limits": "1.500 tegn inkl. link+2 · udgives via Publer-arbejdsrum"
+    },
+    "reddit": {
+      "label": "Reddit & Forum",
+      "adapter": "SGAP_Reddit + SGAP_Forum (Spor A manuel UTM / Spor B script-app)",
+      "keys": [
+        "reddit_client_id",
+        "reddit_client_secret",
+        "reddit_username",
+        "reddit_password",
+        "reddit_refresh_token"
+      ],
+      "limits": "Maks. 2 link-posts/døgn, 90 min interval · Spor A bruger manuel UTM uden API-nøgle"
+    },
+    "rss_publer": {
+      "label": "RSS-feed & Publer-bro",
+      "adapter": "SGAP_RSS (/feed/steamgears-autopilot) + SGAP_Publer",
+      "keys": [
+        "publer_api_key",
+        "publer_workspace_id"
+      ],
+      "limits": "Automatisk RSS-fallback; sluk Publer-auto pr. kanal før *_direct sættes til 'yes'"
+    }
+  },
+  "sites": {
+    "steamgears.eu": {
+      "site_name": "Steamgears Workshop",
+      "editorial": "Steamgears Workshop Editorial",
+      "language": "en",
+      "compliance_note": "100 % engelsk · kun EUR/DIY-guides · 0 DKK/kr. · 0 /shop/-links",
+      "meta_page_id": null,
+      "channels": {
+        "facebook": {
+          "label": "Facebook Page",
+          "adapter": "SGAP_Facebook (direkte) / SGAP_Publer",
+          "required_keys": [
+            "facebook_page_id",
+            "facebook_access_token"
+          ],
+          "limits": "Op til 63.206 tegn · dedikeret linkfelt · ingen stille-timer 23–07",
+          "display_name": "Steamgears Workshop",
+          "suggested_handle": "@steamgears",
+          "bio": "Practical steampunk workshop guides: EVA foam & leather builds, Edison pipe lamps, planetary orreries, clockwork history, and retrofuturism explainers.",
+          "utm_template": "https://steamgears.eu/<slug>/?utm_source=facebook&utm_medium=social&utm_campaign=steamgears_social_2027q1",
+          "graph_page_id": null,
+          "graph_page_name": "Steamgears",
+          "meta_status": "Afventer Meta-verifikation (intet Page-token endnu)"
+        },
+        "instagram": {
+          "label": "Instagram Professional",
+          "adapter": "SGAP_Instagram + SGAP_IG_Image (direkte) / SGAP_Publer",
+          "required_keys": [
+            "instagram_user_id",
+            "instagram_access_token"
+          ],
+          "limits": "Op til 2.200 tegn · maks. 30 hashtags · kræver billede (>= 320 px, ratio 0,8–1,91)",
+          "display_name": "Steamgears Workshop",
+          "suggested_handle": "@steamgears",
+          "bio": "Practical steampunk workshop guides: EVA foam & leather builds, Edison pipe lamps, planetary orreries, clockwork history, and retrofuturism explainers.",
+          "utm_template": "https://steamgears.eu/<slug>/?utm_source=instagram&utm_medium=social&utm_campaign=steamgears_social_2027q1"
+        },
+        "pinterest": {
+          "label": "Pinterest Business",
+          "adapter": "SGAP_Pinterest (direkte) / SGAP_Publer",
+          "required_keys": [
+            "pinterest_client_id",
+            "pinterest_client_secret",
+            "pinterest_access_token",
+            "pinterest_refresh_token",
+            "pinterest_board_id"
+          ],
+          "limits": "Titel <= 100 tegn · beskrivelse <= 500 tegn · kræver billede + board",
+          "display_name": "Steamgears Workshop",
+          "suggested_handle": "@steamgears",
+          "bio": "Hands-on steampunk DIY builds, clockwork mechanics, brass props & retrofuturism guides.",
+          "utm_template": "https://steamgears.eu/<slug>/?utm_source=pinterest&utm_medium=social&utm_campaign=steamgears_social_2027q1",
+          "boards": [
+            "Steampunk",
+            "Steampunk Clockwork & Mechanical Kits",
+            "Dieselpunk gear"
+          ]
+        },
+        "threads": {
+          "label": "Threads",
+          "adapter": "SGAP_Threads (direkte) / SGAP_Publer",
+          "required_keys": [
+            "threads_user_id",
+            "threads_access_token"
+          ],
+          "limits": "500 tegn inkl. link+2 · præcis maks. 1 hashtag (SGAP_Preflight::HASHTAGS)",
+          "display_name": "Steamgears Workshop",
+          "suggested_handle": "@steamgears",
+          "bio": "Hands-on steampunk DIY builds, clockwork mechanics, brass props & retrofuturism guides.",
+          "utm_template": "https://steamgears.eu/<slug>/?utm_source=threads&utm_medium=social&utm_campaign=steamgears_social_2027q1"
+        },
+        "twitter": {
+          "label": "X / Twitter",
+          "adapter": "SGAP_Twitter (direkte) / SGAP_Publer",
+          "required_keys": [
+            "twitter_username",
+            "twitter_access_token"
+          ],
+          "limits": "280 tegn total · 255 tegn tekstbudget efter 25 tegn reserveret til link",
+          "display_name": "Steamgears Workshop",
+          "suggested_handle": "@steamgears",
+          "bio": "Hands-on steampunk DIY builds, clockwork mechanics, brass props & retrofuturism guides.",
+          "utm_template": "https://steamgears.eu/<slug>/?utm_source=twitter&utm_medium=social&utm_campaign=steamgears_social_2027q1"
+        },
+        "linkedin": {
+          "label": "LinkedIn",
+          "adapter": "SGAP_LinkedIn (direkte) / SGAP_Publer",
+          "required_keys": [
+            "linkedin_author_urn",
+            "linkedin_access_token"
+          ],
+          "limits": "Op til 3.000 tegn · artikelkort med eget linkfelt",
+          "display_name": "Steamgears Workshop",
+          "suggested_handle": "@steamgears",
+          "bio": "Practical steampunk workshop guides: EVA foam & leather builds, Edison pipe lamps, planetary orreries, clockwork history, and retrofuturism explainers.",
+          "utm_template": "https://steamgears.eu/<slug>/?utm_source=linkedin&utm_medium=social&utm_campaign=steamgears_social_2027q1"
+        },
+        "bluesky": {
+          "label": "Bluesky",
+          "adapter": "SGAP_Bluesky (direkte) / SGAP_Publer",
+          "required_keys": [
+            "bluesky_handle",
+            "bluesky_app_password"
+          ],
+          "limits": "300 tegn inkl. link+2 · rich-text link-facet",
+          "display_name": "Steamgears Workshop",
+          "suggested_handle": "@steamgears",
+          "bio": "Hands-on steampunk DIY builds, clockwork mechanics, brass props & retrofuturism guides.",
+          "utm_template": "https://steamgears.eu/<slug>/?utm_source=bluesky&utm_medium=social&utm_campaign=steamgears_social_2027q1"
+        },
+        "mastodon": {
+          "label": "Mastodon",
+          "adapter": "SGAP_Mastodon (direkte) / SGAP_Publer",
+          "required_keys": [
+            "mastodon_instance",
+            "mastodon_token"
+          ],
+          "limits": "500 tegn inkl. link+2 · instansspecifikt write:statuses-token",
+          "display_name": "Steamgears Workshop",
+          "suggested_handle": "@steamgears",
+          "bio": "Practical steampunk workshop guides: EVA foam & leather builds, Edison pipe lamps, planetary orreries, clockwork history, and retrofuturism explainers.",
+          "utm_template": "https://steamgears.eu/<slug>/?utm_source=mastodon&utm_medium=social&utm_campaign=steamgears_social_2027q1"
+        },
+        "telegram": {
+          "label": "Telegram-kanal",
+          "adapter": "SGAP_Telegram (direkte) / SGAP_Publer",
+          "required_keys": [
+            "telegram_bot_token",
+            "telegram_chat_id"
+          ],
+          "limits": "4.096 tegn inkl. link+2 · BotFather-token + kanal/gruppe chat-ID",
+          "display_name": "Steamgears Workshop",
+          "suggested_handle": "@steamgears",
+          "bio": "Practical steampunk workshop guides: EVA foam & leather builds, Edison pipe lamps, planetary orreries, clockwork history, and retrofuturism explainers.",
+          "utm_template": "https://steamgears.eu/<slug>/?utm_source=telegram&utm_medium=social&utm_campaign=steamgears_social_2027q1"
+        },
+        "youtube": {
+          "label": "YouTube (Shorts & Video)",
+          "adapter": "SGAP_YouTube (OAuth2 direkte, private default) / SGAP_Publer",
+          "required_keys": [
+            "youtube_client_id",
+            "youtube_client_secret",
+            "youtube_refresh_token"
+          ],
+          "limits": "Titel <= 100 tegn · beskrivelse <= 5.000 tegn · starter ALTID som privacy='private'",
+          "display_name": "Steamgears Workshop",
+          "suggested_handle": "@steamgears",
+          "bio": "Practical steampunk workshop guides: EVA foam & leather builds, Edison pipe lamps, planetary orreries, clockwork history, and retrofuturism explainers.",
+          "utm_template": "https://steamgears.eu/<slug>/?utm_source=youtube&utm_medium=social&utm_campaign=steamgears_social_2027q1",
+          "oauth_redirect_uri": "https://steamgears.eu/wp-admin/admin-post.php?action=sgap_youtube_oauth",
+          "default_privacy": "private"
+        },
+        "google": {
+          "label": "Google Business Profile",
+          "adapter": "SGAP_Publer (provider 'google') + SGAP_Preflight",
+          "required_keys": [
+            "publer_api_key",
+            "publer_workspace_id"
+          ],
+          "limits": "1.500 tegn inkl. link+2 · udgives via Publer-arbejdsrum",
+          "display_name": "Steamgears Workshop",
+          "suggested_handle": "@steamgears",
+          "bio": "Practical steampunk workshop guides: EVA foam & leather builds, Edison pipe lamps, planetary orreries, clockwork history, and retrofuturism explainers.",
+          "utm_template": "https://steamgears.eu/<slug>/?utm_source=google&utm_medium=social&utm_campaign=steamgears_social_2027q1"
+        },
+        "reddit": {
+          "label": "Reddit & Forum",
+          "adapter": "SGAP_Reddit + SGAP_Forum (Spor A manuel UTM / Spor B script-app)",
+          "required_keys": [
+            "reddit_client_id",
+            "reddit_client_secret",
+            "reddit_username",
+            "reddit_password",
+            "reddit_refresh_token"
+          ],
+          "limits": "Maks. 2 link-posts/døgn, 90 min interval · Spor A bruger manuel UTM uden API-nøgle",
+          "display_name": "Steamgears Workshop",
+          "suggested_handle": "@steamgears",
+          "bio": "Practical steampunk workshop guides: EVA foam & leather builds, Edison pipe lamps, planetary orreries, clockwork history, and retrofuturism explainers.",
+          "utm_template": "https://steamgears.eu/<slug>/?utm_source=reddit&utm_medium=social&utm_campaign=steamgears_social_2027q1",
+          "mode": "Spor A (manuel UTM uden API-nøgle) · Spor B (SGAP_Reddit script-app valgfri)",
+          "target_subreddits": [
+            "r/DIY",
+            "r/Leathercraft",
+            "r/Props",
+            "r/RetroFuturism",
+            "r/steampunk"
+          ]
+        },
+        "rss_publer": {
+          "label": "RSS-feed & Publer-bro",
+          "adapter": "SGAP_RSS (/feed/steamgears-autopilot) + SGAP_Publer",
+          "required_keys": [
+            "publer_api_key",
+            "publer_workspace_id"
+          ],
+          "limits": "Automatisk RSS-fallback; sluk Publer-auto pr. kanal før *_direct sættes til 'yes'",
+          "display_name": "Steamgears Workshop",
+          "suggested_handle": "@steamgears",
+          "bio": "Practical steampunk workshop guides: EVA foam & leather builds, Edison pipe lamps, planetary orreries, clockwork history, and retrofuturism explainers.",
+          "utm_template": "https://steamgears.eu/<slug>/?utm_source=rss_publer&utm_medium=social&utm_campaign=steamgears_social_2027q1",
+          "rss_feed_url": "https://steamgears.eu/feed/steamgears-autopilot",
+          "cutover_rule": "Sluk Publer-auto pr. kanal før *_direct sættes til 'yes' i Autopilot."
+        }
+      }
+    },
+    "brygguiden.dk": {
+      "site_name": "Brygguiden",
+      "editorial": "Kaffeguiden Redaktionen",
+      "language": "da",
+      "compliance_note": "100 % dansk sprog · kun kaffebrygning og udstyr · klar affiliate-transparens",
+      "meta_page_id": "1480369375162549",
+      "channels": {
+        "facebook": {
+          "label": "Facebook Page",
+          "adapter": "SGAP_Facebook (direkte) / SGAP_Publer",
+          "required_keys": [
+            "facebook_page_id",
+            "facebook_access_token"
+          ],
+          "limits": "Op til 63.206 tegn · dedikeret linkfelt · ingen stille-timer 23–07",
+          "display_name": "Brygguiden",
+          "suggested_handle": "@brygguiden",
+          "bio": "Praktiske, danske kaffeguides uden snobberi: lær at ramme formalingsgrad, bryggetid, vandkvalitet, mælkeskum og rengøring af dit kaffeudstyr derhjemme.",
+          "utm_template": "https://brygguiden.dk/<slug>/?utm_source=facebook&utm_medium=social&utm_campaign=brygguiden_social_2027q1",
+          "graph_page_id": "1480369375162549",
+          "graph_page_name": "Kaffeguiden",
+          "meta_status": "Verificeret Graph-side-ID (1480369375162549) — klar til --save-page-token / --push-wp",
+          "deploy_cmd_dry_run": "python3 tools/meta_connect.py --push-wp --via-novamira --site brygguiden.dk",
+          "deploy_cmd_apply": "python3 tools/meta_connect.py --push-wp --via-novamira --site brygguiden.dk --apply"
+        },
+        "instagram": {
+          "label": "Instagram Professional",
+          "adapter": "SGAP_Instagram + SGAP_IG_Image (direkte) / SGAP_Publer",
+          "required_keys": [
+            "instagram_user_id",
+            "instagram_access_token"
+          ],
+          "limits": "Op til 2.200 tegn · maks. 30 hashtags · kræver billede (>= 320 px, ratio 0,8–1,91)",
+          "display_name": "Brygguiden",
+          "suggested_handle": "@brygguiden",
+          "bio": "Praktiske, danske kaffeguides uden snobberi: lær at ramme formalingsgrad, bryggetid, vandkvalitet, mælkeskum og rengøring af dit kaffeudstyr derhjemme.",
+          "utm_template": "https://brygguiden.dk/<slug>/?utm_source=instagram&utm_medium=social&utm_campaign=brygguiden_social_2027q1"
+        },
+        "pinterest": {
+          "label": "Pinterest Business",
+          "adapter": "SGAP_Pinterest (direkte) / SGAP_Publer",
+          "required_keys": [
+            "pinterest_client_id",
+            "pinterest_client_secret",
+            "pinterest_access_token",
+            "pinterest_refresh_token",
+            "pinterest_board_id"
+          ],
+          "limits": "Titel <= 100 tegn · beskrivelse <= 500 tegn · kræver billede + board",
+          "display_name": "Brygguiden",
+          "suggested_handle": "@brygguiden",
+          "bio": "Danske guides til bedre kaffe hjemme: espresso, pour-over, kværne, bønner og vedligehold.",
+          "utm_template": "https://brygguiden.dk/<slug>/?utm_source=pinterest&utm_medium=social&utm_campaign=brygguiden_social_2027q1",
+          "boards": [
+            "Espresso & Hjemmebarista",
+            "Kaffebønner & Bryggemetoder",
+            "Rengøring & Vedligehold af Kaffeudstyr"
+          ]
+        },
+        "threads": {
+          "label": "Threads",
+          "adapter": "SGAP_Threads (direkte) / SGAP_Publer",
+          "required_keys": [
+            "threads_user_id",
+            "threads_access_token"
+          ],
+          "limits": "500 tegn inkl. link+2 · præcis maks. 1 hashtag (SGAP_Preflight::HASHTAGS)",
+          "display_name": "Brygguiden",
+          "suggested_handle": "@brygguiden",
+          "bio": "Danske guides til bedre kaffe hjemme: espresso, pour-over, kværne, bønner og vedligehold.",
+          "utm_template": "https://brygguiden.dk/<slug>/?utm_source=threads&utm_medium=social&utm_campaign=brygguiden_social_2027q1"
+        },
+        "twitter": {
+          "label": "X / Twitter",
+          "adapter": "SGAP_Twitter (direkte) / SGAP_Publer",
+          "required_keys": [
+            "twitter_username",
+            "twitter_access_token"
+          ],
+          "limits": "280 tegn total · 255 tegn tekstbudget efter 25 tegn reserveret til link",
+          "display_name": "Brygguiden",
+          "suggested_handle": "@brygguiden",
+          "bio": "Danske guides til bedre kaffe hjemme: espresso, pour-over, kværne, bønner og vedligehold.",
+          "utm_template": "https://brygguiden.dk/<slug>/?utm_source=twitter&utm_medium=social&utm_campaign=brygguiden_social_2027q1"
+        },
+        "linkedin": {
+          "label": "LinkedIn",
+          "adapter": "SGAP_LinkedIn (direkte) / SGAP_Publer",
+          "required_keys": [
+            "linkedin_author_urn",
+            "linkedin_access_token"
+          ],
+          "limits": "Op til 3.000 tegn · artikelkort med eget linkfelt",
+          "display_name": "Brygguiden",
+          "suggested_handle": "@brygguiden",
+          "bio": "Praktiske, danske kaffeguides uden snobberi: lær at ramme formalingsgrad, bryggetid, vandkvalitet, mælkeskum og rengøring af dit kaffeudstyr derhjemme.",
+          "utm_template": "https://brygguiden.dk/<slug>/?utm_source=linkedin&utm_medium=social&utm_campaign=brygguiden_social_2027q1"
+        },
+        "bluesky": {
+          "label": "Bluesky",
+          "adapter": "SGAP_Bluesky (direkte) / SGAP_Publer",
+          "required_keys": [
+            "bluesky_handle",
+            "bluesky_app_password"
+          ],
+          "limits": "300 tegn inkl. link+2 · rich-text link-facet",
+          "display_name": "Brygguiden",
+          "suggested_handle": "@brygguiden",
+          "bio": "Danske guides til bedre kaffe hjemme: espresso, pour-over, kværne, bønner og vedligehold.",
+          "utm_template": "https://brygguiden.dk/<slug>/?utm_source=bluesky&utm_medium=social&utm_campaign=brygguiden_social_2027q1"
+        },
+        "mastodon": {
+          "label": "Mastodon",
+          "adapter": "SGAP_Mastodon (direkte) / SGAP_Publer",
+          "required_keys": [
+            "mastodon_instance",
+            "mastodon_token"
+          ],
+          "limits": "500 tegn inkl. link+2 · instansspecifikt write:statuses-token",
+          "display_name": "Brygguiden",
+          "suggested_handle": "@brygguiden",
+          "bio": "Praktiske, danske kaffeguides uden snobberi: lær at ramme formalingsgrad, bryggetid, vandkvalitet, mælkeskum og rengøring af dit kaffeudstyr derhjemme.",
+          "utm_template": "https://brygguiden.dk/<slug>/?utm_source=mastodon&utm_medium=social&utm_campaign=brygguiden_social_2027q1"
+        },
+        "telegram": {
+          "label": "Telegram-kanal",
+          "adapter": "SGAP_Telegram (direkte) / SGAP_Publer",
+          "required_keys": [
+            "telegram_bot_token",
+            "telegram_chat_id"
+          ],
+          "limits": "4.096 tegn inkl. link+2 · BotFather-token + kanal/gruppe chat-ID",
+          "display_name": "Brygguiden",
+          "suggested_handle": "@brygguiden",
+          "bio": "Praktiske, danske kaffeguides uden snobberi: lær at ramme formalingsgrad, bryggetid, vandkvalitet, mælkeskum og rengøring af dit kaffeudstyr derhjemme.",
+          "utm_template": "https://brygguiden.dk/<slug>/?utm_source=telegram&utm_medium=social&utm_campaign=brygguiden_social_2027q1"
+        },
+        "youtube": {
+          "label": "YouTube (Shorts & Video)",
+          "adapter": "SGAP_YouTube (OAuth2 direkte, private default) / SGAP_Publer",
+          "required_keys": [
+            "youtube_client_id",
+            "youtube_client_secret",
+            "youtube_refresh_token"
+          ],
+          "limits": "Titel <= 100 tegn · beskrivelse <= 5.000 tegn · starter ALTID som privacy='private'",
+          "display_name": "Brygguiden",
+          "suggested_handle": "@brygguiden",
+          "bio": "Praktiske, danske kaffeguides uden snobberi: lær at ramme formalingsgrad, bryggetid, vandkvalitet, mælkeskum og rengøring af dit kaffeudstyr derhjemme.",
+          "utm_template": "https://brygguiden.dk/<slug>/?utm_source=youtube&utm_medium=social&utm_campaign=brygguiden_social_2027q1",
+          "oauth_redirect_uri": "https://brygguiden.dk/wp-admin/admin-post.php?action=sgap_youtube_oauth",
+          "default_privacy": "private"
+        },
+        "google": {
+          "label": "Google Business Profile",
+          "adapter": "SGAP_Publer (provider 'google') + SGAP_Preflight",
+          "required_keys": [
+            "publer_api_key",
+            "publer_workspace_id"
+          ],
+          "limits": "1.500 tegn inkl. link+2 · udgives via Publer-arbejdsrum",
+          "display_name": "Brygguiden",
+          "suggested_handle": "@brygguiden",
+          "bio": "Praktiske, danske kaffeguides uden snobberi: lær at ramme formalingsgrad, bryggetid, vandkvalitet, mælkeskum og rengøring af dit kaffeudstyr derhjemme.",
+          "utm_template": "https://brygguiden.dk/<slug>/?utm_source=google&utm_medium=social&utm_campaign=brygguiden_social_2027q1"
+        },
+        "reddit": {
+          "label": "Reddit & Forum",
+          "adapter": "SGAP_Reddit + SGAP_Forum (Spor A manuel UTM / Spor B script-app)",
+          "required_keys": [
+            "reddit_client_id",
+            "reddit_client_secret",
+            "reddit_username",
+            "reddit_password",
+            "reddit_refresh_token"
+          ],
+          "limits": "Maks. 2 link-posts/døgn, 90 min interval · Spor A bruger manuel UTM uden API-nøgle",
+          "display_name": "Brygguiden",
+          "suggested_handle": "@brygguiden",
+          "bio": "Praktiske, danske kaffeguides uden snobberi: lær at ramme formalingsgrad, bryggetid, vandkvalitet, mælkeskum og rengøring af dit kaffeudstyr derhjemme.",
+          "utm_template": "https://brygguiden.dk/<slug>/?utm_source=reddit&utm_medium=social&utm_campaign=brygguiden_social_2027q1",
+          "mode": "Spor A (manuel UTM uden API-nøgle) · Spor B (SGAP_Reddit script-app valgfri)",
+          "target_subreddits": [
+            "r/Denmark",
+            "r/barista",
+            "r/coffee",
+            "r/espresso",
+            "r/pourover"
+          ]
+        },
+        "rss_publer": {
+          "label": "RSS-feed & Publer-bro",
+          "adapter": "SGAP_RSS (/feed/steamgears-autopilot) + SGAP_Publer",
+          "required_keys": [
+            "publer_api_key",
+            "publer_workspace_id"
+          ],
+          "limits": "Automatisk RSS-fallback; sluk Publer-auto pr. kanal før *_direct sættes til 'yes'",
+          "display_name": "Brygguiden",
+          "suggested_handle": "@brygguiden",
+          "bio": "Praktiske, danske kaffeguides uden snobberi: lær at ramme formalingsgrad, bryggetid, vandkvalitet, mælkeskum og rengøring af dit kaffeudstyr derhjemme.",
+          "utm_template": "https://brygguiden.dk/<slug>/?utm_source=rss_publer&utm_medium=social&utm_campaign=brygguiden_social_2027q1",
+          "rss_feed_url": "https://brygguiden.dk/feed/steamgears-autopilot",
+          "cutover_rule": "Sluk Publer-auto pr. kanal før *_direct sættes til 'yes' i Autopilot."
+        }
+      }
+    },
+    "warpstorm.online": {
+      "site_name": "Warpstorm Hobby Desk",
+      "editorial": "Warpstorm Hobby Desk",
+      "language": "en",
+      "compliance_note": "100 % engelsk · uofficiel fan-/hobby-kontekst · respekterer tredjeparts IP-rettigheder",
+      "meta_page_id": "1492291893974085",
+      "channels": {
+        "facebook": {
+          "label": "Facebook Page",
+          "adapter": "SGAP_Facebook (direkte) / SGAP_Publer",
+          "required_keys": [
+            "facebook_page_id",
+            "facebook_access_token"
+          ],
+          "limits": "Op til 63.206 tegn · dedikeret linkfelt · ingen stille-timer 23–07",
+          "display_name": "Warpstorm Hobby Desk",
+          "suggested_handle": "@warpstormonline",
+          "bio": "Independent hobby desk covering practical miniature painting recipes, desert & grimdark basing workflows, tabletop board games, and deep-dive sci-fi lore explainers.",
+          "utm_template": "https://warpstorm.online/<slug>/?utm_source=facebook&utm_medium=social&utm_campaign=warpstorm_social_2027q1",
+          "graph_page_id": "1492291893974085",
+          "graph_page_name": "Warpstorm",
+          "meta_status": "Verificeret Graph-side-ID (1492291893974085) — klar til --save-page-token / --push-wp",
+          "deploy_cmd_dry_run": "python3 tools/meta_connect.py --push-wp --via-novamira --site warpstorm.online",
+          "deploy_cmd_apply": "python3 tools/meta_connect.py --push-wp --via-novamira --site warpstorm.online --apply"
+        },
+        "instagram": {
+          "label": "Instagram Professional",
+          "adapter": "SGAP_Instagram + SGAP_IG_Image (direkte) / SGAP_Publer",
+          "required_keys": [
+            "instagram_user_id",
+            "instagram_access_token"
+          ],
+          "limits": "Op til 2.200 tegn · maks. 30 hashtags · kræver billede (>= 320 px, ratio 0,8–1,91)",
+          "display_name": "Warpstorm Hobby Desk",
+          "suggested_handle": "@warpstormonline",
+          "bio": "Independent hobby desk covering practical miniature painting recipes, desert & grimdark basing workflows, tabletop board games, and deep-dive sci-fi lore explainers.",
+          "utm_template": "https://warpstorm.online/<slug>/?utm_source=instagram&utm_medium=social&utm_campaign=warpstorm_social_2027q1"
+        },
+        "pinterest": {
+          "label": "Pinterest Business",
+          "adapter": "SGAP_Pinterest (direkte) / SGAP_Publer",
+          "required_keys": [
+            "pinterest_client_id",
+            "pinterest_client_secret",
+            "pinterest_access_token",
+            "pinterest_refresh_token",
+            "pinterest_board_id"
+          ],
+          "limits": "Titel <= 100 tegn · beskrivelse <= 500 tegn · kræver billede + board",
+          "display_name": "Warpstorm Hobby Desk",
+          "suggested_handle": "@warpstormonline",
+          "bio": "Unofficial tabletop hobby guides: miniature painting, desert & grimdark basing, and sci-fi lore.",
+          "utm_template": "https://warpstorm.online/<slug>/?utm_source=pinterest&utm_medium=social&utm_campaign=warpstorm_social_2027q1",
+          "boards": [
+            "Miniature Painting & Basing Tutorials",
+            "Dune Tabletop & Desert Wargaming",
+            "Grimdark Hobby Techniques"
+          ]
+        },
+        "threads": {
+          "label": "Threads",
+          "adapter": "SGAP_Threads (direkte) / SGAP_Publer",
+          "required_keys": [
+            "threads_user_id",
+            "threads_access_token"
+          ],
+          "limits": "500 tegn inkl. link+2 · præcis maks. 1 hashtag (SGAP_Preflight::HASHTAGS)",
+          "display_name": "Warpstorm Hobby Desk",
+          "suggested_handle": "@warpstormonline",
+          "bio": "Unofficial tabletop hobby guides: miniature painting, desert & grimdark basing, and sci-fi lore.",
+          "utm_template": "https://warpstorm.online/<slug>/?utm_source=threads&utm_medium=social&utm_campaign=warpstorm_social_2027q1"
+        },
+        "twitter": {
+          "label": "X / Twitter",
+          "adapter": "SGAP_Twitter (direkte) / SGAP_Publer",
+          "required_keys": [
+            "twitter_username",
+            "twitter_access_token"
+          ],
+          "limits": "280 tegn total · 255 tegn tekstbudget efter 25 tegn reserveret til link",
+          "display_name": "Warpstorm Hobby Desk",
+          "suggested_handle": "@warpstormonline",
+          "bio": "Unofficial tabletop hobby guides: miniature painting, desert & grimdark basing, and sci-fi lore.",
+          "utm_template": "https://warpstorm.online/<slug>/?utm_source=twitter&utm_medium=social&utm_campaign=warpstorm_social_2027q1"
+        },
+        "linkedin": {
+          "label": "LinkedIn",
+          "adapter": "SGAP_LinkedIn (direkte) / SGAP_Publer",
+          "required_keys": [
+            "linkedin_author_urn",
+            "linkedin_access_token"
+          ],
+          "limits": "Op til 3.000 tegn · artikelkort med eget linkfelt",
+          "display_name": "Warpstorm Hobby Desk",
+          "suggested_handle": "@warpstormonline",
+          "bio": "Independent hobby desk covering practical miniature painting recipes, desert & grimdark basing workflows, tabletop board games, and deep-dive sci-fi lore explainers.",
+          "utm_template": "https://warpstorm.online/<slug>/?utm_source=linkedin&utm_medium=social&utm_campaign=warpstorm_social_2027q1"
+        },
+        "bluesky": {
+          "label": "Bluesky",
+          "adapter": "SGAP_Bluesky (direkte) / SGAP_Publer",
+          "required_keys": [
+            "bluesky_handle",
+            "bluesky_app_password"
+          ],
+          "limits": "300 tegn inkl. link+2 · rich-text link-facet",
+          "display_name": "Warpstorm Hobby Desk",
+          "suggested_handle": "@warpstormonline",
+          "bio": "Unofficial tabletop hobby guides: miniature painting, desert & grimdark basing, and sci-fi lore.",
+          "utm_template": "https://warpstorm.online/<slug>/?utm_source=bluesky&utm_medium=social&utm_campaign=warpstorm_social_2027q1"
+        },
+        "mastodon": {
+          "label": "Mastodon",
+          "adapter": "SGAP_Mastodon (direkte) / SGAP_Publer",
+          "required_keys": [
+            "mastodon_instance",
+            "mastodon_token"
+          ],
+          "limits": "500 tegn inkl. link+2 · instansspecifikt write:statuses-token",
+          "display_name": "Warpstorm Hobby Desk",
+          "suggested_handle": "@warpstormonline",
+          "bio": "Independent hobby desk covering practical miniature painting recipes, desert & grimdark basing workflows, tabletop board games, and deep-dive sci-fi lore explainers.",
+          "utm_template": "https://warpstorm.online/<slug>/?utm_source=mastodon&utm_medium=social&utm_campaign=warpstorm_social_2027q1"
+        },
+        "telegram": {
+          "label": "Telegram-kanal",
+          "adapter": "SGAP_Telegram (direkte) / SGAP_Publer",
+          "required_keys": [
+            "telegram_bot_token",
+            "telegram_chat_id"
+          ],
+          "limits": "4.096 tegn inkl. link+2 · BotFather-token + kanal/gruppe chat-ID",
+          "display_name": "Warpstorm Hobby Desk",
+          "suggested_handle": "@warpstormonline",
+          "bio": "Independent hobby desk covering practical miniature painting recipes, desert & grimdark basing workflows, tabletop board games, and deep-dive sci-fi lore explainers.",
+          "utm_template": "https://warpstorm.online/<slug>/?utm_source=telegram&utm_medium=social&utm_campaign=warpstorm_social_2027q1"
+        },
+        "youtube": {
+          "label": "YouTube (Shorts & Video)",
+          "adapter": "SGAP_YouTube (OAuth2 direkte, private default) / SGAP_Publer",
+          "required_keys": [
+            "youtube_client_id",
+            "youtube_client_secret",
+            "youtube_refresh_token"
+          ],
+          "limits": "Titel <= 100 tegn · beskrivelse <= 5.000 tegn · starter ALTID som privacy='private'",
+          "display_name": "Warpstorm Hobby Desk",
+          "suggested_handle": "@warpstormonline",
+          "bio": "Independent hobby desk covering practical miniature painting recipes, desert & grimdark basing workflows, tabletop board games, and deep-dive sci-fi lore explainers.",
+          "utm_template": "https://warpstorm.online/<slug>/?utm_source=youtube&utm_medium=social&utm_campaign=warpstorm_social_2027q1",
+          "oauth_redirect_uri": "https://warpstorm.online/wp-admin/admin-post.php?action=sgap_youtube_oauth",
+          "default_privacy": "private"
+        },
+        "google": {
+          "label": "Google Business Profile",
+          "adapter": "SGAP_Publer (provider 'google') + SGAP_Preflight",
+          "required_keys": [
+            "publer_api_key",
+            "publer_workspace_id"
+          ],
+          "limits": "1.500 tegn inkl. link+2 · udgives via Publer-arbejdsrum",
+          "display_name": "Warpstorm Hobby Desk",
+          "suggested_handle": "@warpstormonline",
+          "bio": "Independent hobby desk covering practical miniature painting recipes, desert & grimdark basing workflows, tabletop board games, and deep-dive sci-fi lore explainers.",
+          "utm_template": "https://warpstorm.online/<slug>/?utm_source=google&utm_medium=social&utm_campaign=warpstorm_social_2027q1"
+        },
+        "reddit": {
+          "label": "Reddit & Forum",
+          "adapter": "SGAP_Reddit + SGAP_Forum (Spor A manuel UTM / Spor B script-app)",
+          "required_keys": [
+            "reddit_client_id",
+            "reddit_client_secret",
+            "reddit_username",
+            "reddit_password",
+            "reddit_refresh_token"
+          ],
+          "limits": "Maks. 2 link-posts/døgn, 90 min interval · Spor A bruger manuel UTM uden API-nøgle",
+          "display_name": "Warpstorm Hobby Desk",
+          "suggested_handle": "@warpstormonline",
+          "bio": "Independent hobby desk covering practical miniature painting recipes, desert & grimdark basing workflows, tabletop board games, and deep-dive sci-fi lore explainers.",
+          "utm_template": "https://warpstorm.online/<slug>/?utm_source=reddit&utm_medium=social&utm_campaign=warpstorm_social_2027q1",
+          "mode": "Spor A (manuel UTM uden API-nøgle) · Spor B (SGAP_Reddit script-app valgfri)",
+          "target_subreddits": [
+            "r/TerrainBuilding",
+            "r/boardgames",
+            "r/dune",
+            "r/minipainting"
+          ]
+        },
+        "rss_publer": {
+          "label": "RSS-feed & Publer-bro",
+          "adapter": "SGAP_RSS (/feed/steamgears-autopilot) + SGAP_Publer",
+          "required_keys": [
+            "publer_api_key",
+            "publer_workspace_id"
+          ],
+          "limits": "Automatisk RSS-fallback; sluk Publer-auto pr. kanal før *_direct sættes til 'yes'",
+          "display_name": "Warpstorm Hobby Desk",
+          "suggested_handle": "@warpstormonline",
+          "bio": "Independent hobby desk covering practical miniature painting recipes, desert & grimdark basing workflows, tabletop board games, and deep-dive sci-fi lore explainers.",
+          "utm_template": "https://warpstorm.online/<slug>/?utm_source=rss_publer&utm_medium=social&utm_campaign=warpstorm_social_2027q1",
+          "rss_feed_url": "https://warpstorm.online/feed/steamgears-autopilot",
+          "cutover_rule": "Sluk Publer-auto pr. kanal før *_direct sættes til 'yes' i Autopilot."
+        }
+      }
+    },
+    "photonsleep.com": {
+      "site_name": "PhotonSleep",
+      "editorial": "PhotonSleep Editorial Team",
+      "language": "en",
+      "compliance_note": "100 % engelsk · evidensbaseret · Educational only — not medical advice · ingen WooCommerce",
+      "meta_page_id": "1592274733962632",
+      "channels": {
+        "facebook": {
+          "label": "Facebook Page",
+          "adapter": "SGAP_Facebook (direkte) / SGAP_Publer",
+          "required_keys": [
+            "facebook_page_id",
+            "facebook_access_token"
+          ],
+          "limits": "Op til 63.206 tegn · dedikeret linkfelt · ingen stille-timer 23–07",
+          "display_name": "PhotonSleep",
+          "suggested_handle": "@photonsleep",
+          "bio": "Evidence-informed guides to evening light hygiene, 660nm/850nm wavelength specs, flicker-free amber bulbs, and circadian wind-down routines. Educational only — not medical advice.",
+          "utm_template": "https://photonsleep.com/<slug>/?utm_source=facebook&utm_medium=social&utm_campaign=photonsleep_social_2027q1",
+          "graph_page_id": "1592274733962632",
+          "graph_page_name": "PhotonSleep",
+          "meta_status": "Verificeret Graph-side-ID (1592274733962632) — klar til --save-page-token / --push-wp",
+          "deploy_cmd_dry_run": "python3 tools/meta_connect.py --push-wp --via-novamira --site photonsleep.com",
+          "deploy_cmd_apply": "python3 tools/meta_connect.py --push-wp --via-novamira --site photonsleep.com --apply"
+        },
+        "instagram": {
+          "label": "Instagram Professional",
+          "adapter": "SGAP_Instagram + SGAP_IG_Image (direkte) / SGAP_Publer",
+          "required_keys": [
+            "instagram_user_id",
+            "instagram_access_token"
+          ],
+          "limits": "Op til 2.200 tegn · maks. 30 hashtags · kræver billede (>= 320 px, ratio 0,8–1,91)",
+          "display_name": "PhotonSleep",
+          "suggested_handle": "@photonsleep",
+          "bio": "Evidence-informed guides to evening light hygiene, 660nm/850nm wavelength specs, flicker-free amber bulbs, and circadian wind-down routines. Educational only — not medical advice.",
+          "utm_template": "https://photonsleep.com/<slug>/?utm_source=instagram&utm_medium=social&utm_campaign=photonsleep_social_2027q1"
+        },
+        "pinterest": {
+          "label": "Pinterest Business",
+          "adapter": "SGAP_Pinterest (direkte) / SGAP_Publer",
+          "required_keys": [
+            "pinterest_client_id",
+            "pinterest_client_secret",
+            "pinterest_access_token",
+            "pinterest_refresh_token",
+            "pinterest_board_id"
+          ],
+          "limits": "Titel <= 100 tegn · beskrivelse <= 500 tegn · kræver billede + board",
+          "display_name": "PhotonSleep",
+          "suggested_handle": "@photonsleep",
+          "bio": "Circadian lighting, red & amber wavelength guides, and sleep environment specs. Educational only.",
+          "utm_template": "https://photonsleep.com/<slug>/?utm_source=pinterest&utm_medium=social&utm_campaign=photonsleep_social_2027q1",
+          "boards": [
+            "Circadian Lighting & Evening Wind-Down",
+            "Red & Amber Night Light Guides",
+            "Sleep Environment & Spec Comparisons"
+          ]
+        },
+        "threads": {
+          "label": "Threads",
+          "adapter": "SGAP_Threads (direkte) / SGAP_Publer",
+          "required_keys": [
+            "threads_user_id",
+            "threads_access_token"
+          ],
+          "limits": "500 tegn inkl. link+2 · præcis maks. 1 hashtag (SGAP_Preflight::HASHTAGS)",
+          "display_name": "PhotonSleep",
+          "suggested_handle": "@photonsleep",
+          "bio": "Circadian lighting, red & amber wavelength guides, and sleep environment specs. Educational only.",
+          "utm_template": "https://photonsleep.com/<slug>/?utm_source=threads&utm_medium=social&utm_campaign=photonsleep_social_2027q1"
+        },
+        "twitter": {
+          "label": "X / Twitter",
+          "adapter": "SGAP_Twitter (direkte) / SGAP_Publer",
+          "required_keys": [
+            "twitter_username",
+            "twitter_access_token"
+          ],
+          "limits": "280 tegn total · 255 tegn tekstbudget efter 25 tegn reserveret til link",
+          "display_name": "PhotonSleep",
+          "suggested_handle": "@photonsleep",
+          "bio": "Circadian lighting, red & amber wavelength guides, and sleep environment specs. Educational only.",
+          "utm_template": "https://photonsleep.com/<slug>/?utm_source=twitter&utm_medium=social&utm_campaign=photonsleep_social_2027q1"
+        },
+        "linkedin": {
+          "label": "LinkedIn",
+          "adapter": "SGAP_LinkedIn (direkte) / SGAP_Publer",
+          "required_keys": [
+            "linkedin_author_urn",
+            "linkedin_access_token"
+          ],
+          "limits": "Op til 3.000 tegn · artikelkort med eget linkfelt",
+          "display_name": "PhotonSleep",
+          "suggested_handle": "@photonsleep",
+          "bio": "Evidence-informed guides to evening light hygiene, 660nm/850nm wavelength specs, flicker-free amber bulbs, and circadian wind-down routines. Educational only — not medical advice.",
+          "utm_template": "https://photonsleep.com/<slug>/?utm_source=linkedin&utm_medium=social&utm_campaign=photonsleep_social_2027q1"
+        },
+        "bluesky": {
+          "label": "Bluesky",
+          "adapter": "SGAP_Bluesky (direkte) / SGAP_Publer",
+          "required_keys": [
+            "bluesky_handle",
+            "bluesky_app_password"
+          ],
+          "limits": "300 tegn inkl. link+2 · rich-text link-facet",
+          "display_name": "PhotonSleep",
+          "suggested_handle": "@photonsleep",
+          "bio": "Circadian lighting, red & amber wavelength guides, and sleep environment specs. Educational only.",
+          "utm_template": "https://photonsleep.com/<slug>/?utm_source=bluesky&utm_medium=social&utm_campaign=photonsleep_social_2027q1"
+        },
+        "mastodon": {
+          "label": "Mastodon",
+          "adapter": "SGAP_Mastodon (direkte) / SGAP_Publer",
+          "required_keys": [
+            "mastodon_instance",
+            "mastodon_token"
+          ],
+          "limits": "500 tegn inkl. link+2 · instansspecifikt write:statuses-token",
+          "display_name": "PhotonSleep",
+          "suggested_handle": "@photonsleep",
+          "bio": "Evidence-informed guides to evening light hygiene, 660nm/850nm wavelength specs, flicker-free amber bulbs, and circadian wind-down routines. Educational only — not medical advice.",
+          "utm_template": "https://photonsleep.com/<slug>/?utm_source=mastodon&utm_medium=social&utm_campaign=photonsleep_social_2027q1"
+        },
+        "telegram": {
+          "label": "Telegram-kanal",
+          "adapter": "SGAP_Telegram (direkte) / SGAP_Publer",
+          "required_keys": [
+            "telegram_bot_token",
+            "telegram_chat_id"
+          ],
+          "limits": "4.096 tegn inkl. link+2 · BotFather-token + kanal/gruppe chat-ID",
+          "display_name": "PhotonSleep",
+          "suggested_handle": "@photonsleep",
+          "bio": "Evidence-informed guides to evening light hygiene, 660nm/850nm wavelength specs, flicker-free amber bulbs, and circadian wind-down routines. Educational only — not medical advice.",
+          "utm_template": "https://photonsleep.com/<slug>/?utm_source=telegram&utm_medium=social&utm_campaign=photonsleep_social_2027q1"
+        },
+        "youtube": {
+          "label": "YouTube (Shorts & Video)",
+          "adapter": "SGAP_YouTube (OAuth2 direkte, private default) / SGAP_Publer",
+          "required_keys": [
+            "youtube_client_id",
+            "youtube_client_secret",
+            "youtube_refresh_token"
+          ],
+          "limits": "Titel <= 100 tegn · beskrivelse <= 5.000 tegn · starter ALTID som privacy='private'",
+          "display_name": "PhotonSleep",
+          "suggested_handle": "@photonsleep",
+          "bio": "Evidence-informed guides to evening light hygiene, 660nm/850nm wavelength specs, flicker-free amber bulbs, and circadian wind-down routines. Educational only — not medical advice.",
+          "utm_template": "https://photonsleep.com/<slug>/?utm_source=youtube&utm_medium=social&utm_campaign=photonsleep_social_2027q1",
+          "oauth_redirect_uri": "https://photonsleep.com/wp-admin/admin-post.php?action=sgap_youtube_oauth",
+          "default_privacy": "private"
+        },
+        "google": {
+          "label": "Google Business Profile",
+          "adapter": "SGAP_Publer (provider 'google') + SGAP_Preflight",
+          "required_keys": [
+            "publer_api_key",
+            "publer_workspace_id"
+          ],
+          "limits": "1.500 tegn inkl. link+2 · udgives via Publer-arbejdsrum",
+          "display_name": "PhotonSleep",
+          "suggested_handle": "@photonsleep",
+          "bio": "Evidence-informed guides to evening light hygiene, 660nm/850nm wavelength specs, flicker-free amber bulbs, and circadian wind-down routines. Educational only — not medical advice.",
+          "utm_template": "https://photonsleep.com/<slug>/?utm_source=google&utm_medium=social&utm_campaign=photonsleep_social_2027q1"
+        },
+        "reddit": {
+          "label": "Reddit & Forum",
+          "adapter": "SGAP_Reddit + SGAP_Forum (Spor A manuel UTM / Spor B script-app)",
+          "required_keys": [
+            "reddit_client_id",
+            "reddit_client_secret",
+            "reddit_username",
+            "reddit_password",
+            "reddit_refresh_token"
+          ],
+          "limits": "Maks. 2 link-posts/døgn, 90 min interval · Spor A bruger manuel UTM uden API-nøgle",
+          "display_name": "PhotonSleep",
+          "suggested_handle": "@photonsleep",
+          "bio": "Evidence-informed guides to evening light hygiene, 660nm/850nm wavelength specs, flicker-free amber bulbs, and circadian wind-down routines. Educational only — not medical advice.",
+          "utm_template": "https://photonsleep.com/<slug>/?utm_source=reddit&utm_medium=social&utm_campaign=photonsleep_social_2027q1",
+          "mode": "Spor A (manuel UTM uden API-nøgle) · Spor B (SGAP_Reddit script-app valgfri)",
+          "target_subreddits": [
+            "r/Biohackers",
+            "r/RedLightTherapy",
+            "r/sleep"
+          ]
+        },
+        "rss_publer": {
+          "label": "RSS-feed & Publer-bro",
+          "adapter": "SGAP_RSS (/feed/steamgears-autopilot) + SGAP_Publer",
+          "required_keys": [
+            "publer_api_key",
+            "publer_workspace_id"
+          ],
+          "limits": "Automatisk RSS-fallback; sluk Publer-auto pr. kanal før *_direct sættes til 'yes'",
+          "display_name": "PhotonSleep",
+          "suggested_handle": "@photonsleep",
+          "bio": "Evidence-informed guides to evening light hygiene, 660nm/850nm wavelength specs, flicker-free amber bulbs, and circadian wind-down routines. Educational only — not medical advice.",
+          "utm_template": "https://photonsleep.com/<slug>/?utm_source=rss_publer&utm_medium=social&utm_campaign=photonsleep_social_2027q1",
+          "rss_feed_url": "https://photonsleep.com/feed/steamgears-autopilot",
+          "cutover_rule": "Sluk Publer-auto pr. kanal før *_direct sættes til 'yes' i Autopilot."
+        }
+      }
+    }
+  }
+}

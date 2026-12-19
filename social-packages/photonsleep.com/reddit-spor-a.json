@@ -1,0 +1,47 @@
+{
+  "site_host": "photonsleep.com",
+  "site_name": "PhotonSleep",
+  "mode": "Spor A (manuel UTM) + Spor B (SGAP_Reddit kompatibel)",
+  "items": [
+    {
+      "board": "evening-protocol",
+      "subreddit": "r/sleep",
+      "title": "Switching from ceiling LEDs to below-eye-level amber lamps 90 minutes before bed: practical checklist",
+      "destination_url": "https://photonsleep.com/90-minute-circadian-wind-down-protocol/",
+      "utm_url": "https://photonsleep.com/90-minute-circadian-wind-down-protocol/?utm_source=reddit&utm_medium=forum&utm_campaign=evening-protocol",
+      "discussion_starter": "Put together a simple T-90 / T-60 / T-30 evening environment checklist focused on lamp height and room cooling (educational only, not medical advice). What single bedroom lighting swap made the biggest difference for you?"
+    },
+    {
+      "board": "wavelength-specs",
+      "subreddit": "r/RedLightTherapy",
+      "title": "660nm vs 850nm spec checklist: spectrometer irradiance vs solar-meter numbers and evening timing",
+      "destination_url": "https://photonsleep.com/660nm-vs-850nm-red-light-therapy-sleep/",
+      "utm_url": "https://photonsleep.com/660nm-vs-850nm-red-light-therapy-sleep/?utm_source=reddit&utm_medium=forum&utm_campaign=wavelength-specs",
+      "discussion_starter": "Wrote up a clear optical comparison + J/cm² calculator reference so newcomers stop comparing inflated surface solar-meter stickers (educational only, not medical advice)."
+    },
+    {
+      "board": "lens-spectrum",
+      "subreddit": "r/Biohackers",
+      "title": "Clear (~410nm) vs Amber (530nm) vs Red (550nm) lenses: matching cutoff charts to 480nm melanopsin peak",
+      "destination_url": "https://photonsleep.com/best-blue-light-blocking-glasses-melatonin/",
+      "utm_url": "https://photonsleep.com/best-blue-light-blocking-glasses-melatonin/?utm_source=reddit&utm_medium=forum&utm_campaign=lens-spectrum",
+      "discussion_starter": "Compiled a non-medical buying checklist on spectral transmission curves and peripheral frame leakage from overhead room lights."
+    },
+    {
+      "board": "sunrise-bulbs",
+      "subreddit": "r/sleep",
+      "title": "Flicker-free amber night bulbs + gradual sunrise lamps for dark winter mornings",
+      "destination_url": "https://photonsleep.com/best-sunrise-alarm-clocks-amber-bulbs/",
+      "utm_url": "https://photonsleep.com/best-sunrise-alarm-clocks-amber-bulbs/?utm_source=reddit&utm_medium=forum&utm_campaign=sunrise-bulbs",
+      "discussion_starter": "Compared PWM flicker behavior on dimmable bulbs alongside sunrise ramp durations for gentle winter wake-ups (educational only)."
+    },
+    {
+      "board": "sleep-trackers",
+      "subreddit": "r/Biohackers",
+      "title": "Subscription-free smart sleep rings vs monthly-fee trackers: sensor & battery spec table",
+      "destination_url": "https://photonsleep.com/best-smart-sleep-rings-comparison/",
+      "utm_url": "https://photonsleep.com/best-smart-sleep-rings-comparison/?utm_source=reddit&utm_medium=forum&utm_campaign=sleep-trackers",
+      "discussion_starter": "Side-by-side spec breakdown of Oura, WHOOP, and subscription-free ring hardware for tracking HRV and temperature trends (educational only, not medical advice)."
+    }
+  ]
+}

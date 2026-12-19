@@ -1145,6 +1145,59 @@
           "note": "Kræver boards:read og en billednøgle."
         }
       ]
+    },
+    {
+      "id": "social-pakker",
+      "name": "Social media-pakker — 4 sites × 13 kanaler",
+      "note": "GSD-projekt (social-pakker) i social-packages/ for steamgears.eu, brygguiden.dk, warpstorm.online og photonsleep.com mod Autopilot 7.120.9.",
+      "next": "Indsæt de 3 Facebook Page-tokens (brygguiden.dk=1480369375162549, photonsleep.com=1592274733962632, warpstorm.online=1492291893974085) sikkert via credential-card eller `python3 tools/meta_connect.py --save-page-token --site <domæne>`, kør `--push-wp --apply`, og indlæs køpakkerne med `python3 tools/load_campaign.py social-packages/<domæne>/queue-all-channels.json --post`.",
+      "blocked_by": "De 3 hemmelige Facebook Page Access Tokens (samt øvrige kanal-tokens pr. site) gemmes ikke i git eller chattens klartekst; steamgears.eu afventer desuden Meta-verifikation før Page-token kan udstedes.",
+      "modules": [
+        {
+          "id": "sp1",
+          "name": "SP1 — GSD-projekt, 4×13 kanalmatrix og Meta Page-ID-kobling",
+          "done": 0.4,
+          "total": 0.4,
+          "unit": "d",
+          "verified": true,
+          "note": "GSD-workstream `.planning/workstreams/social-pakker/` oprettet uden at røre default-roadmap; `KNOWN_SITE_PAGES`, `--site-map` og `--save-page-token` bygget i `tools/meta_connect.py` (55/55 offline-checks)."
+        },
+        {
+          "id": "sp2",
+          "name": "SP2 — 11-kanals og 4-domæners preflight i load_campaign.py",
+          "done": 0.4,
+          "total": 0.4,
+          "unit": "d",
+          "verified": true,
+          "note": "Udvidet fra 3 til alle 11 kø-kanaler i `SGAP_Publer::CHANNELS` med `caption_budget()`, hashtag-loft (`threads=1`, `instagram=30`), `youtube` `privacy='private'` og `site_host` pr. domæne (23/23 fixtures)."
+        },
+        {
+          "id": "sp3",
+          "name": "SP3 — Komplette pakker til alle 4 sites (132 kø-opslag, 20 Reddit, 12 Shorts)",
+          "done": 0.8,
+          "total": 0.8,
+          "unit": "d",
+          "verified": true,
+          "note": "`social-packages/` med 52 kanalkonfigurationer, 33 kø-opslag pr. site over 11 kanaler, 5 Reddit-pakker pr. site og 3 YouTube Shorts-manuskripter pr. site mod levende WP REST-artikler og billeder (0 fejl i `load_campaign.py` på alle 4 sites)."
+        },
+        {
+          "id": "sp4",
+          "name": "SP4 — Natligt værn, biblioteksrapport og PDF",
+          "done": 0.2,
+          "total": 0.2,
+          "unit": "d",
+          "verified": true,
+          "note": "`tools/build_social_packages.py --selftest` koblet på `tools/natlige-vaern.sh`; `docs/library/social-media-pakker-alle-sites-2026-12-19.md` + `reports/social-media-pakker-alle-sites-2026-12-19.pdf` bygget og indekseret."
+        },
+        {
+          "id": "sp5",
+          "name": "SP5 — Live token-indsættelse og første kø-indlæsning på de 4 sites",
+          "done": 0.0,
+          "total": 0.2,
+          "unit": "d",
+          "note": "Afventer ejerens indsættelse af de 3 Facebook Page-tokens (og øvrige kanal-tokens) samt kørsel af `--push-wp --apply` og `load_campaign.py --post`."
+        }
+      ]
     }
   ],
   "history": [
@@ -6923,6 +6976,15 @@
       "after": 66.7,
       "delta": 0,
       "basis": "4 af 6 faser (Plan og måling af det levende site 1/1 · Fase 0: backup og butiksrester hos ejeren 1/1 · Fase 1: ret døde links, priser og kategorier 1/1 · Fase 2: fem søjler og de første 20 artikler 1/1 · Fase 3: monetisering med Awin, Amazon og annoncer 0/1 · Fase 4: Pinterest 0/1)"
+    },
+    {
+      "date": "2026-12-19",
+      "project": "Social media-pakker — 4 sites × 13 kanaler",
+      "module": "baseline",
+      "before": null,
+      "after": 90.0,
+      "delta": null,
+      "basis": "1,8 af 2 d (SP1 0,4/0,4 · SP2 0,4/0,4 · SP3 0,8/0,8 · SP4 0,2/0,2 · SP5 0/0,2)"
     }
   ]
 }

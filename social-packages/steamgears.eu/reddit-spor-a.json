@@ -1,0 +1,47 @@
+{
+  "site_host": "steamgears.eu",
+  "site_name": "Steamgears Workshop",
+  "mode": "Spor A (manuel UTM) + Spor B (SGAP_Reddit kompatibel)",
+  "items": [
+    {
+      "board": "workshop-builds",
+      "subreddit": "r/steampunk",
+      "title": "Scratch-building foam steampunk goggles: matte-black basecoat vs. bare primer under brass wax",
+      "destination_url": "https://steamgears.eu/how-to-make-steampunk-goggles/",
+      "utm_url": "https://steamgears.eu/how-to-make-steampunk-goggles/?utm_source=reddit&utm_medium=forum&utm_campaign=workshop-builds",
+      "discussion_starter": "Put together a full bench breakdown on beveling 5mm EVA rings and layering metallic wax so rivets keep dark recesses. Curious whether folks here prefer Rub 'n Buff Grecian Gold or acrylic bronze over black Plasti Dip?"
+    },
+    {
+      "board": "props-and-costume",
+      "subreddit": "r/Props",
+      "title": "Cardboard + craft foam steampunk goggles pattern notes for first-time builders",
+      "destination_url": "https://steamgears.eu/cardboard-foam-steampunk-goggles/",
+      "utm_url": "https://steamgears.eu/cardboard-foam-steampunk-goggles/?utm_source=reddit&utm_medium=forum&utm_campaign=props-and-costume",
+      "discussion_starter": "Documented a low-cost classroom/beginner version using cereal-box gussets and 2mm foam skins without heat-gun warping. Feedback welcome on lens ring retention tricks."
+    },
+    {
+      "board": "home-workshop",
+      "subreddit": "r/DIY",
+      "title": "Degreasing malleable iron fittings and adding strain relief on an Edison pipe desk lamp",
+      "destination_url": "https://steamgears.eu/steampunk-lamp-diy/",
+      "utm_url": "https://steamgears.eu/steampunk-lamp-diy/?utm_source=reddit&utm_medium=forum&utm_campaign=home-workshop",
+      "discussion_starter": "Shared our parts checklist for a half-inch iron pipe lamp—especially de-burring internal threads and fitting cord bushings so cloth wire never rubs raw steel."
+    },
+    {
+      "board": "clockwork-history",
+      "subreddit": "r/RetroFuturism",
+      "title": "What defines retrofuturism across Victorian, streamlined Deco, and atomic-age design?",
+      "destination_url": "https://steamgears.eu/what-is-retrofuturism/",
+      "utm_url": "https://steamgears.eu/what-is-retrofuturism/?utm_source=reddit&utm_medium=forum&utm_campaign=clockwork-history",
+      "discussion_starter": "Wrote an illustrated overview comparing how 1890s airship illustrators, 1930s streamline designers, and 1950s atomic optimists each pictured tomorrow."
+    },
+    {
+      "board": "leather-and-brass",
+      "subreddit": "r/Leathercraft",
+      "title": "Gear-topped leather wrist bracer: rivet backing washers so thin decorative gears don't snag sleeves",
+      "destination_url": "https://steamgears.eu/steampunk-leather-bracer-build-a-gear-topped-wrist-cuff/",
+      "utm_url": "https://steamgears.eu/steampunk-leather-bracer-build-a-gear-topped-wrist-cuff/?utm_source=reddit&utm_medium=forum&utm_campaign=leather-and-brass",
+      "discussion_starter": "Sharing our cuff template and hardware layout for mounting watch gears flush against veg-tan leather using double-cap rivets."
+    }
+  ]
+}

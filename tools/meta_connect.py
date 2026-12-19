@@ -81,6 +81,12 @@ GRAPH_VERSION_RE = re.compile(r"^v\d{1,2}\.\d$")
 STATE_TTL_SECONDS = 3600
 MAX_ACCOUNT_PAGES = 5
 LOCAL_HOSTS = frozenset({"localhost", "127.0.0.1"})
+KNOWN_SITE_PAGES: dict[str, dict[str, str]] = {
+    "brygguiden.dk": {"page_id": "1480369375162549", "name": "Kaffeguiden", "status": "verified_page_id"},
+    "photonsleep.com": {"page_id": "1592274733962632", "name": "PhotonSleep", "status": "verified_page_id"},
+    "warpstorm.online": {"page_id": "1492291893974085", "name": "Warpstorm", "status": "verified_page_id"},
+    "steamgears.eu": {"page_id": "", "name": "Steamgears", "status": "pending_meta_verification"},
+}
 
 TransportFn = Callable[[str, str, dict[str, str], bytes | None], tuple[int, str]]
 RunnerFn = Callable[[list[str]], tuple[int, str, str]]
@@ -932,6 +938,106 @@ def call_mcp_update_settings(settings: dict[str, str]) -> dict[str, Any]:
     return body["result"]
 
 
+def resolve_known_page(site_or_url: str | None) -> tuple[str, dict[str, str]] | None:
+    raw = (site_or_url or "").strip().lower()
+    if not raw:
+        return None
+    if "://" in raw:
+        raw = (urllib.parse.urlsplit(raw).hostname or "").lower()
+    raw = raw.removeprefix("www.")
+    if raw in KNOWN_SITE_PAGES:
+        return raw, KNOWN_SITE_PAGES[raw]
+    for domain, info in KNOWN_SITE_PAGES.items():
+        if info["page_id"] and raw == info["page_id"]:
+            return domain, info
+    return None
+
+
+def cmd_site_map(cfg_dir: Path | None = None) -> dict[str, Any]:
+    _, _, _, tokens_file = paths(cfg_dir)
+    saved = read_json(tokens_file)
+    pages = saved.get("pages") if isinstance(saved.get("pages"), dict) else {}
+    rows: list[dict[str, Any]] = []
+    for domain, info in KNOWN_SITE_PAGES.items():
+        pid = info["page_id"]
+        stored = pages.get(pid) if pid else None
+        tok = str((stored or {}).get("access_token") or "")
+        rows.append({
+            "site": domain,
+            "page_name": info["name"],
+            "page_id": pid or None,
+            "status": info["status"],
+            "token_saved": bool(tok),
+            "token_sha256": fingerprint(tok) if tok else None,
+            "never_expires": bool((stored or {}).get("never_expires")) if stored else None,
+        })
+    return {"ok": True, "sites": rows}
+
+
+def cmd_save_page_token(
+    site_or_page: str,
+    token_stdin: bool = False,
+    page_name: str = "",
+    cfg_dir: Path | None = None,
+) -> dict[str, Any]:
+    """Gemmer et enkelt Page Access Token (fx fra Graph API Explorer) i ~/.config/steamgears-meta/tokens.json (0600)."""
+    target = (site_or_page or "").strip()
+    if not target:
+        raise MetaError("Angiv --site <domæne> eller --page-id <cifre> til --save-page-token.", exit_code=2)
+    known = resolve_known_page(target)
+    if known:
+        domain, info = known
+        page_id = info["page_id"]
+        if not page_id:
+            raise MetaError(
+                f"{domain} har endnu intet registreret Facebook-side-ID ({info['status']}). Angiv --page-id <cifre>, når siden er verificeret.",
+                exit_code=2,
+            )
+        resolved_name = page_name.strip() or info["name"]
+    elif APP_ID_RE.match(target):
+        domain = ""
+        page_id = target
+        resolved_name = page_name.strip() or f"Page {page_id}"
+    else:
+        raise MetaError(
+            f"Ukendt site eller side-ID {target!r}. Kendte sites: {', '.join(KNOWN_SITE_PAGES)}.",
+            exit_code=2,
+        )
+
+    token = read_secret_input("META_PAGE_TOKEN", token_stdin, f"Indsæt Facebook Page Access Token for {resolved_name} ({page_id}): ")
+    if len(token) < 40:
+        raise MetaError(
+            f"Page Access Token er for kort ({len(token)} tegn; forventede mindst 40 tegn jf. SGAP_Channel_Setup).",
+            exit_code=2,
+        )
+    _, _, _, tokens_file = paths(cfg_dir)
+    saved = read_json(tokens_file)
+    pages = saved.get("pages") if isinstance(saved.get("pages"), dict) else {}
+    now = int(time.time())
+    existing = pages.get(page_id) if isinstance(pages.get(page_id), dict) else {}
+    pages[page_id] = {
+        **existing,
+        "id": page_id,
+        "name": resolved_name,
+        "site": domain or existing.get("site", ""),
+        "access_token": token,
+        "saved_at": now,
+    }
+    saved["graph_version"] = validate_graph_version(str(saved.get("graph_version") or DEFAULT_GRAPH_VERSION))
+    saved["updated_at"] = now
+    saved["pages"] = pages
+    write_private(tokens_file, saved)
+    return {
+        "ok": True,
+        "site": domain or None,
+        "page_id": page_id,
+        "page_name": resolved_name,
+        "token_len": len(token),
+        "token_sha256": fingerprint(token),
+        "tokens_file": str(tokens_file),
+    }
+
+
 def cmd_push_wp(
     page_selector: str | None,
     via_novamira: bool,
@@ -959,7 +1065,12 @@ def cmd_push_wp(
     base, _, _, tokens_file = paths(cfg_dir)
     saved = read_json(tokens_file)
     pages = saved.get("pages") if isinstance(saved.get("pages"), dict) else {}
-    page = select_page(pages, page_selector)
+    effective_selector = page_selector
+    if not effective_selector:
+        known = resolve_known_page(site or clean_wp_url)
+        if known and known[1]["page_id"] and known[1]["page_id"] in pages:
+            effective_selector = known[1]["page_id"]
+    page = select_page(pages, effective_selector)
     page_id = str(page.get("id") or "")
     page_tok = str(page.get("access_token") or "")
     if not page_tok:
@@ -1386,6 +1497,32 @@ def selftest() -> int:
         check("status: ingen rå tokens i output",
               st_res["page_count"] == 2 and all(s not in json.dumps(st_res) for s in all_secrets))
 
+        # --site-map + --save-page-token + auto-opslag på brygguiden.dk (1480369375162549)
+        bg_tok = "EAAB_kaffeguiden_perm_token_value_12345678901234567890"
+        all_secrets.append(bg_tok)
+        old_stdin2 = sys.stdin
+        try:
+            sys.stdin = io.StringIO(bg_tok + "\n")
+            save_bg = cmd_save_page_token("brygguiden.dk", token_stdin=True, cfg_dir=cfg)
+        finally:
+            sys.stdin = old_stdin2
+        check("save-page-token: mapper brygguiden.dk til 1480369375162549 uden råt token",
+              save_bg["ok"] and save_bg["page_id"] == "1480369375162549" and bg_tok not in json.dumps(save_bg))
+        smap = cmd_site_map(cfg_dir=cfg)
+        by_site = {r["site"]: r for r in smap["sites"]}
+        check("site-map: kender alle 4 sites og ser gemt token på brygguiden.dk",
+              by_site["brygguiden.dk"]["token_saved"] is True
+              and by_site["photonsleep.com"]["page_id"] == "1592274733962632"
+              and by_site["warpstorm.online"]["page_id"] == "1492291893974085"
+              and by_site["steamgears.eu"]["page_id"] is None
+              and bg_tok not in json.dumps(smap))
+        auto_bg = cmd_push_wp(None, True, "brygguiden.dk", None, False, False, False, False, cfg_dir=cfg)
+        check("push-wp: vælger automatisk 1480369375162549 ud fra --site brygguiden.dk",
+              auto_bg["ok"] and auto_bg["page_id"] == "1480369375162549" and bg_tok not in json.dumps(auto_bg))
+        check_raises("save-page-token afviser steamgears.eu uden --page-id før Meta-verifikation",
+                     lambda: cmd_save_page_token("steamgears.eu", token_stdin=True, cfg_dir=cfg),
+                     "pending_meta_verification")
+
     if failures:
         for item in failures:
             print("FAIL", item)
@@ -1439,6 +1576,16 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if take_flag(args, "--status"):
             print(json.dumps(cmd_status(), ensure_ascii=False, indent=2))
+            return 0
+        if take_flag(args, "--site-map"):
+            print(json.dumps(cmd_site_map(), ensure_ascii=False, indent=2))
+            return 0
+        if take_flag(args, "--save-page-token"):
+            target = take_opt(args, "--page-id") or take_opt(args, "--site") or ""
+            name = take_opt(args, "--name") or ""
+            token_stdin = take_flag(args, "--token-stdin")
+            result = cmd_save_page_token(target, token_stdin=token_stdin, page_name=name)
+            print(json.dumps(result, ensure_ascii=False, indent=2))
             return 0
         if take_flag(args, "--authorize"):
             redirect = take_opt(args, "--redirect") or os.environ.get("META_REDIRECT_URI") or DEFAULT_REDIRECT

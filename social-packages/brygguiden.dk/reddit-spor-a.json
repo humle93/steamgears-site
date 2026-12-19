@@ -1,0 +1,47 @@
+{
+  "site_host": "brygguiden.dk",
+  "site_name": "Brygguiden",
+  "mode": "Spor A (manuel UTM) + Spor B (SGAP_Reddit kompatibel)",
+  "items": [
+    {
+      "board": "espresso-dk",
+      "subreddit": "r/Denmark",
+      "title": "Hjemmebarista-spørgsmål: Hvilket bryggeforhold rammer I oftest på danske mellemristede espressobønner?",
+      "destination_url": "https://brygguiden.dk/ristretto-espresso-lungo/",
+      "utm_url": "https://brygguiden.dk/ristretto-espresso-lungo/?utm_source=reddit&utm_medium=forum&utm_campaign=espresso-dk",
+      "discussion_starter": "Vi har samlet en oversigt over 1:1,5 ristretto, 1:2 espresso og 1:3 lungo målt på vægt i stedet for kop-volumen. Hvad fungerer bedst på jeres bønner derhjemme?"
+    },
+    {
+      "board": "boenner-friskhed",
+      "subreddit": "r/espresso",
+      "title": "Resting window notes (Danish guide): filter day 5–30 vs. espresso day 10–35 after roast date",
+      "destination_url": "https://brygguiden.dk/ristedato-kaffe/",
+      "utm_url": "https://brygguiden.dk/ristedato-kaffe/?utm_source=reddit&utm_medium=forum&utm_campaign=boenner-friskhed",
+      "discussion_starter": "Skrev en praktisk dansk gennemgang til begyndere, der køber supermarkedskaffe uden ristedato og undrer sig over tynd crema eller urolig blooming."
+    },
+    {
+      "board": "udstyr-vedligehold",
+      "subreddit": "r/coffee",
+      "title": "Citronsyre vs. dedikeret afkalker til almindelige filterkaffemaskiner i hårdt dansk kalkvand",
+      "destination_url": "https://brygguiden.dk/afkalkning-kaffemaskine-med-citronsyre/",
+      "utm_url": "https://brygguiden.dk/afkalkning-kaffemaskine-med-citronsyre/?utm_source=reddit&utm_medium=forum&utm_campaign=udstyr-vedligehold",
+      "discussion_starter": " Gennemgang af blandingsforhold, hviletid og grundig gennemskylning i områder med meget hårdt postevand—uden eddikelugt i de næste ti kander."
+    },
+    {
+      "board": "maelk-og-skum",
+      "subreddit": "r/barista",
+      "title": "Cortado, flat white og cappuccino forklaret uden kaffebar-forvirring (dansk oversigt)",
+      "destination_url": "https://brygguiden.dk/cortado-flat-white-cappuccino/",
+      "utm_url": "https://brygguiden.dk/cortado-flat-white-cappuccino/?utm_source=reddit&utm_medium=forum&utm_campaign=maelk-og-skum",
+      "discussion_starter": "Kort visuel sammenligning af mælkemængde, skumtykkelse og kopstørrelse til danske hjemmebryggere."
+    },
+    {
+      "board": "smagstraening",
+      "subreddit": "r/pourover",
+      "title": "Sådan bruger begyndere kaffens smagshjul uden at gå i stå ved syre vs. bitterhed",
+      "destination_url": "https://brygguiden.dk/smagshjulet-for-kaffe/",
+      "utm_url": "https://brygguiden.dk/smagshjulet-for-kaffe/?utm_source=reddit&utm_medium=forum&utm_campaign=smagstraening",
+      "discussion_starter": "En enkel måde at starte indefra på smagshjulet (frugt, nød, karamel) ved sammenligning af to kopper side om side."
+    }
+  ]
+}

@@ -37,6 +37,7 @@ _Opdateret 2026-12-19 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 | **Steamgears.eu — GSC SEO-strategi** | **100 %** | 0,5 af 0,5 d (PLAN 0,5/0,5) |
 | **Brygguiden.dk — affiliate-site om kaffegrej** | **61,4 %** | 62 af 101 sider (BG1 23/23 · BG2 39/39 · BG3 0/39) |
 | **steamgears.eu — passive income-relaunch, plan 8/12** | **66,7 %** | 4 af 6 faser (R0 1/1 · R1 1/1 · R2 1/1 · R3 1/1 · R4 0/1 · R5 0/1) |
+| **Social media-pakker — 4 sites × 13 kanaler** | **90 %** | 1,8 af 2 d (SP1 0,4/0,4 · SP2 0,4/0,4 · SP3 0,8/0,8 · SP4 0,2/0,2 · SP5 0/0,2) |
 
 ### Åbne blokeringer
 
@@ -51,6 +52,7 @@ _Opdateret 2026-12-19 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 - **Cirla — AI-indholdsmodul** — Ingen WordPress-installation har kørt modulet: indstillingsformularen, dbDelta-opgraderingen af en kørende installation og et rigtigt AI-kald er ikke målt, og sitet kører 7.70.1 (målt 10/11). Kræver ejerens adgang til Plugins → Tilføj nyt og MCP-adgang til sitet.
 - **Brygguiden.dk — affiliate-site om kaffegrej** — Billederne kræver en billednøgle: AI Engine har intet OpenAI-nøgle på brygguiden.dk (målt 2/12) eller på steamgears.eu (mwai_image: »No API Key provided«), og MWAPI har kun tekstmodeller. Ejeren lægger en OpenAI-nøgle i AI Engine → Settings på brygguiden.dk.
 - **steamgears.eu — passive income-relaunch, plan 8/12** — Fase 3 venter på Awin- og Amazon-konti samt Search Console/GA4 (Journey kræver 1.000 tier-1 sessions/30 d). Fase 4 venter på Pinterest boards:read og en billednøgle hos ejeren.
+- **Social media-pakker — 4 sites × 13 kanaler** — De 3 hemmelige Facebook Page Access Tokens (samt øvrige kanal-tokens pr. site) gemmes ikke i git eller chattens klartekst; steamgears.eu afventer desuden Meta-verifikation før Page-token kan udstedes.
 
 ### Næste skridt
 
@@ -67,15 +69,16 @@ _Opdateret 2026-12-19 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 - **Steamgears.eu — GSC SEO-strategi** — Implementér prioriteringerne i docs/library/gsc-seo-growth-plan-2026-11-17.md (estimat 1,20 d), og mål Search Console igen efter 28 dage. Denne pakke ændrer ikke live WordPress.
 - **Brygguiden.dk — affiliate-site om kaffegrej** — Udvalgt billede på de 39 publicerede artikler (planen §5: AI-illustrationer med »Illustration (AI)« i billedteksten, uden mærker). Det fjerner også de 23 fejlede Pinterest-opslag (»needs a photo«).
 - **steamgears.eu — passive income-relaunch, plan 8/12** — Fase 0, 1 og 2 er lukket og målt live 10/12 (0/7 butiks-plugins, 37/37 efterladte WC-tabeller droppet med backup på disk, 0 /go/-links, 0 Uncategorized, 5 søjler og 20/20 artikelkladder #2399–#2418 som draft med Rank Math-meta). Næste skridt kræver ejeren: (1) opret Awin- og Amazon Associates-konti + tilslut Search Console/GA4 (Fase 3), (2) giv Pinterest boards:read + billednøgle (Fase 4), og (3) vælg noindex for #2261, #2259 og Short Stories.
+- **Social media-pakker — 4 sites × 13 kanaler** — Indsæt de 3 Facebook Page-tokens (brygguiden.dk=1480369375162549, photonsleep.com=1592274733962632, warpstorm.online=1492291893974085) sikkert via credential-card eller `python3 tools/meta_connect.py --save-page-token --site <domæne>`, kør `--push-wp --apply`, og indlæs køpakkerne med `python3 tools/load_campaign.py social-packages/<domæne>/queue-all-channels.json --post`.
 
 ### Seneste commits
 
+- `972705f chore(status): live-tilstand 2026-12-19`
+- `e951849 Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 2 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
+- `92bccc2 S5-måling 19/12 fra værn-kørslen`
+- `015edb6 Tilføj tools/meta_connect.py til 1-kliks Meta OAuth og permanente Page-tokens`
 - `3cb9832 Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
 - `8430b6c docs(pinterest): tilføj live-inventar (12 boards) på cpaleadsis pr. 18/12`
-- `b218f96 chore(status): daglig projektstatus 2026-12-18`
-- `c354b59 chore(status): live-tilstand 2026-12-18`
-- `bfd132e chore(status): daglig projektstatus 2026-12-17`
-- `b712fab chore(status): live-tilstand 2026-12-17`
 <!-- AUTO:SAMTALEPUNKTER:END -->
 
 ## Beslutninger og fund (nyeste først)
