@@ -35,7 +35,7 @@ _Opdateret 2026-12-19 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 | **KABINE — bil-interiør som ny butik** | **97,5 %** | 19,5 af 20 t (B1 2/2 · B2 2/2 · B3 2/2 · B4 2/2 · B5 1,5/1,5 · B8 2/2,5 · B10 6/6 · B11 1/1 · B12 1/1) |
 | **Cirla — AI-indholdsmodul** | **98,3 %** | 2,95 af 3 d (C1 0,35/0,35 · C2 0,2/0,2 · C3 0,4/0,4 · C4 0,25/0,25 · C5 0,2/0,2 · C6 0,8/0,8 · C7 0,55/0,6 · C8 0,2/0,2) |
 | **Steamgears.eu — GSC SEO-strategi** | **100 %** | 0,5 af 0,5 d (PLAN 0,5/0,5) |
-| **Brygguiden.dk — affiliate-site om kaffegrej** | **61,4 %** | 62 af 101 sider (BG1 23/23 · BG2 39/39 · BG3 0/39) |
+| **Brygguiden.dk — affiliate-site om kaffegrej** | **100 %** | 101 af 101 sider (BG1 23/23 · BG2 39/39 · BG3 39/39) |
 | **steamgears.eu — passive income-relaunch, plan 8/12** | **66,7 %** | 4 af 6 faser (R0 1/1 · R1 1/1 · R2 1/1 · R3 1/1 · R4 0/1 · R5 0/1) |
 | **Social media-pakker — 4 sites × 13 kanaler** | **90 %** | 1,8 af 2 d (SP1 0,4/0,4 · SP2 0,4/0,4 · SP3 0,8/0,8 · SP4 0,2/0,2 · SP5 0/0,2) |
 
@@ -50,7 +50,6 @@ _Opdateret 2026-12-19 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 - **Niche-butik — plugin P4** — Ingen — modulet findes ikke længere.
 - **KABINE — bil-interiør som ny butik** — På pause efter ejerens beslutning 2/12 — ikke blokeret af en mangel. De sidste 0,5 t juridiske sider venter på, at projektet genåbnes.
 - **Cirla — AI-indholdsmodul** — Ingen WordPress-installation har kørt modulet: indstillingsformularen, dbDelta-opgraderingen af en kørende installation og et rigtigt AI-kald er ikke målt, og sitet kører 7.70.1 (målt 10/11). Kræver ejerens adgang til Plugins → Tilføj nyt og MCP-adgang til sitet.
-- **Brygguiden.dk — affiliate-site om kaffegrej** — Billederne kræver en billednøgle: AI Engine har intet OpenAI-nøgle på brygguiden.dk (målt 2/12) eller på steamgears.eu (mwai_image: »No API Key provided«), og MWAPI har kun tekstmodeller. Ejeren lægger en OpenAI-nøgle i AI Engine → Settings på brygguiden.dk.
 - **steamgears.eu — passive income-relaunch, plan 8/12** — Fase 3 venter på Awin- og Amazon-konti samt Search Console/GA4 (Journey kræver 1.000 tier-1 sessions/30 d). Fase 4 venter på Pinterest boards:read og en billednøgle hos ejeren.
 - **Social media-pakker — 4 sites × 13 kanaler** — De 3 hemmelige Facebook Page Access Tokens (samt øvrige kanal-tokens pr. site) gemmes ikke i git eller chattens klartekst; steamgears.eu afventer desuden Meta-verifikation før Page-token kan udstedes.
 
@@ -67,21 +66,33 @@ _Opdateret 2026-12-19 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 - **KABINE — bil-interiør som ny butik** — På pause (ejerens beslutning 2/12). Intet agent-arbejde, før ejeren genåbner projektet. Forarbejdet (niche, ROI-model, 30-dages plan, hooks, porteføljetekst, jura- og måltabel) ligger klar som materiale.
 - **Cirla — AI-indholdsmodul** — Mål 24-timers-vinduet: cirla-status tidligst 17/11 07:13 skal vise modulet tændt, cron planlagt og intet tilbagefald. Tilbagefaldet før 16/11 er ikke forklaret; hvis ejeren slukkede det med vilje, skal det slukkes igen og C7 blive stående.
 - **Steamgears.eu — GSC SEO-strategi** — Implementér prioriteringerne i docs/library/gsc-seo-growth-plan-2026-11-17.md (estimat 1,20 d), og mål Search Console igen efter 28 dage. Denne pakke ændrer ikke live WordPress.
-- **Brygguiden.dk — affiliate-site om kaffegrej** — Udvalgt billede på de 39 publicerede artikler (planen §5: AI-illustrationer med »Illustration (AI)« i billedteksten, uden mærker). Det fjerner også de 23 fejlede Pinterest-opslag (»needs a photo«).
+- **Brygguiden.dk — affiliate-site om kaffegrej** — Vedligehold: nye indlæg skal have et udvalgt billede (AI-illustration med »Illustration (AI)« i billedteksten). De 12 launch-kort fra 13/12 har tom caption — kræver skriveadgang at rette.
 - **steamgears.eu — passive income-relaunch, plan 8/12** — Fase 0, 1 og 2 er lukket og målt live 10/12 (0/7 butiks-plugins, 37/37 efterladte WC-tabeller droppet med backup på disk, 0 /go/-links, 0 Uncategorized, 5 søjler og 20/20 artikelkladder #2399–#2418 som draft med Rank Math-meta). Næste skridt kræver ejeren: (1) opret Awin- og Amazon Associates-konti + tilslut Search Console/GA4 (Fase 3), (2) giv Pinterest boards:read + billednøgle (Fase 4), og (3) vælg noindex for #2261, #2259 og Short Stories.
 - **Social media-pakker — 4 sites × 13 kanaler** — Indsæt de 3 Facebook Page-tokens (brygguiden.dk=1480369375162549, photonsleep.com=1592274733962632, warpstorm.online=1492291893974085) sikkert via credential-card eller `python3 tools/meta_connect.py --save-page-token --site <domæne>`, kør `--push-wp --apply`, og indlæs køpakkerne med `python3 tools/load_campaign.py social-packages/<domæne>/queue-all-channels.json --post`.
 
 ### Seneste commits
 
-- `bf8eb08 Modul: miljø — S5.7's DKIM-halvdel lukket: selectoren simplycom2 verificeret Før: 60,3 % → Efter: 63,5 % (Δ +3,2) Grundlag: 2 af 3,15 d`
+- `80d11fc Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
+- `6c30485 Modul: miljø — S5.7's DKIM-halvdel lukket: selectoren simplycom2 verificeret Før: 60,3 % → Efter: 63,5 % (Δ +3,2) Grundlag: 2 af 3,15 d`
 - `b8f8a9c Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
 - `7698ecf Modul: plugin-debug — gråzone-analyse af live 7.123.0 Før: —  →  Efter: —  (Δ —) Grundlag: ingen ændring`
 - `9d7c7e4 Modul: gsd-skill — installeret som projekt-skill Før: —  →  Efter: —  (Δ —) Grundlag: ingen ændring`
 - `af3fdbf Modul: samtalepunkter — AUTO-blok opdateret Før: 100 %  →  Efter: 100 %  (Δ 0) Grundlag: ingen ændring`
-- `e7bf6b1 Tilføj Novamira fler-site kø-push i load_campaign.py og push-live.sh`
 <!-- AUTO:SAMTALEPUNKTER:END -->
 
 ## Beslutninger og fund (nyeste først)
+
+### 19/12 (aften) — BG3 lukket: billederne lå allerede på brygguiden.dk — 61,4 % → 100 %
+
+**Beslutningen:** Efter S5.7s DKIM-halvdel (60,3 % → 63,5 %) blev hele porteføljen målt igen mod den offentlige REST, og BG3 var den ene post hvor sitet allerede havde gjort arbejdet.
+
+**Målt 19/12 2026 (offentlig REST, ingen login):** `x-wp-total: 81` publicerede indlæg på brygguiden.dk, og **81 af 81** har `featured_media > 0` (81 forskellige medie-id'er). De **39** artikler der var publiceret før 3/12 — BG3's 39 sider fra 2/12-målingen — har alle et unikt PNG-billede (1536–1752 px bredt), uploadet 3/12, med `Illustration (AI)` i medie-caption og `AI-illustration …` i alt-teksten (39/39 og 39/39). To af 39 er set visuelt: AI-illustrationer uden mærker. **BG3: 0 → 39 af 39 sider**; brygguiden.dk **62 → 101 af 101 sider = 61,4 % → 100 %** (+38,6), `"verified": true`. Hele porteføljen: **84,41 % → 98,55 %**. Bevis: `docs/library/brygguiden-billeder-2026-12-19.md` (+ PDF).
+
+**Fælden:** 2/12 blev posten blokeret på en billednøgle (AI Engine uden OpenAI-nøgle), og `projektstatus.json` stod på 0/39 (målt 2/12). Billederne kom på sitet 3/12, launch-kort 13/12 og tre WebP 17/12, men ingen målte efter — samme mønster som DKIM. **En blokering der er ophævet på sitet, bliver ikke synlig før nogen måler efter.**
+
+**Grænser:** `Illustration (AI)` står i medie-caption-feltet, ikke i artiklens HTML (theme'et udskriver den ikke); «uden mærker» er en stikprøve (2 af 39); de 12 launch-kort fra 13/12 (JPEG 1200×630, tom caption) er udvalgt billede men ikke AI-illustration; Pinterest-effekten (23 fejlede «needs a photo») er ikke målt igen.
+
+**Verificeret igen 19/12, stadig blokeret (ingen af dem talt som fremgang):** GitHub `/branches/main/protection` svarer 401 uden token, `/rulesets` svarer `[]` (S5.9); `backup-doelse.yml` har ikke kørt siden 11/12 (failure) — næste kørsel er 1/1 (S5.8/S5.12, `DB_*`-secrets); `_dmarc.steamgears.eu` er stadig Simplys CNAME (`p=reject`, `rua` hos `robot.simply.com`, S5.7 0,05 d); `staging.steamgears.eu` peger på samme IP som `www` og TLS fejler (S5.1); C7 har stadig kun 2 rækker i `reports/cirla-c7-observationer.json` (senest 15/12 22:06); F6, relaunch R4/R5, social-pakker SP5 og KABINE B8 kræver ejerens konti, tokens eller beslutning.
 
 ### 19/12 — S5.7's DKIM-halvdel: nøglen var der hele tiden, men selectoren hed `simplycom2`
 

@@ -1055,9 +1055,9 @@
     {
       "id": "brygguiden",
       "name": "Brygguiden.dk — affiliate-site om kaffegrej",
-      "note": "Passive income-site (affiliate + annoncer). Planen står i docs/library/kaffeguiden-plan-2026-11-12.md. Målt 2/12 2026 over Novamira og den offentlige REST: 39 publicerede indlæg, 15 planlagte, 8 kladder, 7 sider.",
-      "next": "Udvalgt billede på de 39 publicerede artikler (planen §5: AI-illustrationer med »Illustration (AI)« i billedteksten, uden mærker). Det fjerner også de 23 fejlede Pinterest-opslag (»needs a photo«).",
-      "blocked_by": "Billederne kræver en billednøgle: AI Engine har intet OpenAI-nøgle på brygguiden.dk (målt 2/12) eller på steamgears.eu (mwai_image: »No API Key provided«), og MWAPI har kun tekstmodeller. Ejeren lægger en OpenAI-nøgle i AI Engine → Settings på brygguiden.dk.",
+      "note": "Passive income-site (affiliate + annoncer). Planen står i docs/library/kaffeguiden-plan-2026-11-12.md. Målt 2/12 2026 over Novamira og den offentlige REST: 39 publicerede indlæg, 15 planlagte, 8 kladder, 7 sider. 19/12: 81 publicerede indlæg, alle med udvalgt billede; BG3 lukket (39 af 39). Se docs/library/brygguiden-billeder-2026-12-19.md.",
+      "next": "Vedligehold: nye indlæg skal have et udvalgt billede (AI-illustration med »Illustration (AI)« i billedteksten). De 12 launch-kort fra 13/12 har tom caption — kræver skriveadgang at rette.",
+      "blocked_by": null,
       "modules": [
         {
           "id": "bg1",
@@ -1078,12 +1078,13 @@
         {
           "id": "bg3",
           "name": "Udvalgt billede på publicerede artikler",
-          "done": 0,
+          "done": 39,
           "total": 39,
           "unit": "sider",
-          "note": "0 af 39 har featured image (målt 2/12); blokeret af manglende billednøgle."
+          "note": "39 af 39 publicerede artikler har udvalgt billede (målt 19/12 2026 i den offentlige REST): 39 unikke PNG-billeder, alle med caption »Illustration (AI)« og alt »AI-illustration …«, uploadet 3/12. Hele sitet har 81 publicerede indlæg, og alle 81 har et udvalgt billede; 12 launch-kort fra 13/12 (JPEG 1200×630) har tom caption. 2 af 39 set visuelt: ingen mærker. Bevis: docs/library/brygguiden-billeder-2026-12-19.md (+ PDF)."
         }
-      ]
+      ],
+      "verified": true
     },
     {
       "id": "relaunch",
@@ -6994,6 +6995,15 @@
       "after": 63.5,
       "delta": 3.2,
       "basis": "2 af 3,15 d"
+    },
+    {
+      "date": "2026-12-19",
+      "project": "Brygguiden.dk — affiliate-site om kaffegrej",
+      "module": "BG3 lukket — udvalgt billede på alle 39 publicerede artikler (39 unikke AI-illustrationer med caption »Illustration (AI)« og alt »AI-illustration …«, uploadet 3/12); sitet har nu 81 publicerede indlæg, og alle 81 har et udvalgt billede",
+      "before": 61.4,
+      "after": 100.0,
+      "delta": 38.6,
+      "basis": "101 af 101 sider"
     }
   ]
 }
