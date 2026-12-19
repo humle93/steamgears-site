@@ -287,3 +287,13 @@ begrundelserne, når historikken komprimeres, og næste pas skal gætte dem igen
   tallene. Står de to uenige, vinder `projektstatus.json`.
 - Værktøjet har 10 selftest-fixtures og kører som værn i [`tools/natlige-vaern.sh`](tools/natlige-vaern.sh).
   Det regner procenter som `projektstatus.py` — undtagen `recurring`-moduler, som ikke tæller med.
+
+
+## Codex: autonom live-køreplan (tilføjet 17/12/2026)
+
+**Start med `docs/CODEX-KOEREPLAN.md` (kort, kørbar rækkefølge), og læs og følg `docs/CODEX-ROADMAP-LIVE.md`** (batches, live-kørselsmodel med snapshot/måling/rollback, publiceringsgate og hårde grænser). Baggrund og målinger: `docs/CODEX-ROADMAP-4-SITES.md`.
+
+- Dette repo → site `steamgears.eu` → Novamira-server `novamira_steamgears` i `~/.codex/config.toml`. Brug KUN den; ingen krydssite-skrivning.
+- Mål før/efter hver batch: `python3 tools/live_baseline.py steamgears.eu --out docs/baselines/<batch>`, `python3 tools/quality_gate.py steamgears.eu`, `node tools/consent_check.js steamgears.eu /`.
+- Rollback-filer i `docs/rollback/<batch>/`; checkpoints i `docs/CHECKPOINT.md`.
+- Eksisterende regler i denne fil gælder fortsat og går forud ved konflikt.
