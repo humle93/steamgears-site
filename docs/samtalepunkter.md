@@ -72,15 +72,25 @@ _Opdateret 2026-12-19 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 
 ### Seneste commits
 
+- `c477f7b Modul: docs — KABINEs README: placeringer og pladsholdere rettet mod kabine.json Før: — → Efter: — (Δ —) Grundlag: ingen ændring`
+- `9aec39c Modul: docs — KABINEs juridiske README rettet (36 unikke felter i 69 forekomster) Før: — → Efter: — (Δ —) Grundlag: ingen ændring`
+- `334fdcc Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
+- `1148015 Modul: roadmap — 11 ejerposter gennemgået for agent-dele uden ejerens adgang Før: — → Efter: — (Δ —) Grundlag: ingen ændring`
 - `f747bec Modul: roadmap — komplet ejerblokeringsliste for de sidste 4,00 til 100 % (målt 19/12) Før: — → Efter: — (Δ —) Grundlag: ingen ændring`
 - `5c4c5e2 Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
-- `625f889 Modul: brygguiden.dk — BG3 lukket: udvalgt billede på alle 39 publicerede artikler (målt i den offentlige REST) Før: 61,4 % → Efter: 100 % (Δ +38,6) Grundlag: 101 af 101 sider`
-- `80d11fc Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
-- `6c30485 Modul: miljø — S5.7's DKIM-halvdel lukket: selectoren simplycom2 verificeret Før: 60,3 % → Efter: 63,5 % (Δ +3,2) Grundlag: 2 af 3,15 d`
-- `b8f8a9c Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
 <!-- AUTO:SAMTALEPUNKTER:END -->
 
 ## Beslutninger og fund (nyeste først)
+
+### 19/12 (sent) — GSC-vækstplanen (issue #19): efterkontrollen fejler efter live-drift 17.–18/12
+
+**Beslutningen:** Det eneste åbne GitHub-punkt er GSC-vækstplanen på 1,10 af 1,20 d = 91,7 %. Den blev derfor kørt igen som offentlig kontrol uden login, før den planlagte GSC-eftermåling 11/1 2027. Kontrollen fejler nu; ingen dage er bogført.
+
+**Målt 19/12 2026 (offentlig HTML og REST):** `python3 tools/seo_growth_verify.py` → exit 1, `"status": "failed"`, 11 fejl. Forsiden har tre Organization-definitioner i JSON-LD: `#organization` med `logo-mark.png` (består), `#editorial-organization` uden logo (fejler) og en tredje uden `@id` og uden logo (fejler); blok 1 gentager `#website`-id'et. `#editorial-organization` står efter stilblokken `cc-zero-cls-media` (samme `cc`-modul som live 7.123.0's `cc-media-and-schema-optimizer.php` v3.1; kilden er ikke i repoet). Post 15 og 1361 har nye Rank Math-titler og -beskrivelser i HTML'en, mens REST-feltet `title` er 11/12-titlen; post 15's brødtekst mangler 6 af de 12 erstatningsregler. Begge har `modified` 18/12 13:13:23 UTC. Tolv indlæg deler sekundet 18/12 13:13:23–25, og 44 indlæg er ændret efter 17/12 00:00 UTC.
+
+**Fælden:** En grøn verifikation 11/12 er ikke en garanti for live-tilstanden senere. Efterperioden 11/12/2026–7/1/2027 (PT) rummer nu både 11/12-ændringerne og batch-ændringerne 17.–18/12 plus 7.123.0; GSC-eftermålingen kan derfor ikke uden videre tilskrives de 29 regler. Repoet har ingen note om batchen, så ejeren skal afklare, om den var tilsigtet, om planen skal gendannes eller have en ny dateret version, og om schemaet skal have logo og ét `#website`-id.
+
+**Bevis:** `docs/library/gsc-vaekstplan-live-drift-2026-12-19.md` (+ PDF), `reports/seo-growth-2026-12-11/public-html-check-2026-12-19.json`, `docs/roadmap.md` §11 og §8, `docs/seo.md` §10. **Uændret:** 1,10 af 1,20 d = 91,7 % og 98,55 % samlet (271,85 af 275,85).
 
 ### 19/12 (sen aften) — gennemgang af 11 ejerposter: ingen dokumenteret delvægt for agent-dele
 

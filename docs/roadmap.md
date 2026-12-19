@@ -497,6 +497,7 @@ Nyeste først. Hver række siger hvad der blev målt eller bygget, og hvor bevis
 
 | Date | Change |
 | --- | --- |
+| 2026-12-19 (GSC-vækstplanen: 91,7 % verificeret 11/12 — offentlig efterkontrol 19/12 fejler efter live-drift 17.–18/12) | **Efterkontrollen af den godkendte plan bestod 11/12, men fejler nu med 11 checks (exit 1).** Forsidens JSON-LD har tre Organization-definitioner: `#organization` med `logo-mark.png` (består), `#editorial-organization` uden logo (fejler) og en tredje uden `@id` og uden logo (fejler); blok 1 gentager `#website`-id'et. Post 15 og 1361 har fået nye Rank Math-titler og -beskrivelser, og 6 af post 15's 12 erstatningsregler matcher ikke længere (begge `modified` 18/12 13:13:23 UTC). Tolv indlæg deler sekundet 18/12 13:13:23–25, og 44 indlæg er ændret efter 17/12. Planens fem arbejdspakker står fortsat på **1,10 af 1,20 d = 91,7 %** (0,00 d bogført); den sidste 0,10 d er GSC-eftermålingen 11/12/2026–7/1/2027 med opfølgning 11/1/2027. Ejerbeslutning og adgang mangler: var batchen tilsigtet, skal planen gendannes eller have en ny dateret version, og skal schemaet have logo/ét `#website`-id? Bevis: [library/gsc-vaekstplan-live-drift-2026-12-19.md](library/gsc-vaekstplan-live-drift-2026-12-19.md) (+ PDF) og `reports/seo-growth-2026-12-11/public-html-check-2026-12-19.json`. Samlet status uændret 98,55 %. |
 | 2026-12-19 (gennemgang af 11 ejerposter for agent-dele — ingen dokumenteret delvægt, 0,00 d bogført) | **Ingen af de 11 åbne poster har en dokumenteret delvægt for en agent-del, der kan måles uden ejerens adgang.** To poster har en færdig og målt agent-del: F6's forum-live-del (`/forum/` 200, `sgap_topic` i `/wp-json/wp/v2/types`, 4 tavler, emne 2518 med `DiscussionForumPosting`) og S5.9's releasekanal (`v7.119.3` med zip + `.sha256`; branch protection 401, rulesets `[]`). Begge estimater står som én samlet linje uden fordeling, så 0 d er bogført. Fem poster har allerede en bogført del med kun ejerens rest tilbage (S5.7, S5.8, S5.12, C7, B8); fire har agent-trin der først kan måles efter ejerens forudsætning (S5.1, R4, R5, SP5). Status uændret **98,55 %** = 271,85 af 275,85, rest 4,00. Bevis: [library/ejerposter-agent-del-2026-12-19.md](library/ejerposter-agent-del-2026-12-19.md) (+ PDF) |
 | 2026-12-19 (BG3 lukket — brygguiden.dk 61,4 % → 100 %: alle 39 publicerede artikler har nu udvalgt billede) | **Billederne lå allerede på sitet — posten blev først målt nu.** I den offentlige WordPress-REST på brygguiden.dk har alle 39 artikler publiceret før 3/12 et unikt udvalgt billede (PNG, 1536–1752 px bredt), uploadet 3/12, med caption `Illustration (AI)` i medie-captions og `AI-illustration …` i alt-teksten (39/39); to af 39 er set visuelt uden mærker. Sitet har nu 81 publicerede indlæg, alle med udvalgt billede; 12 *launch-kort* fra 13/12 (JPEG 1200×630) har tom caption. **BG3 0 → 39 af 39 sider**; brygguiden.dk 62 → 101 af 101 sider = **100 %** (`"verified": true`). Bevis: [library/brygguiden-billeder-2026-12-19.md](library/brygguiden-billeder-2026-12-19.md) |
 | 2026-12-19 (S5.7's DKIM-halvdel lukket — selectoren `simplycom2` verificeret, 60,3 % → 63,5 %) | **DKIM findes nu, og det er målt fra zonen selv.** `simplycom2._domainkey.steamgears.eu` peger på `dkim2.simply.com` og svarer med en gyldig RSA-2048-nøgle (`v=DKIM1; k=rsa; t=s; p=…`) fra `ns1`–`ns3.simply.com`, Cloudflare og Google; `simplycom1` peger på `dkim1.simply.com` uden TXT. `_dmarc.steamgears.eu` er stadig Simplys CNAME (`p=reject`, `rua` hos `robot.simply.com`), så 0,05 d mangler for egne DMARC-rapporter. **0,10 af S5.7's 0,15 d** bogført; miljø 1,90 → 2,00 af 3,15 d. Bevis: [library/mail-dkim-2026-12-19.md](library/mail-dkim-2026-12-19.md) |
@@ -698,10 +699,26 @@ forrige periode. Det er ny baseline fra lavt udgangspunkt, ikke en færdig optim
 landingsside-mapping, tekniske fund og måleplan står i
 [`docs/library/gsc-seo-growth-plan-2026-11-17.md`](library/gsc-seo-growth-plan-2026-11-17.md) (+ PDF).
 
-**Næste agentestimat: 1,20 developer-dage**, fordelt på schema-verifikation (0,20 d), tre målrettede
+**Estimat: 1,20 developer-dage**, fordelt på schema-verifikation (0,20 d), tre målrettede
 indholdsopdateringer (0,60 d), query-/sideafklaring og intern linking (0,15 d), CrUX/alt-/responstidskontrol
-(0,15 d) og en opfølgende GSC-måling (0,10 d). Det er endnu ikke udført og ligger uden for de afsluttede
-S0–S4-procenter. Alle sidetitler, schema og links skal måles før og efter på live-sitet.
+(0,15 d) og en opfølgende GSC-måling (0,10 d).
+
+**Status 19/12 2026:** **1,10 af 1,20 d = 91,7 %** er verificeret (11/12): alle 29 erstatningsregler og
+metadata er anvendt på post 15, 1361 og 798, Organization-logoet er på plads, og den offentlige kontrol
+bestod 11/12 00:59 UTC. Det sidste **0,10 d** er den fulde GSC-eftermåling for 11/12/2026–7/1/2027 (Pacific
+Time); opfølgningen ligger 11/1/2027, og issue #19 er åben indtil da. Bevis:
+[progress.json](../reports/seo-growth-2026-12-11/progress.json) og
+[implementation.md](../reports/seo-growth-2026-12-11/implementation.md).
+
+**Efterkontrol 19/12 2026 — live-drift:** `python3 tools/seo_growth_verify.py` fejler nu (exit 1, 11 checks).
+Forsiden har tre Organization-definitioner, hvoraf de to nye (`#editorial-organization` og en uden `@id`)
+mangler logo; post 15 og 1361 har nye Rank Math-titler og -beskrivelser, og 6 af post 15's 12
+erstatningsregler matcher ikke længere. Begge indlæg er ændret 18/12 13:13:23 UTC i en batch på 12 indlæg;
+44 indlæg er ændret siden 17/12. Efterperioden kan derfor ikke uden videre tilskrives 11/12-ændringerne.
+**0,00 d bogført; 91,7 % uændret.** Bevis og næste skridt:
+[library/gsc-vaekstplan-live-drift-2026-12-19.md](library/gsc-vaekstplan-live-drift-2026-12-19.md) (+ PDF).
+
+Alle sidetitler, schema og links skal måles før og efter på live-sitet.
 
 Porteføljeregel: efter posters-only-skiftet 15/11 bevares kostume- og DIY-sider som nyttigt informationsindhold,
 men de linker kun til plakater hvor sammenhængen er reel. Ingen side skal love produkter, som ikke er aktive.
