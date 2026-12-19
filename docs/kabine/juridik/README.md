@@ -1,19 +1,22 @@
-# KABINE — de juridiske sider og de 29 felter der mangler (14/11 2026)
+# KABINE — de juridiske sider og de 36 felter der mangler (målt 19/12 2026)
 
 **Teksterne er allerede skrevet.** Handelsbetingelser, privatlivspolitik, fortrydelse, levering/retur og
 kontakt ligger som færdig HTML i [`deploy/nicher/indhold/kabine.json`](../../../deploy/nicher/indhold/kabine.json)
-`pages[2]` og `pages[4]`–`pages[7]` (skrevet 10/11, 2,0 af 2,5 t krediteret, preflight grøn). Dette dokument
+`pages[2]` og `pages[4]`–`pages[7]` (skrevet 10/11, 2,0 af 2,5 t krediteret). Dette dokument
 er **ikke** en kopi af teksten — en kopi ville blive en anden sandhed, næste gang nogen retter i JSON'en. Det
 er verificeringen og indsæt-listen: hvilke felter der står åbne, hvor de står, og hvad der skal ind.
 
-**Verificeret 14/11:** 8 sider i alt, **29 unikke pladsholdere i 57 forekomster**, alle markeret som
-`[EJER: …]`, og **0 umarkerede huller** (grep efter `TODO`, `XXX`, `[indsæt`, `[udfyld` gav 0 hits).
-`python3 tools/deploy/niche_preflight.py --check` svarer **OK: 4 nicher, ingen fejl, 0 advarsler, ingen
-drift**.
+**Målt 19/12 2026:** 8 sider i alt, og hele `kabine.json` rummer **36 unikke pladsholdere i 69 forekomster**,
+alle markeret som `[EJER: …]`, og **0 umarkerede huller** (grep efter `TODO`, `XXX`, `[indsæt`, `[udfyld` gav
+0 hits). Heraf står 29 unikke i 57 forekomster i de seks sider, og 7 unikke i 12 forekomster i produkter og
+mails.
+
+`tools/deploy/niche_preflight.py` findes ikke i repoet: værktøjet blev fjernet 2/12 sammen med butiksdelen.
+Den gamle preflight-kørsel kan derfor ikke gentages.
 
 ## Siderne
 
-| Side | Sted i JSON | Tegn | Åbne felter |
+| Side | Sted i JSON | Tegn | Åbne felter (forekomster) |
 | --- | --- | --- | --- |
 | Handelsbetingelser | `pages[4].body` | 3 756 | 14 |
 | Privatlivspolitik | `pages[5].body` | 3 791 | 17 |
@@ -22,17 +25,21 @@ drift**.
 | Kontakt | `pages[7].body` | 1 300 | 7 |
 | Om os | `pages[1].body` | 1 183 | 3 |
 
-## De 29 felter — indsæt-listen
+Tabellen tæller forekomster i de seks sider (29 unikke i 57 forekomster tilsammen). De sidste 7 unikke
+felter (12 forekomster) står i produkter og mails — se næste afsnit.
+
+## De 29 felter på siderne — indsæt-listen
 
 Type: **E1** = virksomhedens data, **E2** = GPSR/leverandør, **E3** = emballageregistrering,
-**E4** = platform/udbyder, **Valg** = en beslutning, ikke en oplysning.
+**E4** = platform/udbyder, **Valg** = en beslutning, ikke en oplysning, **Måling** = et tal der skal måles på
+en fysisk prøve, **Tekst** = en sætning med ejerens egne ord.
 
 | # | Pladsholder | Type | Står på | Hvad der skal ind |
 | --- | --- | --- | --- | --- |
 | 1 | `[EJER: registreret firmanavn]` | E1 | handelsbetingelser, privatliv, om os | det registrerede navn, ikke brandnavnet KABINE |
 | 2 | `[EJER: CVR-nummer]` | E1 | handelsbetingelser, privatliv | 8 cifre |
 | 3 | `[EJER: adresse]` | E1 | handelsbetingelser, privatliv | gade, postnr. og by |
-| 4 | `[EJER: butikkens e-mail]` | E1 | alle sider (9 steder) | én postkasse, der læses dagligt |
+| 4 | `[EJER: butikkens e-mail]` | E1 | fem af de seks sider (9 steder) | én postkasse, der læses dagligt |
 | 5 | `[EJER: telefon]` | E1 | handelsbetingelser, kontakt | telefonnummer med landekode |
 | 6 | `[EJER: returadresse]` | E1 | levering og retur (2 steder) | hvor pakker faktisk kan modtages |
 | 7 | `[EJER: timer]` | Valg | om os, kontakt | svartid i timer på hverdage |
@@ -59,6 +66,21 @@ Type: **E1** = virksomhedens data, **E2** = GPSR/leverandør, **E3** = emballage
 | 28 | `[EJER: hvem betaler, og hvad den koster]` | Valg | levering og retur | fx »kunden, ca. 49 kr.« |
 | 29 | `[EJER: hvem står bag butikken, og hvorfor lige kabinen? …]` | Tekst | om os | to-tre sætninger med ejerens egne ord |
 
+## De 7 felter uden for siderne
+
+Disse felter står i produktteksten og i mails, ikke i de juridiske sider. De tæller med i de 36 unikke og 69
+forekomster.
+
+| # | Pladsholder | Type | Står i | Hvad der skal ind |
+| --- | --- | --- | --- | --- |
+| 30 | `[EJER: målt på prøve]` | Måling | Kabine Kit 01 og 02, `specs` (2 steder) | mål og vægt på det fysiske produkt, målt på en prøve |
+| 31 | `[EJER: fra leverandørens datablad]` | E2 | Kit 01, Kit 02 og Sæde-gap-organizer, `specs` (3 steder) | materialet som leverandøren skriver det i databladet |
+| 32 | `[EJER: længde, bredde og højde målt på prøve]` | Måling | Sæde-gap-organizer, `specs` | mål i cm på en fysisk prøve |
+| 33 | `[EJER: min.–maks. cm]` | Måling | Sæde-gap-organizer, `specs` | hvor smalt og bredt mellemrum organizer passer i |
+| 34 | `[EJER: længde, bredde og højde]` | Måling | Kabine Bundle 01, `specs` (tilkøbsorganizer) | mål i cm på den organizer, der følger med |
+| 35 | `[EJER: bekræft emballage på prøve]` | Måling | Kabine Bundle 01, `specs` | bekræft at emballagen er som lovet, når prøven er modtaget |
+| 36 | `[EJER: navn]` | E1 | `emails[0]`–`emails[2]`, underskrift (3 steder) | navnet der underskriver mails fra butikken |
+
 ## Fem fælder ved gennemlæsningen
 
 1. **`[EJER: kunde/butik]` er et valg, ikke et felt.** Slet det ene ord. Vælger I »kunde«, skal returfragten
@@ -79,6 +101,6 @@ Type: **E1** = virksomhedens data, **E2** = GPSR/leverandør, **E3** = emballage
 - **Leverandør og GPSR-dokumentation** (E2) afgør felt 10-11 og producentoplysningerne på pakken.
 - **Emballageregistreringen** (E3) skal være på plads, før markedsføring starter — felt 9 er nummeret.
 
-Når felterne er indsat: kør `python3 tools/deploy/niche_preflight.py --check` igen (den afviser tomme
-`[EJER:`-felter og drift), læs korrektur med en rådgiver, og publicér gennem
+Når felterne er indsat: kontrollér at `grep -o '\[EJER: [^]]*\]' deploy/nicher/indhold/kabine.json | wc -l`
+giver 0, læs korrektur med en rådgiver, og publicér gennem
 [`docs/publiceringskoersel-2026-11-09.md`](../../publiceringskoersel-2026-11-09.md) §7.
