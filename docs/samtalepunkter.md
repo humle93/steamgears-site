@@ -72,15 +72,23 @@ _Opdateret 2026-12-19 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 
 ### Seneste commits
 
+- `f747bec Modul: roadmap — komplet ejerblokeringsliste for de sidste 4,00 til 100 % (målt 19/12) Før: — → Efter: — (Δ —) Grundlag: ingen ændring`
 - `5c4c5e2 Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
 - `625f889 Modul: brygguiden.dk — BG3 lukket: udvalgt billede på alle 39 publicerede artikler (målt i den offentlige REST) Før: 61,4 % → Efter: 100 % (Δ +38,6) Grundlag: 101 af 101 sider`
 - `80d11fc Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
 - `6c30485 Modul: miljø — S5.7's DKIM-halvdel lukket: selectoren simplycom2 verificeret Før: 60,3 % → Efter: 63,5 % (Δ +3,2) Grundlag: 2 af 3,15 d`
 - `b8f8a9c Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
-- `7698ecf Modul: plugin-debug — gråzone-analyse af live 7.123.0 Før: —  →  Efter: —  (Δ —) Grundlag: ingen ændring`
 <!-- AUTO:SAMTALEPUNKTER:END -->
 
 ## Beslutninger og fund (nyeste først)
+
+### 19/12 (sen aften) — gennemgang af 11 ejerposter: ingen dokumenteret delvægt for agent-dele
+
+**Beslutningen:** De 11 åbne poster blev holdt op mod deres estimatkilder for at finde en agent-del, der kan måles uden ejerens adgang — som F6's forum-live-del. Der findes ingen dokumenteret delvægt, der kan bogføres: to poster har en færdig og målt agent-del (F6's forum-live-del og S5.9's releasekanal), men estimaterne står som én linje uden fordeling; fem poster har allerede en bogført del og kun ejerens rest (S5.7, S5.8, S5.12, C7, B8); fire har agent-trin efter ejerens forudsætning (S5.1, R4, R5, SP5). **0,00 d bogført; 98,55 % uændret.**
+
+**Målt 19/12:** F6: `/forum/` → 200, `sgap_topic` i `/wp-json/wp/v2/types`, 4 tavler, 1 emne (2518), emneside → 200 med `DiscussionForumPosting`. S5.9: `releases/latest` → `v7.119.3` med zip + `.sha256`; `/branches/main/protection` → 401, `/rulesets` → `[]`. Øvrige poster uændrede: S5.1 TLS-fejl og wildcard-IP, S5.7 `_dmarc` CNAME til Simply, S5.8 `--due` OK, S5.12 workflow 11/12 failure, R4 kun AdSense og syv URL'er `follow, index`, R5 Pinterest 401, B8 36 unikke `[EJER: …]` i 69 forekomster og `tools/deploy/niche_preflight.py` mangler, SP5 `page_count: 0`, C7 `covered: false` og 0,0 af 24 timer.
+
+**Bevis:** `docs/library/ejerposter-agent-del-2026-12-19.md` (+ PDF); `docs/roadmap.md` §4d og §8.
 
 ### 19/12 (nat) — de sidste 4,00 til 100 %: ingen post kan måles uden ejerens paneler — komplet ejerliste i roadmap §4d
 
