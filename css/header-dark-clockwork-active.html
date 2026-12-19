@@ -1319,29 +1319,3 @@ footer.wp-block-template-part {
 }
 </style>
 <!-- /wp:html -->
-
-
-
-
-<!-- Microsoft Clarity (Juno) — consent-gated som GA4-shimmen -->
-<script>
-(function(){
-  var PID = "z0dc1howvk";
-  function ok(){ try { return typeof wp_has_consent === "function" && wp_has_consent("statistics"); } catch(e){ return false; } }
-  function loadClarity(){
-    if (window.__sgClarityLoaded) return; window.__sgClarityLoaded = 1;
-    var c = window.clarity = window.clarity || [];
-    if (!c.loaded) {
-      var a = c.push = c.push || function(){ (c.q = c.q || []).push(arguments); };
-      var t = document.createElement("script"); t.async = 1; t.src = "https://www.clarity.ms/tag/" + PID;
-      var y = document.getElementsByTagName("script")[0]; y.parentNode.insertBefore(t, y);
-    }
-    try { if (window.clarity && window.clarity.q) { /* clarity('consent') kaldes efter load */ } } catch(e){}
-    var n = 0, iv = setInterval(function(){ try { if (window.clarity && typeof window.clarity === "function") { clearInterval(iv); window.clarity("consent", true); } } catch(e){} if (++n > 50) clearInterval(iv); }, 200);
-  }
-  function grant(){ if (ok()) loadClarity(); }
-  grant();
-  document.addEventListener("wp_listen_for_consent_change", function(e){ try { var d = e.detail || {}; if (d.statistics === "allow") grant(); } catch(e2){} });
-  var n = 0, iv = setInterval(function(){ grant(); if (++n > 40) clearInterval(iv); }, 500);
-})();
-</script>
