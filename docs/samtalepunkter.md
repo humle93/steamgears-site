@@ -72,15 +72,25 @@ _Opdateret 2026-12-19 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 
 ### Seneste commits
 
+- `7c1ae5b Modul: docs — GSC-vækstplanen: offentlig efterkontrol 19/12 fejler efter live-drift Før: — → Efter: — (Δ —) Grundlag: ingen ændring`
 - `c477f7b Modul: docs — KABINEs README: placeringer og pladsholdere rettet mod kabine.json Før: — → Efter: — (Δ —) Grundlag: ingen ændring`
 - `9aec39c Modul: docs — KABINEs juridiske README rettet (36 unikke felter i 69 forekomster) Før: — → Efter: — (Δ —) Grundlag: ingen ændring`
 - `334fdcc Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
 - `1148015 Modul: roadmap — 11 ejerposter gennemgået for agent-dele uden ejerens adgang Før: — → Efter: — (Δ —) Grundlag: ingen ændring`
 - `f747bec Modul: roadmap — komplet ejerblokeringsliste for de sidste 4,00 til 100 % (målt 19/12) Før: — → Efter: — (Δ —) Grundlag: ingen ændring`
-- `5c4c5e2 Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
 <!-- AUTO:SAMTALEPUNKTER:END -->
 
 ## Beslutninger og fund (nyeste først)
+
+### 19/12 (nat) — issue #19: gennemgang af 44 ændrede indlæg og beslutningsoplæg (gendan eller ny planversion)
+
+**Beslutningen:** De 44 indlæg, der er ændret siden 17/12, er gennemgået mod SEO-planen for at give ejeren et valg mellem at gendanne 11/12-tilstanden eller lave en ny planversion (v2). Ingen dage er bogført.
+
+**Målt 19/12 23:13 UTC (offentlig REST + HTML, ingen login):** 44 af 119 publicerede indlæg er ændret i otte batches 17.–19/12. `seo_growth_verify.py` → exit 1, 11 fejl: `organization_logo` på forsiden samt titel, beskrivelse og 6 af 12 erstatningsregler på post 15 og titel/beskrivelse på post 1361. Alle 44 sider har `#editorial-organization` uden logo og gentaget `#website` (efter `cc-zero-cls-media`, samme modul som live 7.123.0's `cc-media-and-schema-optimizer.php` v3.1). 8 titler er over 60 tegn (2446, 2445, 2124, 1361, 988, 15, 14, 10), 3 beskrivelser over 155 (2445, 15, 10); 13 indlæg har `/go/`-links (7 mål, alle 307 til Amazon med tag `warpstormhq20-20`). Post 14 har «How We Tested This Starter Route (Steamgears Workshop, October 2026)» og $44-regnskab; post 15 og 10 har «Last updated: December 11, 2026» efter ændringen 18/12. Ingen Product/Offer, ingen gamle butikslinks, 0 manglende alt, ingen dubletter blandt 119, gyldig JSON-LD på alle 44. Batchen ligner planlagt oprydning: 58 `[[AFFILIATE: …]]`-pladsholdere væk fra 11 relaunch-udkast, 8 Amazon-bokse, 41 af 44 har ny Rank Math-titel.
+
+**Anbefaling:** Vælg B (ny planversion v2) hvis batchen var tilsigtet; vælg A (gendan post 15/1361 + schema) hvis 11/12-teksten skal stå. Schemafix og live-adgang kræves under begge veje. Eftermålingen 11/12–7/1 er påvirket; en ren måling kræver 28 hele dage efter den nye verificerede ændring.
+
+**Bevis:** `docs/library/issue-19-beslutningsoplaeg-2026-12-19.md` (+ PDF), `reports/seo-growth-2026-12-11/post-review-2026-12-19.json`, `docs/roadmap.md` §11 og §8, `docs/seo.md` §10. **Uændret:** 1,10 af 1,20 d = 91,7 % og 98,55 % samlet.
 
 ### 19/12 (sent) — GSC-vækstplanen (issue #19): efterkontrollen fejler efter live-drift 17.–18/12
 
