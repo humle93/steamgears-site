@@ -31,6 +31,7 @@ lukkedes research-bibliotek.
 
 | Dokument | Indhold | Dato |
 | --- | --- | --- |
+| [meta-forbindelse-2026-12-19.md](meta-forbindelse-2026-12-19.md) · [PDF](../../reports/meta-forbindelse-2026-12-19.pdf) | **1-kliks Meta OAuth og permanente Facebook Page-tokens (`tools/meta_connect.py`).** Erstatter de manuelle trin i Graph API Explorer og Access Token Debugger: lokal `--configure` (`0600` uden for git), `--authorize --listen` / `--finish` (fjerner `#_=_`, 60-dages user token, `/me/accounts` med paginering og `/debug_token`-tjek for `expires_at == 0`), `--verify`, samt `--push-wp` (`dry-run` som standard) via Novamira, WP REST eller MCP. Ingen plugin-kode ændret; 51 offline-checks bestået i `natlige-vaern.sh`. Live-kørsel afventer ejerens Meta App ID og App Secret. | 2026-12-19 |
 | [Søgesynlighed og roadmap-kontrol](soegesynlighed-roadmap-2026-12-15.md) · [PDF](../../reports/soegesynlighed-roadmap-2026-12-15.pdf) | Offentlig søgning, 250 sitemap-URL’er og livekontrol af relaunch | 15/12 2026 |
 | [Fase 3 · Plugin og Command Center](phase3-plugin-live-og-cc-2026-12-14.md) · [PDF](../../reports/phase3-plugin-live-og-cc-2026-12-14.pdf) | Tre godkendte accepttests, P47-kontrakt og endelig pluginstatus | 14/12 2026 |
 | [Livekontrol af relaunch og drift](gsd-livekontrol-2026-12-14.md) · [PDF](../../reports/gsd-livekontrol-2026-12-14.pdf) | P41, P43, P45, skrivefri P47-forhåndsvisning og åbne livekontroller | 14/12 2026 |

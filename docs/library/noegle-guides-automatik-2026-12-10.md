@@ -117,6 +117,15 @@ Mål: et **Page access token der ikke udløber**.
 
 Brygguidens side: samme app, samme trin 5, den anden række i `/me/accounts`.
 
+**Hurtigvej med script (fra 19/12 2026):** `tools/meta_connect.py` automatiserer trin 3–6 for alle
+sider på én gang — se [`meta-forbindelse-2026-12-19.md`](meta-forbindelse-2026-12-19.md):
+
+```bash
+python3 tools/meta_connect.py --configure --app-id <APP_ID>
+python3 tools/meta_connect.py --authorize --listen
+python3 tools/meta_connect.py --push-wp --page <side> --via-novamira --site <domæne> --apply
+```
+
 ## 7. Instagram
 
 Mål: et token fra **Instagram Login** (`graph.instagram.com`), fordi det fornyer sig selv. Et token fra

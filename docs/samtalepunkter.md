@@ -18,7 +18,7 @@ konteksten komprimeres. Filen er repoets hukommelse om **hvorfor** tingene blev 
   hvad blev målt, og hvad var fælden.
 
 <!-- AUTO:SAMTALEPUNKTER:START -->
-_Opdateret 2026-12-14 af `tools/samtalepunkter.py`. Blokken er maskinelt genereret — ret i `projektstatus.json`, ikke her._
+_Opdateret 2026-12-19 af `tools/samtalepunkter.py`. Blokken er maskinelt genereret — ret i `projektstatus.json`, ikke her._
 
 ### Status
 
@@ -70,15 +70,20 @@ _Opdateret 2026-12-14 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 
 ### Seneste commits
 
-- `a8aa4a9 test(03): complete UAT - 3 passed, 0 issues`
-- `3871830 Auto-sync fra Termux (2026-12-13 22:01)`
-- `25df85d Modul: GSD — dokumentér API-dækning for fase 3`
-- `bee9cd4 Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
-- `03b00cf Auto-sync fra Termux (2026-12-13 21:23)`
-- `9913dc5 Modul: GSD — afstem liveverifikation med installerede hotfixes`
+- `3cb9832 Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
+- `8430b6c docs(pinterest): tilføj live-inventar (12 boards) på cpaleadsis pr. 18/12`
+- `b218f96 chore(status): daglig projektstatus 2026-12-18`
+- `c354b59 chore(status): live-tilstand 2026-12-18`
+- `bfd132e chore(status): daglig projektstatus 2026-12-17`
+- `b712fab chore(status): live-tilstand 2026-12-17`
 <!-- AUTO:SAMTALEPUNKTER:END -->
 
 ## Beslutninger og fund (nyeste først)
+
+### 2026-12-19 — `tools/meta_connect.py` bygget (1-kliks Meta OAuth og permanente Page-tokens)
+- Browser-agenten i fjern-sandkassen blev viderestillet fra `developers.facebook.com/tools/explorer/` til `business.facebook.com`-login (HTTP 200); interaktivt login er ikke tilgængeligt i fjern-sessioner.
+- Derfor er `tools/meta_connect.py` bygget (uden ændringer i `plugins/steamgears-autopilot/*`) efter mønster fra `tools/pinterest_connect.py` og `tools/mcp_oauth.py`: lager i `~/.config/steamgears-meta/` (`0700`/`0600`), afviser secrets på `argv` og stier i repoet, POST-form uden URL-secrets, fjerner `#_=_`, veksler til 60-dages user token → `/me/accounts` → `/debug_token` (`expires_at == 0`), samt `--push-wp` (`dry-run` default, `--apply` via `--via-novamira`, `--wp-url` eller `--via-mcp` mod `steamgears-autopilot/update-settings`).
+- Koblet på `tools/natlige-vaern.sh` (`meta-forbindelse-selftest`, 51 offline-checks OK). Live-kørsel mod Meta og WordPress afventer ejerens Meta App ID og App Secret. Dokumentation + PDF: `docs/library/meta-forbindelse-2026-12-19.md`.
 
 ### 10/12 — Komplet indholds-, billede- og video-backup på tværs af 4 sites + GSD-pakke
 
