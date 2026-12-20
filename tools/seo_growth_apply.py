@@ -213,6 +213,28 @@ def validate_plan(plan: dict[str, Any]) -> list[str]:
         for key in ("min_width", "min_height"):
             if type(logo.get(key)) is not int or logo[key] < 112:
                 errors.append(f"Logo {key} skal være mindst 112")
+    expectations = plan.get("schema_expectations")
+    if expectations is not None:
+        if not isinstance(expectations, dict):
+            errors.append("schema_expectations skal være et objekt")
+        else:
+            allowed_schema = {"organization_id", "organization_definitions", "website_id",
+                              "website_definitions", "forbidden_organization_ids"}
+            if set(expectations) - allowed_schema:
+                errors.append("schema_expectations har ukendte felter")
+            for key in ("organization_id", "website_id"):
+                value = expectations.get(key)
+                parsed = urllib.parse.urlsplit(value) if isinstance(value, str) else None
+                if (not isinstance(value, str) or parsed.scheme != "https"
+                        or parsed.netloc != "steamgears.eu" or not parsed.fragment):
+                    errors.append(f"schema_expectations.{key} skal være en HTTPS-adresse på steamgears.eu med #-id")
+            for key in ("organization_definitions", "website_definitions"):
+                if type(expectations.get(key)) is not int or expectations[key] < 1:
+                    errors.append(f"schema_expectations.{key} skal være et positivt heltal")
+            forbidden = expectations.get("forbidden_organization_ids", [])
+            if (not isinstance(forbidden, list)
+                    or any(not isinstance(item, str) or not item for item in forbidden)):
+                errors.append("schema_expectations.forbidden_organization_ids skal være en liste af tekst")
     posts = plan.get("posts")
     if not isinstance(posts, list) or not posts:
         return errors + ["Planen skal indeholde indlæg"]

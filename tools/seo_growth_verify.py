@@ -298,6 +298,51 @@ def organization_check(doc: Document, expected_logo: str) -> dict[str, Any]:
                  multiple_site_entities=len(evidence) > 1)
 
 
+def schema_expectations_check(doc: Document, expected_logo: str, expectations: dict[str, Any]) -> dict[str, Any]:
+    """Kontrollér at site-Organization og WebSite kun findes som de forventede definitioner."""
+    def site_entity(node: dict[str, Any]) -> bool:
+        identity = urllib.parse.urljoin(SITE_URL + "/", str(node.get("@id", ""))) if node.get("@id") else ""
+        return (identity.startswith(SITE_URL + "/") or str(node.get("url", "")).rstrip("/") == SITE_URL
+                or normalized(str(node.get("name", ""))).casefold() == "steamgears")
+
+    organization_definitions: list[dict[str, Any]] = []
+    website_definitions: list[dict[str, Any]] = []
+    forbidden_ids = {urllib.parse.urljoin(SITE_URL + "/", item)
+                     for item in expectations.get("forbidden_organization_ids", [])}
+    forbidden_found: set[str] = set()
+    for block in doc.jsonld:
+        for node in nodes(block["value"]):
+            node_types = types(node)
+            if node_types & ORGANIZATION_TYPES and site_entity(node):
+                organization_definitions.append(node)
+            if "WebSite" in node_types and site_entity(node):
+                website_definitions.append(node)
+            if isinstance(node.get("@id"), str):
+                address = urllib.parse.urljoin(SITE_URL + "/", node["@id"])
+                if address in forbidden_ids:
+                    forbidden_found.add(address)
+
+    def node_ids(items: list[dict[str, Any]]) -> list[str | None]:
+        return [urllib.parse.urljoin(SITE_URL + "/", item["@id"]) if isinstance(item.get("@id"), str) else None
+                for item in items]
+
+    expected_organization = urllib.parse.urljoin(SITE_URL + "/", expectations["organization_id"])
+    expected_website = urllib.parse.urljoin(SITE_URL + "/", expectations["website_id"])
+    org_ids, web_ids = node_ids(organization_definitions), node_ids(website_definitions)
+    logo_result = organization_check(doc, expected_logo)
+    passed = (logo_result["status"] == "passed"
+              and len(organization_definitions) == expectations["organization_definitions"]
+              and org_ids == [expected_organization] * expectations["organization_definitions"]
+              and len(website_definitions) == expectations["website_definitions"]
+              and web_ids == [expected_website] * expectations["website_definitions"]
+              and not forbidden_found)
+    return check("schema_expectations", passed, expected=expectations,
+                 organization_definitions=len(organization_definitions), organization_ids=org_ids,
+                 website_definitions=len(website_definitions), website_ids=web_ids,
+                 organization_logo_passed=logo_result["status"] == "passed",
+                 forbidden_organization_ids_found=sorted(forbidden_found))
+
+
 class Redirects(urllib.request.HTTPRedirectHandler):
     def __init__(self):
         self.chain: list[dict[str, Any]] = []
@@ -384,7 +429,8 @@ def post_checks(doc: Document, target: dict[str, Any], date_text: str | None) ->
 
 
 def inspect_page(response: dict[str, Any], kind: str, target: dict[str, Any] | None = None,
-                 date_text: str | None = None, expected_logo: str = "") -> dict[str, Any]:
+                 date_text: str | None = None, expected_logo: str = "",
+                 schema_expectations: dict[str, Any] | None = None) -> dict[str, Any]:
     body = response.get("body", b"")
     value = body.decode("utf-8", errors="replace") if isinstance(body, bytes) else body
     result = {key: copy.deepcopy(item) for key, item in response.items() if key not in {"body", "headers"}}
@@ -427,8 +473,12 @@ def inspect_page(response: dict[str, Any], kind: str, target: dict[str, Any] | N
                         decorative_empty=sum(image.get("alt") == "" for image in doc.images)))
     if kind == "post":
         checks.extend(post_checks(doc, target, date_text))
+        if schema_expectations:
+            checks.append(schema_expectations_check(doc, expected_logo, schema_expectations))
     elif kind == "home":
         checks.append(organization_check(doc, expected_logo))
+        if schema_expectations:
+            checks.append(schema_expectations_check(doc, expected_logo, schema_expectations))
     elif kind == "retired":
         checks.append(check("redirect_present", bool(response.get("redirects")), chain=response.get("redirects", [])))
         commercial = sorted(set(result["schema_types"]) & {"Product", "Offer", "AggregateOffer"})
@@ -447,13 +497,17 @@ def verify(plan: dict[str, Any], fetcher=fetch, baseline: dict[str, Any] | None 
     if (logo.get("media_id") != 1028 or urllib.parse.urlsplit(logo["url"]).netloc != "steamgears.eu"
             or urllib.parse.urlsplit(logo["url"]).scheme != "https"):
         raise ValueError("Planens logo skal være Steamgears media 1028")
+    schema_expectations = plan.get("schema_expectations")
+    if schema_expectations is not None and not isinstance(schema_expectations, dict):
+        raise ValueError("Planens schema_expectations skal være et objekt")
     requests = [(SITE_URL + "/", "home", None)]
     for target in plan["posts"]:
         if not re.fullmatch(r"[a-z0-9-]+", target.get("slug", "")):
             raise ValueError("Ugyldig slug")
         requests.append((SITE_URL + "/" + target["slug"] + "/", "post", target))
     requests.extend((SITE_URL + path, "retired", None) for path in RETIRED_PATHS)
-    pages = [inspect_page(fetcher(url), kind, target, date_text, logo["url"]) for url, kind, target in requests]
+    pages = [inspect_page(fetcher(url), kind, target, date_text, logo["url"], schema_expectations)
+             for url, kind, target in requests]
     if baseline is not None:
         previous = {item.get("requested_url"): item for item in baseline.get("pages", []) if item.get("readable") is True}
         for page in pages:
@@ -505,11 +559,15 @@ def certify(manifest: dict[str, Any], report: dict[str, Any], plan: dict[str, An
             required = {"document_title", "jsonld_valid", "final_url", "canonical", "image_alt_attributes", "indexability_directives"}
             if page["requested_url"] == SITE_URL + "/":
                 required.add("organization_logo")
+                if plan.get("schema_expectations"):
+                    required.add("schema_expectations")
             elif page["requested_url"] in {SITE_URL + path for path in RETIRED_PATHS}:
                 required |= {"redirect_present", "closed_shop_no_commercial_schema"}
             else:
                 target = next(item for item in plan["posts"] if SITE_URL + "/" + item["slug"] + "/" == page["requested_url"])
                 required |= {key for key in ("rank_math_title", "rank_math_description") if key in target}
+                if plan.get("schema_expectations"):
+                    required.add("schema_expectations")
                 if "post_title" in target:
                     required.add("post_h1")
                 if "expected_numbered_headings" in target:
