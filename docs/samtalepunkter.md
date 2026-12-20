@@ -72,15 +72,19 @@ _Opdateret 2026-12-20 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 
 ### Seneste commits
 
-- `b2176be Modul: docs — issue #19: gennemgang af 44 ændrede indlæg og beslutningsoplæg (gendan eller ny planversion) Før: — → Efter: — (Δ —) Grundlag: ingen ændring`
-- `d8d8fed Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
-- `7c1ae5b Modul: docs — GSC-vækstplanen: offentlig efterkontrol 19/12 fejler efter live-drift Før: — → Efter: — (Δ —) Grundlag: ingen ændring`
-- `c477f7b Modul: docs — KABINEs README: placeringer og pladsholdere rettet mod kabine.json Før: — → Efter: — (Δ —) Grundlag: ingen ændring`
-- `9aec39c Modul: docs — KABINEs juridiske README rettet (36 unikke felter i 69 forekomster) Før: — → Efter: — (Δ —) Grundlag: ingen ændring`
-- `334fdcc Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
+- `8f57efc Merge med main — dublet-oprydningsliste og PDF på main`
+- `6ec3731 Modul: docs — dublet-oprydningsliste for alle fire sites med PDF`
+- `3d71c95 Modul: docs — SelfHostBench.com 90-dages køreplan for n8n-piloten (planudkast, intet udført) Før: — → Efter: — (Δ —) Grundlag: ingen ændring`
+- `7806ab7 Modul: docs — samlet VPS-content- og affiliate-plan v3 (tre kilder i én plan) Før: — → Efter: — (Δ —) Grundlag: ingen ændring`
+- `0df08fe Modul: docs — revideret VPS-affiliate-plan v2 (faktuelle rettelser, økonomimodel, tidsplan, compliance) Før: — → Efter: — (Δ —) Grundlag: ingen ændring`
+- `7dd7319 chore(status): daglig projektstatus 2026-12-20`
 <!-- AUTO:SAMTALEPUNKTER:END -->
 
 ## Beslutninger og fund (nyeste først)
+
+### 20/12 — projektet arkiveret efter ejerens beslutning
+
+**Beslutningen:** Ejeren bad om at arkivere projektet. GitHub-repoet `humle93/steamgears-site` er sat til `archived: true` (read-only), efter at den sidste ændring var pushet til `main`. Daglig status for 20/12 er skrevet med «ingen ændring»: **98,55 %** (271,85 af 275,85), rest 4,00 i de 11 ejerposter i `docs/roadmap.md` §4d. Arkiveringen stopper automationen i repoet (projektstatus, natlig auto-push, niche-scan, Novamira keep-alive). Skal arbejdet fortsætte, genåbner ejeren repoet på GitHub og tager derefter ejerposterne i §4d.
 
 ### 20/12 — issue #19: kladde til planversion v2 i repoet (titler, beskrivelser, schemaforventninger)
 
