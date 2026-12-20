@@ -16,6 +16,11 @@ default:
 plugin-smoke:
   stage: test
   image: php:8.3-cli
+  before_script:
+    # GD (JPEG + FreeType) is needed by the social-card tests; GitHub's runner has it built in.
+    - apt-get update -qq && apt-get install -y -qq libjpeg-dev libpng-dev libfreetype-dev >/dev/null
+    - docker-php-ext-configure gd --with-jpeg --with-freetype >/dev/null
+    - docker-php-ext-install -j"$(nproc)" gd >/dev/null
   script:
     - find plugins -name '*.php' -print0 | xargs -0 -n1 php -l
     - php plugins/tests/smoke.php
