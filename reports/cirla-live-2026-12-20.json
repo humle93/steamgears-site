@@ -1,0 +1,54 @@
+{
+  "module": "cirla",
+  "version": "7.123.1",
+  "enabled": true,
+  "capability": "sgap_cirla_run",
+  "actions": [
+    "status",
+    "draft",
+    "seo",
+    "social"
+  ],
+  "cron": {
+    "hook": "sgap_cirla_daily",
+    "next": "2026-12-20T23:04:42+00:00"
+  },
+  "ai_calls_today": {
+    "used": 0,
+    "limit": 5
+  },
+  "pending_drafts": 0,
+  "log": [
+    {
+      "at": "2026-12-20 00:05:21",
+      "action": "cron",
+      "result": "the daily job ran; no post was written or sent by it",
+      "id": 0
+    },
+    {
+      "at": "2026-12-19 00:06:00",
+      "action": "cron",
+      "result": "the daily job ran; no post was written or sent by it",
+      "id": 0
+    },
+    {
+      "at": "2026-12-18 00:09:12",
+      "action": "cron",
+      "result": "the daily job ran; no post was written or sent by it",
+      "id": 0
+    },
+    {
+      "at": "2026-12-17 00:08:44",
+      "action": "cron",
+      "result": "the daily job ran; no post was written or sent by it",
+      "id": 0
+    },
+    {
+      "at": "2026-12-16 00:08:33",
+      "action": "cron",
+      "result": "the daily job ran; no post was written or sent by it",
+      "id": 0
+    }
+  ],
+  "queues_or_publishes": false
+}

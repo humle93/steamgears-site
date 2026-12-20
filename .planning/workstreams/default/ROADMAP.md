@@ -28,7 +28,7 @@ for alle åbne projekter, også uden for dette repo, er
 - [x] **Phase 2: P41–P45 acceptkriterier og P40 live-evidens** — Fastlæg målbare WP E2E- og live-acceptkriterier for `P41` (Command Center keys-knap `0,075/0,1 d`) samt opfølgning på `P40` (lukket live `0,2/0,2 d`) og `P43`/`P44`/`P45` (`7.116.0`–`7.118.1`) — WP `7.2` E2E bestået 2026-12-10 (`17/17` og `26/26` ×2); Lag B overført til Phase 3
 - [x] **Phase 3: Plugin live-verifikation og Command Center-bro** — Verificér de installerede liveversioner (`7.119.0+`) og cachetilstanden, verificér Command Center `v7.118.0` (`P41`, `P47`, `P9.8`, `P33`), og luk de sidste `0,29 d` (`P41` `0,025 d`, `P43` `0,045 d`, `P44` `0,05 d`, `P45` `0,01 d`, `P46` `0,10 d`, `P9.8` `0,05 d`, `P33` `0,01 d`) (completed 2026-12-14)
 - [ ] **Phase 4: Passive income-relaunch (R4 og R5)** — Afslut de sidste to faser efter ejerens kontogodkendelser: monetisering med Awin, Amazon, GSC/GA4 og publicering af `#2399–#2418` (`R4`) samt Pinterest `boards:read` & billednøgle (`R5`) fra `4 af 6 faser` (`66,7 %`) til `6 af 6 faser`
-- [ ] **Phase 5: Forum og Reddit i drift (F6)** — Aktivér `[steamgears_forum]` på `7.119.0+` og luk `F6` (`0,1 d` tilbage af `3 d`) på **Spor A** (manuel 14-dages UTM-deling valgt af ejeren 10/12, med eksplicit `scope_change_pending`)
+- [x] **Phase 5: Forum og Reddit i drift (F6)** — Aktivér `[steamgears_forum]` på `7.119.0+` og luk `F6` (`0,1 d` tilbage af `3 d`) på **Spor A** (manuel 14-dages UTM-deling valgt af ejeren 10/12, med eksplicit `scope_change_pending`)
 - [ ] **Phase 6: Miljø, server og sandbox (S5)** — **AKUT** DB-backup-øvelse (`S5.8`/`S5.11`, dag 31/31) + `DB_*`-secrets (`S5.12`) samt Simply staging (`S5.1`), DKIM/DMARC (`S5.7`) og GitHub branch protection (`S5.9`)
 - [ ] **Phase 7: Cirla C7-overvågning** — Betinget af at ejeren aktivt ønsker at genaktivere Cirla (ellers urørt): bekræft 24-timers-vinduet i `reports/cirla-c7-observationer.json` uden tilbagefald (`2,95 af 3 d`)
 
@@ -153,3 +153,7 @@ Plans:
 ## Manager
 
 Kør `python3 tools/gsd_manager.py` (eller `--state review`) for næste arbejdsordre. Blokeringer må ikke standse uafhængigt arbejde. Ingen automatisk publicering, deploy eller procentændring. `KABINE` springes over.
+
+## Fase 5 afsluttet 2026-12-20
+
+Teknisk Spor A-scope: 100 % (3/3 d), verificeret live. Reddit-deling og trafik flyttet til [REDDIT-OPS-01](../docs/library/forum-fase5-afslutning-2026-12-20.md); ingen dokumenteret kanaltrafik. Denne opdatering erstatter tidligere fase 5-status ovenfor.

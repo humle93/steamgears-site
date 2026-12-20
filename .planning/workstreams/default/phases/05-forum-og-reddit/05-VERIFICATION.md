@@ -1,7 +1,7 @@
 ---
 phase: 05-forum-og-reddit
-verified: 2026-12-15
-status: human_needed
+verified: 2026-12-20
+status: passed
 ---
 
 # Fase 5 · Live-verifikation
@@ -17,6 +17,6 @@ status: human_needed
 
 [Offentlig tråd med verificeret UTM-link](https://steamgears.eu/forum/steampunk-goggles-what-to-buy-and-skip/?utm_source=reddit&utm_medium=forum&utm_campaign=workshop)
 
-## Udestår
+## Afslutning 20/12
 
-Registrér URL'en til den første manuelle Reddit-deling og verificér trafik fra den i GA4. Afklar derefter radarens acceptkriterium for Spor A. F6 kan endnu ikke markeres som verificeret.
+Teknisk Spor A-scope bestået efter ejerens scopevalg. Første Reddit-deling, trafik og API-radar er flyttet til REDDIT-OPS-01, ikke verificeret som udført. [Aktuelle livebeviser og drift](../../../docs/library/forum-fase5-afslutning-2026-12-20.md).

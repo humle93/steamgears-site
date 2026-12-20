@@ -18,13 +18,13 @@ konteksten komprimeres. Filen er repoets hukommelse om **hvorfor** tingene blev 
   hvad blev målt, og hvad var fælden.
 
 <!-- AUTO:SAMTALEPUNKTER:START -->
-_Opdateret 2026-12-20 af `tools/samtalepunkter.py`. Blokken er maskinelt genereret — ret i `projektstatus.json`, ikke her._
+_Opdateret 2026-12-23 af `tools/samtalepunkter.py`. Blokken er maskinelt genereret — ret i `projektstatus.json`, ikke her._
 
 ### Status
 
 | Projekt | Status | Grundlag |
 | --- | --- | --- |
-| **Forum + Reddit — trafikaccelerator (P5)** | **96,7 %** | 2,9 af 3 d (F1 1,2/1,2 · F2 0,8/0,8 · F3 0,3/0,3 · F4 0,3/0,3 · F5 0,3/0,3 · F6 0/0,1) |
+| **Forum + Reddit — trafikaccelerator (P5)** | **100 %** | 3 af 3 d (F1 1,2/1,2 · F2 0,8/0,8 · F3 0,3/0,3 · F4 0,3/0,3 · F5 0,3/0,3 · F6 0,1/0,1) |
 | **steamgears.eu — site-optimering** | **100 %** | 20,95 af 20,95 d (S0 2,35/2,35 · S1 3,6/3,6 · S2 6,9/6,9 · S3 4,05/4,05 · S4 4,05/4,05) |
 | **steamgears.eu — miljø, server og sandbox (S5)** | **63,5 %** | 2 af 3,15 d (S5 2/3,15) |
 | **Steamgears Autopilot — plugin** | **100 %** | 49,85 af 49,85 d (P0 4,65/4,65 · P1 14,45/14,45 · P2 4,75/4,75 · P3 2/2 · P0S 1/1 · P0C 0,25/0,25 · P1D 0,25/0,25 · P1E 0,25/0,25 · P1F 0,25/0,25 · P1G 0,5/0,5 · P2F 1,5/1,5 · P3OPT 0,6/0,6 · P3JS 0,3/0,3 · P3LIVE 0,25/0,25 · P1KEYDIAGNOSE 0,15/0,15 · P1FALLBACK 0,35/0,35 · P1OR 0,25/0,25 · P6 0,9/0,9 · P7 0,3/0,3 · P8 0,8/0,8 · P9 0,35/0,35 · P91 0,3/0,3 · P92 0,2/0,2 · P93 0,25/0,25 · P94 0,2/0,2 · P10 0,5/0,5 · P95 0,25/0,25 · P96 0,25/0,25 · P97 0,15/0,15 · P98 0,4/0,4 · P99 0,3/0,3 · P11 0,6/0,6 · P12 4/4 · P13 0,25/0,25 · P14 0,2/0,2 · P15 0,6/0,6 · P16 0,15/0,15 · P17 0,3/0,3 · P18 0,4/0,4 · P19 0,15/0,15 · P22 0,15/0,15 · P23 0,5/0,5 · P24 0,3/0,3 · P25 0,3/0,3 · P31 0,15/0,15 · P38 0,1/0,1 · P39 0,1/0,1 · P40 0,2/0,2 · P41 0,1/0,1 · P42 0,1/0,1 · P43 0,3/0,3 · P44 0,4/0,4 · P45 0,1/0,1 · P26 0,3/0,3 · P27 0,3/0,3 · P28 0,25/0,25 · P29 0,15/0,15 · P30 0,2/0,2 · P32 0,2/0,2 · P33 0,2/0,2 · P34 0,1/0,1 · P35 0,1/0,1 · P36 0,1/0,1 · P37 0,1/0,1 · P46 1,5/1,5) |
@@ -41,7 +41,6 @@ _Opdateret 2026-12-20 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 
 ### Åbne blokeringer
 
-- **Forum + Reddit — trafikaccelerator (P5)** — Ejerens Reddit-konto og script-app (app-id, secret, brugernavn, adgangskode) samt den første rigtige link post til et subreddit og to kørsler der viser at refresh-tokenet roterer korrekt. Live-delen er gjort (målt 19/12: sgap_topic i /wp-json/wp/v2/types, /forum/ 200, 4 tavler og 1 emne 2518 med DiscussionForumPosting, live 7.123.0); tilbage er kun det der kræver Reddit-kontoen — de 0,1 d har ingen dokumenteret delvægt.
 - **steamgears.eu — site-optimering** — Ingen — butiksdelen er fjernet 2/12 2026 (WooCommerce, katalog, priser og betalinger).
 - **steamgears.eu — miljø, server og sandbox (S5)** — Subdomæne + eget certifikat hos Simply (S5.1 — målt 19/12: staging. svarer med wildcard-IP 94.231.103.182 og TLS fejler); DNS-panelet hos Simply til DMARC-rapporter til egen adresse (S5.7 — _dmarc er stadig CNAME til dmarc.simply.com med Simplys rua/ruf); hostpanelet til den sidste del af S5.8 (gendannelse til staging og værtens backup-politik ≥ 14 dage); branch protection og tag-beskyttelse i GitHub (S5.9 — repoet er offentligt, men /branches/main/protection svarer 401 uden token og /rulesets er []); og til den automatiske backup-øvelse (S5.12) de fire repository-secrets DB_HOST, DB_NAME, DB_USER, DB_PASSWORD plus fjernadgang til MySQL-serveren fra runneren (workflowen sprang øvelsen over 11/12 og har ikke kørt siden; næste kørsel 1/1 2027). Ingen af dem kan lukkes af agenten. Fuld liste med vægt og bevis: docs/roadmap.md §4d.
 - **Steamgears Autopilot — plugin** — Syv led kræver ejeren, alle målt 8/11: (1) **Pinterest-scope** — `token_source` er **`woocommerce`**, og det token svarer **401 `Missing: ['boards:read']`** på `/v5/boards` (målt 10/11 00:12). Vores eget felt har en 40-tegns client secret, men **intet client id**, og `token()` foretrækker integrationen — så et eget token bruges først, når integrationen er afbrudt. Client id'et blev søgt i repo, hele git-historikken, samtalepunkter og backups, `wp_options`/transients/postmeta/usermeta, `wp-config`-konstanter, integrationens nøgler, GitHub-variabler, CI-workflows, tre MCP-klientfiler og agent-loggen: 0 træf (se `docs/library/pinterest-genforbindelse-2026-11-09.md`). Det er offentligt og skal indsættes i Settings → Keys, hvorefter `tools/pinterest_connect.py --authorize` og `--finish '<callback>'` gør resten; (2) **de øvrige kanal-tokens** — Instagram, Bluesky, Mastodon, Telegram og Facebook har intet token (5 af 6 mangler); (3) **AI-kredit** — AI-nøglen er løst uden ejeren: der findes ingen `sk-or-`/`sk-ant-`/`sk-proj-`-nøgle i databasen (0 rækker), AIMLAPI-nøglen autentificerer men svarer 403 »run out of funds«, og i WordPress' connector-lager lå en Google-nøgle (53 tegn, `AQ.`) gemt inde i en curl-kommando — den blev læst med `WP_Secret::reveal()`, testet mod Geminis OpenAI-endpoint (`models/gemini-flash-lite-latest` = 200) og sat som provider, så genereringen kører (målt 9/11 23:56). Tilbage til ejeren: Pinterest `boards:read`, fem kanal-tokens og et eventuelt ønske om OpenRouter i stedet for Gemini; (4) **`sgap_alert_email`** er tom, så fejl registreres men ingen mail sendes; (5) **full auto vs. godkendelse** — `sgap_full_auto_enabled = no` og 40 elementer venter; (6) **distributionsvej** — `publish_mode = rss` og 0 Publer-konti; (7) **P2.1–P2.3** kræver ejerens beslutning om Command Center-retningen. Intet af det må gættes.
@@ -55,7 +54,7 @@ _Opdateret 2026-12-20 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 
 ### Næste skridt
 
-- **Forum + Reddit — trafikaccelerator (P5)** — Følg docs/publiceringskoersel-2026-11-09.md §6 og reddit-guiden docs/library/reddit-opsaetning-2026-11-09.md (+ PDF): spor A poster i hånden med UTM og virker i dag; spor B kræver Reddits ja og en script-app. Forummet er installeret og live (målt 19/12: /forum/ 200, 4 tavler, emne 2518). Tilbage: ejerens Reddit-app (app-id, secret, brugernavn, adgangskode som secrets), tavle→subreddit via term meta reddit_sub, første rigtige link post og to kørsler der viser token-rotation. Ingen dage bogført endnu (0,1 d uden dokumenteret delvægt); ejerlisten står i docs/roadmap.md §4d (målt 19/12 2026).
+- **Forum + Reddit — trafikaccelerator (P5)** — Reddit-drift: docs/library/forum-fase5-afslutning-2026-12-20.md. Første manuelle deling og GA4-trafik er ikke dokumenteret.
 - **steamgears.eu — site-optimering** — Butiksdelen er fjernet 2/12 2026 sammen med WooCommerce; der er ingen butiksmåling, katalog-, pris- eller betalingsarbejde tilbage i projektet. Status rækken er historik og flyttes ikke.
 - **steamgears.eu — miljø, server og sandbox (S5)** — Følg docs/publiceringskoersel-2026-11-09.md §5. S5.7's DKIM-halvdel er lukket 19/12 (selectoren `simplycom2`, målt fra autoritativ DNS); tilbage af S5.7 er 0,05 d for DMARC-rapporter til egen adresse — `_dmarc.steamgears.eu` er stadig en CNAME til `dmarc.simply.com` med Simplys `rua`/`ruf`. Resten er fire poster, alle ejerens: sandkassen (S5.1, subdomæne + certifikat hos Simply), de sidste 0,05 d af S5.8 (gendannelse til staging og værtens backup-politik ≥ 14 dage), branch protection (S5.9 — repoet er offentligt, men API'et viser hverken beskyttelse eller regler på `main`) og S5.12 (den første grønne CI-kørsel kræver de fire DB_*-secrets). Fuld ejerliste med vægt og bevis: docs/roadmap.md §4d (målt 19/12 2026).
 - **Steamgears Autopilot — plugin** — Fase 3 er ejerverificeret. Følg op på nye pluginversioner via den normale releasekontrol.
@@ -72,12 +71,12 @@ _Opdateret 2026-12-20 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 
 ### Seneste commits
 
+- `c88f008 Modul: docs — README: «4,00 d» rettet til «resten» (blandet vægt: d, timer og faser) Før: — → Efter: — (Δ —) Grundlag: ingen ændring`
+- `8b0df42 Modul: issue #19 — plan v2 aktiv, apply-værn mod kladde og blokeret live-forsøg Før: — → Efter: — (Δ —) Grundlag: ingen ændring`
 - `ecaf182 Modul: projekt — arkiveret: repoet gøres read-only og arkiveringen skrives ind i dokumentationen Før: — → Efter: — (Δ —) Grundlag: ingen ændring`
 - `8f57efc Merge med main — dublet-oprydningsliste og PDF på main`
 - `6ec3731 Modul: docs — dublet-oprydningsliste for alle fire sites med PDF`
 - `3d71c95 Modul: docs — SelfHostBench.com 90-dages køreplan for n8n-piloten (planudkast, intet udført) Før: — → Efter: — (Δ —) Grundlag: ingen ændring`
-- `7806ab7 Modul: docs — samlet VPS-content- og affiliate-plan v3 (tre kilder i én plan) Før: — → Efter: — (Δ —) Grundlag: ingen ændring`
-- `0df08fe Modul: docs — revideret VPS-affiliate-plan v2 (faktuelle rettelser, økonomimodel, tidsplan, compliance) Før: — → Efter: — (Δ —) Grundlag: ingen ændring`
 <!-- AUTO:SAMTALEPUNKTER:END -->
 
 ## Beslutninger og fund (nyeste først)

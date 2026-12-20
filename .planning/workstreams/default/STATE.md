@@ -1,21 +1,21 @@
 ---
 gsd_state_version: "1.0"
-current_phase: 05
-current_phase_name: Forum og Reddit i drift (F6)
+current_phase: 07
+current_phase_name: Cirla C7-overvågning
 status: executing
 last_updated: "2026-12-14T23:24:17.000Z"
-last_activity: 2026-12-15
+last_activity: 2026-12-20
 last_activity_desc: Fase 4 sprunget over efter ejerens valg. Fase 5 afventer godkendelse af forumsiden.
 state_head: ec582b28766e21b4d7cc62748cc0383a0e4d6cdb
 progress:
   total_phases: 7
-  completed_phases: 3
+  completed_phases: 4
   total_plans: 7
-  completed_plans: 3
-  percent: 43
+  completed_plans: 4
+  percent: 57
 milestone_name: Relaunch & drift (steamgears.eu)
 milestone: null
-current_plan: 05-01
+current_plan: 07-01
 ---
 
 # STATE
@@ -87,7 +87,6 @@ Fase 4: De 20 relaunch-indlæg er verificeret offentligt. Search Console-status 
 | --- | --- | --- | --- |
 | Phase 6 (`06-miljoe-server-og-sandbox`) | `06-01-PLAN.md` | `planned` (Task 2 målt grøn) | Godkend staging-gendannelse og bekræft backup-opbevaring. Bekræft DKIM og branch protection, samt sæt `DB_*`-secrets til en automatisk prøve. |
 | Phase 4 (`04-passive-income-relaunch`) | `04-01-PLAN.md` | `planned` (owner gate) | Awin/Amazon Associates tracking-ID'er, GSC/GA4, `noindex`-valg, publicerings-ja for `#2399–#2418` (`R4`) samt Pinterest `boards:read` + billednøgle (`R5`) |
-| Phase 5 (`05-forum-og-reddit`) | `05-01-PLAN.md` | `planned` (owner gate) | Aktivér og verificér `[steamgears_forum]`-siden efter fase 3. Ejeren valgte Spor A (manuel UTM-deling) 10/12 (`F6`, `0,1 d`). |
 | Phase 7 (`07-cirla-c7-overvaagning`) | `07-01-PLAN.md` | `planned` (conditional) | Kun hvis ejeren aktivt ønsker at genaktivere Cirla (slukket 28/11); ellers forbliver Cirla urørt på `98,3 %` |
 
 ## Status lige nu (beregnet, ikke skrevet i hånden)
@@ -139,3 +138,11 @@ php plugins/tests/smoke.php
 - Næste trin for **Phase 6** er Task 3. Den manuelle prøve er gyldig til og med 13. januar 2027.
 - Genoptag fase 5 med `$gsd-autonomous --from 5`. Fase 4 kan genoptages separat med `$gsd-autonomous --only 4`, når ejeren har afklaret R4/R5.
 - Retter du et tal, retter du `projektstatus.json` og kører `python3 projektstatus.py --update` — skriv aldrig i hånden i `AUTO:`-blokke.
+
+## Aktuel afslutning 2026-12-20
+
+Fase 5 afsluttet som teknisk Spor A-leverance med ejerens scopeændring. 4/7 faser bestået (57,1 %). REDDIT-OPS-01: første deling og trafikmåling åbne, se docs/library/forum-fase5-afslutning-2026-12-20.md. Tidligere fase 5-blokeringer i historikken er erstattet af denne status.
+
+## Cirla live 20/12
+
+Cirla er tændt på 7.123.1, fire handlinger, planlagt cron, AI 0/5. Log viser daglige cron-kørsler 16.–20./12. Ny observation gemt; manglende daglige statusobservationer betyder, at 24t-seriens maksimale 30t-hul ikke er opfyldt. Fase 7 er stadig åben, men afventer ikke genaktivering. Se reports/cirla-live-2026-12-20.json.

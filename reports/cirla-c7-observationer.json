@@ -40,5 +40,26 @@
    "action": "toggle"
   },
   "version": "7.119.5"
+ },
+ {
+  "at": "2026-12-20T12:10:29Z",
+  "enabled": true,
+  "actions": [
+   "status",
+   "draft",
+   "seo",
+   "social"
+  ],
+  "cron_next": "2026-12-20T23:04:42+00:00",
+  "cron_scheduled": true,
+  "ai_calls_used": 0,
+  "ai_calls_limit": 5,
+  "pending_drafts": 0,
+  "log_rows": 5,
+  "log_newest": {
+   "at": "2026-12-20 00:05:21",
+   "action": "cron"
+  },
+  "version": "7.123.1"
  }
 ]
