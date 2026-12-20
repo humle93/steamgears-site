@@ -12,7 +12,7 @@ import unittest
 from unittest.mock import patch
 import zlib
 
-from seo_growth_verify import Document, RETIRED_PATHS, SITE_URL, certify, digest, inspect_page, main, organization_check, png_dimensions, verify
+from seo_growth_verify import Document, RETIRED_PATHS, SITE_URL, certify, digest, inspect_page, main, organization_check, png_dimensions, schema_expectations_check, verify
 
 
 LOGO = SITE_URL + "/wp-content/uploads/2026/11/logo-mark.png"
@@ -23,6 +23,13 @@ PLAN = {"schema_version": 1, "site_url": SITE_URL,
                    "expected_numbered_headings": 2,
                    "content_replacements": [["Old introduction.", "A useful introduction."],
                                             ["Old question?", "New question?"]]}]}
+SCHEMA_EXPECTATIONS = {
+    "organization_id": SITE_URL + "/#organization", "organization_definitions": 1,
+    "website_id": SITE_URL + "/#website", "website_definitions": 1,
+    "forbidden_organization_ids": [SITE_URL + "/#editorial-organization"],
+}
+PLAN_V2 = copy.deepcopy(PLAN)
+PLAN_V2["schema_expectations"] = SCHEMA_EXPECTATIONS
 
 
 def ld(value, **attrs):
@@ -48,7 +55,9 @@ def org(logo=None, identity=SITE_URL + "/#organization"):
 
 
 def graph():
-    return {"@context": "https://schema.org", "@graph": [org(), {"@type": "ImageObject", "@id": SITE_URL + "/#logo", "url": LOGO}]}
+    return {"@context": "https://schema.org", "@graph": [org(),
+            {"@type": "WebSite", "@id": SITE_URL + "/#website", "name": "Steamgears", "url": SITE_URL},
+            {"@type": "ImageObject", "@id": SITE_URL + "/#logo", "url": LOGO}]}
 
 
 def chunk(kind, data):
@@ -66,7 +75,7 @@ def fixtures():
     guide = document(SITE_URL + "/guide/", title="2 Costume Ideas", description="Two useful costume ideas.",
                      body='<h1>2 Costume Ideas</h1><p>A useful introduction.</p><h3>1. Captain</h3>'
                           '<h3>2. Inventor</h3><h3>New question?</h3><p>An answer.</p><img src="decoration.png" alt="">',
-                     schemas=ld({"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "New question?",
+                     schemas=ld(graph()) + ld({"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "New question?",
                                                                                 "acceptedAnswer": {"@type": "Answer", "text": "An answer."}}]}))
     result = {SITE_URL + "/": response(SITE_URL + "/", home), SITE_URL + "/guide/": response(SITE_URL + "/guide/", guide),
               LOGO: response(LOGO, png(), mime="image/png")}
@@ -114,6 +123,16 @@ class SchemaTests(unittest.TestCase):
         values[SITE_URL + "/"]["body"] += b'<script type="application/ld+json">{broken}</script>'
         self.assertEqual(verify(PLAN, values.__getitem__)["status"], "failed")
 
+    def test_schema_expectations_require_single_organization_and_website(self):
+        base = ld(graph(), id="rank-math-schema")
+        self.assertEqual(schema_expectations_check(Document(document(schemas=base)), LOGO, SCHEMA_EXPECTATIONS)["status"], "passed")
+        duplicate_website = base + ld({"@type": "WebSite", "@id": SITE_URL + "/#website", "name": "SteamGears EU", "url": SITE_URL})
+        self.assertEqual(schema_expectations_check(Document(document(schemas=duplicate_website)), LOGO, SCHEMA_EXPECTATIONS)["status"], "failed")
+        editorial = base + ld({"@type": "Organization", "@id": SITE_URL + "/#editorial-organization", "name": "SteamGears EU", "url": SITE_URL, "logo": LOGO})
+        self.assertEqual(schema_expectations_check(Document(document(schemas=editorial)), LOGO, SCHEMA_EXPECTATIONS)["status"], "failed")
+        anonymous = base + ld({"@type": "Organization", "name": "Steamgears", "url": SITE_URL, "logo": LOGO})
+        self.assertEqual(schema_expectations_check(Document(document(schemas=anonymous)), LOGO, SCHEMA_EXPECTATIONS)["status"], "failed")
+
 
 class PublicChecksTests(unittest.TestCase):
     def setUp(self):
@@ -128,6 +147,13 @@ class PublicChecksTests(unittest.TestCase):
 
     def test_valid_fixture_passes_including_decorative_empty_alt(self):
         self.assertEqual(self.run_report()["status"], "passed")
+
+    def test_v2_schema_expectations_pass_clean_fixture_and_fail_duplicate_website(self):
+        self.assertEqual(verify(PLAN_V2, self.values.__getitem__)["status"], "passed")
+        self.values[SITE_URL + "/"] = response(SITE_URL + "/", document(
+            schemas=ld(graph()) + ld({"@type": "WebSite", "@id": SITE_URL + "/#website",
+                                      "name": "SteamGears EU", "url": SITE_URL})))
+        self.assertEqual(verify(PLAN_V2, self.values.__getitem__)["status"], "failed")
 
     def test_http_and_waf_blocks_are_incomplete(self):
         for status, body in [(454, "blocked"), (403, "blocked"), (200, document(title="Checking your browser")), (500, "error")]:

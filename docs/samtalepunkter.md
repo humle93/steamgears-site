@@ -18,7 +18,7 @@ konteksten komprimeres. Filen er repoets hukommelse om **hvorfor** tingene blev 
   hvad blev målt, og hvad var fælden.
 
 <!-- AUTO:SAMTALEPUNKTER:START -->
-_Opdateret 2026-12-19 af `tools/samtalepunkter.py`. Blokken er maskinelt genereret — ret i `projektstatus.json`, ikke her._
+_Opdateret 2026-12-20 af `tools/samtalepunkter.py`. Blokken er maskinelt genereret — ret i `projektstatus.json`, ikke her._
 
 ### Status
 
@@ -72,15 +72,25 @@ _Opdateret 2026-12-19 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 
 ### Seneste commits
 
+- `b2176be Modul: docs — issue #19: gennemgang af 44 ændrede indlæg og beslutningsoplæg (gendan eller ny planversion) Før: — → Efter: — (Δ —) Grundlag: ingen ændring`
+- `d8d8fed Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
 - `7c1ae5b Modul: docs — GSC-vækstplanen: offentlig efterkontrol 19/12 fejler efter live-drift Før: — → Efter: — (Δ —) Grundlag: ingen ændring`
 - `c477f7b Modul: docs — KABINEs README: placeringer og pladsholdere rettet mod kabine.json Før: — → Efter: — (Δ —) Grundlag: ingen ændring`
 - `9aec39c Modul: docs — KABINEs juridiske README rettet (36 unikke felter i 69 forekomster) Før: — → Efter: — (Δ —) Grundlag: ingen ændring`
 - `334fdcc Modul: docs-pdf — PDF fra dokumentbiblioteket Før: —  →  Efter: —  (Δ —) Grundlag: 1 PDF-filer i reports/ renderet med tools/md_to_pdf.py — ingen ændring i projektstatus`
-- `1148015 Modul: roadmap — 11 ejerposter gennemgået for agent-dele uden ejerens adgang Før: — → Efter: — (Δ —) Grundlag: ingen ændring`
-- `f747bec Modul: roadmap — komplet ejerblokeringsliste for de sidste 4,00 til 100 % (målt 19/12) Før: — → Efter: — (Δ —) Grundlag: ingen ændring`
 <!-- AUTO:SAMTALEPUNKTER:END -->
 
 ## Beslutninger og fund (nyeste først)
+
+### 20/12 — issue #19: kladde til planversion v2 i repoet (titler, beskrivelser, schemaforventninger)
+
+**Beslutningen:** Vej B fra beslutningsoplægget er gjort til en kørbar kladde i repoet, så ejeren kan vælge den frem for at gendanne. Ingen live-ændring er udført. Kladden har `status: draft` og `plan_sha256` `48b0e1f006ceb07dc3ffb0d50cf087a957cb1de83cb0b73af586ec62988a58e0`.
+
+**Indhold:** `data/seo-growth-plan-v2-draft.json` dækker 45 indlæg (44 fra 17.–19/12-batchen + post 798). 8 titler er forkortet til ≤ 60 tegn (988, 2446, 2445, 10, 14, 15, 1361, 2124), og 4 beskrivelser er rettet til 120–155 tegn (2445, 10, 15 samt 2573 fra 110). 31 indholdsregler fjerner post 14's førstepersons-testpåstande (7 regler), retter forældet «Last updated» i post 10 (1) og 15 (1) og beholder post 15's 4 øvrige gyldige v1-regler, post 1361's 2 og post 798's 15; v1-reglerne 3, 5, 6, 7, 8 og 9 for post 15 er udgået, fordi batchen fjernede den gamle tekst. Schemaforventninger (forside + 45 sider): præcis én site-Organization `#organization` med logo media 1028, præcis én `#website` og ingen `#editorial-organization`.
+
+**Kode og kontrol:** `tools/seo_growth_verify.py` har fået `schema_expectations_check`, som kun kører, når planen har feltet `schema_expectations`; v1-planen er uændret. `tools/seo_growth_apply.py` validerer feltet. Offentlig kontrol af kladden 20/12 giver exit 1 som forventet: 46 sider fejler `schema_expectations`, og 9 indlæg har de planlagte metadata-/indholdsafvigelser (3 af dem også indhold: 10, 14, 15); de 3 udgåede butiksadresser består. `seo_growth_apply.py --selftest` → 31 tests OK (1 sprunget over); `test_seo_growth_verify` → 29 tests OK. **Uændret:** 1,10 af 1,20 d = 91,7 % og 98,55 % samlet; 0,00 d bogført.
+
+**Bevis:** `data/seo-growth-plan-v2-draft.json`, `docs/library/issue-19-plan-v2-kladde-2026-12-20.md` (+ PDF), `reports/seo-growth-2026-12-11/plan-v2-draft-check-2026-12-20.json`, `docs/roadmap.md` §11 og §8, `docs/seo.md` §10.
 
 ### 19/12 (nat) — issue #19: gennemgang af 44 ændrede indlæg og beslutningsoplæg (gendan eller ny planversion)
 

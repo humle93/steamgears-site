@@ -110,6 +110,24 @@ class PlanTests(unittest.TestCase):
         plan["posts"][0]["post_title"] = "30 Steampunk Costume Ideas"
         self.assertTrue(any("andet antal" in error for error in seo.validate_plan(plan)))
 
+    def test_schema_expectations_and_v2_draft_validate(self):
+        plan = plan_fixture()
+        plan["schema_expectations"] = {
+            "organization_id": seo.SITE_URL + "/#organization",
+            "organization_definitions": 1,
+            "website_id": seo.SITE_URL + "/#website",
+            "website_definitions": 1,
+            "forbidden_organization_ids": [seo.SITE_URL + "/#editorial-organization"],
+        }
+        self.assertEqual(seo.validate_plan(plan), [])
+        for key, value in (("organization_definitions", 0), ("website_id", "http://example.com/#website"),
+                           ("unknown", 1)):
+            broken = copy.deepcopy(plan)
+            broken["schema_expectations"][key] = value
+            self.assertTrue(seo.validate_plan(broken), key)
+        draft_path = Path(__file__).resolve().parent.parent / "data/seo-growth-plan-v2-draft.json"
+        self.assertEqual(seo.validate_plan(json.loads(draft_path.read_text(encoding="utf-8"))), [])
+
     def test_forbidden_fields_and_duplicate_ids_rejected(self):
         plan = plan_fixture()
         plan["posts"][0]["post_status"] = "publish"

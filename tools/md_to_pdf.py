@@ -528,11 +528,16 @@ def render(md_path: Path, pdf_path: Path, kicker: str):
                 cells = [header[ci]] + [r[ci] for r in body_rows if ci < len(r)]
                 longest = max([len(c) for c in cells] + [4])
                 weights.append(min(longest, 62))
-                # Et ord må ikke brydes: kolonnen skal kunne rumme det længste token
-                longest_token = max((len(tok) for c in cells for tok in re.split(r"\s+", c) if tok), default=4)
+                # Et ord må ikke brydes: kolonnen skal kunne rumme det længste token.
+                # Mål med den faktiske font (DejaVu er bredere end et fast tegnskøn).
+                doc.set_font(FONT, "B", TABLE_SIZE)
+                head_token = max((doc.get_string_width(san(tok)) for tok in re.split(r"\s+", header[ci]) if tok), default=4.0)
+                doc.set_font(FONT, "", TABLE_SIZE)
+                body_token = max((doc.get_string_width(san(tok)) for c in cells[1:] for tok in re.split(r"\s+", c) if tok), default=4.0)
                 # Et enkelt-tegns-hoved (fx "#") må ikke gøre kolonnen smallere end et tegn:
                 # fpdf kaster "Not enough horizontal space to render a single character".
-                floors.append(min(max(longest_token * 1.62 + 2.6, 12.0), CONTENT_W * 0.42))
+                # +4.7 mm dækker cellens 2,4 mm luft, fpdf's 1 mm cellemargin på hver side og lidt sikkerhed.
+                floors.append(min(max(max(head_token, body_token) + 4.7, 12.0), CONTENT_W * 0.42))
 
             if sum(floors) >= CONTENT_W:
                 scale = CONTENT_W / sum(floors)
