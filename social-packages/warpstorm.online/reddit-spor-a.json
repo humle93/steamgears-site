@@ -1,0 +1,47 @@
+{
+  "site_host": "warpstorm.online",
+  "site_name": "Warpstorm Hobby Desk",
+  "mode": "Spor A (manuel UTM) + Spor B (SGAP_Reddit kompatibel)",
+  "items": [
+    {
+      "board": "desert-painting",
+      "subreddit": "r/minipainting",
+      "title": "Keeping desert squads readable at 3 feet: cool slate under-suits vs. warm ochre cloaks",
+      "destination_url": "https://warpstorm.online/painting-stillsuits-and-desert-robes/",
+      "utm_url": "https://warpstorm.online/painting-stillsuits-and-desert-robes/?utm_source=reddit&utm_medium=forum&utm_campaign=desert-painting",
+      "discussion_starter": "Wrote up a quick 3-layer tabletop recipe after watching my first test models disappear into one tan blur. What's your go-to shadow color under sun-bleached cloth?"
+    },
+    {
+      "board": "scale-basing",
+      "subreddit": "r/TerrainBuilding",
+      "title": "Sculpting parallel wind ripples in fine pumice paste instead of play sand on 32mm desert bases",
+      "destination_url": "https://warpstorm.online/desert-basing-guide-for-miniatures/",
+      "utm_url": "https://warpstorm.online/desert-basing-guide-for-miniatures/?utm_source=reddit&utm_medium=forum&utm_campaign=scale-basing",
+      "discussion_starter": "Shared a 5-step batch workflow using fine acrylic sandy paste + a damp silicone shaper so sand grains actually look in-scale."
+    },
+    {
+      "board": "boardgame-pvc",
+      "subreddit": "r/boardgames",
+      "title": "PVC primer warning + fast faction color-coding plan for Dune: War for Arrakis miniatures",
+      "destination_url": "https://warpstorm.online/how-to-paint-dune-war-for-arrakis-miniatures/",
+      "utm_url": "https://warpstorm.online/how-to-paint-dune-war-for-arrakis-miniatures/?utm_source=reddit&utm_medium=forum&utm_campaign=boardgame-pvc",
+      "discussion_starter": "Put together an unofficial beginner batch guide focused on avoiding tacky rattle-can reactions on PVC figures and keeping factions distinct across the map."
+    },
+    {
+      "board": "dune-lore",
+      "subreddit": "r/dune",
+      "title": "Quick A–Z reference glossary for newcomers joining tabletop game nights in the Imperium",
+      "destination_url": "https://warpstorm.online/dune-glossary/",
+      "utm_url": "https://warpstorm.online/dune-glossary/?utm_source=reddit&utm_medium=forum&utm_campaign=dune-lore",
+      "discussion_starter": "Compiled a spoiler-conscious A–Z glossary so friends sitting down for Dune board games can look up terms like Landsraad, CHOAM, and Kanly in seconds."
+    },
+    {
+      "board": "great-houses",
+      "subreddit": "r/boardgames",
+      "title": "Faction overview of the Great Houses for players diving into Dune tabletop games",
+      "destination_url": "https://warpstorm.online/dune-great-houses-explained/",
+      "utm_url": "https://warpstorm.online/dune-great-houses-explained/?utm_source=reddit&utm_medium=forum&utm_campaign=great-houses",
+      "discussion_starter": "Breakdown of Atreides, Harkonnen, Corrino, and the wider Landsraad power balance for new tabletop groups."
+    }
+  ]
+}

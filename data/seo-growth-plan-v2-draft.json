@@ -1,0 +1,445 @@
+{
+  "schema_version": 1,
+  "plan_version": 2,
+  "status": "draft",
+  "created": "2026-12-20",
+  "supersedes": {
+    "plan": "data/seo-growth-plan.json",
+    "plan_sha256": "3ec0e14f01d5e3719db14916336061d297f9eedda8cea643a805b63a4fdba880",
+    "date": "2026-12-11"
+  },
+  "site_url": "https://steamgears.eu",
+  "issue": "https://github.com/humle93/steamgears-site/issues/19",
+  "portfolio": "Informational guides, DIY, advertising and affiliate; the shop closed on 2026-12-02.",
+  "notes": [
+    "Kladde til ejerens valg. Ingen live-ændring er udført.",
+    "45 indlæg = de 44 publicerede indlæg ændret 17.–19/12/2026 + post 798 fra plan v1.",
+    "Schemaforventningerne gælder forsiden og alle 45 indlægssider. Schemafix kræver live-adgang."
+  ],
+  "logo": {
+    "media_id": 1028,
+    "url": "https://steamgears.eu/wp-content/uploads/2026/11/logo-mark.png",
+    "min_width": 112,
+    "min_height": 112
+  },
+  "schema_expectations": {
+    "organization_id": "https://steamgears.eu/#organization",
+    "organization_definitions": 1,
+    "website_id": "https://steamgears.eu/#website",
+    "website_definitions": 1,
+    "forbidden_organization_ids": [
+      "https://steamgears.eu/#editorial-organization"
+    ]
+  },
+  "posts": [
+    {
+      "id": 2306,
+      "slug": "babbage-difference-engine-steampunk",
+      "rank_math_title": "Babbage's Difference Engine: The Real Victorian Computer",
+      "rank_math_description": "How did Charles Babbage’s Difference Engine calculate with gears? Explore its Victorian origins and the mechanical details that inspire steampunk makers."
+    },
+    {
+      "id": 1816,
+      "slug": "steampunk-home-decor",
+      "rank_math_title": "Steampunk Home Decor: Furniture & Wall Art | Steamgears",
+      "rank_math_description": "What is steampunk, and how do you decorate in the style? Colours, materials, furniture, lighting and posters that give the look without overdoing it."
+    },
+    {
+      "id": 699,
+      "slug": "steampunk-outfit-ideas-for-women",
+      "rank_math_title": "Steampunk Outfit Ideas For Women: 12 Complete Looks",
+      "rank_math_description": "Explore 12 steampunk outfits for women. Compare complete looks and see how clothing, footwear and accessories work together."
+    },
+    {
+      "id": 1985,
+      "slug": "clockwork-automata-history",
+      "rank_math_title": "Clockwork Automata: History Of Steampunk Machines",
+      "rank_math_description": "Trace the history of clockwork automata and see how gears, cams and springs brought mechanical figures to life long before electronics."
+    },
+    {
+      "id": 2244,
+      "slug": "how-to-draw-steampunk-art",
+      "rank_math_title": "How To Draw Steampunk Art: 7 Easy Steps For Beginners",
+      "rank_math_description": "Learn how to draw steampunk art step by step: gears, goggles, brass textures and Victorian flair. Grab a pencil and start your first piece today."
+    },
+    {
+      "id": 2390,
+      "slug": "posters-for-man-cave",
+      "rank_math_title": "Posters For The Man Cave: 15 Ideas For Your Walls",
+      "rank_math_description": "Find posters for the man cave: workshop, railway and steampunk themes, plus how to group prints, light them and hang them at the right height."
+    },
+    {
+      "id": 2392,
+      "slug": "steam-train-posters",
+      "rank_math_title": "Steam Train Posters: How To Choose And Hang Railway Art",
+      "rank_math_description": "Steam train posters explained: four styles of railway art, how to choose one for your room, and how to frame and hang it."
+    },
+    {
+      "id": 2407,
+      "slug": "gifts-for-steampunk-lovers",
+      "rank_math_title": "Gifts For Steampunk Lovers: Ideas By Receiver",
+      "rank_math_description": "Gift ideas for steampunk lovers, sorted by who you are shopping for: costume makers, home decorators, builders and readers. Verified picks."
+    },
+    {
+      "id": 2416,
+      "slug": "steampunk-ideas-to-save",
+      "rank_math_title": "25 Steampunk Ideas To Save: Outfits, Decor, Builds And Art",
+      "rank_math_description": "25 steampunk ideas to save and try: outfits, accessories, home decor, DIY builds and art, each with a one-line how-to and a link to the full guide."
+    },
+    {
+      "id": 2417,
+      "slug": "steampunk-vs-dieselpunk-vs-atompunk",
+      "rank_math_title": "Steampunk Vs Dieselpunk Vs Atompunk: How To Tell Them Apart",
+      "rank_math_description": "Steampunk, dieselpunk and atompunk compared: the eras, looks, materials and examples that separate them, plus a quick way to spot each one."
+    },
+    {
+      "id": 2418,
+      "slug": "what-is-atompunk",
+      "rank_math_title": "What Is Atompunk? The Retro-Futurist Style Explained",
+      "rank_math_description": "Atompunk is the retro-futurist look of the 1940s-60s atomic and space age. See its visuals, games, films and buildings, and how to wear and decorate it."
+    },
+    {
+      "id": 2436,
+      "slug": "steampunk-christmas-tree",
+      "rank_math_title": "Steampunk Christmas Tree Decorating Guide | DIY Steps",
+      "rank_math_description": "Build a steampunk christmas tree with gears, copper tones and warm lights. Follow this step-by-step DIY decorating guide and start building today!"
+    },
+    {
+      "id": 2470,
+      "slug": "dieselpunk-movies",
+      "rank_math_title": "Dieselpunk Movies: Best Films For Deco Costume Ideas",
+      "rank_math_description": "Explore the best dieselpunk movies, from Sky Captain to Iron Sky, and steal their diesel and Deco costumes, props and poster ideas for your next build."
+    },
+    {
+      "id": 2514,
+      "slug": "a-clockwork-orange-artwork",
+      "rank_math_title": "A Clockwork Orange Artwork Explained | Steamgears",
+      "rank_math_description": "Explore a clockwork orange artwork from poster to paintings in the film — who made it, what it means, and how to borrow its bold style. Read on!"
+    },
+    {
+      "id": 1359,
+      "slug": "steampunk-utility-belt",
+      "rank_math_title": "Steampunk Utility Belt: Build A Rig With Holsters",
+      "rank_math_description": "Build a steampunk utility belt that looks great and actually works: belts, holsters, pouches, weight balance and comfort tips. Get the step-by-step guide."
+    },
+    {
+      "id": 2565,
+      "slug": "steampunk-leather-bracer-build-a-gear-topped-wrist-cuff",
+      "rank_math_title": "Steampunk Leather Bracer: DIY Gear-Topped Wrist Cuff",
+      "rank_math_description": "Build a steampunk leather bracer step by step: cut, dye, rivet and age a wrist cuff, then add gears and straps. A beginner weekend project."
+    },
+    {
+      "id": 2412,
+      "slug": "steampunk-desk-setup-ideas",
+      "rank_math_title": "Steampunk Desk Setup Ideas: Build The Look Layer By Layer",
+      "rank_math_description": "Steampunk desk setup ideas layer by layer: lighting, surface, storage, clock accents and cables, with DIY and buy options for brass, copper and wood."
+    },
+    {
+      "id": 988,
+      "slug": "best-steampunk-books",
+      "rank_math_title": "Best Steampunk Books & Novels: Essential Reading Guide",
+      "rank_math_description": "Discover the best steampunk books and novels by subgenre — from Victorian classics and gaslamp fantasy to airship adventures and beginner-friendly picks."
+    },
+    {
+      "id": 2446,
+      "slug": "how-to-age-brass-copper-leather-patina",
+      "rank_math_title": "How to Age Brass, Copper & Leather for Steampunk Patina",
+      "rank_math_description": "Step-by-step guide to aging brass, copper, and vegetable-tanned leather with safe household washes, salt-vinegar patinas, and protective wax sealers."
+    },
+    {
+      "id": 2445,
+      "slug": "steampunk-industrial-desk-setup",
+      "rank_math_title": "Steampunk Industrial Desk Setup: Lighting, Wood & Brass",
+      "rank_math_description": "Design a steampunk industrial desk setup with warm Edison lighting, dark walnut surfaces, cable-hiding brass conduits, and ergonomic layout tips."
+    },
+    {
+      "id": 2399,
+      "slug": "best-gifts-for-people-who-like-building",
+      "rank_math_title": "Best Gifts For People Who Like Building Things",
+      "rank_math_description": "Practical gift ideas for people who love building: mechanical kits, workbench tools, materials, 3D printing supplies and project books by skill level."
+    },
+    {
+      "id": 2400,
+      "slug": "best-mechanical-model-kits-for-adults",
+      "rank_math_title": "Best Mechanical Model Kits For Adults: 7 Picks",
+      "rank_math_description": "Seven mechanical model kits for adults from Ugears and ROKR, with piece counts, skill levels and who each suits, based on maker specifications."
+    },
+    {
+      "id": 2401,
+      "slug": "best-mechanical-wooden-puzzles",
+      "rank_math_title": "Best Mechanical Wooden Puzzles: How To Pick A Build",
+      "rank_math_description": "How to choose mechanical wooden puzzles for adults: drive types, wood grades, build times, difficulty levels and tips for clean assembly without glue."
+    },
+    {
+      "id": 2402,
+      "slug": "best-steampunk-desk-lamps",
+      "rank_math_title": "Best Steampunk Desk Lamps: 5 Picks And What To Check",
+      "rank_math_description": "Five steampunk-style desk lamps compared on materials, bulb, cable and switch, plus a buying checklist for brass, pipe and Edison looks."
+    },
+    {
+      "id": 2403,
+      "slug": "best-steampunk-wall-clocks",
+      "rank_math_title": "Best Steampunk Wall Clocks: Styles, Sizing & Buying Tips",
+      "rank_math_description": "How to pick a steampunk wall clock: real moving gears vs static faces, silent sweep movements, sizing by wall width, materials and hanging advice."
+    },
+    {
+      "id": 2404,
+      "slug": "easiest-3d-wooden-puzzle-kits-for-beginners",
+      "rank_math_title": "Easiest 3D Wooden Puzzle Kits For Beginners (6 Picks)",
+      "rank_math_description": "What makes a 3D wooden puzzle easy? Piece counts, glue-free builds and maker-stated build times, plus six beginner-friendly kits to consider."
+    },
+    {
+      "id": 2408,
+      "slug": "mechanical-kits-that-actually-move",
+      "rank_math_title": "Self-Moving Wooden Model Kits Explained: How They Work",
+      "rank_math_description": "How wooden mechanical kits move: rubber band motors, cranks, gears and cams. Which models run by themselves, and what to check before you buy."
+    },
+    {
+      "id": 2409,
+      "slug": "rokr-vs-ugears",
+      "rank_math_title": "ROKR Vs. Ugears: Which Wooden Kit Brand Fits You?",
+      "rank_math_description": "ROKR vs. Ugears compared on materials, power, glue, tools, difficulty and build time, using manufacturer data, plus who each brand suits."
+    },
+    {
+      "id": 2439,
+      "slug": "steampunk-lamp-diy",
+      "rank_math_title": "Steampunk Lamp DIY: Build A Pipe Lamp With Edison Bulb",
+      "rank_math_description": "Learn how to build a steampunk lamp diy with copper pipe and an Edison bulb. Step-by-step guide for makers. Start your industrial lighting project today."
+    },
+    {
+      "id": 2440,
+      "slug": "steampunk-diy-crafts",
+      "rank_math_title": "Steampunk DIY Crafts: 10 Weekend Projects",
+      "rank_math_description": "Start steampunk diy crafts this weekend with 10 beginner-friendly gear and brass projects. Free printables included—grab your tools and build today!"
+    },
+    {
+      "id": 2467,
+      "slug": "steampunk-christmas-ornaments-diy",
+      "rank_math_title": "DIY Steampunk Christmas Ornaments From Gears & Watch Parts",
+      "rank_math_description": "Make steampunk christmas ornaments from spare gears and watch parts. Follow our DIY guide and hang vintage-style decorations on your tree this year."
+    },
+    {
+      "id": 10,
+      "slug": "diy-steampunk-goggles",
+      "rank_math_title": "DIY Steampunk Goggles: Foam, Cardboard & Brass Finish",
+      "rank_math_description": "Make DIY steampunk goggles in one evening using EVA foam, cardboard, or welding frames — with template sizing, rivet placement, and antique brass patina.",
+      "content_replacements": [
+        [
+          "A Steamgears guide to three costume-goggle methods. Last updated: December 11, 2026.",
+          "A Steamgears guide to three DIY steampunk goggle methods. Last updated: {{updated_date}}."
+        ]
+      ]
+    },
+    {
+      "id": 14,
+      "slug": "steampunk-cosplay-for-beginners",
+      "rank_math_title": "Steampunk Cosplay for Beginners: 6-Step Outfit Blueprint",
+      "rank_math_description": "New to steampunk cosplay? Start with neutral Victorian thrift pieces, add one signature brass prop, and avoid the 5 common beginner costume mistakes.",
+      "content_replacements": [
+        [
+          "In our October 2026 workshop test, a five-piece starter kit (shirt, vest, goggles, watch, boots) came together in one afternoon.",
+          "A five-piece starter kit (shirt, vest, goggles, watch, boots) can come together in one afternoon."
+        ],
+        [
+          "<h2>How We Tested This Starter Route (Steamgears Workshop, October 2026)</h2>",
+          "<h2>How to Build This Starter Route on a Budget</h2>"
+        ],
+        [
+          "<strong>What we used:</strong>",
+          "<strong>What you need:</strong>"
+        ],
+        [
+          "Total: about $44 all in, built in one afternoon. No sewing, no power tools.",
+          "Estimated total: about $44, with no sewing and no power tools."
+        ],
+        [
+          "We assembled the five-piece starter kit from this guide at the Steamgears workshop in Aabenraa in October 2026: a thrifted white shirt and wool waistcoat ($19 for both), a pair of aviator goggles (about $25), a pocket watch on a borrowed chain ($0) and our own boots — about $44 all in, built in one afternoon.",
+          "The five-piece starter kit in this guide can cost about $44: a thrifted white shirt and wool waistcoat ($19 for both), a pair of aviator goggles (about $25), a pocket watch on a borrowed chain ($0) and boots you already own."
+        ],
+        [
+          "Two things went wrong on the first pass, and they map straight onto the rookie mistakes below: our first styling had six gears and two chains going at once and photographed like a costume shop explosion, so we cut back to three accents; and we tried wearing the goggles over the eyes for an hour of walking — uncomfortable within minutes, so they went up on the hat, where they belong. The weathering step (a tea-stained shirt and scuffed boots) did more for the look than any single purchase.",
+          "Two common traps map straight onto the rookie mistakes below: six gears and two chains at once can look like a costume shop explosion, so aim for about three accents; and goggles worn over the eyes can become uncomfortable while walking, so they often work better on the hat. A little weathering (a tea-stained shirt and scuffed boots) can do more for the look than any single purchase."
+        ],
+        [
+          "One afternoon. Our October 2026 workshop starter build took about three hours including a thrift trip, and most of that was styling, not construction.",
+          "One afternoon. A starter outfit can take about three hours including a thrift trip, and most of that is styling, not construction.",
+          2
+        ]
+      ]
+    },
+    {
+      "id": 15,
+      "slug": "steampunk-costume-ideas",
+      "post_title": "15 Steampunk Costume Ideas: Captains, Inventors & Explorers",
+      "rank_math_title": "Steampunk Costume Ideas: 15 DIY Outfits & Brass Layering",
+      "rank_math_description": "Build a steampunk costume on any budget: 15 character outfit blueprints, Victorian thrift layering, brass goggles, leather gear, and weathering steps.",
+      "expected_numbered_headings": 15,
+      "content_replacements": [
+        [
+          "Costume inspiration and DIY planning guide. Last updated: December 11, 2026.",
+          "Costume inspiration and DIY planning guide for 15 characters. Last updated: {{updated_date}}."
+        ],
+        [
+          "15+ Steampunk Costume Ideas",
+          "15 Steampunk Costume Ideas"
+        ],
+        [
+          "The most popular steampunk costume ideas are",
+          "Three starting points for a steampunk costume are"
+        ],
+        [
+          "About the workshop behind this guide.",
+          "More from Steamgears."
+        ],
+        [
+          "Steamgears is a steampunk cosplay and maker site run from a small workshop in Aabenraa, Denmark — the looks in this guide are styled, built and photographed by us, and the piece-by-piece builds live in our",
+          "Steamgears publishes steampunk costume and DIY guides. Find step-by-step project ideas in our"
+        ],
+        [
+          "Follow the workshop on",
+          "Find Steamgears on"
+        ]
+      ]
+    },
+    {
+      "id": 1361,
+      "slug": "steampunk-mad-scientist-costume",
+      "post_title": "Steampunk Inventor Outfit: 10 Mad Scientist Costume Ideas",
+      "rank_math_title": "Steampunk Inventor Outfit: 10 Mad Scientist Costume Ideas",
+      "rank_math_description": "Put together a standout steampunk mad scientist costume: lab apron modifications, brass loupe goggles, leather tool belts, and safe glowing vial props.",
+      "expected_numbered_headings": 10,
+      "content_replacements": [
+        [
+          "30+ steampunk costume ideas",
+          "15 steampunk costume ideas"
+        ],
+        [
+          "Core Pieces of a Steampunk Mad Scientist Costume",
+          "Core Pieces for a Steampunk Inventor Outfit"
+        ]
+      ]
+    },
+    {
+      "id": 2124,
+      "slug": "dieselpunk-art-deco-posters",
+      "rank_math_title": "Art Deco & Dieselpunk Posters: Machine-Age Wall Art Guide",
+      "rank_math_description": "From Cassandre's streamline locomotives to brass-toned machine-age prints: how to choose, size, and frame dieselpunk and Art Deco posters at home."
+    },
+    {
+      "id": 2485,
+      "slug": "what-is-retrofuturism",
+      "rank_math_title": "Retrofuturism: The Future As The Past Imagined It",
+      "rank_math_description": "What is retrofuturism and why we still love yesterday's tomorrows? Explore its history, films, fashion and decor - and start spotting it everywhere."
+    },
+    {
+      "id": 2516,
+      "slug": "cardboard-foam-steampunk-goggles",
+      "rank_math_title": "Cardboard Steampunk Goggles: Beginner Costume Build",
+      "rank_math_description": "Make cardboard steampunk goggles with craft foam, clear plastic and paint. A step-by-step beginner build with weathering tips, ready in an afternoon."
+    },
+    {
+      "id": 2517,
+      "slug": "miniature-steam-engine-model-plans",
+      "rank_math_title": "Miniature Steam Engine Model Plans: DIY Build Guide",
+      "rank_math_description": "How to build a miniature steam engine model: what to look for in plans, tools, build steps and the boiler safety rules you must follow."
+    },
+    {
+      "id": 2562,
+      "slug": "what-is-an-orrery",
+      "rank_math_title": "What Is An Orrery? Clockwork Solar System Explained",
+      "rank_math_description": "What is an orrery? How gear ratios model the solar system, its history from Antikythera to Eise Eisinga, the main types, and how to build or display one."
+    },
+    {
+      "id": 2568,
+      "slug": "steampunk-cane-diy-add-a-gear-topped-handle-to-a-plain-stick",
+      "rank_math_title": "Steampunk Cane DIY: Gear-Topped Handle Prop Guide",
+      "rank_math_description": "Turn a plain stick into a steampunk cane prop with a gear-topped handle, stain and brass accents. Includes sizing tips and safety notes."
+    },
+    {
+      "id": 2573,
+      "slug": "steampunk-garden-decor-ideas-brass-planters-gear-trellis",
+      "rank_math_title": "Steampunk Garden Decor Ideas: Brass Planters & Gear Trellis",
+      "rank_math_description": "Discover steampunk garden decor ideas with DIY brass planters, gear trellises and recycled metal accents for a striking spring garden."
+    },
+    {
+      "id": 2574,
+      "slug": "steampunk-diy-gift-ideas-6-gear-themed-presents",
+      "rank_math_title": "Steampunk DIY Gift Ideas: 6 Handcrafted Gear Gifts",
+      "rank_math_description": "Explore six steampunk diy gift ideas you can build at home—gear lanterns, cuffs, gauges and more. Start crafting unique presents for friends today!"
+    },
+    {
+      "id": 1349,
+      "slug": "how-to-make-steampunk-goggles",
+      "rank_math_title": "How To Make Steampunk Goggles: Beginner Step-by-Step",
+      "rank_math_description": "Learn how to make steampunk goggles from scratch with simple materials, clear numbered steps and pro finishing tips. Build your first pair this weekend."
+    },
+    {
+      "id": 798,
+      "slug": "steampunk-vs-dieselpunk",
+      "rank_math_description": "Dieselpunk vs steampunk: Victorian brass and clockwork vs. 1920s–40s riveted steel and aviation gear. Compare eras, materials and how to mix both.",
+      "content_replacements": [
+        [
+          "Steampunk vs. Dieselpunk at a Glance",
+          "Dieselpunk vs Steampunk: Key Differences"
+        ],
+        [
+          "What is the difference between steampunk and dieselpunk?",
+          "Dieselpunk vs steampunk: what is the difference?",
+          2
+        ],
+        [
+          "Building a Dieselpunk Look With Steamgears Goggles",
+          "How to Choose Goggles for a Dieselpunk Look"
+        ],
+        [
+          "Here is the practical news: <strong>the goggles we already stock are genuinely dieselpunk-compatible</strong>, because interwar aviation gear is exactly what vintage pilot and driver goggles replicate. Three picks cover the look:",
+          "Choose goggles by shape, finish and how you plan to wear them. Vintage pilot and driver styles can suit a dieselpunk costume; brass and copper details can bridge both aesthetics. Three options to consider:"
+        ],
+        [
+          "<p>Dieselpunk leans harder on face gear than steampunk ever did — half-masks and respirator-style props are part of the silhouette. Our current lineup solves the <em>eye</em> side of the equation with the three goggles above; for the mask slot, the honest styling advice is that a plain matte-grey or black prop half-mask from any costume stock does the job, worn <em>down</em> around the neck for the classic pilot-off-duty look. Paired with our aviator goggles it completes the hangar silhouette without covering your face in every photo.</p>",
+          "<p>Dieselpunk costumes often use aviator goggles and respirator-style props as part of the silhouette. Choose steel-toned or copper goggles to suit the rest of your outfit. If you add a costume half-mask, try wearing it <em>down</em> around the neck for a pilot-off-duty look that keeps your face visible.</p>"
+        ],
+        [
+          "<p><strong>From our workshop:</strong> we built and shot both looks side by side in October 2026 — steampunk in brass and leather, dieselpunk in gunmetal and canvas — using the same pair of Steamgears goggles for both. The goggle is the bridge piece: change the strap to leather and wear it steampunk; swap to a steel half-mask and it turns dieselpunk. That is why our goggles sit at the center of both aesthetics.</p>",
+          "<p><strong>Try a simple comparison:</strong> pair your goggles with a waistcoat and brass details for a steampunk outfit, then try a flight jacket and gunmetal details for a dieselpunk version. Compare the whole silhouette before adding more props.</p>"
+        ],
+        [
+          "<h2>Complete This Look</h2>",
+          ""
+        ],
+        [
+          "What We Used for the Comparison (Steamgears Workshop, October 2026)",
+          "How to Compare Your Two Looks"
+        ],
+        [
+          "The styling advice above comes from a side-by-side wear test in the Steamgears workshop in Aabenraa in October 2026: a pair of aviator goggles and a pair of driver goggles styled two ways each — once with brass-heavy steampunk layers, once in matte leather and canvas for dieselpunk — and photographed against the same grey background for a direct comparison.",
+          "Lay out a Victorian-inspired outfit and an aviation-inspired outfit using clothes you already own. Keep the goggles the same while you compare the jacket, headgear and metal finish. This makes it easier to decide which changes are worth making."
+        ],
+        [
+          "Workshop notes: the single detail that flipped the read was the strap. The same pair of goggles with a riveted brass strap read steampunk; swapped to a plain black leather strap, the identical frame read dieselpunk. Hats behave the same way: a top hat with goggles on the band bridges both eras. What we would do differently: shoot the comparison in daylight as well; under warm workshop light both looks drift towards steampunk.",
+          "Check each combination in daylight as well as indoor light: warm lighting can make steel and leather look more copper-toned. Try a top hat or bowler for the Victorian version and a flat cap or flight cap for the aviation version. Use the result as styling inspiration, not a rule about what you must buy."
+        ],
+        [
+          "brass and rivets say steampunk, matte leather and gunmetal say dieselpunk — and the strap on your goggles decides which one people see.",
+          "brass and Victorian tailoring suggest steampunk; gunmetal and aviation clothing suggest dieselpunk. The full outfit matters more than a single accessory."
+        ],
+        [
+          "turns the choice into a shopping order.",
+          "turns the choice into a step-by-step build plan."
+        ],
+        [
+          "About the workshop behind this guide.",
+          "More from Steamgears."
+        ],
+        [
+          "Both looks in this comparison were built and photographed at the Steamgears workshop in Aabenraa, Denmark. See the full system in our",
+          "Explore the styling ideas and step-by-step projects in our"
+        ],
+        [
+          "or follow the builds on",
+          "or find Steamgears on"
+        ]
+      ]
+    }
+  ]
+}

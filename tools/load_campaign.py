@@ -28,26 +28,84 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
+import tempfile
 from datetime import datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE_HOST = (os.environ.get("SGAP_SITE_HOST") or "steamgears.eu").lower()
-CHANNELS = ("facebook", "instagram", "pinterest")
+CHANNELS = (
+    "facebook",
+    "instagram",
+    "pinterest",
+    "threads",
+    "twitter",
+    "linkedin",
+    "bluesky",
+    "mastodon",
+    "telegram",
+    "youtube",
+    "google",
+)
 NEEDS_IMAGE = ("instagram", "pinterest")
-CAPTION_MAX = {"facebook": 63206, "instagram": 2200, "pinterest": 500}
-TITLE_MAX = {"facebook": 200, "instagram": 125, "pinterest": 100}
+CAPTION_MAX = {
+    "facebook": 63206,
+    "linkedin": 3000,
+    "instagram": 2200,
+    "pinterest": 500,
+    "threads": 500,
+    "twitter": 280,
+    "bluesky": 300,
+    "mastodon": 500,
+    "telegram": 4096,
+    "google": 1500,
+    "youtube": 5000,
+}
+LINK_IN_CAPTION = ("threads", "bluesky", "mastodon", "telegram", "google")
+TWITTER_LINK_COST = 25
+HASHTAG_MAX = {"instagram": 30, "threads": 1}
+TITLE_MAX = {
+    "facebook": 200,
+    "instagram": 125,
+    "pinterest": 100,
+    "threads": 120,
+    "twitter": 120,
+    "linkedin": 200,
+    "bluesky": 120,
+    "mastodon": 120,
+    "telegram": 160,
+    "youtube": 100,
+    "google": 120,
+}
 MIN_WORDS = 8
 SIMILARITY = 0.85
 DAILY_CAP = 8
 QUIET_HOURS = tuple(range(23, 24)) + tuple(range(0, 7))
 REQUIRED = ("channel", "title", "destination_url")
-ALLOWED = {"dag", "produkt", "channel", "angle", "content_type", "format", "title", "body",
-           "destination_url", "image_url", "board", "scheduled_at", "status", "campaign"}
-POSTED = ("channel", "angle", "content_type", "format", "title", "body", "destination_url",
-          "image_url", "scheduled_at", "status", "campaign")
+ALLOWED = {
+    "dag", "produkt", "channel", "angle", "content_type", "format", "title", "body",
+    "destination_url", "image_url", "board", "scheduled_at", "status", "campaign",
+    "alt_text", "privacy", "tags",
+}
+ABILITY_FIELDS = (
+    "channel", "title", "text", "destination_url", "image_url",
+    "scheduled_at", "angle", "content_type", "format", "campaign",
+)
 CAMPAIGN = re.compile(r"[a-z0-9_-]{1,60}")
+
+
+def caption_budget(channel: str, url: str) -> int:
+    """Samme budgetberegning som SGAP_Preflight::caption_budget()."""
+    limit = CAPTION_MAX.get(channel, 0)
+    if limit == 0:
+        return 0
+    if channel == "twitter":
+        return limit - TWITTER_LINK_COST
+    if channel in LINK_IN_CAPTION:
+        return max(1, limit - len(url) - 2)
+    return limit
 
 
 def normalize(text: str) -> str:
@@ -83,7 +141,7 @@ def parse_when(raw: str) -> datetime | None:
     return None
 
 
-def validate(payload: dict, now: datetime | None = None) -> dict:
+def validate(payload: dict, now: datetime | None = None, site_host: str | None = None) -> dict:
     """Retur: {'ok', 'errors', 'warnings', 'items'}. Fejl stopper indlæsning; advarsler gør ikke."""
     now = now or datetime.now()
     errors: list[str] = []
@@ -92,9 +150,16 @@ def validate(payload: dict, now: datetime | None = None) -> dict:
     if not isinstance(items, list) or not items:
         return {"ok": False, "errors": ["payloaden har ingen 'items'-liste"], "warnings": [], "items": []}
 
+    effective_host = (
+        site_host
+        or (str(payload.get("site_host") or "").strip() if isinstance(payload, dict) else "")
+        or SITE_HOST
+    ).lower()
+
     seen: dict[str, int] = {}
     per_day: dict[str, int] = {}
     bodies: dict[str, list[tuple[int, str]]] = {channel: [] for channel in CHANNELS}
+    titles: dict[str, set[str]] = {channel: set() for channel in CHANNELS}
 
     for number, item in enumerate(items, start=1):
         where = f"post {number}"
@@ -115,22 +180,39 @@ def validate(payload: dict, now: datetime | None = None) -> dict:
 
         title = str(item.get("title") or "").strip()
         if len(title) > TITLE_MAX[channel]:
-            warnings.append(f"{where}: titlen er {len(title)} tegn; {channel} viser ca. {TITLE_MAX[channel]}")
-        if title.lower() in {t.lower() for _, t in bodies[channel]}:
+            if channel in ("pinterest", "youtube"):
+                errors.append(f"{where}: titlen er {len(title)} tegn; {channel} tillader højst {TITLE_MAX[channel]}")
+            else:
+                warnings.append(f"{where}: titlen er {len(title)} tegn; {channel} viser ca. {TITLE_MAX[channel]}")
+        if title and title.lower() in titles[channel]:
             errors.append(f"{where}: titlen er identisk med en tidligere post på {channel}")
+        elif title:
+            titles[channel].add(title.lower())
 
+        destination = str(item.get("destination_url") or "")
         body = str(item.get("body") or "").strip()
         words = len(normalize(body).split())
         if words < MIN_WORDS:
             errors.append(f"{where}: captionen har {words} ord; kvalitetsgaten kræver mindst {MIN_WORDS}")
-        if len(body) > CAPTION_MAX[channel]:
-            errors.append(f"{where}: captionen er {len(body)} tegn; {channel} tillader {CAPTION_MAX[channel]}")
+        budget = caption_budget(channel, destination)
+        if budget > 0 and len(body) > budget:
+            errors.append(f"{where}: captionen er {len(body)} tegn; {channel}-budgettet er {budget} tegn")
 
-        destination = str(item.get("destination_url") or "")
+        max_tags = HASHTAG_MAX.get(channel, 0)
+        if max_tags > 0 and body:
+            tag_count = len(re.findall(r"#[\w]+", body, flags=re.UNICODE))
+            if tag_count > max_tags:
+                errors.append(f"{where}: {channel} tillader højst {max_tags} hashtag(s), fandt {tag_count}")
+
+        if channel == "youtube":
+            privacy = str(item.get("privacy") or "private").strip().lower()
+            if privacy != "private":
+                errors.append(f"{where}: youtube skal starte som 'private' (SGAP_YouTube::default_privacy()), fandt '{privacy}'")
+
         if not destination.startswith("https://"):
             errors.append(f"{where}: destination_url skal være https")
-        elif SITE_HOST not in destination.split("/")[2].lower():
-            errors.append(f"{where}: destination_url peger ikke på {SITE_HOST} — /go/-redirectet ville sende trafikken til forsiden")
+        elif effective_host not in destination.split("/")[2].lower():
+            errors.append(f"{where}: destination_url peger ikke på {effective_host} — /go/-redirectet ville sende trafikken til forsiden")
         elif "example." in destination or "localhost" in destination:
             errors.append(f"{where}: destination_url er en placeholder")
 
@@ -234,10 +316,18 @@ def mcp_client():
     return (mcp_rest, auth), ""
 
 
+def to_ability_arguments(item: dict) -> dict:
+    """Konverterer en kampagne-række til SGAP_Abilities::queue_post()-skemaet (additionalProperties=false)."""
+    mapped = dict(item)
+    if "text" not in mapped and mapped.get("body") not in (None, ""):
+        mapped["text"] = mapped["body"]
+    return {key: mapped[key] for key in ABILITY_FIELDS if mapped.get(key) not in (None, "")}
+
+
 def post_item(client, item: dict) -> tuple[bool, dict | str, bool]:
     """Returnerer (ok, svar, var_dublet). Svar er abilityens JSON eller en fejltekst."""
     mcp_rest, auth = client
-    body = {key: item[key] for key in POSTED if item.get(key) not in (None, "")}
+    body = to_ability_arguments(item)
     payload = {"jsonrpc": "2.0", "id": 3, "method": "tools/call",
                "params": {"name": "steamgears-autopilot_queue-post", "arguments": body}}
     status, raw, _ = mcp_rest.post(payload, auth)
@@ -260,14 +350,60 @@ def post_item(client, item: dict) -> tuple[bool, dict | str, bool]:
     return True, data, False
 
 
-def push(items: list[dict]) -> int:
-    client, error = mcp_client()
-    if client is None:
-        print(f"[FEJL] {error}")
-        return 1
+def default_novamira_runner(cmd: list[str]) -> tuple[int, str, str]:
+    proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    return proc.returncode, proc.stdout, proc.stderr
+
+
+def post_item_novamira(site: str, item: dict, runner=None) -> tuple[bool, dict | str, bool]:
+    """Lægger én post i køen på et vilkårligt tilsluttet site via Novamira CLI (0600 temp-fil)."""
+    run_fn = runner or default_novamira_runner
+    arguments = to_ability_arguments(item)
+    fd, tmp_name = tempfile.mkstemp(prefix="sgap-queue-", suffix=".json")
+    tmp_path = Path(tmp_name)
+    try:
+        os.chmod(tmp_path, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            json.dump(arguments, handle, ensure_ascii=False)
+            handle.flush()
+        cmd = [
+            "novamira", "--site", site, "--json", "--yes",
+            "run", "steamgears-autopilot/queue-post",
+            "--input", f"@{tmp_path}",
+        ]
+        code, stdout, stderr = run_fn(cmd)
+    finally:
+        tmp_path.unlink(missing_ok=True)
+    raw = (stdout or "").strip()
+    err = (stderr or "").strip()
+    try:
+        parsed = json.loads(raw) if raw else {}
+    except ValueError:
+        parsed = {}
+    if code != 0:
+        msg = (parsed.get("message") if isinstance(parsed, dict) else "") or err or raw or f"exit {code}"
+        return False, msg, "already queued" in str(msg).lower()
+    data = parsed.get("data", parsed) if isinstance(parsed, dict) else parsed
+    if isinstance(data, dict) and data.get("code") and not data.get("id"):
+        msg = str(data.get("message") or data.get("code"))
+        return False, msg, "already queued" in msg.lower()
+    return True, data, False
+
+
+def push(items: list[dict], via_novamira: bool = False, site: str | None = None, runner=None) -> int:
+    target_site = (site or SITE_HOST).strip().lower()
+    client = None
+    if not via_novamira:
+        client, error = mcp_client()
+        if client is None:
+            print(f"[FEJL] {error}")
+            return 1
     placed, skipped, failed = 0, 0, 0
     for item in items:
-        ok, body, duplicate = post_item(client, item)
+        if via_novamira:
+            ok, body, duplicate = post_item_novamira(target_site, item, runner=runner)
+        else:
+            ok, body, duplicate = post_item(client, item)
         title = str(item.get("title"))[:48]
         if ok and isinstance(body, dict) and body.get("id"):
             placed += 1
@@ -311,6 +447,20 @@ FIXTURES = [
                                     "destination_url": f"https://{SITE_HOST}/x/", "campaign": "Clockwork Punk"}, False),
     ("kampagnenavn der kan sendes", {"channel": "facebook", "title": "T", "body": "A moth with brass wings, printed to order for the wall.",
                                      "destination_url": f"https://{SITE_HOST}/x/", "campaign": "clockwork_punk_2026_11"}, True),
+    ("threads med 1 hashtag ok", {"channel": "threads", "title": "Orrery guide", "body": "How a brass planetary orrery tracks orbital ratios on your desk #steampunk",
+                                  "destination_url": f"https://{SITE_HOST}/x/"}, True),
+    ("threads med 2 hashtags afvises", {"channel": "threads", "title": "Orrery guide", "body": "How a brass planetary orrery tracks orbital ratios on your desk #steampunk #diy",
+                                        "destination_url": f"https://{SITE_HOST}/x/"}, False),
+    ("twitter inden for 255-tegns linkbudget", {"channel": "twitter", "title": "Lamp DIY", "body": "Build a warm Edison-bulb pipe lamp with standard half-inch fittings, safe wiring relief, and an aged brass patina finish.",
+                                                "destination_url": f"https://{SITE_HOST}/x/"}, True),
+    ("twitter over 255-tegns linkbudget afvises", {"channel": "twitter", "title": "Lamp DIY", "body": " ".join(["clockwork"] * 30),
+                                                   "destination_url": f"https://{SITE_HOST}/x/"}, False),
+    ("bluesky, mastodon, linkedin, telegram og google ok", {"channel": "bluesky", "title": "Goggles DIY", "body": "Cut, bevel, and seal EVA foam steampunk goggles that look like riveted brass.",
+                                                            "destination_url": f"https://{SITE_HOST}/x/"}, True),
+    ("youtube private ok", {"channel": "youtube", "title": "60s Pipe Lamp Build", "body": "Step-by-step short breakdown of fittings, cord relief, and antique wax patina for a safe desk lamp.",
+                            "destination_url": f"https://{SITE_HOST}/x/", "privacy": "private"}, True),
+    ("youtube public afvises", {"channel": "youtube", "title": "60s Pipe Lamp Build", "body": "Step-by-step short breakdown of fittings, cord relief, and antique wax patina for a safe desk lamp.",
+                                "destination_url": f"https://{SITE_HOST}/x/", "privacy": "public"}, False),
 ]
 
 
@@ -321,6 +471,54 @@ def selftest() -> int:
         ok = result["ok"] if expected else not result["ok"]
         print(f"[{'OK' if ok else 'FEJL'}] {label}")
         failures += 0 if ok else 1
+
+    multisite = validate(
+        {
+            "site_host": "brygguiden.dk",
+            "items": [{
+                "channel": "mastodon",
+                "title": "Ristedato på kaffe",
+                "body": "Sådan aflæser du ristedato på hele kaffebønner og rammer det bedste smagsvindue derhjemme.",
+                "destination_url": "https://brygguiden.dk/ristedato-kaffe/",
+            }],
+        },
+        now=datetime(2029, 1, 1),
+    )
+    if not multisite["ok"]:
+        print(f"[FEJL] site_host i payload bør godkende brygguiden.dk: {multisite['errors']}")
+        failures += 1
+    else:
+        print("[OK] site_host i payload godkender søster-domæner")
+
+    mapped = to_ability_arguments({
+        "channel": "facebook", "title": "T", "body": "Tekst her",
+        "destination_url": "https://brygguiden.dk/x/", "status": "queued",
+        "board": "B", "privacy": "private", "alt_text": "Alt",
+    })
+    if mapped.get("text") != "Tekst her" or "body" in mapped or "status" in mapped or "board" in mapped:
+        print(f"[FEJL] to_ability_arguments matcher ikke queue-post-skemaet: {mapped}")
+        failures += 1
+    else:
+        print("[OK] to_ability_arguments mapper body -> text uden forbudte ekstra-felter")
+
+    seen_tmp: dict = {}
+
+    def fake_nm(cmd: list[str]) -> tuple[int, str, str]:
+        p = Path(cmd[cmd.index("--input") + 1].lstrip("@"))
+        seen_tmp["path"] = p
+        seen_tmp["payload"] = json.loads(p.read_text(encoding="utf-8"))
+        return 0, json.dumps({"id": 77, "tracking_url": "https://brygguiden.dk/go/77/"}), ""
+
+    ok_nm, data_nm, dup_nm = post_item_novamira(
+        "brygguiden.dk",
+        {"channel": "facebook", "title": "T", "body": "Tekst", "destination_url": "https://brygguiden.dk/x/", "status": "queued"},
+        runner=fake_nm,
+    )
+    if not ok_nm or dup_nm or data_nm.get("id") != 77 or seen_tmp["path"].exists() or seen_tmp["payload"].get("text") != "Tekst":
+        print("[FEJL] post_item_novamira fejlede eller ryddede ikke temp-fil op")
+        failures += 1
+    else:
+        print("[OK] post_item_novamira kører og rydder 0600 temp-fil op")
 
     base = {"channel": "facebook", "body": "A moth with brass wings, printed to order for the wall.",
             "destination_url": f"https://{SITE_HOST}/x/"}
@@ -354,7 +552,9 @@ def selftest() -> int:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Værn og indlæser for en kampagne-kø.")
     parser.add_argument("file", nargs="?", help="kampagne-JSON")
-    parser.add_argument("--post", action="store_true", help="læg posterne i køen via REST")
+    parser.add_argument("--site-host", help="overstyr forventet domæne (fx brygguiden.dk)")
+    parser.add_argument("--via-novamira", action="store_true", help="indlæs i køen via Novamira CLI (alle 4 sites)")
+    parser.add_argument("--post", action="store_true", help="læg posterne i køen via MCP eller Novamira")
     parser.add_argument("--selftest", action="store_true", help="kør fixtures")
     args = parser.parse_args()
 
@@ -374,12 +574,13 @@ def main() -> int:
         print(f"{path} er ikke gyldig JSON: {exc}")
         return 1
 
-    result = validate(payload)
+    effective_site = args.site_host or (str(payload.get("site_host") or "").strip() if isinstance(payload, dict) else "") or SITE_HOST
+    result = validate(payload, site_host=effective_site)
     summarize(payload, result)
     if not result["ok"] or not args.post:
         return 0 if result["ok"] else 1
 
-    return push(result["items"])
+    return push(result["items"], via_novamira=args.via_novamira, site=effective_site)
 
 
 if __name__ == "__main__":

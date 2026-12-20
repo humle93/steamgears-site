@@ -115,6 +115,10 @@ check "workflow-shell (bash -n)"             python3 tools/workflow_bash_check.p
 # Pinterest-forbindelsen: autorisations-URL, kodeudtræk, PHP-escaping og de PHP-skabeloner der
 # veksler koden server-side testes offline — selve vekslingen kræver ejerens app-id.
 check "pinterest-forbindelse-selftest"       python3 tools/pinterest_connect.py --selftest
+# Meta-forbindelsen: OAuth-URL, #_=_ callback-udtræk, argv-/repo-værn, redaction, 4-trins
+# tokenveksling og dry-run/apply WordPress-udrulning testes offline uden Meta-credentials.
+check "meta-forbindelse-selftest"            python3 tools/meta_connect.py --selftest
+check "social-pakker-selftest"               python3 tools/build_social_packages.py --selftest
 check "fejlscan-selftest"                    python3 tools/fejlscan.py --selftest
 check "Patch notes" python3 tools/patch_notes.py --check
 check "fejlscan"                             python3 tools/fejlscan.py
