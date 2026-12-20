@@ -1,7 +1,8 @@
 # Issue #19: kladde til planversion v2 (20/12 2026)
 
 **Dato:** 20. december 2026 · **Issue:** [#19](https://github.com/humle93/steamgears-site/issues/19) ·
-**Status:** kladde, ikke anvendt live
+**Status:** historisk kladde; ejeren valgte v2 samme dag, og planen er nu `active` — se
+[aktiveringsnotatet](issue-19-plan-v2-aktivering-2026-12-20.md).
 
 Kladden er den konkrete udgave af **Vej B — ny planversion (v2)** fra
 [beslutningsoplægget 19/12](issue-19-beslutningsoplaeg-2026-12-19.md). Den ændrer ikke live-sitet. Den kan

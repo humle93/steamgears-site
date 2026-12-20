@@ -204,6 +204,9 @@ def validate_plan(plan: dict[str, Any]) -> list[str]:
         return ["Planen skal være et JSON-objekt"]
     if plan.get("schema_version") != 1 or plan.get("site_url") != SITE_URL:
         errors.append("Planen kræver schema_version=1 og det præcise Steamgears-site")
+    status = plan.get("status")
+    if status is not None and status not in ("draft", "active"):
+        errors.append("Planens status skal være 'draft' eller 'active'")
     logo = plan.get("logo")
     if not isinstance(logo, dict) or type(logo.get("media_id")) is not int or logo["media_id"] <= 0:
         errors.append("Logo kræver et positivt media_id")
@@ -295,9 +298,11 @@ def validate_plan(plan: dict[str, Any]) -> list[str]:
     return errors
 
 
-def load_plan(path: Path = DEFAULT_PLAN) -> dict[str, Any]:
+def load_plan(path: Path = DEFAULT_PLAN, require_active: bool = False) -> dict[str, Any]:
     plan = json.loads(path.read_text(encoding="utf-8"))
     errors = validate_plan(plan)
+    if require_active and isinstance(plan, dict) and plan.get("status") == "draft":
+        errors.append("Planen har status draft; --apply kræver status active")
     if errors:
         raise SEOError("; ".join(errors))
     return plan
@@ -663,6 +668,8 @@ def write_private_json(path: Path, value: Any) -> None:
 
 
 def run_apply(client: Any, plan: dict[str, Any], output_dir: Path) -> dict[str, Any]:
+    if isinstance(plan, dict) and plan.get("status") == "draft":
+        raise SEOError("Planen har status draft; apply er afvist uden site-læsning eller -skrivning")
     errors = validate_plan(plan)
     if errors:
         raise SEOError("; ".join(errors))
@@ -763,7 +770,7 @@ def main() -> int:
             return cmd_selftest()
         if args.audit:
             return cmd_audit(args.json)
-        plan = load_plan(args.plan)
+        plan = load_plan(args.plan, require_active=args.apply)
         if args.dry_run:
             print(json.dumps(plan, ensure_ascii=False, indent=2))
             return 0

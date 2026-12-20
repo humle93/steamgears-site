@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "site_url": "https://steamgears.eu",
+  "issue": 19,
+  "plan": "data/seo-growth-plan-v2-draft.json",
+  "plan_status": "active",
+  "plan_sha256": "1923ddd3d3e796c2e70b9acf37ebf0335181b13d2aeb91d8b912dd9af6e39eb2",
+  "attempted_at": "2026-12-20T02:51:00Z",
+  "command": "python3 tools/seo_growth_apply.py --apply --plan data/seo-growth-plan-v2-draft.json",
+  "exit_code": 2,
+  "error": "FEJL: Novamira-processen fejlede (exit 2)",
+  "novamira_cli": "1.4.0",
+  "novamira_sites": [],
+  "novamira_auth_status": "site_not_found",
+  "device_login": "started; timed out without approval (auth_denied)",
+  "site_reads": 0,
+  "site_writes": 0,
+  "backup_created": false,
+  "manifest_created": false,
+  "result": "blocked_no_approved_novamira_profile"
+}

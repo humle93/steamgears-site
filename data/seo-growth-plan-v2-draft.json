@@ -1,8 +1,9 @@
 {
   "schema_version": 1,
   "plan_version": 2,
-  "status": "draft",
+  "status": "active",
   "created": "2026-12-20",
+  "activated": "2026-12-20",
   "supersedes": {
     "plan": "data/seo-growth-plan.json",
     "plan_sha256": "3ec0e14f01d5e3719db14916336061d297f9eedda8cea643a805b63a4fdba880",
@@ -12,7 +13,7 @@
   "issue": "https://github.com/humle93/steamgears-site/issues/19",
   "portfolio": "Informational guides, DIY, advertising and affiliate; the shop closed on 2026-12-02.",
   "notes": [
-    "Kladde til ejerens valg. Ingen live-ændring er udført.",
+    "Aktiv plan version 2, valgt af ejeren 2026-12-20. Erstatter plan v1.",
     "45 indlæg = de 44 publicerede indlæg ændret 17.–19/12/2026 + post 798 fra plan v1.",
     "Schemaforventningerne gælder forsiden og alle 45 indlægssider. Schemafix kræver live-adgang."
   ],

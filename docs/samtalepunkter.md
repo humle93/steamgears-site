@@ -72,15 +72,29 @@ _Opdateret 2026-12-20 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 
 ### Seneste commits
 
+- `ecaf182 Modul: projekt — arkiveret: repoet gøres read-only og arkiveringen skrives ind i dokumentationen Før: — → Efter: — (Δ —) Grundlag: ingen ændring`
 - `8f57efc Merge med main — dublet-oprydningsliste og PDF på main`
 - `6ec3731 Modul: docs — dublet-oprydningsliste for alle fire sites med PDF`
 - `3d71c95 Modul: docs — SelfHostBench.com 90-dages køreplan for n8n-piloten (planudkast, intet udført) Før: — → Efter: — (Δ —) Grundlag: ingen ændring`
 - `7806ab7 Modul: docs — samlet VPS-content- og affiliate-plan v3 (tre kilder i én plan) Før: — → Efter: — (Δ —) Grundlag: ingen ændring`
 - `0df08fe Modul: docs — revideret VPS-affiliate-plan v2 (faktuelle rettelser, økonomimodel, tidsplan, compliance) Før: — → Efter: — (Δ —) Grundlag: ingen ændring`
-- `7dd7319 chore(status): daglig projektstatus 2026-12-20`
 <!-- AUTO:SAMTALEPUNKTER:END -->
 
 ## Beslutninger og fund (nyeste først)
+
+### 20/12 — issue #19: planversion v2 valgt, gjort aktiv; live-anvendelse blokeret af manglende Novamira-adgang
+
+**Beslutningen:** Ejeren valgte v2. `data/seo-growth-plan-v2-draft.json` er sat til `status: active` (`activated: 2026-12-20`, ny `plan_sha256` `1923ddd3d3e796c2e70b9acf37ebf0335181b13d2aeb91d8b912dd9af6e39eb2`); titler, beskrivelser, indholdsregler og schemaforventninger er uændrede. V1 er urørt.
+
+**Værn mod kladder:** `tools/seo_growth_apply.py` afviser nu `status: draft` i `validate_plan`, `load_plan(require_active=True)`, `run_apply` og CLI'ens `--apply`, før nogen site-læsning eller -skrivning; `--dry-run` virker stadig på en kladde. 4 nye tests; `seo_growth_apply.py --selftest` → 35 tests OK (1 sprunget over), `test_seo_growth_verify` → 29 OK, `--dry-run` exit 0.
+
+**Live-forsøg 20/12:** Novamira CLI 1.4.0 blev installeret, men `novamira sites list` er `[]` og auth-status er `site_not_found`. `seo_growth_apply.py --apply --plan ...` gav exit 2 (`Novamira-processen fejlede (exit 2)`) i preflight: 0 site-kald, 0 skrivninger, intet backup/manifest. En device-login blev startet og udløb uden godkendelse (`auth_denied`). Schema-kilden i live 7.123.x er ikke i repoet, så schemaforventningerne kan først bestå efter en live-rettelse.
+
+**Offentlig kontrol 20/12 (kun læsning):** `seo_growth_verify.py --plan data/seo-growth-plan-v2-draft.json` → exit 1, `failed`: 46 af 49 sider fejler (`schema_expectations` 46, `organization_logo` 1), 9 indlæg mangler planens metadata/indhold (8 titler, 4 beskrivelser, post 10/14/15), og de 3 udgåede butiksadresser samt logoet består.
+
+**Uændret:** 1,10 af 1,20 d = 91,7 %, 0,00 d bogført; samlet 98,55 %. Blokeret arbejde tæller ikke som fremgang.
+
+**Bevis:** `docs/library/issue-19-plan-v2-aktivering-2026-12-20.md` (+ PDF), `reports/seo-growth-2026-12-11/plan-v2-check-2026-12-20.json`, `reports/seo-growth-2026-12-11/plan-v2-apply-attempt-2026-12-20.json`, `docs/roadmap.md` §11 og §8, `docs/seo.md` §10.
 
 ### 20/12 — projektet arkiveret efter ejerens beslutning
 

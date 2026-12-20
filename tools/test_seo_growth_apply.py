@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import io
 import json
 from pathlib import Path
 import shutil
@@ -110,7 +111,7 @@ class PlanTests(unittest.TestCase):
         plan["posts"][0]["post_title"] = "30 Steampunk Costume Ideas"
         self.assertTrue(any("andet antal" in error for error in seo.validate_plan(plan)))
 
-    def test_schema_expectations_and_v2_draft_validate(self):
+    def test_schema_expectations_and_v2_plan_validate(self):
         plan = plan_fixture()
         plan["schema_expectations"] = {
             "organization_id": seo.SITE_URL + "/#organization",
@@ -127,6 +128,27 @@ class PlanTests(unittest.TestCase):
             self.assertTrue(seo.validate_plan(broken), key)
         draft_path = Path(__file__).resolve().parent.parent / "data/seo-growth-plan-v2-draft.json"
         self.assertEqual(seo.validate_plan(json.loads(draft_path.read_text(encoding="utf-8"))), [])
+
+    def test_status_values_and_draft_apply_guard(self):
+        plan = plan_fixture()
+        for status in ("active", "draft"):
+            plan["status"] = status
+            self.assertEqual(seo.validate_plan(plan), [], status)
+        plan["status"] = "published"
+        self.assertTrue(any("status" in error for error in seo.validate_plan(plan)))
+
+    def test_load_plan_requires_active_for_apply(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "plan.json"
+            plan = plan_fixture()
+            plan["status"] = "draft"
+            path.write_text(json.dumps(plan), encoding="utf-8")
+            with self.assertRaisesRegex(seo.SEOError, "status draft"):
+                seo.load_plan(path, require_active=True)
+            self.assertEqual(seo.load_plan(path)["status"], "draft")
+            plan["status"] = "active"
+            path.write_text(json.dumps(plan), encoding="utf-8")
+            self.assertEqual(seo.load_plan(path, require_active=True)["status"], "active")
 
     def test_forbidden_fields_and_duplicate_ids_rejected(self):
         plan = plan_fixture()
@@ -224,6 +246,29 @@ class PlanTests(unittest.TestCase):
 
 
 class PreflightTests(unittest.TestCase):
+    def test_apply_rejects_draft_plan_before_reading_site(self):
+        plan = plan_fixture()
+        plan["status"] = "draft"
+        client = FakeClient()
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "run"
+            with self.assertRaisesRegex(seo.SEOError, "status draft"):
+                seo.run_apply(client, plan, output)
+            self.assertEqual(client.calls, [])
+            self.assertFalse(output.exists())
+
+    def test_apply_cli_rejects_draft_before_novamira_lookup(self):
+        plan = plan_fixture()
+        plan["status"] = "draft"
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "plan.json"
+            path.write_text(json.dumps(plan), encoding="utf-8")
+            with mock.patch.object(seo, "find_novamira") as finder, \
+                    mock.patch.object(seo.sys, "argv", ["seo_growth_apply.py", "--apply", "--plan", str(path)]), \
+                    mock.patch.object(seo.sys, "stderr", new_callable=io.StringIO):
+                self.assertEqual(seo.main(), 2)
+                finder.assert_not_called()
+
     def test_wrong_slug_draft_or_canonical_route_blocks_all_writes(self):
         for key, value in (("slug", "different"), ("status", "draft"), ("permalink", seo.SITE_URL + "/new/")):
             snapshot = snapshot_fixture()
