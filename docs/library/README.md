@@ -279,3 +279,5 @@ Høstede Google-kilder i [`knowledge_base/`](../../knowledge_base/) (indlæses a
 - [`arkiv/`](arkiv/README.md) — afløst materiale: udløbne dagsplaner, 24.–30/10-scanninger og Velocity-bundlet.
   Intet er slettet; hvert dokument har sin afløser noteret i arkivets indeks. Arkiveret materiale tæller
   **ikke** som status.
+
+- [Fase 5: teknisk afslutning og Reddit-drift](forum-fase5-afslutning-2026-12-20.md) · [PDF](../../reports/forum-fase5-afslutning-2026-12-20.pdf)

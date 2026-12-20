@@ -139,3 +139,7 @@ php plugins/tests/smoke.php
 - Næste trin for **Phase 6** er Task 3. Den manuelle prøve er gyldig til og med 13. januar 2027.
 - Genoptag fase 5 med `$gsd-autonomous --from 5`. Fase 4 kan genoptages separat med `$gsd-autonomous --only 4`, når ejeren har afklaret R4/R5.
 - Retter du et tal, retter du `projektstatus.json` og kører `python3 projektstatus.py --update` — skriv aldrig i hånden i `AUTO:`-blokke.
+
+## Genkontrol 20/12 2026
+
+GitLab er aktivt repository; GitHub er midlertidigt arkiveret efter ejerens besked. Fase 5 var allerede afsluttet 17/12 og er genkontrolleret live 20/12; status er uændret 100 %. REDDIT-OPS-01 er separat kanaldrift, se docs/library/forum-fase5-afslutning-2026-12-20.md. Cirla er verificeret tændt på 7.123.1 med daglige cron-logs 16.–20./12; ny observation og status gemt i reports/cirla-live-2026-12-20.json. 24t-statusserien mangler stadig sammenhængende målinger.

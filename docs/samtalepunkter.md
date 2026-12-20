@@ -18,7 +18,7 @@ konteksten komprimeres. Filen er repoets hukommelse om **hvorfor** tingene blev 
   hvad blev målt, og hvad var fælden.
 
 <!-- AUTO:SAMTALEPUNKTER:START -->
-_Opdateret 2026-12-17 af `tools/samtalepunkter.py`. Blokken er maskinelt genereret — ret i `projektstatus.json`, ikke her._
+_Opdateret 2026-12-20 af `tools/samtalepunkter.py`. Blokken er maskinelt genereret — ret i `projektstatus.json`, ikke her._
 
 ### Status
 
@@ -69,12 +69,12 @@ _Opdateret 2026-12-17 af `tools/samtalepunkter.py`. Blokken er maskinelt generer
 
 ### Seneste commits
 
-- `35e573a chore(status): daglig projektstatus og brief 2026-12-17`
-- `53338b5 Merge remote-tracking branch 'origin/fix/cookie-settings-20261216'`
-- `d904b29 fix(status): fjern stash-konfliktmarkører fra Termux-synk d1d2081 (upstream-siden 2026-12-16 beholdt; projektstatus.py --check OK)`
-- `d1d2081 Auto-sync fra Termux (2026-12-16 15:30)`
-- `1c02471 Ret Cookie Settings til det verificerede felt på EU-siden`
-- `29f6951 chore(status): live-tilstand 2026-12-16`
+- `a0e278f Merge branch 'claude/gitlab-ci' into 'main'`
+- `0b3c7b3 ci(gitlab): installér GD i plugin-smoke`
+- `d62b409 ci: GitLab CI med de eksisterende tests`
+- `43abea7 Overfør 34 commits fra GitHub main (d904b29..7dd7319)`
+- `5516d8a fix(seo,clarity,autopilot): ret dobbelt H1, fjern dubleret Clarity-snippet og tilføj direkte token/login-links i Keys`
+- `7ad1641 fix(social): opdatér Facebook- og Instagram-links til verificerede Steamgears-profiler`
 <!-- AUTO:SAMTALEPUNKTER:END -->
 
 ## Beslutninger og fund (nyeste først)
