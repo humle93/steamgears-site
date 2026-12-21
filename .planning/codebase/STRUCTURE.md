@@ -1,142 +1,204 @@
----
-last_mapped_commit: 9fd68aed8a25747b0d008d2ed129da877f8b61d7
-last_mapped_at: 2026-12-13
----
-<!-- refreshed: 2026-12-13 -->
-# Kodebasestruktur
+<!-- refreshed: 2026-12-21 -->
+# Codebase Structure
 
-**Analysis Date:** 2026-12-13
+**Analysis Date:** 2026-12-21
 
-Kortet dækker trackede filer ved `9fd68ae`. WordPress-kernen og driftsdata
-ligger hos hosten. Autopilot-kilden har version `7.119.4`.
-
-## Mappetræ
+## Repository layout
 
 ```text
 steamgears-site/
-├── .github/workflows/          Status, release, drift og CI
-├── .planning/                  GSD-krav, plan, fasestatus og kodebasekort
-├── adsense-kopi/                 Statisk kopi til AdSense-arbejdet
-├── ai-chat/                     Selvstændig HTML-side
-├── css/                         Design-CSS og HTML-templateparts
-├── data/                        CSV- og JSON-data til indhold
-├── deploy/nicher/               Nichemanifester og tilhørende indhold
-├── docs/                        Roadmaps, drift, audits og research
-├── knowledge_base/              Høstede SEO-kilder
-├── mu-plugins/                  Sæson- og layoutkomponenter
+├── .github/workflows/              CI, release, status, SEO, and safeguard jobs
+├── .planning/                      Project planning and generated codebase maps
+│   ├── codebase/                   Architecture/structure and companion map docs
+│   ├── codebase.previous-*/        Historical map snapshot
+│   ├── phases/                     Phase plans, verification, and UAT artifacts
+│   └── onboarding/                 Brownfield/onboarding material
+├── adsense-kopi/                   Static HTML site copy and media assets
+├── ai-chat/                        Standalone static chat page
+├── css/                            Shared/design-system CSS and HTML fragments
+├── data/                           SEO plans, import CSVs, and JSON data
+├── deploy/nicher/                  Niche manifests, content, and Shopify CSVs
+├── docs/                           Technical, SEO, operations, and research docs
+├── knowledge_base/                 Harvested SEO/search source material
+├── mu-plugins/                     Root-level deployable site mu-plugins
 ├── plugins/
-│   ├── steamgears-autopilot/    Installerbar WordPress-plugin-kilde
-│   │   ├── assets/              Admin- og frontend-CSS/JS
-│   │   ├── includes/            66 PHP-moduler
-│   │   └── modules/cirla/       Valgfrit Cirla-modul
-│   └── tests/                   Smoke, integration og fixtures
-├── posters-seo/                 Plakatmateriale
-├── reports/                     Rapporter og PDF-eksporter
-├── tools/                       Release, kontrol, MCP og E2E
+│   ├── steamgears-autopilot/       Installable WordPress plugin
+│   │   ├── assets/                 Admin/frontend JS and CSS
+│   │   ├── includes/               Plugin modules and service adapters
+│   │   └── modules/cirla/          Optional feature module
+│   └── tests/                      Plugin smoke, integration, and module tests
+├── posters-seo/                    Poster/content SEO material
+├── reports/                        Generated reports and PDFs
+├── tools/                          Python, PHP, shell, deployment, and audit tools
 ├── wordpress/
-│   ├── mu-plugins/              Deploybare WordPress-tilpasninger
-│   └── tests/                   Tests for udvalgte mu-plugins
-├── AGENTS.md                    Repoets arbejdsregler
-├── projektstatus.json           Projektmålinger og append-only historik
-└── projektstatus.py             Validering, beregning og render af status
+│   ├── mu-plugins/                 Additional WordPress mu-plugin source
+│   └── tests/                      Tests for selected mu-plugins
+├── AGENTS.md                       Repository operating rules
+├── README.md                       Project-facing overview and workflows
+├── projektstatus.json              Status source data and history
+├── projektstatus.py                Status validation/calculation/rendering CLI
+├── seo_agent.py                    SEO audit/plan automation entry point
+├── seo_harvester.py                SEO source harvesting entry point
+└── seo_sources.txt                 SEO source list
 ```
 
-## Mappeformål
+The repository is deliberately an operations-and-product monorepo. Not every
+top-level directory is loaded by the production WordPress request. The
+runtime-critical tree is `plugins/steamgears-autopilot/` plus the mu-plugin
+source selected for deployment; `tools/`, `.github/`, `docs/`, and content
+directories support build, maintenance, and publishing workflows.
 
-| Mappe | Formål og navigationspunkt |
+## Key locations
+
+### WordPress plugin
+
+| Location | Role |
 | --- | --- |
-| `.planning/` | `PROJECT.md`, `REQUIREMENTS.md`, `ROADMAP.md`, `STATE.md`, `config.json`, `codebase/` og syv fasemapper. Start i `.planning/STATE.md` for aktive gates. |
-| `plugins/steamgears-autopilot/` | Bootstrap og uninstall i roden, moduler i `includes/`, valgfri Cirla i `modules/cirla/`. Version, patch notes og ansvarsdeling står i `steamgears-autopilot.php`, `CHANGELOG.md` og `ROADMAP.md`. |
-| `plugins/tests/` | 42 trackede filer, heraf `smoke.php`, `integration.sh`, `integration.php`, `router.php`, modul-tests og `fixtures/`. |
-| `wordpress/mu-plugins/` og `mu-plugins/` | To eksisterende placeringer for site-udvidelser. Find ejerskabet via konkret fil og dertilhørende rapport. `wordpress/tests/` dækker bl.a. cron-kicker, design-system og hardening. |
-| `docs/` | Primære roadmaps, tekniske guides og daglige briefs. `docs/library/README.md` indekserer research, opskrifter og evidens. `docs/relaunch-artikler/` indeholder relaunch-kilder. |
-| `reports/` | PDF-eksporter, maskinlæsbare målinger og driftsrapporter. Find dokumentkilden via `docs/library/README.md`. |
-| `tools/` | Python-, shell- og PHP-hjælpeværktøjer. Udgivelse starter i `tools/release.py`, den fælles kontrol i `tools/natlige-vaern.sh` og GSD-arbejdsoversigt i `tools/gsd_manager.py`. |
-| `deploy/nicher/` | JSON-manifester, indholdsfiler og CSV-artefakter. `tools/deploy/deploy.py` er generel CLI for deploy-manifester. |
-| `adsense-kopi/` | Statisk HTML og media assets. Generatoren ligger i `tools/byg_adsense_kopi.py`. |
-| `knowledge_base/` | Høstede research-kilder fra `seo_harvester.py`; kilder til `seo_agent.py`. |
-| `.github/workflows/` | Plugin-CI, tagget release, statusopdatering, fremdriftsværn, cron, backup-øvelse og audits. Brug workflowfilen som kilde for dens aktuelle trigger og environment. |
+| `plugins/steamgears-autopilot/steamgears-autopilot.php` | Plugin header, duplicate-load guard, constants, explicit `require_once` list, conditional Cirla load, and module initialization |
+| `plugins/steamgears-autopilot/includes/core.php` | Installation/upgrades, defaults, settings, core tables, queue and lifecycle behavior |
+| `plugins/steamgears-autopilot/includes/generator.php` | AI abstraction and content-generation workflow |
+| `plugins/steamgears-autopilot/includes/editor.php` | Editorial/draft workflow |
+| `plugins/steamgears-autopilot/includes/quality.php` and `duplicate.php` | Quality, duplicate, cooldown, and publishing safeguards |
+| `plugins/steamgears-autopilot/includes/scheduler.php` and `automation.php` | Cron scheduling and automated queue/publishing behavior |
+| `plugins/steamgears-autopilot/includes/publer.php`, `direct.php`, and `rss.php` | Dispatch modes and publishing transport selection |
+| `plugins/steamgears-autopilot/includes/{facebook,instagram,pinterest,reddit,telegram,threads,twitter,youtube}.php` | Channel-specific direct adapters and OAuth/verification flows where applicable |
+| `plugins/steamgears-autopilot/includes/{abilities,mcp-tools,mcp-auth,public-routes}.php` | External API, Abilities, MCP, and public-route boundaries |
+| `plugins/steamgears-autopilot/includes/{admin-menu,admin-ui,assets,setup}.php` | Admin navigation, rendering, asset selection, and setup/settings UI |
+| `plugins/steamgears-autopilot/includes/{command-center,cc-pair,operations,niche-deploy}.php` | Command Center pairing, SSO, idempotent operations, and niche plans |
+| `plugins/steamgears-autopilot/includes/{diagnostics,alerts,audit,coach,channel-health}.php` | Observability, alerts, audit history, coaching, and channel status |
+| `plugins/steamgears-autopilot/assets/` | Page-specific CSS/JS and other plugin-facing assets |
+| `plugins/steamgears-autopilot/modules/cirla/` | Optional Cirla classes loaded only when `sgap_cirla_enabled` is `yes` |
+| `plugins/steamgears-autopilot/uninstall.php` | WordPress uninstall cleanup entry point |
 
-## Centrale filplaceringer
+### WordPress extensions and frontend assets
 
-### Indgangspunkter
+- `mu-plugins/sga-season.php` and `mu-plugins/sgap-layout-fix.php` are root
+  mu-plugin source files for site-level presentation behavior.
+- `wordpress/mu-plugins/` contains the larger deployable set: hardening,
+  design system, inline CSS, payload trimming, queue hygiene, lead forms,
+  OG images, MCP schema repair, cron kicking, robots, and related safeguards.
+- `wordpress/tests/` contains focused tests for these mu-plugins, including
+  `test-hardening.php`, `test-design-system.php`, and `test-cron-kicker.php`.
+- `css/sg-design-system.css` and `css/sg-season.css` are shared design assets;
+  `css/landing-page.html`, `footer-active.html`, and
+  `header-dark-clockwork-active.html` are reusable HTML fragments or previews.
 
-- `plugins/steamgears-autopilot/steamgears-autopilot.php` indlæser de
-  enkelte klasser og registrerer extensions via deres init-metoder.
-- `plugins/steamgears-autopilot/includes/core.php` er startpunkt for
-  schema, settings, tracking, kø, admin- og REST-indgange.
-- `plugins/steamgears-autopilot/includes/abilities.php` og
-  `plugins/steamgears-autopilot/includes/mcp-tools.php` registrerer Abilities.
-- `projektstatus.py` er CLI-indgangen til statusværn og genereret dokumentation.
-- `tools/mcp_project_profile.py` leverer lokal profil, status og roadmap som MCP.
-- `.github/workflows/release.yml` bruger release-værktøjet på en Git-tagget kilde.
+### Tools and automation
 
-### Konfiguration
+- `tools/release.py` is the release/package/preflight tool; `tools/test_release.py`
+  and `tools/test_gsd_manager.py` test related safeguards.
+- `tools/deploy/` contains deployment helpers such as `deploy.py`,
+  `mcp_connect.py`, and `build_redirects.py`.
+- `tools/wp_*_e2e.py` and `tools/wp_e2e_env.py` are WordPress E2E probes;
+  `tools/db_drill*.py` covers database drills.
+- `tools/test_*.py`, `tools/test_*.php`, and `plugins/tests/` are the primary
+  executable test locations outside CI configuration.
+- SEO growth scripts are grouped as `tools/seo_growth_*.py` with matching
+  `tools/test_seo_growth_*.py` files.
+- `tools/` also contains operational scripts for live state, channels, MCP,
+  audits, reports, image checks, and campaign/niche processing.
 
-- `AGENTS.md` og `docs/agent-profil.md` beskriver arbejdsregler, kilder og driftsadgang.
-- `projektstatus.json` er målekilde. `docs/projektstatus.md` indeholder de renderede AUTO-blokke.
-- `plugins/steamgears-autopilot/includes/setup.php` samler settings-faner og wizard.
-  `SGAP_Settings` i `plugins/steamgears-autopilot/includes/core.php` står for settings-lagring.
-- `.planning/config.json` er GSD-konfiguration. `.mcp.json` deklarerer MCP-forbindelser.
-  `.env.example` dokumenterer navne på lokale miljøvariabler.
-- `docs/mcp-auth.md` beskriver autoriserede forbindelser og deres credential-flow.
+### Content, data, and documentation
 
-### Kernemoduler
+- `deploy/nicher/` uses JSON manifests such as `kabine.json`, `soevn.json`,
+  `sensorisk.json`, and `lejebolig.json`; `indhold/` stores content payloads,
+  while `*-sider.md` and `shopify-*.csv` are generated or export-oriented
+  artifacts.
+- `data/` contains structured planning/import inputs such as
+  `seo-growth-plan.json` and `posters-50-import.csv`.
+- `docs/library/` is the research/document library; `docs/daily-briefs/`,
+  `docs/site-checks/`, `docs/forum/`, and other named subdirectories group
+  operational material by purpose.
+- `knowledge_base/` is machine-harvested SEO/search input, distinct from
+  authored documentation in `docs/`.
+- `reports/` contains generated PDFs and dated machine-readable outputs; the
+  source or generator should be located in `docs/` or `tools/` rather than
+  treating a report as the implementation source.
 
-| Funktion | Placering |
-| --- | --- |
-| Layout, menu og admin-assets | `plugins/steamgears-autopilot/includes/admin-ui.php`, `plugins/steamgears-autopilot/includes/admin-menu.php`, `plugins/steamgears-autopilot/includes/assets.php`, `plugins/steamgears-autopilot/assets/pages/` |
-| AI og socialt indhold | `plugins/steamgears-autopilot/includes/generator.php`, `plugins/steamgears-autopilot/includes/editor.php`, `plugins/steamgears-autopilot/includes/campaign-agent.php`, `plugins/steamgears-autopilot/includes/studio.php` |
-| Kø, plan og platforme | `plugins/steamgears-autopilot/includes/scheduler.php`, `plugins/steamgears-autopilot/includes/automation.php`, `plugins/steamgears-autopilot/includes/direct.php`, `plugins/steamgears-autopilot/includes/publer.php`, `plugins/steamgears-autopilot/includes/rss.php` |
-| Kanalspecifik autorisation og status | `plugins/steamgears-autopilot/includes/channel-setup.php`, `plugins/steamgears-autopilot/includes/channel-health.php`, `plugins/steamgears-autopilot/includes/pinterest.php`, `plugins/steamgears-autopilot/assets/pages/pinterest-keys.js` |
-| Command Center-bro | `plugins/steamgears-autopilot/includes/command-center.php`, `plugins/steamgears-autopilot/includes/cc-pair.php`, `plugins/steamgears-autopilot/includes/operations.php`, `plugins/steamgears-autopilot/includes/niche-deploy.php` |
-| SEO | `plugins/steamgears-autopilot/includes/site-seo.php`, `plugins/steamgears-autopilot/includes/meta-audit.php`, `tools/seo_growth_measure.py`, `docs/seo.md` |
-| Frontend | `css/sg-design-system.css`, `css/sg-season.css`, `css/header-dark-clockwork-active.html`, `mu-plugins/sga-season.php` |
+## Tests and fixtures by location
 
-### Tests
+- `plugins/tests/smoke.php` is the broad plugin smoke entry point; neighboring
+  files cover feature/module behavior with WordPress stubs.
+- `plugins/tests/integration.sh` and `plugins/tests/integration.php` exercise
+  the plugin against a real WordPress/MySQL environment in CI.
+- `plugins/tests/fixtures/` holds test catalogs and supporting fixtures.
+- `wordpress/tests/` tests mu-plugin behavior with local WordPress function
+  stubs.
+- `tools/test_*.py` and `tools/test_*.php` are mostly direct script tests with
+  lightweight stubs; `tools/fixtures/` contains catalogs, trend data, and MCP
+  tool-list fixtures.
+- CI orchestration is in `.github/workflows/plugin-ci.yml`, with additional
+  checks in release, status, SEO growth, and safeguard workflows.
 
-- `plugins/tests/smoke.php` kører PHP-smoke med stubs og inkluderer modul-tests.
-- `plugins/tests/integration.sh` og `plugins/tests/integration.php` dækker
-  integration med en WordPress-installation. CI-indgangen er
-  `.github/workflows/plugin-ci.yml`.
-- `tools/wp_e2e_env.py` og `tools/wp_*_e2e.py` dækker separat lokal WordPress-E2E.
-- `tools/test_*.py` dækker CLI, MCP og rapportlogik. Statusværnet har
-  sin egen `projektstatus.py --selftest`.
+## Naming conventions
 
-## Navngivning
+### PHP and WordPress
 
-- Brug modulnavne i kebab-case for pluginfiler, som
-  `plugins/steamgears-autopilot/includes/channel-health.php`. PHP-klasser
-  følger `SGAP_*` og vedvarende options, jobs og hooks bruger `sgap_`.
-- Brug snake_case i Python-værktøjer og `test_<emne>.py` ved siden af
-  beslægtede værktøjer, fx `tools/test_live_state.py`.
-- Brug `<emne>-<dato>.md` for dateret research i `docs/library/` og samme
-  basename til PDF i `reports/`.
-- GSD-standarddokumenter bruger store filnavne i `.planning/codebase/`.
-  Faseplaner ligger i mapper med numeriske præfikser i `.planning/phases/`.
+- Plugin module files use lowercase kebab-case, for example
+  `plugins/steamgears-autopilot/includes/channel-health.php`.
+- Plugin classes use the `SGAP_` prefix and underscore-separated names, such
+  as `SGAP_Generator`, `SGAP_Scheduler`, and `SGAP_PublicRoutes`.
+- WordPress options, cron hooks, AJAX actions, REST routes, and related symbols
+  generally use the `sgap_` prefix; site mu-plugin symbols commonly use `sga_`
+  or a more specific `sgap_` prefix.
+- Tests use descriptive lowercase filenames, commonly `test-*.php` under
+  `wordpress/tests/` and feature names under `plugins/tests/`.
 
-## Placering af ny kode
+### Python and shell
 
-- Tilføj et pluginmodul i `plugins/steamgears-autopilot/includes/` og
-  registrér det fra bootstrap. Placér WordPress-uafhængige kontroller ved
-  det beslægtede modul og dæk adfærden i `plugins/tests/`.
-- Placér admin-UI i det eksisterende modul og sidekode i
-  `plugins/steamgears-autopilot/assets/pages/`. Brug assetregistreringen
-  i `plugins/steamgears-autopilot/includes/assets.php`.
-- Sæt ny drifts-CLI i `tools/` og genbrug fælles helper ved eksisterende
-  flow, fx `tools/wp_e2e_env.py` til E2E.
-- Redigér project status i `projektstatus.json` og brug generatoren.
-  Læg ny research i `docs/library/` med indeks og PDF efter `AGENTS.md`.
+- Python files use lowercase `snake_case.py`, for example `seo_harvester.py`
+  and `tools/wp_health_e2e.py`.
+- Python tests use `test_*.py`; shell checks use descriptive lowercase names
+  with `.sh`, such as `tools/waf_check.sh`.
+- Deployment helpers are grouped below `tools/deploy/`; generic reusable test
+  data belongs below `tools/fixtures/`.
 
-## Særlige mapper
+### Markdown, data, and generated artifacts
 
-- `reports/` er versioneret og rummer både genererede PDF'er og måleresultater.
-  Rapportkilder og beregninger har egne filer.
-- `.tools/`, `tools/_deps/`, `dist/` og lokale statusbackups er lokale
-  værktøjs-, output- eller backupområder. Se `.gitignore`.
-- `plugins/` er tracket kilde og tests. Release-zip og checksum hører til
-  på GitHub Releases. `tools/release.py` og CI håndhæver pakkegrænsen.
+- Planning/codebase documents use uppercase canonical names such as
+  `.planning/codebase/ARCHITECTURE.md` and `STRUCTURE.md`.
+- Dated research commonly uses `<topic>-YYYY-MM-DD.md` in `docs/library/` and
+  a matching basename for exports in `reports/`.
+- Niche manifests are lowercase topic names in `deploy/nicher/`; generated
+  page lists use the corresponding `*-sider.md` suffix and exports use the
+  corresponding `shopify-*.csv` prefix.
+- JSON and CSV are used for machine-readable plans/imports; Markdown remains
+  the main authored planning, research, and operational format.
+
+## Where to place new work
+
+- Add a WordPress feature as an `includes/<feature>.php` module, load it in
+  `steamgears-autopilot.php`, and add focused tests under `plugins/tests/`.
+- Put page-specific admin JavaScript/CSS in
+  `plugins/steamgears-autopilot/assets/` and register it through
+  `includes/assets.php`.
+- Put site-wide WordPress behavior in the appropriate mu-plugin source tree;
+  verify whether the deployment expects `mu-plugins/` or `wordpress/mu-plugins/`
+  before adding a duplicate.
+- Put repository CLIs and audits in `tools/`, using `tools/deploy/` for
+  deployment-specific code and `tools/fixtures/` for offline test inputs.
+- Put new static pages in `adsense-kopi/` only when they belong to that static
+  copy; keep standalone pages such as the chat surface under their own top-level
+  directory.
+- Put new research in `docs/` (usually `docs/library/`) and update its relevant
+  index; put generated exports in `reports/`.
+- Put niche inputs and exports in `deploy/nicher/` following the existing
+  manifest/content/CSV relationship.
+
+## Navigation rules of thumb
+
+1. Start at `README.md` and `AGENTS.md` for repository policy and current
+   operating context.
+2. For runtime behavior, start at
+   `plugins/steamgears-autopilot/steamgears-autopilot.php`, then follow the
+   module named by the hook or feature.
+3. For production safeguards, inspect the matching `.github/workflows/*.yml`
+   file and its referenced `tools/` command.
+4. For a generated report or PDF, find the source document/script before
+   editing the generated artifact.
+5. Treat `.planning/codebase.previous-20261221/` as historical context, not as
+   the current source of truth.
 
 ---
 
-*Strukturanalyse: 2026-12-13*
+*Structure analysis refreshed: 2026-12-21*

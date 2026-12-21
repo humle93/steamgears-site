@@ -1,86 +1,102 @@
 ---
-last_mapped_commit: 9fd68aed8a25747b0d008d2ed129da877f8b61d7
-last_mapped_at: 2026-12-13
+last_mapped_at: 2026-12-21
 ---
+<!-- refreshed: 2026-12-21 -->
 # Testmønstre
 
-**Analysis Date:** 2026-12-13
+**Analysis Date:** 2026-12-21
 
-Omfanget er Autopilot 7.119.4, WordPress-tilføjelser og repoets Python- og driftsværktøjer. En test af lokal kilde, en test af den pakkede pluginversion og en måling på produktionssitet svarer på hver sit spørgsmål.
+Repoet har flere selvstændige testflader. En PHP-smoke med stubs, en rigtig WordPress/MySQL-integration, en lokal WordPress/SQLite-E2E og en live-måling svarer på forskellige spørgsmål og kan ikke erstatte hinanden.
 
-## Test Framework
+## Testframeworks og testlag
 
-| Lag | Indgang | Hvad kørslen måler |
-| --- | --- | --- |
-| PHP-syntaks | `php -l` | PHP-syntaks i `plugins/` og `wordpress/` via `tools/natlige-vaern.sh`. |
-| Plugin-smoke | `php plugins/tests/smoke.php` | WordPress-stubs og egen `check($name, $ok)`, med delfiler inkluderet af runneren. |
-| Updater | `php plugins/tests/updater_release.php` og `php plugins/tests/updater_cache.php` | Release-lookup, checksum, læsefejl og cache-dom. |
-| Python | `python3 tools/test_mcp_rest.py` og `python3 tools/test_release.py` | `unittest` med lokale fixtures, herunder REST-adapter og release-preflight. |
-| Status | `python3 projektstatus.py --selftest` og `--check` | Talfelter, append-only historik, scope-ændringer og AUTO-drift. |
-| CI-integration | `bash plugins/tests/integration.sh` | Aktivering, tabeller, REST, cron og afinstallation på WordPress med MySQL. |
-| Lokal E2E | Scenarier i `tools/wp_*_e2e.py` | Frisk WordPress, SQLite, PHPs HTTP-server og pakket plugin i et midlertidigt miljø. |
+| Lag | Indgang | Framework/harness | Dækning |
+| --- | --- | --- | --- |
+| PHP-syntaks | `find plugins -name '*.php' ... php -l` | PHP CLI | Parser alle pluginfiler i CI; `tools/natlige-vaern.sh` lint'er `plugins/` og `wordpress/`. |
+| Plugin-smoke/unit | `php plugins/tests/smoke.php` | Egen PHP-runner med WordPress-stubs og `check()` | Loader bootstrap og mange modultests uden WordPress, database eller netværk. |
+| Selvstændig PHP | `php plugins/tests/updater_release.php`, `php plugins/tests/updater_cache.php` | Egen PASS/FAIL-runner | Updaterens release-, checksum-, cache- og fejlgrene. |
+| Site-mu-plugin | `php wordpress/tests/test-hardening.php`, `test-design-system.php`, `test-cron-kicker.php` | Egen PHP-runner/stubs | Headers, REST-filter, design-loader og cron-konkurrence uden live WordPress. |
+| Python | `python3 tools/test_*.py` | Standardbibliotekets `unittest.TestCase` | Værktøjslogik, protokoller, fixtures, release og SEO-growth; ingen pytest-konfiguration. |
+| WordPress-integration | `bash plugins/tests/integration.sh` | WP-CLI + rigtig WordPress + MySQL + shell-checks | Aktivering, database, REST, redirect/click, RSS, debug-log og uninstall. CI matrixer WordPress 6.4, 7.1 og latest. |
+| Lokal E2E | `python3 tools/wp_*_e2e.py` | Midlertidig WordPress, SQLite-drop-in, PHP HTTP-server og `tools/wp_e2e_env.py` | Pakkede pluginforløb for bl.a. keys, OpenRouter, channels, blog home, update og health. |
+| Design/andre værn | `python3 tools/design_check.py`, `tools/fejlscan.py`, `tools/release.py --check` | Specialiserede CLI-checks | Statisk konsistens, design tokens, releasepakke, includes, patch notes og repo-regler. |
 
-Typiske kommandoer fra projektroden:
+Der er aktuelt 43 filer i `plugins/tests/`, 3 i `wordpress/tests/`, 13 `tools/test_*.py`-moduler og 13 `tools/wp_*_e2e.py`-scenarier. Der findes ingen pytest-, PHPUnit- eller coverage-konfiguration i repoet.
+
+## Hovedkommandoer
+
+Kør fra repositoryroden:
 
 ```bash
+# Pluginets hurtige offline-suite
 php plugins/tests/smoke.php
-python3 tools/test_gsd_manager.py
+php plugins/tests/updater_release.php
+php plugins/tests/updater_cache.php
+
+# PHP-site tests
+php wordpress/tests/test-hardening.php
+php wordpress/tests/test-design-system.php
+php wordpress/tests/test-cron-kicker.php
+
+# Python unittest-moduler
+python3 -m unittest discover -s tools -p 'test_*.py' -v
+
+# Et enkelt værktøj med egne fixtures
 python3 tools/test_mcp_rest.py
+python3 tools/test_release.py
+
+# Status- og releaseværn
 python3 projektstatus.py --selftest
 python3 projektstatus.py --check
-python3 tools/patch_notes.py --check
+python3 tools/release.py --check
+
+# Samlet natlig suite (inkluderer live- og deadline-checks)
 bash tools/natlige-vaern.sh
 ```
 
-## Test File Organization
+I den nuværende shell er `python3` tilgængelig, men `php` er ikke fundet. PHP-kommandoerne kan køres efter `bash tools/setup-agent-tools.sh`, som forbereder den lokale PHP-binær, eller i CI. `tools/natlige-vaern.sh` vælger først `php`, ellers `tools/_deps/bin/php`.
 
-- `plugins/tests/smoke.php` ejer bootstrap og fælles fixtures. Funktionstests ligger i fx `plugins/tests/pinterest.php`, `plugins/tests/openrouter.php`, `plugins/tests/cc-bridge-contract.php` og `plugins/tests/credit-stop.php`.
-- Tests af site-tilføjelser ligger i `wordpress/tests/`. Eksempler er `test-design-system.php`, `test-hardening.php` og `test-cron-kicker.php`. `tools/test_payload_trim.php` er et særskilt værn.
-- `tools/test_*.py` ligger ved værktøjerne. De 13 WordPress E2E-scenarier bruger fælles miljøkode i `tools/wp_e2e_env.py` og routeren `plugins/tests/router.php`.
-- `.github/workflows/plugin-ci.yml` kører PHP 8.0–8.5 smoke og updater. Dets MySQL-job bruger WordPress 6.4, 7.1 og latest på PHP 8.2. `tools/natlige-vaern.sh` samler også værn for MCP, dokumenter og driftsmålinger.
+## Plugin-smoke og fixtures
 
-## Test Structure
+- `plugins/tests/smoke.php` etablerer globale registre, options, transients, routes, HTTP-stubs, brugere og en minimal `$wpdb`-stub. Den indlæser pluginets bootstrap og inkluderer modultesterne; derfor skal en ændring, der påvirker smoke-bootstrap, valideres med hele smoke-kommandoen.
+- Modulcases ligger som `plugins/tests/<modul>.php`, fx `pinterest.php`, `openrouter.php`, `cc-bridge-contract.php`, `youtube.php` og `utm-site.php`. De bruger den fælles `check($label, $condition[, $detail])` og afslutter med en ikke-nul exitkode ved fejl.
+- Eksterne transportlag erstattes typisk af en statisk transport eller en opsamlet kaldeliste. Pinterest-, kanal- og AI-tests verificerer både svar, antal kald, retry/refresh og sideeffekter.
+- `plugins/tests/fixtures/ai-image.jpg` er den konkrete billedfixture. Øvrige PHP-fixtures er i praksis inline-stubs og syntetiske option-/row-data i testfilerne.
+- `plugins/tests/integration.php` køres via `wp eval-file` af `integration.sh`; `plugins/tests/router.php` bruges som PHP-server-router under HTTP-delen.
 
-`plugins/tests/smoke.php` registrerer testfejl i runneren. Det inkluderer `plugins/tests/pinterest.php` sammen med de fælles stubs. Kør hele smoke-filen, når du ændrer en funktionstest, der afhænger af dens bootstrap.
+## Python-tests, mocks og midlertidige miljøer
 
-```php
-check('pinterest oauth: production is the default', SGAP_Pinterest::api_base() === 'https://api.pinterest.com/v5');
-```
+- Python-testene bruger `unittest`, `unittest.mock`, `tempfile.TemporaryDirectory()` og små factory helpers. Eksempelvis bruger `tools/test_mcp_rest.py` en lokal `ThreadingHTTPServer` for HTTP/SSE-protokollen, mens `tools/test_mcp_keepalive.py` bruger `patch.dict()` til miljøvariabler.
+- Fixtures til domæne- og parserlogik ligger i `tools/fixtures/`, bl.a. `mcp-tools-list.json`, `pinterest_trends_dk.json`, `catalog.json`, `tiktok_creative_center.csv` og `tilbud-eksempel.tsv`.
+- E2E-miljøet i `tools/wp_e2e_env.py` opretter en frisk midlertidig installation, skriver en lokal `wp-config.php`, aktiverer pluginpakken og starter PHPs indbyggede server. E2E-scripts returnerer normalt 0 ved grønne checks, 1 ved mismatch og 2 ved manglende/opbygget miljø.
+- Live-orienterede tests (`tools/test_live_state.py`, `tools/test_live_channels.py`, `tools/test_cirla_watch.py` og `tools/s5_measure.py`) kan kræve token og siteadgang. Manglende credentials kan give skip/notice eller fejl afhængigt af `--strict`; de bør ikke forveksles med offline unit tests.
 
-Ved fejltest kontrolleres både fejltypen og den sideeffekt, der skal udeblive. Fx kontrollerer `plugins/tests/pinterest.php` scope-afvisningen sammen med antallet af HTTP-kald, så refresh/retry kun sker ved den relevante fejl.
+## CI og samlet kontrol
 
-## Mocking
+- `.github/workflows/plugin-ci.yml` kører PHP 8.0–8.5, syntax-lint, smoke, updater-tests, deterministisk zip/checksum og en WordPress/MySQL-jobmatrix for 6.4, 7.1 og latest.
+- `.github/workflows/seo-growth.yml` kører `python3 -m unittest discover -s tools -p 'test_seo_growth_*.py' -v` og `tools/seo_growth_apply.py --dry-run`.
+- `.github/workflows/projektstatus.yml` kører status-selftests, `tools/test_mcp_rest.py`, `tools/test_mcp_oauth.py` og kampagne-selftest før en eventuel statusopdatering.
+- `.github/workflows/natlig-push.yml` kalder `bash tools/natlige-vaern.sh`. Scriptet samler værn for PHP, status, smoke, MCP/OAuth, release, site-måling, backupfrist, design, workflow-syntaks, patch notes, fejlscan og PDF-render. Det afgør resultatet på exitkoder, ikke på tekst i loggen.
+- `.github/workflows/niche-scan.yml` kører `tools/test_niche_scanner.py`; `.github/workflows/promote-vaern.yml` kører release-gate, `tools/test_release.py` og `tools/test_gsd_manager.py`.
 
-- I PHP erstatter `plugins/tests/smoke.php` WordPress-options, transients, hooks, capabilities og HTTP med lokale stubs. Pinterest bruger `SGAP_Pinterest::$transport` til kontrollerede svar og en optaget kaldeliste. Nulstil transport og opsamlet tilstand mellem scenarier.
-- `tools/test_mcp_rest.py` bruger `ThreadingHTTPServer` på en fri loopback-port og tester det faktiske HTTP-/SSE-parseforløb. Serveren lukkes i `tearDownClass()`, og hver test bruger sit eget midlertidige katalog.
-- WordPress' reelle boot, $wpdb, aktiveringshooks og routes verificeres i MySQL- eller SQLite-laget. WordPress-stubs beviser ikke, at en ekstern kanal har givet scope eller at en live-site har den nye pluginversion.
+## Coverage og kendte huller
 
-## Fixtures and Factories
+- Der er ingen automatisk linje-/branch-coverage, ingen PHPUnit/PHPUnit bridge og ingen coverage-upload. Plugin-CI sætter eksplicit `coverage: none`.
+- Smoke-suiten er bred, men dens WordPress-stubs kan ikke bevise kompatibilitet med rigtig `$wpdb`, hook-prioritet, WordPress-versioner, PHP extensions eller plugininteraktioner. Den rigtige integration dækker kun de scenarier, der er skrevet i `plugins/tests/integration.sh` og `integration.php`.
+- E2E dækker udvalgte forløb, ikke alle admin-skærme, alle kanaler eller browserens JavaScriptsekvenser. Der er ikke en browser-runner; `node --check` kan kun kontrollere JavaScript-syntaks, ikke AJAX/DOM-adfærd.
+- Eksterne scopes, OAuth-konti, rate limits, providerindhold, GitHub Releases og live-site-version kan ikke bevises af offline mocks. De kræver særskilt autoriseret liveverifikation gennem de relevante `tools/live_*.py`/MCP-flows.
+- Der mangler en samlet, hurtig Python-testkommando i dokumentationen/CI for alle 13 testmoduler; workflows kører i stedet udvalgte moduler og `tools/natlige-vaern.sh` kører dem ikke alle. Den anbefalede lokale discovery-kommando ovenfor er derfor bredere end den normale CI-gate.
+- Statisk HTML i `adsense-kopi/`, `css/*.html`, mange Markdown-dokumenter og de genererede site-assets har ikke en generel snapshot-, link-, accessibility- eller browser-test. `tools/audit/link_check.py`, designcheck og enkelte specialtests dækker kun udsnit.
+- Der er ingen dokumenteret historisk coverage-baseline, som kan sammenlignes på tværs af pluginversioner. PASS-tal fra ældre kørsler bør derfor behandles som versionsbundne evidens, ikke som en aktuel dækningsprocent.
 
-- `plugins/tests/fixtures/` indeholder bl.a. et JPEG-testbillede og WordPress-opgraderingsstub. `tools/fixtures/` indeholder indlæsnings- og værndata.
-- `tools/test_gsd_manager.py` bygger små projektobjekter med sin `project()`-hjælper og tester tilstande som `review`, `blocked` og `paused`.
-- `tools/wp_e2e_env.py` opretter installation, PHP-server og SQLite-drop-in i en midlertidig mappe og pakker pluginnet via `tools/release.py`. Brug fixturedata og midlertidige filer til negative tests. Brug friske fixtures til state, der roteres eller forbruges.
+## Testdesign-principper
 
-## Coverage
-
-- CI konfigurerer `coverage: none` for PHP. Acceptkriterierne er cases, testexitstatus, matrix og de særskilte verifikationsbeviser.
-- PHP-smoke målt 11. december på 7.119.0 var 1.895 PASS / 0 FAIL. Den kørsel er historisk, og et nyt tal for 7.119.4 kræver en frisk kørsel med PHP.
-- På det kortlagte lokale træ består `projektstatus.py --selftest` 28 værn, `tools/test_gsd_manager.py` 7 tests, `tools/test_mcp_rest.py` 18 tests og `tools/patch_notes.py --check`. `node --check` af Pinterest-scriptet bestod. PHP var ikke til rådighed i kortlægningsmiljøet.
-
-## Test Types
-
-- **Unit og regression.** PHP-smoke og Python-`unittest` dækker beslutningslogik, fejlgrene, tilbagekompatibilitet og inputvalidering. `tools/patch_notes.py` verificerer versionsnoter mod header, konstant og historik.
-- **Integration.** `plugins/tests/integration.sh` med `plugins/tests/integration.php` kører WordPress/MySQL. Pakkekontrollen i `.github/workflows/plugin-ci.yml` sammenligner udpakningen med den sporede kilde og kontrollerer checksumformat.
-- **End-to-end.** `tools/wp_cc_keys_e2e.py`, `tools/wp_openrouter_e2e.py` og `tools/wp_blog_home_meta_e2e.py` dækker lokale forløb for Command Center-nøgleindgang, OpenRouter-integration og Rank Math-forsidemetadata. Historiske E2E-rapporter har egen dato og versionskontekst.
-- **Live.** `tools/live_state.py` og `tools/live_channels.py` måler faktisk site- og kanaltilstand med den relevante adgang. WordPress-installation, ejerklik og scope mod rigtige konti kræver separat verifikation. `tools/natlige-vaern.sh` indgår også i kontrol af backupøvelsens alder via `tools/db_drill_check.py --strict`.
-
-## Common Patterns
-
-- Tjek status efter failure paths. `tools/test_mcp_rest.py` tester afvist handshake og læse-/skriveklassifikation via lokal server. `plugins/tests/pinterest.php` tester tokenudveksling, sandbox-pagination, refresh/retry og frakobling med syntetiske svar.
-- Brug `node --check plugins/steamgears-autopilot/assets/pages/pinterest-keys.js` som syntakstjek. Det dækker ikke browserens sekvens for AJAX-baseret boardvalg efterfulgt af hovedformularens Save settings. Denne sekvens hører til browser- eller live-verifikation.
-- Læs exitkoden frem for blot at lede efter fejlord. `projektstatus.py --selftest` udskriver bevidst fejlbeskeder fra negative fixtures. Den natlige runner giver først sin samlede status, efter alle værn har kørt.
+- Fejltests skal kontrollere både fejltype/besked og den sideeffekt, der skal udeblive: ingen ekstra HTTP-kald, ingen queue-row, ingen tokenoverskrivning eller ingen cron-forekomst.
+- Brug friske midlertidige kataloger og reset globale stubregistre mellem scenarier, især når state roteres, forbruges eller caches.
+- Test kontrakter ved grænsen: option-/hooknavne, REST-/Ability-schema, HTTP-status, headers, redirect, checksum og releasefilnavn. Det er den bedste beskyttelse mod ændringer, som stadig ser grønne ud i en isoleret unit-test.
+- Kør den billigste relevante test under udvikling og hele `bash tools/natlige-vaern.sh` før en release eller ændring i fælles bootstrap, settings, queue, auth eller deploykode.
 
 ---
 
-*Testanalyse: 2026-12-13*
-<!-- refreshed: 2026-12-13 -->
+*Testanalyse: 2026-12-21*  
+*Refreshed: 2026-12-21*
