@@ -1,6 +1,6 @@
 # Steamgears site — optimisation roadmap
 
-> **Arkiveret 20/12 2026.** Projektet er arkiveret efter ejerens beslutning, og GitHub-repoet `humle93/steamgears-site` er read-only. Automationen i repoet er stoppet. Status står stille på **98,55 %** = 271,85 af 275,85; resten er de **4,00** i de 11 ejerposter i §4d. Vil arbejdet fortsætte, skal repoet genåbnes på GitHub og ejerposterne i §4d lukkes.
+> **Genåbnet 23/12 2026 (ejerordre).** Arkiveringen fra 20/12 er ophævet: GitHub-repoet `humle93/steamgears-site` er ikke længere read-only (`archived: false`, målt via API), de 27 commits der lå foran på Termux/GitLab er skubbet op (`c88f008..6010a40`), og automationen kan køre igen. Status stadig **98,55 %** = 271,85 af 275,85; resten er de **4,00** i de 11 ejerposter i §4d.
 
 _Sidst revideret: 2026-11-08 · production: WordPress **7.1.4**, PHP **8.5.12**, MySQL 8.4.11, **22 active plugins** (afstemt 8/11 mod S3.4 og §2b) · companion to [`plugins/steamgears-autopilot/ROADMAP.md`](../plugins/steamgears-autopilot/ROADMAP.md), which is imported in §5._
 

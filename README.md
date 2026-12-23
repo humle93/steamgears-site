@@ -1,6 +1,6 @@
 # steamgears-site
 
-> **Arkiveret 20/12 2026.** Repoet er read-only på GitHub, og automationen er stoppet. Status står stille på **98,55 %** (271,85 af 275,85); resten er de 11 ejerposter i [`docs/roadmap.md`](docs/roadmap.md) §4d. Vil arbejdet fortsætte, skal repoet genåbnes på GitHub først.
+> **Genåbnet 23/12 2026 (ejerordre).** 20/12-arkiveringen på GitHub er ophævet, de 27 commits fra Termux/GitLab er synkroniseret op (`c88f008..6010a40`), og automationen kan køre igen. Status **98,55 %** (271,85 af 275,85); resten er de 11 ejerposter i [`docs/roadmap.md`](docs/roadmap.md) §4d.
 
 Versionstyring for **steamgears.eu**-assets. WordPress-kernen og databasen ligger hos Simply — repoet holder
 design/CSS, backup-data, dokumentation og status.
