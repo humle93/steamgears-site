@@ -10,6 +10,11 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.123.2 — 2026-12-23
+
+- **Rettet (Abilities-inputskema):** 13 evner uden input-parametre (`get-blog-home-meta`, `list-plugins`, `list-themes`, `flush-rewrites`, `flush-caches`, `indexnow-status`, `mcp-status`, `mcp-refresh` i `mcp-tools.php`, samt `status`, `publish`, `check-keys`, `update`, `check-publer` i `abilities.php`) registreredes uden `input_schema`, fordi `register()` kun satte skemaet, når `$properties` var udfyldt. Novamira REST-laget afviser så et kald **med** input med »definerer ikke et inputschema« — målt 23/12 2026 på brygguiden.dk og haarhylden.dk: `flush-caches`/`list-plugins` fejlede med `--input`, men virkede uden. Begge `register()`-metoder sætter nu altid `input_schema` (tomt objekt-skema validerer `{}` og afviser ekstra nøgler), så alle 13 evner kan kaldes ens med og uden input.
+- **Test:** `php -l` på begge filer grøn; rækkevidden fundet med statisk skanning af definitionslisten (8 + 5 evner).
+
 ## 7.123.1 — 2026-12-18
 
 - **Rettet (OpenRouter-rotation):** JSON-kald (`response_format`) gik til tool-call-only gratis-modeller, når kataloget lå i cache uden capabilities (`sgap_openrouter_free_caps` tabt eller cachet før 7.120.5). `SGAP_OpenRouter::suited()` henter nu kataloget forfra én gang, når et kald kræver `response_format`/`tools`, og capabilities mangler. Mislykkes hentningen, huskes »ukendt« i 1 time, så der ikke hentes ved hvert kald. Målt 17.–18/12 2026 på steamgears.eu og photonsleep.com: `response_format is not supported by the toolcall model` (`scaledown/toolcall:free`), som gav tabte kladder og »held because no editor answered«.
