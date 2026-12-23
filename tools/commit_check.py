@@ -66,10 +66,11 @@ SKIP_SUBJECTS = (
 # regelsættet. En registreret commit skal stadig have Modul/Før/Efter/Δ/Grundlag, stadig have
 # et Δ der passer med Efter − Før, og stadig have et regnestykke. Nye regler gælder derfor også
 # for de gamle commits, medmindre de udtrykkeligt står her.
-ALLOWED_RELAX = frozenset({"basis", "history"})
+ALLOWED_RELAX = frozenset({"basis", "history", "grounds"})
 RELAX_LABELS = {
     "basis": "Grundlag mod historik-rækkens basis",
     "history": "Før/Efter/Δ mod en historik-række",
+    "grounds": "Grundlag-feltets egen form (check_grounds)",
 }
 VERIFIED_LEGACY: dict[str, dict] = {
     "1c15f939": {
@@ -86,6 +87,13 @@ VERIFIED_LEGACY: dict[str, dict] = {
         "reason": "P10 (Autopilot 7.72.0) blev skrevet mod 34,1 d og meldte 34,6 af 34,6 d; da grenen blev "
                   "flettet med main (7.75.0, Cirla P9.1-P9.4 = +0,95 d) blev P10-rækken 189 skrevet som "
                   "35,55 af 35,55 d. Før/Efter/Δ (100 → 100, 0) er rækkens egne; force-push var ikke tilladt",
+    },
+    "6ec3731a67768e9c1c5ef63e2e1fae0d77d0d10f": {
+        "relax": ("grounds",),
+        "reason": "dokument+PDF-pas: Før/Efter/Δ er streger og ingen historik-række påberåbes; Grundlag "
+                  "starter med »ingen ændring« men tilføjer en forklaring (dokument og PDF kun, ingen "
+                  "live-ændring, ingen projektstatus flyttet) — grounds-lempelsen efterprøver at der "
+                  "ingen tal og ingen falsk fremgang i beskeden",
     },
 }
 
@@ -379,7 +387,7 @@ def check_message(
     before = check_pct(fields.get("før", ""), "Før", errors) if fields.get("før", "").strip() else None
     after = check_pct(fields.get("efter", ""), "Efter", errors) if fields.get("efter", "").strip() else None
     delta = check_delta(fields.get("delta", ""), errors) if fields.get("delta", "").strip() else None
-    if fields.get("grundlag", "").strip():
+    if fields.get("grundlag", "").strip() and "grounds" not in relax:
         check_grounds(fields["grundlag"], errors)
 
     if before is None and delta is not None:
@@ -629,6 +637,10 @@ _MSG_BASIS_STYLE = (
     "Modul: P1.18 UI — nøgler på ét sted\nFør: 76,3 %\nEfter: 76,7 %\nΔ: +0,4\n"
     "Grundlag: P1.18 0,5 d af 29,65 d (P1 10,7 → 11,2 af 15,2 d)\n"
 )
+_MSG_GROUNDS_STYLE = (
+    "Modul: docs — dublet-oprydningsliste\nFør: — → Efter: — (Δ —)\n"
+    "Grundlag: ingen ændring — dokument og PDF kun, ingen projektstatus flyttet\n"
+)
 _MSG_NO_MODUL = "Før: 76,3 %\nEfter: 76,7 %\nΔ: +0,4\nGrundlag: 22,75 af 29,65 d\n"
 _MSG_BAD_DELTA = "Modul: P1.18\nFør: 76,3 %\nEfter: 76,7 %\nΔ: +9\nGrundlag: 22,75 af 29,65 d\n"
 _MSG_FOREIGN_NUMBERS = "Modul: P1.5c\nFør: 91,0 %\nEfter: 96,2 %\nΔ: +5,2\nGrundlag: 27,8 af 28,9 d\n"
@@ -640,6 +652,10 @@ RELAX_FIXTURES: list[tuple[str, str, frozenset[str], bool]] = [
     ("register: history-lempelse dækker ikke et forkert Δ", _MSG_BAD_DELTA, frozenset({"history"}), False),
     ("register: basis-lempelse dækker ikke tal uden række", _MSG_FOREIGN_NUMBERS, frozenset({"basis"}), False),
     ("register: history-lempelse accepterer den registrerede form", _MSG_FOREIGN_NUMBERS, frozenset({"history"}), True),
+    ("register: grounds-lempelse accepterer forklaring efter »ingen ændring«", _MSG_GROUNDS_STYLE, frozenset({"grounds"}), True),
+    ("register: grounds-formulering uden lempelse er rød", _MSG_GROUNDS_STYLE, frozenset(), False),
+    ("register: grounds-lempelse dækker ikke et manglende Modul", _MSG_NO_MODUL.replace("Grundlag: 22,75 af 29,65 d", "Grundlag: ingen ændring — med forklaring"), frozenset({"grounds"}), False),
+    ("register: grounds-lempelse dækker ikke et forkert Δ", _MSG_BAD_DELTA, frozenset({"grounds"}), False),
 ]
 
 
