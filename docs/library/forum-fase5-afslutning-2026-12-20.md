@@ -1,5 +1,9 @@
 # Fase 5 — teknisk afslutning, 20. december 2026
 
+## Afstemning med GitLab
+
+GitLab main havde allerede afsluttet fase 5 den 17/12. Dagens arbejde er en genkontrol, ikke en ny procentstigning. Den tidligere lokale GitHub-kopi var forældet. GitLabs historik og afslutningsbeviser er bevaret.
+
 ## Scope
 
 Ejeren bad om at lukke fase 5 og svarede “bare fix det nu” på forslaget om teknisk afslutning med Reddit-deling og trafik som særskilt drift. Fasen afsluttes derfor som teknisk Spor A-leverance. Der påstås ingen Reddit-publicering, trafik eller fungerende API-radar.
@@ -28,4 +32,4 @@ Ingen Reddit-opslag blev sendt under afslutningen.
 
 ## Status
 
-Forum: 96,7 % til 100 %, 2,9 til 3,0 af 3 dage, med eksplicit scopeændring. Kanalens effekt er fortsat uverificeret.
+Forum: 100 % til 100 %, 3,0 af 3 dage; ingen ændring mod GitLab-baseline. Kanalens effekt er fortsat uverificeret.

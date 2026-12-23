@@ -97,6 +97,7 @@ $p47_routes = $GLOBALS['routes'][SGAP_REST::NS] ?? [];
 check('7.118.3 P47: all bridge routes registered on sgap/v1',
     in_array('/operations/(?P<op_id>[A-Za-z0-9._:-]{1,96})', $p47_routes, true)
     && in_array('/niche', $p47_routes, true)
+    && in_array('/niche/draft', $p47_routes, true)
     && in_array('/niche/rollback', $p47_routes, true)
     && in_array('/niche/runs', $p47_routes, true)
     && in_array('/unpair', $p47_routes, true));
@@ -399,6 +400,173 @@ check('7.118.3 snapshot: exposes top-level site_url and sanitized request_id whi
     && ($p47_snap['request_id'] ?? '') === 'req-cc-42'
     && ($p47_snap_empty['request_id'] ?? null) === ''
     && isset($p47_snap['generated_at'], $p47_snap['site'], $p47_snap['version'], $p47_snap['status'], $p47_snap['counts'], $p47_snap['settings']));
+
+/* ---------------- 7. 7.122.0 NIC-04 /niche/draft & SEO-07 consent snapshot ---------------- */
+$p7122_saved_postmeta = $GLOBALS['postmeta'] ?? [];
+$p7122_saved_post_by_id = $GLOBALS['post_by_id'] ?? [];
+$p7122_saved_poststatus = $GLOBALS['poststatus'] ?? [];
+$p7122_saved_object_terms = $GLOBALS['object_terms'] ?? [];
+
+$GLOBALS['test_post_store'] = true;
+$GLOBALS['test_term_store'] = true;
+$GLOBALS['test_posts'] = [];
+$GLOBALS['post_by_id'] = [];
+$GLOBALS['postmeta'] = [];
+$GLOBALS['object_terms'] = [];
+$GLOBALS['test_terms'] = ['category' => []];
+delete_option(SGAP_Operations::OPTION);
+
+$draft_err = SGAP_Niche_Deploy::rest_draft(new WP_REST_Request(['content' => '<p>Missing title</p>']));
+check('7.122.0 niche/draft: rejects empty title and slug with 400 WP_Error',
+    $draft_err instanceof WP_Error && ($draft_err->data['status'] ?? 0) === 400);
+
+$draft_req = new WP_REST_Request([
+    'title' => 'Bedste Kaffekværn 2026',
+    'slug' => 'bedste-kaffekvaern-2026',
+    'content' => '<p>Grundig gennemgang af kværne.</p>',
+    'excerpt' => 'Kort resumé.',
+    'status' => 'publish', // Must be ignored — hard-locked to draft
+    'category_slug' => 'kaffekvaerne',
+    'category_name' => 'Kaffekværne',
+    'featured_media' => 777,
+    'meta_title' => 'Bedste Kaffekværn — Test',
+    'meta_description' => 'Se vores test af kværne.',
+    'focus_keyword' => 'bedste kaffekværn'
+], ['X-Op-Id' => 'nic04-op-alpha']);
+$draft_resp = SGAP_Niche_Deploy::rest_draft($draft_req);
+$draft_data = $draft_resp instanceof WP_REST_Response ? $draft_resp->data : $draft_resp;
+$draft_pid = (int) ($draft_data['post_id'] ?? 0);
+check('7.122.0 niche/draft: creates draft (status=draft even when publish requested), category, Rank Math meta and _sgap_op_id',
+    $draft_resp instanceof WP_REST_Response && $draft_resp->status === 201
+    && ($draft_data['ok'] ?? false) === true && ($draft_data['created'] ?? false) === true
+    && $draft_pid > 0 && ($draft_data['status'] ?? '') === 'draft'
+    && ($GLOBALS['test_posts'][$draft_pid]->post_status ?? '') === 'draft'
+    && ($draft_data['deployed']['hub_post_id'] ?? 0) === $draft_pid
+    && ($GLOBALS['postmeta'][$draft_pid][SGAP_Niche_Deploy::OP_META_KEY] ?? '') === 'nic04-op-alpha'
+    && ($GLOBALS['postmeta'][$draft_pid]['rank_math_title'] ?? '') === 'Bedste Kaffekværn — Test'
+    && ($GLOBALS['postmeta'][$draft_pid]['rank_math_focus_keyword'] ?? '') === 'bedste kaffekværn'
+    && count($draft_data['categories'] ?? []) === 1);
+
+$posts_before_op_replay = count($GLOBALS['test_posts']);
+$replay_op = SGAP_Niche_Deploy::rest_draft($draft_req);
+check('7.122.0 niche/draft: replay via SGAP_Operations returns exact same post_id without creating a duplicate',
+    is_array($replay_op) && ($replay_op['replayed'] ?? false) === true
+    && (int) ($replay_op['post_id'] ?? 0) === $draft_pid
+    && count($GLOBALS['test_posts']) === $posts_before_op_replay);
+
+// Evict SGAP_Operations ring buffer to prove cross-run postmeta _sgap_op_id idempotency!
+delete_option(SGAP_Operations::OPTION);
+$replay_meta = SGAP_Niche_Deploy::rest_draft(new WP_REST_Request([
+    'title' => 'Changed Title On Retry',
+    'slug' => 'different-slug-on-retry',
+    'content' => '<p>Retry payload</p>'
+], ['X-Op-Id' => 'nic04-op-alpha']));
+check('7.122.0 niche/draft: cross-run replay via _sgap_op_id postmeta survives SGAP_Operations eviction and returns same post_id',
+    is_array($replay_meta) && ($replay_meta['replayed'] ?? false) === true
+    && (int) ($replay_meta['post_id'] ?? 0) === $draft_pid
+    && count($GLOBALS['test_posts']) === $posts_before_op_replay
+    && SGAP_Operations::get('nic04-op-alpha') !== null);
+
+// Consent readiness (SEO-07): active Complianz + published privacy policy + HTTPS => adsense_ready=true
+update_option('active_plugins', ['complianz-gdpr/complianz-gpdr.php']);
+$priv_id = wp_insert_post(['post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Privatlivspolitik', 'post_name' => 'privatlivspolitik']);
+update_option('wp_page_for_privacy_policy', $priv_id);
+$consent_ok = SGAP_Site::consent_status();
+$snap_consent = SGAP_REST::snapshot(new WP_REST_Request(['days' => 1, 'limit' => 1]));
+check('7.122.0 consent: detects Complianz + published privacy policy + HTTPS as adsense_ready in snapshot',
+    ($consent_ok['provider'] ?? '') === 'complianz'
+    && ($consent_ok['active'] ?? false) === true
+    && ($consent_ok['privacy_policy_published'] ?? false) === true
+    && ($consent_ok['https'] ?? false) === true
+    && ($consent_ok['adsense_ready'] ?? false) === true
+    && ($snap_consent['status']['consent']['adsense_ready'] ?? false) === true);
+
+update_option('active_plugins', []);
+delete_option('wp_page_for_privacy_policy');
+$GLOBALS['test_posts'] = [];
+$consent_missing = SGAP_Site::consent_status();
+check('7.122.0 consent: reports provider=none and adsense_ready=false when CMP or privacy page is absent',
+    ($consent_missing['provider'] ?? '') === 'none'
+    && ($consent_missing['active'] ?? true) === false
+    && ($consent_missing['adsense_ready'] ?? true) === false);
+
+/* ---------------- 8. 7.123.0 Passive Multi-Site Core & CC v3.1 HMAC /cc-bridge/v1/ingest ---------------- */
+check('7.123.0 passive-core: all Passive Core + CC v3.1 Bridge classes loaded without colliding with existing classes',
+    defined('SGAP_PASSIVE_CORE_7121')
+    && class_exists('SGAP_Site_Presets')
+    && class_exists('SGAP_OpenRouter_Failover')
+    && class_exists('SGAP_Affiliate_Telemetry')
+    && class_exists('SGAP_Fresh_Pin_Card')
+    && class_exists('SGAP_Channel_Circuit_Breaker')
+    && class_exists('SGAP_Priority_Scheduler')
+    && class_exists('SGAP_CC_Bridge_Ingest')
+    && class_exists('SGAP_Channel_Health') && method_exists('SGAP_Channel_Health', 'report')
+    && class_exists('SGAP_Scheduler') && method_exists('SGAP_Scheduler', 'recurring')
+    && class_exists('SGAP_Social_Card') && method_exists('SGAP_Social_Card', 'fallback_for_post'));
+
+$GLOBALS['routes'] = [];
+SGAP_CC_Bridge_Ingest::routes();
+check('7.123.0 cc-bridge: POST /cc-bridge/v1/ingest route registered',
+    in_array('/ingest', $GLOBALS['routes']['cc-bridge/v1'] ?? [], true));
+
+delete_option(SGAP_CC_Bridge_Ingest::OPT_SECRET);
+delete_option(SGAP_CC::LINK);
+$unconf_res = SGAP_CC_Bridge_Ingest::rest_ingest(new WP_REST_Request(['slug' => 'test', 'title' => 'Test']));
+check('7.123.0 cc-bridge: fails closed with 503 when CC_BRIDGE_SECRET is unconfigured',
+    $unconf_res instanceof WP_Error && ($unconf_res->data['status'] ?? 0) === 503);
+
+$bridge_secret = 'cc-v31-test-bridge-secret-key-998877';
+update_option(SGAP_CC_Bridge_Ingest::OPT_SECRET, $bridge_secret, false);
+$ingest_payload_1 = [
+    'slug' => 'faux-brass-patina-eva-foam',
+    'title' => 'Faux Brass Patina Guide',
+    'content' => '<p class="cc-affiliate-disclosure"><em>Disclosure</em></p><p>Guide body.</p>',
+    'status' => 'publish', // Must be ignored — hard-locked to draft
+    'author_display' => 'Steamgears Workshop Editorial',
+    'json_ld' => ['@context' => 'https://schema.org', '@type' => 'Article', 'headline' => 'Faux Brass v1'],
+];
+$raw_json_1 = (string) wp_json_encode($ingest_payload_1);
+
+$bad_sig_res = SGAP_CC_Bridge_Ingest::rest_ingest(new WP_REST_Request($ingest_payload_1, ['X-CC-Signature' => 'sha256=' . str_repeat('0', 64)]));
+check('7.123.0 cc-bridge: rejects bad HMAC signature with 401',
+    $bad_sig_res instanceof WP_Error && ($bad_sig_res->data['status'] ?? 0) === 401);
+
+$good_sig_1 = 'sha256=' . hash_hmac('sha256', $raw_json_1, $bridge_secret);
+$GLOBALS['test_posts'] = [];
+$GLOBALS['post_by_id'] = [];
+$GLOBALS['postmeta'] = [];
+$GLOBALS['postmeta_history'] = [];
+$ok_ingest_1 = SGAP_CC_Bridge_Ingest::rest_ingest(new WP_REST_Request($ingest_payload_1, ['X-CC-Signature' => $good_sig_1]));
+$ok_data_1 = $ok_ingest_1 instanceof WP_REST_Response ? $ok_ingest_1->data : [];
+$ing_pid = (int) ($ok_data_1['post_id'] ?? 0);
+check('7.123.0 cc-bridge: valid HMAC creates draft, stores _cc_json_ld and editorial author',
+    $ok_ingest_1 instanceof WP_REST_Response && $ok_ingest_1->status === 201
+    && $ing_pid > 0 && ($ok_data_1['status'] ?? '') === 'draft'
+    && ($GLOBALS['test_posts'][$ing_pid]->post_status ?? '') === 'draft'
+    && str_contains((string) ($GLOBALS['postmeta'][$ing_pid]['_cc_json_ld'] ?? ''), 'Faux Brass v1')
+    && ($GLOBALS['postmeta'][$ing_pid]['_sgap_editorial_author'] ?? '') === 'Steamgears Workshop Editorial');
+
+// Second ingest with same slug updates existing draft in-place and archives previous JSON-LD in _cc_json_ld_history
+$ingest_payload_2 = $ingest_payload_1;
+$ingest_payload_2['title'] = 'Faux Brass Patina Guide v2';
+$ingest_payload_2['json_ld'] = ['@context' => 'https://schema.org', '@type' => 'Article', 'headline' => 'Faux Brass v2'];
+$raw_json_2 = (string) wp_json_encode($ingest_payload_2);
+$good_sig_2 = 'sha256=' . hash_hmac('sha256', $raw_json_2, $bridge_secret);
+$ok_ingest_2 = SGAP_CC_Bridge_Ingest::rest_ingest(new WP_REST_Request($ingest_payload_2, ['X-CC-Signature' => $good_sig_2]));
+$ok_data_2 = $ok_ingest_2 instanceof WP_REST_Response ? $ok_ingest_2->data : [];
+check('7.123.0 cc-bridge: same slug updates draft idempotently without duplicate and archives previous JSON-LD',
+    $ok_ingest_2 instanceof WP_REST_Response && $ok_ingest_2->status === 200
+    && (int) ($ok_data_2['post_id'] ?? 0) === $ing_pid
+    && ($ok_data_2['updated'] ?? false) === true
+    && count($GLOBALS['test_posts']) === 1
+    && str_contains((string) ($GLOBALS['postmeta'][$ing_pid]['_cc_json_ld'] ?? ''), 'Faux Brass v2')
+    && count($GLOBALS['postmeta_history'][$ing_pid] ?? []) === 1);
+unset($GLOBALS['postmeta_history']);
+
+$GLOBALS['postmeta'] = $p7122_saved_postmeta;
+$GLOBALS['post_by_id'] = $p7122_saved_post_by_id;
+$GLOBALS['poststatus'] = $p7122_saved_poststatus;
+$GLOBALS['object_terms'] = $p7122_saved_object_terms;
 
 // Restore global test state cleanly
 unset($_SERVER['HTTP_X_OP_ID']);

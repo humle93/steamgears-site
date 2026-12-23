@@ -123,4 +123,19 @@ check('7.115 cc: without the login link the keys button is a plain link to Modul
     str_contains(SGAP_CC::dashboard_button(), 'https://cc.steamgears.eu/?tab=moduler#forbindelser')
     && str_contains(SGAP_CC::dashboard_button(), 'Command Center keys'));
 
+// ---- 7.121.0: SGAP_CC::status() exposes Unix timestamp `ts` for Command Center sgap_sync() ----
+delete_option(SGAP_CC::SEEN);
+check('7.121.0 cc: status exposes ts=null before Command Center has called',
+    array_key_exists('ts', SGAP_CC::status()) && SGAP_CC::status()['ts'] === null && SGAP_CC::status()['state'] === 'never');
+$p121_ts = time() - 125;
+update_option(SGAP_CC::SEEN, ['ts' => $p121_ts, 'version' => '7.123.1', 'route' => '/sgap/v1/snapshot', 'user' => 'henning', 'first' => $p121_ts], false);
+$p121_status = SGAP_CC::status();
+$p121_snap = SGAP_REST::snapshot(new WP_REST_Request(['days' => 7, 'limit' => 5]));
+check('7.121.0 cc: status and snapshot expose integer ts matching sgap_cc_seen',
+    ($p121_status['ts'] ?? null) === $p121_ts
+    && ($p121_status['state'] ?? '') === 'connected'
+    && ($p121_status['minutes_ago'] ?? -1) === 2
+    && (($p121_snap['status']['command_center']['ts'] ?? null) === $p121_ts));
+delete_option(SGAP_CC::SEEN);
+
 $GLOBALS['opts'] = $p10_saved;

@@ -351,9 +351,7 @@ class SGAP_Abilities {
                 'permission_callback' => [__CLASS__, 'can_manage'],
                 'meta' => self::meta($readonly, $idempotent)
             ];
-            if ($properties) {
-                $args['input_schema'] = self::object($properties, $required);
-            }
+            $args['input_schema'] = self::object($properties, $required);
             wp_register_ability(self::CATEGORY . '/' . $name, $args);
         }
     }

@@ -2,7 +2,7 @@
 /**
 * Plugin Name: Steamgears Autopilot
 * Description: Premium multichannel growth autopilot for Steamgears.eu.
-* Version: 7.120.9
+* Version: 7.123.2
 * Requires at least: 6.4
 * Requires PHP: 8.0
 * Author: Steamgears.eu
@@ -26,7 +26,7 @@ if (defined('SGAP_VERSION')) {
     return;
 }
 
-define('SGAP_VERSION', '7.120.9');
+define('SGAP_VERSION', '7.123.2');
 define('SGAP_FILE', __FILE__);
 define('SGAP_PATH', __DIR__ . '/');
 
@@ -151,3 +151,6 @@ if (class_exists('SGAP_Cirla')) {
 if (class_exists('SGAP_Cirla_Admin')) {
     SGAP_Cirla_Admin::init();
 }
+
+// Passive Multi-Site Core (Fase 0-5) & Command Center Autopilot v3.1 HMAC Bridge (/wp-json/cc-bridge/v1/ingest)
+require_once __DIR__ . '/includes/loader-7121.php';

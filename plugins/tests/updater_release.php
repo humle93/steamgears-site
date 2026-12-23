@@ -204,5 +204,48 @@ t('dialogen viser kildefejlen i changelog-feltet',
     isset($info->sections['changelog']) && str_contains($info->sections['changelog'], 'HTTP 500'),
     (string) ($info->sections['changelog'] ?? ''));
 
+// 8. GitLab Releases & Generic Package Registry paritet (7.121.1).
+function sgu_gitlab_release(string $version, bool $include_sha = true): string {
+    $zip = "steamgears-autopilot-v{$version}.zip";
+    $pkg_base = "https://gitlab.com/api/v4/projects/90418404/packages/generic/steamgears-autopilot/{$version}/";
+    $links = [
+        ['name' => $zip, 'url' => $pkg_base.$zip],
+    ];
+    if ($include_sha) {
+        $links[] = ['name' => $zip.'.sha256', 'url' => $pkg_base.$zip.'.sha256'];
+    }
+    return (string) json_encode([
+        'tag_name' => 'v'.$version,
+        'description' => "GitLab **release** `{$version}`",
+        '_links' => ['self' => "https://gitlab.com/humle93/steamgears-site/-/releases/v{$version}"],
+        'assets' => ['links' => $links],
+    ]);
+}
+
+sgu_forget();
+$GLOBALS['sgap_gitlab_token'] = 'glpat-test-token';
+$GLOBALS['http'][SGAP_Updater::API] = ['code' => 200, 'body' => sgu_release('7.119.3')];
+$GLOBALS['http'][SGAP_Updater::GITLAB_API] = ['code' => 200, 'body' => sgu_gitlab_release('7.121.1', true)];
+$gl_rel = SGAP_Updater::release(true);
+t('GitLab vinder når GitLab-udgivelsen er nyere end GitHub', $gl_rel['version'] === '7.121.1', $gl_rel['version']);
+t('GitLab-pakke fra Generic Package Registry anerkendes som vores egen', SGAP_Updater::is_own_package($gl_rel['package']), $gl_rel['package']);
+t('GitLab-udgivelsesnoter formateres med HTML', str_contains($gl_rel['notes'], '<strong>release</strong>'), $gl_rel['notes']);
+
+sgu_forget();
+$GLOBALS['sgap_gitlab_token'] = 'glpat-test-token';
+$GLOBALS['http'][SGAP_Updater::API] = ['code' => 500, 'body' => ''];
+$GLOBALS['http'][SGAP_Updater::GITLAB_API] = ['code' => 200, 'body' => sgu_gitlab_release('7.121.1', true)];
+$gl_fallback = SGAP_Updater::release(true);
+t('GitLab fungerer som fallback når GitHub fejler', $gl_fallback['error'] === '' && $gl_fallback['version'] === '7.121.1', $gl_fallback['error']);
+
+$gl_missing_sha = SGAP_Updater::parse_gitlab_release(json_decode(sgu_gitlab_release('7.121.2', false), true));
+t('GitLab-udgivelse uden .sha256 afvises med tydelig fejl', str_contains($gl_missing_sha['error'], 'mangler sin checksum'), $gl_missing_sha['error']);
+
+$gl_pkg_url = 'https://gitlab.com/api/v4/projects/90418404/packages/generic/steamgears-autopilot/7.121.1/steamgears-autopilot-v7.121.1.zip';
+$GLOBALS['http'][$gl_pkg_url.'.sha256'] = ['code' => 200, 'body' => sgu_sha_of('gl-payload')."  steamgears-autopilot-v7.121.1.zip\n"];
+$gl_chk = SGAP_Updater::checksum_for($gl_pkg_url);
+t('GitLab-pakkes checksum læses og valideres', $gl_chk['sha256'] === sgu_sha_of('gl-payload') && $gl_chk['error'] === '', $gl_chk['error']);
+unset($GLOBALS['sgap_gitlab_token']);
+
 echo $fail === 0 ? "\nOK: {$n} checks\n" : "\n{$fail} af {$n} checks fejlede\n";
 exit($fail === 0 ? 0 : 1);

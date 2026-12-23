@@ -1,0 +1,41 @@
+# Tests only. No deployment, publishing or production credentials.
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS'
+      when: never
+    - if: '$CI_COMMIT_BRANCH'
+
+stages:
+  - test
+
+default:
+  interruptible: true
+  timeout: 20m
+
+plugin-smoke:
+  stage: test
+  image: php:8.3-cli
+  before_script:
+    # GD (JPEG + FreeType) is needed by the social-card tests; GitHub's runner has it built in.
+    - apt-get update -qq && apt-get install -y -qq libjpeg-dev libpng-dev libfreetype-dev >/dev/null
+    - docker-php-ext-configure gd --with-jpeg --with-freetype >/dev/null
+    - docker-php-ext-install -j"$(nproc)" gd >/dev/null
+  script:
+    - find plugins -name '*.php' -print0 | xargs -0 -n1 php -l
+    - php plugins/tests/smoke.php
+    - php plugins/tests/updater_release.php
+    - php plugins/tests/updater_cache.php
+
+python-guards:
+  stage: test
+  image: python:3.12-bookworm
+  script:
+    - apt-get update -qq && apt-get install -y -qq php-cli >/dev/null
+    - python3 tools/commit_check.py --selftest
+    - python3 tools/test_release.py
+    - python3 tools/test_gsd_manager.py
+    - python3 -m unittest discover -s tools -p 'test_seo_growth_*.py' -v
+    - python3 tools/db_drill_ci.py --selftest
+    - python3 tools/db_drill_check.py --selftest
+    - python3 projektstatus.py --selftest

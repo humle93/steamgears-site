@@ -4,18 +4,14 @@ verified: 2026-12-20
 status: passed
 ---
 
-# Fase 5 · Live-verifikation
+# Phase 5: Forum og Reddit i drift (`F6`) — Verification
 
-| Kriterium | Måling |
-| --- | --- |
-| Forumside | WordPress-side #2512 indeholder `[steamgears_forum]`. `/forum/` og workshopvisningen returnerer HTTP 200 og viser tråd #2518. |
-| Stylesheet | `assets/forum.css` indlæses på forummet. Det blev ikke fundet på forsiden eller på tre kontrolsider. |
-| Tråd | Tråd #2518 returnerer HTTP 200 og udsender JSON-LD af typen `DiscussionForumPosting` med trådens canonical-URL og tavlen Steampunk Workshop. |
-| Tavler og UTM | Alle fire tavler har `reddit_sub=steampunk`. Pluginet genererer et UTM-link med `reddit`, `forum` og `workshop`, og den offentlige URL bevarer alle tre parametre. Automatisk Reddit-deling er slået fra. |
-| Reddit-radar | Ruten er registreret. Der er ingen cachede resultater eller konfigureret Reddit API-adgang. Spor A bruger manuel deling uden API-nøgler. |
-| Første deling | Et offentligt Reddit-opslag og målt trafik fra Spor A er endnu ikke dokumenteret. |
+## Observable Truths
 
-[Offentlig tråd med verificeret UTM-link](https://steamgears.eu/forum/steampunk-goggles-what-to-buy-and-skip/?utm_source=reddit&utm_medium=forum&utm_campaign=workshop)
+| # | Truth | Status | Evidence |
+| ---: | --- | --- | --- |
+| 1 | Forum-siden med `[steamgears_forum]` er aktiv på `steamgears.eu` (`7.119.0+`), indlæser kun `assets/forum.css` på forum-sider, udskriver gyldig `DiscussionForumPosting` JSON-LD på tråde og har `reddit_sub` term meta på tavlerne. | **VERIFIED** | `Autopilot 7.119.5` aktiv; WP Page `2512` (`/forum/`, `publish`) har `[steamgears_forum]`; alle 4 tavler (`215–218`) har `reddit_sub = "steampunk"`; `.sgf-boards`/`.sgf-thread` CSS indlæses kun på `/forum/` og `/forum/<tråd>/` (`False` på `/` og `/what-is-gaslamp-fantasy/`); tråd `ID 2518` (`/forum/steampunk-goggles-what-to-buy-and-skip/`) udskriver gyldig `DiscussionForumPosting` JSON-LD. |
+| 2 | Spor A (valgt af ejeren 2026-12-10): Reddit REST-ruter og UTM-delingslinks (`utm_source=reddit&utm_medium=forum&utm_campaign=<tavle>`) er verificeret live uden Reddit API-nøgler og uden eksponerede hemmeligheder, og `F6` lukkes med eksplicit `scope_change_pending` i `projektstatus.json`. | **VERIFIED** | UTM-link `?utm_source=reddit&utm_medium=forum&utm_campaign=workshop` svarer HTTP `200` med ren canonical; REST-ruterne `/sgap/v1/forum/topics`, `/reddit/status` og `/reddit/radar` afviser offentlig adgang med `401` og svarer `200` autentificeret med `0` secret-læk; `F6` (`0,1/0,1 d`) lukket med `scope_change: true` til `3,0/3,0 d` (`100 %`, `verified: true`). |
 
 ## Afslutning 20/12
 

@@ -41,7 +41,8 @@ check('7.114 openrouter: an unreadable catalog falls back to openrouter/free alo
 
 // ---- Task 2: rotation ----
 $p40_reset = function () {
-    $GLOBALS['transients'] = ['sgap_openrouter_free_models' => ['m/one:free', 'm/two:free', 'm/three:free', 'openrouter/free']];
+    $GLOBALS['transients'] = ['sgap_openrouter_free_models' => ['m/one:free', 'm/two:free', 'm/three:free', 'openrouter/free'],
+        'sgap_openrouter_free_caps' => []];   // 7.123.1: a current catalog is always cached with its capabilities
     $GLOBALS['http_calls'] = [];
 };
 $p40_body = ['model' => 'ignored', 'max_tokens' => 500, 'messages' => [['role' => 'user', 'content' => 'hi']]];
@@ -258,8 +259,40 @@ for ($i = 0; $i < 4; $i++) {
 check('7.120.5 openrouter: JSON calls never go to a tool-call-only or plain model (measured 15/12 on steamgears.eu)',
     !array_intersect($p120_sent, ['tool/only:free', 'plain/text:free']) && in_array('json/ok:free', $p120_sent, true), $p120_sent);
 unset($GLOBALS['transients']['sgap_openrouter_free_caps']);
-check('7.120.5 openrouter: a catalog cached before 7.120.5 (no capabilities) is used unfiltered',
+check('7.123.1 openrouter: a catalog without capabilities is fetched once; when that fails it is used unfiltered',
     SGAP_OpenRouter::suited($p120_all, ['response_format' => ['type' => 'json_object']]) === $p120_all);
+
+// ---- 7.123.1: a catalog without capabilities heals itself; "not supported" cools for a day ----
+// Measured 17-18/12 2026 on steamgears.eu and photonsleep.com: JSON calls reached scaledown/toolcall:free.
+$GLOBALS['transients']['sgap_openrouter_free_models'] = ['tool/only:free', 'json/ok:free', 'openrouter/free'];
+unset($GLOBALS['transients']['sgap_openrouter_free_caps']);
+$GLOBALS['http_calls'] = [];
+$GLOBALS['http_queue'] = [sgap_http(200, ['data' => [
+    ['id' => 'json/ok:free', 'pricing' => ['prompt' => '0', 'completion' => '0'], 'supported_parameters' => ['response_format']],
+    ['id' => 'tool/only:free', 'pricing' => ['prompt' => '0', 'completion' => '0'], 'supported_parameters' => ['tools']],
+]])];
+$p1231_json = SGAP_OpenRouter::suited(['tool/only:free', 'json/ok:free', 'openrouter/free'], ['response_format' => ['type' => 'json_object']]);
+check('7.123.1 openrouter: a JSON call on a catalog without capabilities fetches it once and skips tool-call-only models',
+    count($GLOBALS['http_calls']) === 1 && is_array($GLOBALS['transients']['sgap_openrouter_free_caps'] ?? null)
+    && $p1231_json === ['json/ok:free', 'openrouter/free'], [$p1231_json, $GLOBALS['http_calls']]);
+$GLOBALS['http_calls'] = [];
+SGAP_OpenRouter::suited(['tool/only:free', 'json/ok:free', 'openrouter/free'], ['response_format' => ['type' => 'json_object']]);
+check('7.123.1 openrouter: with capabilities cached the catalog is not fetched again', $GLOBALS['http_calls'] === []);
+$GLOBALS['transients']['sgap_openrouter_cooldown'] = [];
+$GLOBALS['http_calls'] = [];
+$GLOBALS['http_queue'] = [
+    sgap_http(400, ['error' => ['message' => 'response_format is not supported by the toolcall model', 'code' => 400]]),
+    sgap_http(502, ['error' => ['message' => 'Provider returned error', 'code' => 502]]),
+];
+update_option('sgap_openrouter_next', 0);
+SGAP_OpenRouter::chat($p40_body, 5);
+$p1231_cool = $GLOBALS['transients']['sgap_openrouter_cooldown'] ?? [];
+$p1231_first = $p40_sent(0);
+$p1231_second = $p40_sent(1);
+check('7.123.1 openrouter: "not supported" keeps the model out for a day, other errors for 10 minutes',
+    isset($p1231_cool[$p1231_first], $p1231_cool[$p1231_second])
+    && $p1231_cool[$p1231_first] - time() > 23 * HOUR_IN_SECONDS
+    && $p1231_cool[$p1231_second] - time() <= 600, [$p1231_cool, $p1231_first, $p1231_second]);
 
 [$GLOBALS['opts'], $GLOBALS['http_queue'], $GLOBALS['transients'], $GLOBALS['transient_store']] = $p40_saved;
 $GLOBALS['http_calls'] = [];

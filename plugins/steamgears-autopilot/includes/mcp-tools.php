@@ -335,11 +335,9 @@ class SGAP_MCP_Tools {
                     ? SGAP_Abilities::meta($readonly, $idempotent, $destructive)
                     : ['show_in_rest' => true, 'public' => true, 'mcp' => ['public' => true, 'type' => 'tool']]
             ];
-            if ($properties) {
-                $args['input_schema'] = class_exists('SGAP_Abilities')
-                    ? SGAP_Abilities::object($properties, $required)
-                    : ['type' => 'object', 'properties' => $properties, 'additionalProperties' => false];
-            }
+            $args['input_schema'] = class_exists('SGAP_Abilities')
+                ? SGAP_Abilities::object($properties, $required)
+                : ['type' => 'object', 'properties' => $properties, 'additionalProperties' => false];
             wp_register_ability(self::CATEGORY . '/' . $name, $args);
         }
     }

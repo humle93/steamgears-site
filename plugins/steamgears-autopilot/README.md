@@ -1,11 +1,10 @@
 # Steamgears Autopilot (WordPress plugin)
 
-## MWAPI som AI-udbyder
+## AI-udbyder: OpenRouter gratis-rotation eller MWAPI
 
-Gem MWAPI-nøglen under **Settings → Keys**, og åbn **Settings → AI**. Tryk **Indlæs modeller**, vælg tekstmodel og eventuelt billedmodel, og gem. Tekstmodellen bruges i chat, artikler, SEO, redaktøren og automatisering. Modellen skal understøtte funktionskald for at bruge chatværktøjerne. Vælg AI-profilen **Site administrator** for at få adgang til de registrerede administrationsværktøjer. WordPress-rettigheder og de eksisterende godkendelser gælder stadig.
-
-Tidligere OpenRouter-indstillinger bruges ikke. Brug **Indlæs modeller** igen, hvis dit modeludvalg ændres. Vælg en MWAPI-model med billedgenerering til billedfeltet.
-
+Gem din **OpenRouter**-nøgle og/eller **MWAPI**-nøgle under **Settings → Keys**, og vælg aktiv udbyder under **Settings → AI**:
+- **OpenRouter free (rotation):** roterer automatisk mellem gratis `:free`-modeller, filtreret efter understøttede parametre (`tools`, `response_format`), med 10 minutters karantæne ved rate-limit/fejl.
+- **MWAPI:** tryk **Indlæs modeller**, vælg tekstmodel (med funktionskald til chatværktøjer) og eventuelt billedmodel, og gem. Vælg AI-profilen **Site administrator** for adgang til de registrerede administrationsværktøjer. WordPress-rettigheder og de eksisterende godkendelser gælder stadig.
 
 Source, roadmap and releases: [github.com/humle93/steamgears-site](https://github.com/humle93/steamgears-site).
 
@@ -14,9 +13,9 @@ Under **Settings → Keys** åbner **Forbind** den relevante nøgle- eller konto
 The plugin reads its updates from that repository's latest **release**: the package and its `.sha256` are
 assets on the release, not files in `main`, so nothing is installed unless the checksum matches.
 
-The whole social autopilot runs inside WordPress (Command Center is retired):
+The social autopilot runs inside WordPress and pairs optionally with **Command Center** (`POST /sgap/v1/pair`, `/snapshot`, `/niche`, `/operations/{op_id}`, `/priorities`, `/keywords`, `/deploy-requests` and `/cc-link` SSO):
 
-1. **Write** – once a day the AI model you picked on OpenRouter writes one post per
+1. **Write** – once a day the configured AI provider writes one post per
    channel for 1–2 of the site's posts that have not been promoted in
    the last `repost_cooldown_days`.
 2. **Approve** – posts wait under *Steamgears → AI Drafts* (Approve / Reject), or go

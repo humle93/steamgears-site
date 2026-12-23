@@ -10,6 +10,48 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.123.2 — 2026-12-23
+
+- **Rettet (Abilities-inputskema):** 13 evner uden input-parametre (`get-blog-home-meta`, `list-plugins`, `list-themes`, `flush-rewrites`, `flush-caches`, `indexnow-status`, `mcp-status`, `mcp-refresh` i `mcp-tools.php`, samt `status`, `publish`, `check-keys`, `update`, `check-publer` i `abilities.php`) registreredes uden `input_schema`, fordi `register()` kun satte skemaet, når `$properties` var udfyldt. Novamira REST-laget afviser så et kald **med** input med »definerer ikke et inputschema« — målt 23/12 2026 på brygguiden.dk og haarhylden.dk: `flush-caches`/`list-plugins` fejlede med `--input`, men virkede uden. Begge `register()`-metoder sætter nu altid `input_schema` (tomt objekt-skema validerer `{}` og afviser ekstra nøgler), så alle 13 evner kan kaldes ens med og uden input.
+- **Test:** `php -l` på begge filer grøn; rækkevidden fundet med statisk skanning af definitionslisten (8 + 5 evner).
+
+## 7.123.1 — 2026-12-18
+
+- **Rettet (OpenRouter-rotation):** JSON-kald (`response_format`) gik til tool-call-only gratis-modeller, når kataloget lå i cache uden capabilities (`sgap_openrouter_free_caps` tabt eller cachet før 7.120.5). `SGAP_OpenRouter::suited()` henter nu kataloget forfra én gang, når et kald kræver `response_format`/`tools`, og capabilities mangler. Mislykkes hentningen, huskes »ukendt« i 1 time, så der ikke hentes ved hvert kald. Målt 17.–18/12 2026 på steamgears.eu og photonsleep.com: `response_format is not supported by the toolcall model` (`scaledown/toolcall:free`), som gav tabte kladder og »held because no editor answered«.
+- **Ændret:** En model, der svarer »not supported«, holdes ude af rotationen i 24 timer i stedet for 10 minutter. Andre fejl (429/5xx/timeout) har stadig 10 minutters cooldown.
+- **Test:** 3 nye checks i `plugins/tests/openrouter.php` (selvhelende katalog, ingen ekstra hentning med cachede capabilities, 24 t cooldown ved »not supported«). Fixturen `p40_reset` cacher nu capabilities sammen med kataloget, som rigtig kode gør. `smoke.php`: 1993 PASS / 0 FAIL.
+
+## 7.123.0 — 2026-12-17
+
+- **Tilføjet (Passive Multi-Site Core Fase 0–5 fra Drive):** Integreret hele Passive Core-pakken uden navnekollision med eksisterende moduler via `includes/loader-7121.php`:
+  - `includes/site-presets.php` (`SGAP_Site_Presets`): Domæne-profiler for alle passive sites (`brygguiden_dk`, `photonsleep_com`, `warpstorm_online`, `steamgears_eu`, `dk_niche_passive`), EUR/sprog- og redaktionsforfatter-vagt samt `steamgears-autopilot/apply-preset` ability.
+  - `includes/openrouter-failover.php` (`SGAP_OpenRouter_Failover`): 3-trins OpenRouter `:free` failover-kæde med `banned_words`-injektion og auto-rewrite (`/sgap/v1/ai/failover-status`).
+  - `includes/affiliate-telemetry.php` (`SGAP_Affiliate_Telemetry`): Affiliate Pre-Flight (`hold_unmonetized` på `AFFILIATE_URL_`-pladsholdere) og 1st-party UTM -> `/go/`-klik-telemetri i `/sgap/v1/snapshot`.
+  - `includes/fresh-pin-card.php` (`SGAP_Fresh_Pin_Card`): 2:3 (`1000x1500`) og 1:1 (`1080x1080`) GD Fresh Pin-billedmotor med 4 roterende layouts og 6-ords GEO-hook.
+  - `includes/channel-circuit-breaker.php` (`SGAP_Channel_Circuit_Breaker`): OAuth Circuit Breaker (`paused_auth` / `needs_scope`), Publer RSS-fallback og 7-dages token-udløbsvarsel (`/sgap/v1/channel-health/breakers`).
+  - `includes/priority-scheduler.php` (`SGAP_Priority_Scheduler`): Atomar cron-mutex og 2-sporet kø (Prioritet 1 Launch Boost foran Prioritet 2 Evergreen).
+- **Tilføjet (Command Center Autopilot v3.1 HMAC Bridge):** Nyt `includes/cc-bridge-ingest.php` (`SGAP_CC_Bridge_Ingest`) med `POST /wp-json/cc-bridge/v1/ingest` signeret med `X-CC-Signature: sha256=<hex>` (`CC_BRIDGE_SECRET` / `sgap_cc_bridge_secret` / parret CC-link-nøgle), idempotent slug-opdatering låst til `draft` samt valideret `@graph` JSON-LD i `_cc_json_ld` med historik i `_cc_json_ld_history`. Hertil medfølger `wp-mu-plugin/cc-media-and-schema-optimizer.php` (v3.1) i repoet.
+- **Test:** Nye kontraktchecks i `plugins/tests/cc-bridge-contract.php` dækker Passive Core-indlæsning og HMAC-signeret `/cc-bridge/v1/ingest` (afvisning uden/forkert signatur, idempotent draft-opdatering og `_cc_json_ld_history`-arkivering).
+
+## 7.122.0 — 2026-12-17
+
+- **Tilføjet (`NIC-04`):** Ny REST-rute `POST /wp-json/sgap/v1/niche/draft` i `SGAP_Niche_Deploy` til kryds-kørsel-idempotent kladdeoprettelse for både Niche Scanner og WP Auto-Deployer i Command Center. Samme `X-Op-Id` returnerer altid det samme `post_id` — både fra `SGAP_Operations`-ringbufferen og via `_sgap_op_id` i `wp_postmeta` (så idempotens bevares efter genstart og ringbuffer-udløb). Ruten er hårdt låst til `post_status = 'draft'` (auto-publicerer aldrig), opretter/genbruger kategorier, sætter `featured_media` samt Rank Math SEO-meta (`rank_math_title`, `rank_math_description`, `rank_math_focus_keyword`) uden WooCommerce-afhængighed.
+- **Tilføjet (`SEO-07`):** `SGAP_Site::consent_status()` og `/wp-json/sgap/v1/snapshot` (`status.consent`) rapporterer aktiv CMP/cookie-samtykkeløsning (`complianz`, `cookieyes`, `cookiebot` eller `none`), publiceret privatlivspolitik-side, HTTPS og `adsense_ready`, så Command Center kan tjekke AdSense- og CMP-parathed direkte uden ekstra plugin.
+- **Rettet:** `SGAP_Updater::gitlab_token()` kalder nu `SGAP_Settings::get('gitlab_token', '')` med nøgleargument (med bagudkompatibelt fallback til `sgap_gitlab_token`/`sgap_settings`), så dashboard-render (`SGAP_Updater::update_available()`) kører fejlfrit uden `ArgumentCountError`.
+- **Test:** 6 nye checks i `plugins/tests/cc-bridge-contract.php` dækker `/niche/draft`-validering, kladdelås, kategori- og Rank Math-meta, replay fra `SGAP_Operations`, postmeta-replay efter tømt ringbuffer samt `consent_status()` med og uden Complianz/privatlivspolitik.
+
+## 7.121.1 — 2026-12-17
+
+- **Tilføjet:** `SGAP_Updater` understøtter nu udgivelser og SHA-256-verificerede pakker fra **GitLab Releases & GitLab Generic Package Registry** (`gitlab.com/humle93/steamgears-site/-/releases`) ved siden af GitHub Releases. Når `SGAP_GITLAB_TOKEN` (eller `sgap_settings['gitlab_token']`) er sat, sammenlignes GitHub og GitLab, og den nyeste gyldige udgivelse med både `.zip` og `.zip.sha256` vælges (eller GitLab tager over, hvis GitHub er bagefter eller utilgængelig).
+- **Værktøj:** Nyt `tools/gitlab_release.py` publicerer den deterministiske zip + `.sha256` fra `tools/release.py` direkte til GitLab Generic Package Registry og opretter den tilhørende GitLab Release.
+- **Test:** 6 nye checks i `plugins/tests/updater_release.php` dækker GitLab-release-parsing, afvisning ved manglende `.sha256`, valg af nyere GitLab-version frem for ældre GitHub-release samt `PRIVATE-TOKEN`-header på checksum-hentning.
+
+## 7.121.0 — 2026-12-17
+
+- **Rettet:** `SGAP_CC::status()` (og `/sgap/v1/snapshot` under `status.command_center`) returnerer nu Unix-tidsstemplet `ts` for sidste kald fra Command Center (`null` før første kald). Før gemte `SGAP_CC::note_call()` `ts` i `sgap_cc_seen`, men udelod feltet i svaret, så Command Centers `sgap_sync()` kasserede `command_center`-blokken og viste forbindelsen som *ukendt*.
+- **Dokumentation:** Pluginnets `README.md` er ajourført, så AI-udbydervalget (OpenRouter gratis-rotation eller MWAPI) og den aktive Command Center-bro beskrives konsistent.
+- **Test:** Nye smoke-checks i `plugins/tests/cc-login.php` bekræfter `ts === null` før første kald og `ts` som heltals-tidsstempel i både `SGAP_CC::status()` og `SGAP_REST::snapshot()`.
+
 ## 7.120.9 — 2026-12-16
 
 - **Tilføjet:** Selvtjekket melder, når pluginnets offentlige REST-ruter (`/sgap/v1/tick`, `/sgap/v1/pair`, `/sgap/v1/openapi`, `/sgap/v1/forum/topics` — alle med `__return_true`) afvises for kaldere uden login, og navngiver det filter på `rest_authentication_errors`, der afviser (klasse::metode, fil og linje). Målt 16/12 på steamgears.eu: `cron-tick` på GitHub har fejlet siden 13/12 med HTTP 401 `sgap_rest_unauthorized`; årsagen er `SGAP_Hotfix_7120::quiet_anonymous_mcp_probes` i `wp-content/novamira-sandbox/sgap-hotfix-7120.php` (skrevet 13/12 17:19 UTC), som afviser alle anonyme `/wp-json/sgap/`-kald — også link-koden til Command Center.

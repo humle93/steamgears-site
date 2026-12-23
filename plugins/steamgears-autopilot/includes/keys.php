@@ -117,7 +117,11 @@ class SGAP_Keys {
             'owner' => 'You — your Pinterest developer app, authorised by the account that owns the pins.',
             'why' => 'Creates pins directly when pinterest_direct is on, and reads impressions, saves and outbound clicks for your own pins.',
             'body' => 'Direct pins (board, title, text, alt text, image and tracking link) plus pin analytics. Needs your own app; third-party catalog-sync tokens cannot post.',
-            'links' => [['Pinterest developers', 'https://developers.pinterest.com/apps/']],
+            'links' => [
+                ['Pinterest apps', 'https://developers.pinterest.com/apps/'],
+                ['Pinterest login', 'https://www.pinterest.com/login/'],
+                ['OAuth & token guide', 'https://developers.pinterest.com/docs/getting-started/set-up-authentication-and-authorization/']
+            ],
             'hint' => 'The App ID and the board id live under Settings → Publishing. Scopes: boards:read, boards:write, pins:read and pins:write. The access token lives 30 days; with the app secret and a refresh token it renews itself on every run, and the rotated token is saved here automatically.',
             'optional' => true
         ],
@@ -128,7 +132,11 @@ class SGAP_Keys {
             'owner' => 'You — the professional Instagram account you manage, reached through your own Meta app.',
             'why' => 'Publishes posts directly when instagram_direct is on, and reads views, likes, comments, shares and saves for your own posts.',
             'body' => 'Direct posts (image + caption, no link) and post insights. Instagram only accepts a post with a public JPEG, so an image source has to be in place first.',
-            'links' => [['Meta app dashboard', 'https://developers.facebook.com/apps/']],
+            'links' => [
+                ['Meta app dashboard', 'https://developers.facebook.com/apps/'],
+                ['Graph API Explorer', 'https://developers.facebook.com/tools/explorer/'],
+                ['Access Token Debugger', 'https://developers.facebook.com/tools/debug/accesstoken/']
+            ],
             'hint' => 'The professional account id and the Graph host live under Settings → Publishing. The long-lived token lasts 60 days and refreshes itself on every run with Instagram Login; Facebook Login tokens have to be replaced by hand.',
             'optional' => true
         ],
@@ -183,7 +191,11 @@ class SGAP_Keys {
             'owner' => 'You — your Meta Threads app authorised by the Threads account that publishes.',
             'why' => 'Publishes Threads posts directly from WordPress without routing through Publer, and lets the Channels screen verify the token.',
             'body' => 'Lets the site create and publish Threads text and image containers directly through the Threads Graph API.',
-            'links' => [['Meta Developers', 'https://developers.facebook.com/apps/']],
+            'links' => [
+                ['Meta Developers', 'https://developers.facebook.com/apps/'],
+                ['Graph API Explorer', 'https://developers.facebook.com/tools/explorer/'],
+                ['Access Token Debugger', 'https://developers.facebook.com/tools/debug/accesstoken/']
+            ],
             'hint' => 'Set the Threads user ID under Publishing. Required scopes: threads_basic and threads_content_publish.',
             'optional' => true
         ],
@@ -194,7 +206,10 @@ class SGAP_Keys {
             'owner' => 'You — your X / Twitter OAuth 2.0 developer app authorised by your account.',
             'why' => 'Publishes X / Twitter updates directly from WordPress via the v2 API and verifies account access on the Channels screen.',
             'body' => 'Lets the site send posts directly to X / Twitter with a reserved link budget inside 280 characters.',
-            'links' => [['X Developer Portal', 'https://developer.x.com/en/portal/dashboard']],
+            'links' => [
+                ['X Developer Portal', 'https://developer.x.com/en/portal/dashboard'],
+                ['Projects & Apps', 'https://developer.x.com/en/portal/projects-and-apps']
+            ],
             'hint' => 'Add an OAuth 2.0 user access token with tweet.write and users.read scopes; optionally set your handle under Publishing.',
             'optional' => true
         ],
@@ -205,7 +220,11 @@ class SGAP_Keys {
             'owner' => 'Your Google Cloud project and the channel owner.',
             'why' => 'Upload videos and manage metadata, thumbnails and playlists.',
             'body' => 'Enable YouTube Data API v3 and create a Web application OAuth client.',
-            'links' => [['Google Cloud Credentials', 'https://console.cloud.google.com/apis/credentials']],
+            'links' => [
+                ['Google Cloud Credentials', 'https://console.cloud.google.com/apis/credentials'],
+                ['OAuth consent screen', 'https://console.cloud.google.com/apis/credentials/consent'],
+                ['YouTube Data API v3', 'https://console.cloud.google.com/apis/library/youtube.googleapis.com']
+            ],
             'hint' => 'Register the redirect URI below, save the client ID and secret, then connect the channel.'
         ],
         'linkedin' => [
@@ -215,7 +234,10 @@ class SGAP_Keys {
             'owner' => 'You — your LinkedIn developer app authorised by the publishing member or organisation.',
             'why' => 'Publishes LinkedIn article shares directly from WordPress via ugcPosts and verifies your member profile on the Channels screen.',
             'body' => 'Lets the site publish updates and article cards directly to LinkedIn without going through Publer.',
-            'links' => [['LinkedIn Developers', 'https://www.linkedin.com/developers/apps']],
+            'links' => [
+                ['LinkedIn Developers', 'https://www.linkedin.com/developers/apps'],
+                ['OAuth Token Generator', 'https://www.linkedin.com/developers/tools/oauth']
+            ],
             'hint' => 'Set the LinkedIn author URN (or raw member ID) under Publishing. Required scopes: w_member_social, openid and profile.',
             'optional' => true
         ]

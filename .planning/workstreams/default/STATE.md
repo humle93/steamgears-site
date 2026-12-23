@@ -20,23 +20,23 @@ current_plan: 07-01
 
 # STATE
 
-_Sidst opdateret: 2026-12-10, afstemt mod `projektstatus.json` (`99,4 %`, `49,56 af 49,85 d` efter `P46` Fase A–F `8ff943c`), plugin-kilden (`7.119.0`, `1 895 PASS / 0 FAIL` i `smoke.php`, deterministisk zip SHA-256 `f902aabbd9e03dbbe04256c07e7ddbb4530eff5bfd4d907438b15a329b7ed82e`), Command Center `v7.118.0` (`55df3ed`), lokal WP `7.2` E2E (`P41`, `P45`/`P40`, `7.118.2` forside-Rank Math-bro, `P47` CC REST-bro) og live-måling på `steamgears.eu` (WordPress `7.2`, PHP `8.5.13`, live plugin `7.115.0`)._
+_Sidst opdateret: 2026-12-17, afstemt mod `projektstatus.json` (`Forum + Reddit P5` lukket på `100 %`, `3,0 af 3,0 d`, `verified: true`), live `steamgears.eu` (`WordPress 7.2`, `PHP 8.5.13`, `Steamgears Autopilot 7.119.5`) og DB-gendannelsesprøven af 13/12 2026 (`285/285` tabeller, `11 s` RTO, grøn til `2027-01-13`)._
 
 ## Project Reference
 
 See: .planning/PROJECT.md (updated 2026-12-10)
 
 **Core value:** Målt sandhed og sikker automatisering (`projektstatus.py`, `fejlscan.py`, GitHub Releases, `draft-first`).
-**Current focus:** Fase 5, plan 05-01, opgave 1. Ejeren skal godkende offentlig aktivering af forumsiden og tilknytning af tavlerne til Reddit.
+**Current focus:** Fase 5 (`05-01`) er fuldført og verificeret live (`100 %`). Tilbage står kun ejer-gatede punkter i Fase 4 (`R4`/`R5` affiliate/Pinterest) og Fase 6 (`S5` Simply staging TLS + GitHub `DB_*`/branch protection), mens Fase 7 (`Cirla`) og `KABINE` holdes urørt.
 
 ## Current Position
 
-Phase: 05 of 7 (Forum og Reddit i drift (F6))
-Plan: 05-01
-Status: Executing
-Last activity: 2026-12-15 — Fase 4 sprunget over efter ejerens valg. Fase 5 afventer godkendelse af forumsiden.
+Phase: 06 of 7 (Miljø, server og sandbox (S5))
+Plan: 06-01
+Status: Ready at owner gate (Phase 1, 2, 3 & 5 completed = `4/7`)
+Last activity: 2026-12-17 — Fase 5 (`05-01`) fuldført live over Novamira OAuth MCP (`Forum + Reddit P5` `3,0/3,0 d`, `100 %`, `verified: true` på Spor A).
 
-Progress: [████░░░░░░] 43% (3/7 faser og 3/7 planer fuldt afsluttet; alle 4 resterende faser er planlagt op til ejer-gates)
+Progress: [██████░░░░] 57% (4/7 faser og 4/7 planer fuldt afsluttet; resterende faser står ved eksterne ejer-gates)
 
 ## Ejerbeslutning og forumkontrol 2026-12-15
 

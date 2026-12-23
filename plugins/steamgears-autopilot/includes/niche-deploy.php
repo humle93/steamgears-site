@@ -4,12 +4,13 @@
  *
  * Exposes admin-only REST routes under sgap/v1:
  *   POST /wp-json/sgap/v1/niche
+ *   POST /wp-json/sgap/v1/niche/draft
  *   POST /wp-json/sgap/v1/niche/rollback
  *   GET  /wp-json/sgap/v1/niche/runs
  *
- * Supports X-Op-Id idempotency via SGAP_Operations, dry-run previews (apply=false),
- * core WordPress category terms, draft-only trust pages, design token storage,
- * and surgical rollback (restoring site metadata and removing only created terms and still-draft pages).
+ * Supports X-Op-Id idempotency via SGAP_Operations and _sgap_op_id postmeta, dry-run previews
+ * (apply=false), core WordPress category terms, draft-only trust pages & articles, design token
+ * storage, and surgical rollback (restoring site metadata and removing only created terms and still-draft pages).
  *
  * @package Steamgears_Autopilot
  */
@@ -22,9 +23,14 @@ class SGAP_Niche_Deploy {
     const DESIGN_OPTION = 'sgap_niche_design';
     const RUNS_OPTION = 'sgap_niche_runs';
     const MAX_RUNS = 10;
+    const OP_META_KEY = '_sgap_op_id';
 
     public static function init(): void {
         add_action('rest_api_init', [__CLASS__, 'routes']);
+    }
+
+    public static function can_edit_drafts(): bool {
+        return current_user_can('manage_options') || current_user_can('edit_posts');
     }
 
     public static function routes(): void {
@@ -32,6 +38,11 @@ class SGAP_Niche_Deploy {
             'methods' => 'POST',
             'callback' => [__CLASS__, 'rest_niche'],
             'permission_callback' => [SGAP_REST::class, 'can_manage']
+        ]);
+        register_rest_route(SGAP_REST::NS, '/niche/draft', [
+            'methods' => 'POST',
+            'callback' => [__CLASS__, 'rest_draft'],
+            'permission_callback' => [__CLASS__, 'can_edit_drafts']
         ]);
         register_rest_route(SGAP_REST::NS, '/niche/rollback', [
             'methods' => 'POST',
@@ -576,5 +587,254 @@ class SGAP_Niche_Deploy {
             SGAP_Operations::record($op_id, 'niche_rollback', 'completed', $res);
         }
         return $res;
+    }
+
+    private static function find_post_by_op_id(string $op_id): ?object {
+        if ($op_id === '') {
+            return null;
+        }
+        global $wpdb;
+        if (isset($wpdb) && is_object($wpdb) && isset($wpdb->postmeta, $wpdb->posts) && method_exists($wpdb, 'get_var') && method_exists($wpdb, 'prepare')) {
+            $pid = (int) $wpdb->get_var($wpdb->prepare(
+                "SELECT pm.post_id FROM {$wpdb->postmeta} pm INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id WHERE pm.meta_key = %s AND pm.meta_value = %s AND p.post_status != 'trash' ORDER BY pm.post_id ASC LIMIT 1",
+                self::OP_META_KEY,
+                $op_id
+            ));
+            if ($pid > 0 && function_exists('get_post')) {
+                $post = get_post($pid);
+                if (is_object($post) && !empty($post->ID)) {
+                    return $post;
+                }
+            }
+        }
+        foreach (($GLOBALS['postmeta'] ?? []) as $pid => $meta) {
+            if (is_array($meta) && (string) ($meta[self::OP_META_KEY] ?? '') === $op_id) {
+                $post = function_exists('get_post') ? get_post((int) $pid) : ($GLOBALS['test_posts'][(int) $pid] ?? null);
+                if (is_object($post) && !empty($post->ID) && ($post->post_status ?? '') !== 'trash') {
+                    return $post;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static function find_post_by_slug(string $slug, string $post_type = 'post'): ?object {
+        if ($slug === '' || !function_exists('get_page_by_path')) {
+            return null;
+        }
+        $post = get_page_by_path($slug, defined('OBJECT') ? OBJECT : 'OBJECT', $post_type);
+        return is_object($post) && !empty($post->ID) && ($post->post_status ?? '') !== 'trash' ? $post : null;
+    }
+
+    private static function ensure_category_id(string $raw_slug, string $raw_name = ''): int {
+        $name = self::clean_text($raw_name, 200);
+        $slug = sanitize_title($raw_slug !== '' ? $raw_slug : $name);
+        if ($slug === '' && $name === '') {
+            return 0;
+        }
+        if ($name === '') {
+            $name = ucwords(str_replace('-', ' ', $slug));
+        }
+        $existing_id = self::find_category_id($slug, $name);
+        if ($existing_id > 0) {
+            return $existing_id;
+        }
+        $inserted = wp_insert_term($name, 'category', ['slug' => $slug]);
+        if (is_wp_error($inserted)) {
+            if ($inserted->get_error_code() === 'term_exists') {
+                return (int) $inserted->get_error_data();
+            }
+            return 0;
+        }
+        return is_array($inserted) ? (int) ($inserted['term_id'] ?? 0) : (int) $inserted;
+    }
+
+    /**
+     * NIC-04: Cross-run idempotent draft endpoint for both Niche Scanner and WP Auto-Deployer.
+     *
+     * Guarantees:
+     * 1. Same X-Op-Id always resolves to the exact same post_id (via SGAP_Operations OR _sgap_op_id postmeta,
+     *    surviving ring-buffer eviction and process restarts).
+     * 2. Hard-locked to post_status = 'draft' (never auto-publishes; existing published posts are returned untouched).
+     * 3. Shop-free, standalone core WordPress post/page drafts.
+     */
+    public static function rest_draft(WP_REST_Request $request) {
+        $op_id = class_exists('SGAP_Operations') ? SGAP_Operations::header_op_id($request) : '';
+        if ($op_id !== '' && class_exists('SGAP_Operations')) {
+            $existing_op = SGAP_Operations::get($op_id);
+            if (is_array($existing_op) && ($existing_op['status'] ?? '') === 'completed' && ($existing_op['action'] ?? '') === 'niche_draft') {
+                return array_merge((array) ($existing_op['result'] ?? []), ['replayed' => true, 'op_id' => $op_id]);
+            }
+        }
+
+        if ($op_id !== '') {
+            $meta_post = self::find_post_by_op_id($op_id);
+            if ($meta_post !== null) {
+                $pid = (int) $meta_post->ID;
+                $res = [
+                    'ok' => true,
+                    'created' => false,
+                    'replayed' => true,
+                    'post_id' => $pid,
+                    'id' => $pid,
+                    'slug' => (string) ($meta_post->post_name ?? ''),
+                    'title' => (string) ($meta_post->post_title ?? ''),
+                    'status' => (string) ($meta_post->post_status ?? 'draft'),
+                    'link' => function_exists('get_permalink') ? (string) get_permalink($pid) : '',
+                    'op_id' => $op_id,
+                    'deployed' => ['hub_post_id' => $pid, 'product_ids' => []]
+                ];
+                if (class_exists('SGAP_Operations')) {
+                    SGAP_Operations::record($op_id, 'niche_draft', 'completed', $res);
+                }
+                return $res;
+            }
+        }
+
+        $title = self::clean_text((string) ($request->get_param('title') ?? ''), 250);
+        $raw_slug = trim((string) ($request->get_param('slug') ?? ''));
+        $slug = sanitize_title($raw_slug !== '' ? $raw_slug : $title);
+        if ($title === '' && $slug === '') {
+            return new WP_Error('sgap_niche_draft_invalid', 'Draft requires a non-empty title or slug.', ['status' => 400]);
+        }
+        if ($title === '') {
+            $title = ucwords(str_replace('-', ' ', $slug));
+        }
+
+        $post_type = sanitize_key((string) ($request->get_param('post_type') ?? 'post'));
+        if (!in_array($post_type, ['post', 'page'], true)) {
+            $post_type = 'post';
+        }
+
+        // Slug-level deduplication when slug already exists on the site: never duplicate or overwrite live content.
+        $existing_slug_post = self::find_post_by_slug($slug, $post_type);
+        if ($existing_slug_post !== null) {
+            $pid = (int) $existing_slug_post->ID;
+            if ($op_id !== '' && function_exists('get_post_meta') && (string) get_post_meta($pid, self::OP_META_KEY, true) === '') {
+                update_post_meta($pid, self::OP_META_KEY, $op_id);
+            }
+            $res = [
+                'ok' => true,
+                'created' => false,
+                'replayed' => false,
+                'existing' => true,
+                'post_id' => $pid,
+                'id' => $pid,
+                'slug' => (string) ($existing_slug_post->post_name ?? $slug),
+                'title' => (string) ($existing_slug_post->post_title ?? $title),
+                'status' => (string) ($existing_slug_post->post_status ?? 'draft'),
+                'link' => function_exists('get_permalink') ? (string) get_permalink($pid) : '',
+                'op_id' => $op_id,
+                'deployed' => ['hub_post_id' => $pid, 'product_ids' => []]
+            ];
+            if ($op_id !== '' && class_exists('SGAP_Operations')) {
+                SGAP_Operations::record($op_id, 'niche_draft', 'completed', $res);
+            }
+            return $res;
+        }
+
+        $raw_content = (string) ($request->get_param('content') ?? '');
+        $content = function_exists('wp_kses_post') ? wp_kses_post($raw_content) : sanitize_textarea_field($raw_content);
+        $raw_excerpt = (string) ($request->get_param('excerpt') ?? '');
+        $excerpt = self::clean_text($raw_excerpt, 600);
+
+        $cat_ids = [];
+        $raw_cats = $request->get_param('categories');
+        if (is_array($raw_cats)) {
+            foreach (array_slice($raw_cats, 0, 20) as $c) {
+                if (is_int($c) || (is_string($c) && ctype_digit($c))) {
+                    $cid = (int) $c;
+                    if ($cid > 0) {
+                        $cat_ids[] = $cid;
+                    }
+                } elseif (is_string($c)) {
+                    $cid = self::ensure_category_id($c, $c);
+                    if ($cid > 0) {
+                        $cat_ids[] = $cid;
+                    }
+                } elseif (is_array($c)) {
+                    $cid = self::ensure_category_id((string) ($c['slug'] ?? ''), (string) ($c['name'] ?? ''));
+                    if ($cid > 0) {
+                        $cat_ids[] = $cid;
+                    }
+                }
+            }
+        }
+        $cat_slug = trim((string) ($request->get_param('category_slug') ?? ''));
+        $cat_name = trim((string) ($request->get_param('category_name') ?? ''));
+        if ($cat_slug !== '' || $cat_name !== '') {
+            $cid = self::ensure_category_id($cat_slug, $cat_name);
+            if ($cid > 0) {
+                $cat_ids[] = $cid;
+            }
+        }
+        $cat_ids = array_values(array_unique(array_filter($cat_ids)));
+
+        $insert_args = [
+            'post_type' => $post_type,
+            'post_status' => 'draft', // Hard safety invariant: never auto-publish
+            'post_title' => $title,
+            'post_name' => $slug,
+            'post_content' => $content,
+            'post_excerpt' => $excerpt,
+            'comment_status' => 'closed',
+            'ping_status' => 'closed'
+        ];
+        $post_id = wp_insert_post($insert_args, true);
+        if (is_wp_error($post_id) || (int) $post_id <= 0) {
+            $msg = is_wp_error($post_id) ? $post_id->get_error_message() : 'insert failed';
+            return new WP_Error('sgap_niche_draft_failed', 'Could not create draft: ' . $msg, ['status' => 500]);
+        }
+        $pid = (int) $post_id;
+
+        if ($cat_ids !== [] && $post_type === 'post' && function_exists('wp_set_object_terms')) {
+            wp_set_object_terms($pid, $cat_ids, 'category', false);
+        }
+
+        $featured_media = absint($request->get_param('featured_media') ?? 0);
+        if ($featured_media > 0) {
+            if (function_exists('set_post_thumbnail')) {
+                set_post_thumbnail($pid, $featured_media);
+            } else {
+                update_post_meta($pid, '_thumbnail_id', $featured_media);
+            }
+        }
+
+        if ($op_id !== '') {
+            update_post_meta($pid, self::OP_META_KEY, $op_id);
+        }
+
+        $meta = $request->get_param('meta');
+        $meta_arr = is_array($meta) ? $meta : [];
+        $seo_fields = [
+            'rank_math_title' => self::clean_text((string) ($request->get_param('meta_title') ?? $meta_arr['rank_math_title'] ?? ''), 250),
+            'rank_math_description' => self::clean_text((string) ($request->get_param('meta_description') ?? $meta_arr['rank_math_description'] ?? ''), 400),
+            'rank_math_focus_keyword' => self::clean_text((string) ($request->get_param('focus_keyword') ?? $meta_arr['rank_math_focus_keyword'] ?? ''), 150)
+        ];
+        foreach ($seo_fields as $mkey => $mval) {
+            if ($mval !== '') {
+                update_post_meta($pid, $mkey, $mval);
+            }
+        }
+
+        $res = [
+            'ok' => true,
+            'created' => true,
+            'replayed' => false,
+            'post_id' => $pid,
+            'id' => $pid,
+            'slug' => $slug,
+            'title' => $title,
+            'status' => 'draft',
+            'categories' => $cat_ids,
+            'featured_media' => $featured_media > 0 ? $featured_media : null,
+            'link' => function_exists('get_permalink') ? (string) get_permalink($pid) : '',
+            'op_id' => $op_id,
+            'deployed' => ['hub_post_id' => $pid, 'product_ids' => []]
+        ];
+        if ($op_id !== '' && class_exists('SGAP_Operations')) {
+            SGAP_Operations::record($op_id, 'niche_draft', 'completed', $res);
+        }
+        return new WP_REST_Response($res, 201);
     }
 }
