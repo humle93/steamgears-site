@@ -2286,6 +2286,8 @@ foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(dirname(__
 }
 $un_tables[] = 'sgap_affiliate_clicks';
 $un_missing = array_values(array_filter(array_unique($un_tables), fn($t) => strpos($un_src, "'" . $t . "'") === false));
+check('7.123.3 abilities: a schema without properties defaults to {} so a call with no input validates',
+    (SGAP_Abilities::object([])['default'] ?? null) === [] && !isset(SGAP_Abilities::object(['x' => ['type' => 'string']])['default']));
 check('7.123.3 uninstall: every created sgap_ table is dropped (incl. sgap_affiliate_clicks)', $un_missing === [], $un_missing);
 
 exit(empty($GLOBALS['fail'])?0:1);
