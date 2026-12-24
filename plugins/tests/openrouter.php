@@ -294,6 +294,22 @@ check('7.123.1 openrouter: "not supported" keeps the model out for a day, other 
     && $p1231_cool[$p1231_first] - time() > 23 * HOUR_IN_SECONDS
     && $p1231_cool[$p1231_second] - time() <= 600, [$p1231_cool, $p1231_first, $p1231_second]);
 
+// ---- 7.123.3: a call with one ready model still gets two attempts ----
+$p1233_models = ['m/a:free', 'm/b:free', 'm/c:free', 'm/d:free'];
+$GLOBALS['transients']['sgap_openrouter_cooldown'] = ['m/a:free' => time() + 500, 'm/b:free' => time() + 100, 'm/c:free' => time() + 300];
+update_option('sgap_openrouter_next', 0);
+$p1233 = SGAP_OpenRouter::pick($p1233_models);
+check('7.123.3 openrouter: one ready model borrows the soonest-expiring cooled one (2 attempts, not 1)',
+    $p1233 === ['m/d:free', 'm/b:free'], $p1233);
+$GLOBALS['transients']['sgap_openrouter_cooldown'] = ['m/a:free' => time() + DAY_IN_SECONDS, 'm/b:free' => time() + DAY_IN_SECONDS, 'm/c:free' => time() + DAY_IN_SECONDS];
+update_option('sgap_openrouter_next', 0);
+check('7.123.3 openrouter: day-long cooldowns ("not supported") are never borrowed',
+    SGAP_OpenRouter::pick($p1233_models) === ['m/d:free']);
+$GLOBALS['transients']['sgap_openrouter_cooldown'] = [];
+update_option('sgap_openrouter_next', 0);
+check('7.123.3 openrouter: with nothing cooling the call still gets MAX_TRIES models',
+    count(SGAP_OpenRouter::pick(['m/a:free', 'm/b:free', 'm/c:free', 'm/d:free', 'm/e:free'])) === SGAP_OpenRouter::MAX_TRIES);
+
 [$GLOBALS['opts'], $GLOBALS['http_queue'], $GLOBALS['transients'], $GLOBALS['transient_store']] = $p40_saved;
 $GLOBALS['http_calls'] = [];
 // ---- 7.120.6: say which provider and how many models failed ----

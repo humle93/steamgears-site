@@ -2272,4 +2272,27 @@ foreach ($it as $file) {
 }
 check('7.119 php: zero woocommerce mentions inside plugins/steamgears-autopilot PHP', $woo_hits === []);
 
+// 7.123.3: every sgap_ table the plugin creates is dropped by uninstall.php (7.123.0 added sgap_affiliate_clicks
+// without it, and the WordPress + MySQL integration job failed with "uninstall drops tables (got '1', want '0')").
+$un_src = (string) file_get_contents(dirname(__DIR__) . '/steamgears-autopilot/uninstall.php');
+$un_tables = [];
+foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(dirname(__DIR__) . '/steamgears-autopilot', FilesystemIterator::SKIP_DOTS)) as $un_file) {
+    if ($un_file->getExtension() !== 'php' || basename($un_file->getPathname()) === 'uninstall.php') {
+        continue;
+    }
+    if (preg_match_all('/CREATE TABLE (?:IF NOT EXISTS )?\{\$wpdb->prefix\}(sgap_[a-z_]+)/', (string) file_get_contents($un_file->getPathname()), $m)) {
+        $un_tables = array_merge($un_tables, $m[1]);
+    }
+}
+$un_tables[] = 'sgap_affiliate_clicks';
+$un_missing = array_values(array_filter(array_unique($un_tables), fn($t) => strpos($un_src, "'" . $t . "'") === false));
+check('7.123.3 abilities: a schema without properties defaults to {} so a call with no input validates',
+    (SGAP_Abilities::object([])['default'] ?? null) === [] && !isset(SGAP_Abilities::object(['x' => ['type' => 'string']])['default']));
+$sp_src = (string) file_get_contents(dirname(__DIR__) . '/steamgears-autopilot/includes/site-presets.php');
+check('7.123.3 presets: apply-preset is registered on wp_abilities_api_init with a category, not on init (WP 7.1 notice in debug.log)',
+    strpos($sp_src, "add_action('wp_abilities_api_init', [self::class, 'register_wp_ability'])") !== false
+    && strpos($sp_src, "add_action('init', [self::class, 'register_wp_ability']") === false
+    && strpos($sp_src, "'category'") !== false);
+check('7.123.3 uninstall: every created sgap_ table is dropped (incl. sgap_affiliate_clicks)', $un_missing === [], $un_missing);
+
 exit(empty($GLOBALS['fail'])?0:1);

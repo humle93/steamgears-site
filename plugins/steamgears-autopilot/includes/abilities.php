@@ -44,6 +44,12 @@ class SGAP_Abilities {
         if ($required) {
             $schema['required'] = $required;
         }
+        if (!$properties) {
+            // 7.123.3: since 7.123.2 every ability has an object schema, so a call with NO input (null) failed on
+            // WordPress 7.1+ with "input is not of type object" (integration job: status, check-keys, update).
+            // WordPress replaces a null input by the schema default.
+            $schema['default'] = [];
+        }
         return $schema;
     }
 
