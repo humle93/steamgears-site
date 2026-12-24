@@ -355,6 +355,7 @@ if (!class_exists('SGAP_Site_Presets')) {
                 'label'               => 'Apply Site Preset',
                 'category'            => class_exists('SGAP_Abilities') ? SGAP_Abilities::CATEGORY : 'steamgears-autopilot',
                 'output_schema'       => ['type' => 'object'],
+                'meta'                => class_exists('SGAP_Abilities') ? SGAP_Abilities::meta(false, true) : [],
                 'description'         => 'Applies a domain preset (brygguiden_dk, photonsleep_com, warpstorm_online, steamgears_eu, dk_niche_passive, or auto) locking language, currency, editorial author, banned words, and disclaimers.',
                 'permission_callback' => static fn(): bool => current_user_can('manage_options'),
                 'input_schema'        => [
