@@ -2288,6 +2288,11 @@ $un_tables[] = 'sgap_affiliate_clicks';
 $un_missing = array_values(array_filter(array_unique($un_tables), fn($t) => strpos($un_src, "'" . $t . "'") === false));
 check('7.123.3 abilities: a schema without properties defaults to {} so a call with no input validates',
     (SGAP_Abilities::object([])['default'] ?? null) === [] && !isset(SGAP_Abilities::object(['x' => ['type' => 'string']])['default']));
+$sp_src = (string) file_get_contents(dirname(__DIR__) . '/steamgears-autopilot/includes/site-presets.php');
+check('7.123.3 presets: apply-preset is registered on wp_abilities_api_init with a category, not on init (WP 7.1 notice in debug.log)',
+    strpos($sp_src, "add_action('wp_abilities_api_init', [self::class, 'register_wp_ability'])") !== false
+    && strpos($sp_src, "add_action('init', [self::class, 'register_wp_ability']") === false
+    && strpos($sp_src, "'category'") !== false);
 check('7.123.3 uninstall: every created sgap_ table is dropped (incl. sgap_affiliate_clicks)', $un_missing === [], $un_missing);
 
 exit(empty($GLOBALS['fail'])?0:1);

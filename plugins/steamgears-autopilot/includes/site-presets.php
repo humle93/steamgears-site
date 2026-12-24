@@ -22,7 +22,8 @@ if (!class_exists('SGAP_Site_Presets')) {
             add_filter('get_the_author_display_name', [self::class, 'filter_author_display_name'], 20);
             add_filter('sgap_format_social_caption', [self::class, 'enforce_caption_compliance'], 20, 2);
             add_action('rest_api_init', [self::class, 'register_rest_routes']);
-            add_action('init', [self::class, 'register_wp_ability'], 30);
+            // 7.123.3: abilities may only be registered on this action (WP 7.1 logged a notice on every request).
+            add_action('wp_abilities_api_init', [self::class, 'register_wp_ability']);
         }
 
         /**
@@ -352,6 +353,8 @@ if (!class_exists('SGAP_Site_Presets')) {
 
             wp_register_ability('steamgears-autopilot/apply-preset', [
                 'label'               => 'Apply Site Preset',
+                'category'            => class_exists('SGAP_Abilities') ? SGAP_Abilities::CATEGORY : 'steamgears-autopilot',
+                'output_schema'       => ['type' => 'object'],
                 'description'         => 'Applies a domain preset (brygguiden_dk, photonsleep_com, warpstorm_online, steamgears_eu, dk_niche_passive, or auto) locking language, currency, editorial author, banned words, and disclaimers.',
                 'permission_callback' => static fn(): bool => current_user_can('manage_options'),
                 'input_schema'        => [
