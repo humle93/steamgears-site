@@ -10,6 +10,12 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.123.3 — 2026-12-24
+
+- **Rettet (OpenRouter-rotation, live-fund):** sidste generering på steamgears.eu (23/12 22:51) gav 7 kladder, men Plague Doctor-artiklen fik kun **ét** forsøg ("1 free model tried ... gave an empty answer"), selv om kataloget har 15 gratis modeller og kun én stod i cooldown ved måling 24/12 05:39. Årsag: i en kørsel med flere kald lægger hvert mislykket forsøg modellen i 10 minutters cooldown, så de sidste kald fik næsten ingen modeller. `SGAP_OpenRouter::pick()` giver nu et kald, der har mindst én klar model, mindst `MIN_TRIES` (2) forsøg ved at låne den model, hvis cooldown udløber først. Dagslange cooldowns ("not supported") lånes aldrig, og når alle modeller står i cooldown, sendes stadig intet kald.
+- **Rettet (afinstallation):** `uninstall.php` droppede ikke `sgap_affiliate_clicks` (tabellen kom med 7.123.0). Det fik jobbet *WordPress + MySQL* til at fejle med `uninstall drops tables (got '1', want '0')` på main (Plugin CI, 6010a40). Tabellen er tilføjet, og `smoke.php` tjekker nu, at hver `CREATE TABLE {$wpdb->prefix}sgap_…` i pluginet står i `uninstall.php` (fejler uden rettelsen).
+- **Test:** 3 nye checks i `plugins/tests/openrouter.php` (lån, ingen lån af dagslange, fuld MAX_TRIES uden cooldown); det første fejler uden rettelsen. `smoke.php`: 0 FAIL. **Ikke verificeret live**, før Henning installerer 7.123.3; årsagen (burst-cooldown) er udledt af koden og målingen, ikke set i en live kørsel.
+
 ## 7.123.2 — 2026-12-23
 
 - **Rettet (Abilities-inputskema):** 13 evner uden input-parametre (`get-blog-home-meta`, `list-plugins`, `list-themes`, `flush-rewrites`, `flush-caches`, `indexnow-status`, `mcp-status`, `mcp-refresh` i `mcp-tools.php`, samt `status`, `publish`, `check-keys`, `update`, `check-publer` i `abilities.php`) registreredes uden `input_schema`, fordi `register()` kun satte skemaet, når `$properties` var udfyldt. Novamira REST-laget afviser så et kald **med** input med »definerer ikke et inputschema« — målt 23/12 2026 på brygguiden.dk og haarhylden.dk: `flush-caches`/`list-plugins` fejlede med `--input`, men virkede uden. Begge `register()`-metoder sætter nu altid `input_schema` (tomt objekt-skema validerer `{}` og afviser ekstra nøgler), så alle 13 evner kan kaldes ens med og uden input.

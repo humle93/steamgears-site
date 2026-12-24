@@ -23,6 +23,8 @@ class SGAP_OpenRouter {
     const COOLDOWN = 'sgap_openrouter_cooldown';
     const COOLDOWN_SECONDS = 600;
     const MAX_TRIES = 4;
+    /** 7.123.3: a call that has any free model left still gets at least this many attempts. */
+    const MIN_TRIES = 2;
     /** Option, not transient: the rotation pointer must survive a cleared object cache. */
     const NEXT = 'sgap_openrouter_next';
 
@@ -184,8 +186,18 @@ class SGAP_OpenRouter {
         update_option(self::NEXT, $start + 1, false);
         $cooling = self::cooling();
         $order = array_merge(array_slice($models, $start), array_slice($models, 0, $start));
-        $order = array_values(array_filter($order, fn($m) => !isset($cooling[$m])));
-        return array_slice($order, 0, self::MAX_TRIES);
+        $ready = array_values(array_filter($order, fn($m) => !isset($cooling[$m])));
+        // 7.123.3: in a burst (one generation run = several calls) the 10-minute cooldowns used up the list, so the
+        // last article got ONE attempt ("1 free model tried ... gave an empty answer", measured 23/12 on steamgears.eu
+        // with 14 of 15 models free of cooldown a few minutes later). A call with at least one ready model borrows the
+        // soonest-expiring short cooldowns up to MIN_TRIES. Day-long cooldowns ("not supported") are never borrowed,
+        // and with nothing ready the call still waits for the next run (every model busy = no call).
+        if ($ready && count($ready) < self::MIN_TRIES) {
+            $borrow = array_values(array_filter($order, fn($m) => isset($cooling[$m]) && (int) $cooling[$m] - time() <= self::COOLDOWN_SECONDS));
+            usort($borrow, fn($a, $b) => (int) $cooling[$a] <=> (int) $cooling[$b]);
+            $ready = array_merge($ready, array_slice($borrow, 0, self::MIN_TRIES - count($ready)));
+        }
+        return array_slice($ready, 0, self::MAX_TRIES);
     }
 
     /**

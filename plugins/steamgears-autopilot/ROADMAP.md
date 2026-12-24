@@ -1,5 +1,9 @@
 # Steamgears Autopilot — audit, roadmap and effort estimates
 
+## 7.123.3 · Mindst to forsøg pr. OpenRouter-kald i en kørsel (P1, live-fund)
+
+Live 24/12 05:39 (kun læsning via Novamira): sidste generering 23/12 22:51 = 7 kladder, 1 fejl med kun ét forsøg. `SGAP_OpenRouter::pick()` låner nu den model, hvis korte cooldown udløber først, når kun én model er klar (`MIN_TRIES` = 2). Accept: `openrouter.php`/`smoke.php` grønne (3 nye checks, første fejler uden rettelsen). Ikke verificeret live, før 7.123.3 er installeret. Samme version retter `uninstall.php` (`sgap_affiliate_clicks` manglede; rød MySQL-integration på main siden 7.123.0). Åbent: pluginnet på sitet er 7.123.2, GitHub-releasen står på 7.123.0.
+
 ## 7.121.1 · GitLab Releases & Package Registry i selvopdateringen (P1)
 
 `SGAP_Updater` understøtter nu udgivelser og SHA-256-verificerede pakker fra GitLab Releases & GitLab Generic Package Registry (`gitlab.com/humle93/steamgears-site/-/releases`) ved siden af GitHub Releases, når `SGAP_GITLAB_TOKEN` (eller `sgap_settings['gitlab_token']`) er sat, og `tools/gitlab_release.py` bygger og uploader `.zip` + `.sha256` direkte til GitLab. Accept: `updater_release.php`, `updater_cache.php`, `smoke.php` og `release.py --check` grønne.
