@@ -310,6 +310,26 @@ update_option('sgap_openrouter_next', 0);
 check('7.123.3 openrouter: with nothing cooling the call still gets MAX_TRIES models',
     count(SGAP_OpenRouter::pick(['m/a:free', 'm/b:free', 'm/c:free', 'm/d:free', 'm/e:free'])) === SGAP_OpenRouter::MAX_TRIES);
 
+// ---- 7.123.4: a model that answers nothing rests an hour, a busy one 10 minutes ----
+// Measured 23/12 and 25/12 2026 on steamgears.eu: "last liquid/lfm-3-1.7b:free: gave an empty answer" in two runs.
+$GLOBALS['transients']['sgap_openrouter_cooldown'] = [];
+$GLOBALS['http_calls'] = [];
+$GLOBALS['http_queue'] = [$p40_ok('x', ''), sgap_http(502, ['error' => ['message' => 'Provider returned error', 'code' => 502]]), $p40_ok('x')];
+update_option('sgap_openrouter_next', 0);
+SGAP_OpenRouter::chat($p40_body, 5);
+$p1234_cool = $GLOBALS['transients']['sgap_openrouter_cooldown'] ?? [];
+$p1234_first = $p40_sent(0);
+$p1234_second = $p40_sent(1);
+check('7.123.4 openrouter: an empty answer cools the model for an hour, another error for 10 minutes',
+    isset($p1234_cool[$p1234_first], $p1234_cool[$p1234_second])
+    && $p1234_cool[$p1234_first] - time() > 55 * MINUTE_IN_SECONDS
+    && $p1234_cool[$p1234_first] - time() <= HOUR_IN_SECONDS
+    && $p1234_cool[$p1234_second] - time() <= 600, [$p1234_cool, $p1234_first, $p1234_second]);
+$GLOBALS['transients']['sgap_openrouter_cooldown'] = [$p1234_first => time() + HOUR_IN_SECONDS];
+update_option('sgap_openrouter_next', 0);
+check('7.123.4 openrouter: a model resting for an hour is not borrowed to reach two attempts',
+    !in_array($p1234_first, SGAP_OpenRouter::pick([$p1234_first, 'm/other:free']), true));
+
 [$GLOBALS['opts'], $GLOBALS['http_queue'], $GLOBALS['transients'], $GLOBALS['transient_store']] = $p40_saved;
 $GLOBALS['http_calls'] = [];
 // ---- 7.120.6: say which provider and how many models failed ----

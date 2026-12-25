@@ -10,6 +10,11 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.123.4 — 2026-12-25
+
+- **Rettet (OpenRouter-rotation, live-fund):** sidste generering på steamgears.eu (25/12 03:19) gav 0 kladder af 2 kilder. Den ene fejlede med "4 free models tried, last liquid/lfm-3-1.7b:free: gave an empty answer" — samme tomme svar som 23/12. En model, der svarer tomt, lå kun i 10 minutters cooldown og kom tilbage i næste kald. `SGAP_OpenRouter::chat()` lægger nu en model med tomt svar i **1 times** cooldown (`EMPTY_COOLDOWN_SECONDS`); andre fejl er stadig 10 minutter og "not supported" et døgn. En time lånes ikke af `pick()` (kun cooldowns på højst 10 minutter lånes), så 7.123.3's mindst-to-forsøg er uændret.
+- **Test:** 2 nye checks i `plugins/tests/openrouter.php` (tomt svar = 1 time, anden fejl = 10 min; en times-cooldown lånes ikke); det første fejler uden rettelsen. `smoke.php`: 2001 PASS, 0 FAIL. **Ikke verificeret live**, før 7.123.4 er installeret (sitet kører 7.123.0 pr. 25/12 05:39; GitHub-release står på 7.123.0).
+
 ## 7.123.3 — 2026-12-24
 
 - **Rettet (OpenRouter-rotation, live-fund):** sidste generering på steamgears.eu (23/12 22:51) gav 7 kladder, men Plague Doctor-artiklen fik kun **ét** forsøg ("1 free model tried ... gave an empty answer"), selv om kataloget har 15 gratis modeller og kun én stod i cooldown ved måling 24/12 05:39. Årsag: i en kørsel med flere kald lægger hvert mislykket forsøg modellen i 10 minutters cooldown, så de sidste kald fik næsten ingen modeller. `SGAP_OpenRouter::pick()` giver nu et kald, der har mindst én klar model, mindst `MIN_TRIES` (2) forsøg ved at låne den model, hvis cooldown udløber først. Dagslange cooldowns ("not supported") lånes aldrig, og når alle modeller står i cooldown, sendes stadig intet kald.
