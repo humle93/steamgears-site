@@ -1,5 +1,9 @@
 # Steamgears Autopilot — audit, roadmap and effort estimates
 
+## 7.123.4 · Tomt svar giver en times cooldown (P1, live-fund)
+
+Live 25/12 05:39 (kun læsning via Novamira): sidste generering 03:19 = 0 kladder af 2 kilder; den ene fejl var "gave an empty answer" fra `liquid/lfm-3-1.7b:free` (samme mønster som 23/12), den anden en upstream-rate-limit hos udbyderen. Tomt svar er en egenskab ved modellen, ikke et øjebliks travlhed, så `SGAP_OpenRouter::chat()` hviler den nu 1 time (`EMPTY_COOLDOWN_SECONDS`) i stedet for 10 minutter. Accept: `openrouter.php`/`smoke.php` grønne (2 nye checks, første fejler uden rettelsen). Ikke verificeret live, før 7.123.4 er installeret. Åbent: pluginet på sitet er 7.123.0 (repo 7.123.3 → 7.123.4), og to Pinterest/Instagram-opslag (#375, #376) står som failed "needs a photo"; P34 genopliver dem, når de får et billede.
+
 ## 7.123.3 · Mindst to forsøg pr. OpenRouter-kald i en kørsel (P1, live-fund)
 
 Live 24/12 05:39 (kun læsning via Novamira): sidste generering 23/12 22:51 = 7 kladder, 1 fejl med kun ét forsøg. `SGAP_OpenRouter::pick()` låner nu den model, hvis korte cooldown udløber først, når kun én model er klar (`MIN_TRIES` = 2). Accept: `openrouter.php`/`smoke.php` grønne (3 nye checks, første fejler uden rettelsen). Ikke verificeret live, før 7.123.3 er installeret. Samme version retter `uninstall.php` (`sgap_affiliate_clicks` manglede; rød MySQL-integration på main siden 7.123.0). Åbent: pluginnet på sitet er 7.123.2, GitHub-releasen står på 7.123.0.
