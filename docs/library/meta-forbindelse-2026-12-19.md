@@ -36,10 +36,12 @@ python3 tools/meta_connect.py --configure --app-id <DIT_META_APP_ID>
 Scriptet spørger om `App Secret` via skjult prompt (`getpass`), eller læser fra miljøvariablen
 `META_APP_SECRET` / `--secret-stdin`. Hemmeligheden må aldrig sendes som kommandolinje-argument.
 
-### Trin 2 — Hent permanente Page-tokens med ét browser-klik
+### Trin 2 — Hent permanente Page-tokens med ét browser-klik (understøtter flere konti i samme profil)
 
 ```bash
-python3 tools/meta_connect.py --authorize --listen
+# Saml sider fra både humle91@hotmail.com og cpaleadsis i samme tokens.json uden at overskrive hinanden:
+python3 tools/meta_connect.py --authorize --listen --account humle91@hotmail.com
+python3 tools/meta_connect.py --authorize --listen --account cpaleadsis
 ```
 
 Tilføj `--with-instagram`, hvis du også vil have `instagram_basic`, `instagram_content_publish`,
@@ -47,14 +49,14 @@ Tilføj `--with-instagram`, hvis du også vil have `instagram_basic`, `instagram
 uden lokal browser på `localhost`, udelades `--listen`:
 
 ```bash
-python3 tools/meta_connect.py --authorize
+python3 tools/meta_connect.py --authorize --account humle91@hotmail.com
 python3 tools/meta_connect.py --finish '<hele callback-adressen>'
 ```
 
 Har du allerede et kortlivet bruger-token fra Graph API Explorer, kan trin 2 erstattes af:
 
 ```bash
-python3 tools/meta_connect.py --exchange-token --token-stdin
+python3 tools/meta_connect.py --exchange-token --token-stdin --account cpaleadsis
 ```
 
 Kontrollér gemte sider, `never_expires` og manglende scopes:

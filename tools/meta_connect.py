@@ -505,6 +505,7 @@ def sanitize_page_summary(page_id: str, entry: dict[str, Any]) -> dict[str, Any]
     out: dict[str, Any] = {
         "page_id": page_id,
         "name": str(entry.get("name") or ""),
+        "account": str(entry.get("account") or "default"),
         "category": str(entry.get("category") or ""),
         "token_len": len(token),
         "token_sha256": fingerprint(token) if token else "",
@@ -555,6 +556,11 @@ def cmd_configure(app_id: str, secret_stdin: bool, graph_version: str,
     }
 
 
+def normalize_account(label: str | None) -> str:
+    clean = (label or "").strip().lower()
+    return clean if clean else "default"
+
+
 def cmd_status(cfg_dir: Path | None = None) -> dict[str, Any]:
     base, app_file, state_file, tokens_file = paths(cfg_dir)
     app_saved = read_json(app_file)
@@ -568,6 +574,7 @@ def cmd_status(cfg_dir: Path | None = None) -> dict[str, Any]:
     else:
         secret_len, secret_source = 0, "none"
     pages_raw = tokens_saved.get("pages") if isinstance(tokens_saved.get("pages"), dict) else {}
+    accounts_raw = tokens_saved.get("accounts") if isinstance(tokens_saved.get("accounts"), dict) else {}
     return {
         "ok": True,
         "config_dir": str(base),
@@ -578,19 +585,36 @@ def cmd_status(cfg_dir: Path | None = None) -> dict[str, Any]:
         "pending_oauth_state": state_file.is_file(),
         "fetched_at": tokens_saved.get("fetched_at"),
         "user_expires_in": tokens_saved.get("user_expires_in"),
+        "accounts": sorted(accounts_raw.keys()),
         "page_count": len(pages_raw),
         "pages": [sanitize_page_summary(pid, entry) for pid, entry in sorted(pages_raw.items())],
     }
 
 
 def complete_with_user_token(app: dict[str, Any], short_or_user_token: str,
-                             transport: TransportFn, cfg_dir: Path | None = None) -> dict[str, Any]:
+                             transport: TransportFn, cfg_dir: Path | None = None,
+                             account: str | None = None) -> dict[str, Any]:
     _, _, state_file, tokens_file = paths(cfg_dir)
+    account_label = normalize_account(account)
     known = [app["app_secret"], short_or_user_token]
     long_tok, user_expires_in = exchange_for_long_user_token(app, short_or_user_token, transport)
     known.append(long_tok)
     accounts = fetch_accounts(app["graph_version"], long_tok, transport, known)
+
+    # Bevar eksisterende sider fra andre konti i samme profil (fx humle91@hotmail.com + cpaleadsis).
+    existing = read_json(tokens_file)
     pages_store: dict[str, dict[str, Any]] = {}
+    if isinstance(existing.get("pages"), dict):
+        for pid, entry in existing["pages"].items():
+            if isinstance(entry, dict):
+                pages_store[str(pid)] = dict(entry)
+    accounts_store: dict[str, dict[str, Any]] = {}
+    if isinstance(existing.get("accounts"), dict):
+        for acc, meta in existing["accounts"].items():
+            if isinstance(meta, dict):
+                accounts_store[str(acc)] = dict(meta)
+
+    fetched_page_ids: list[str] = []
     for item in accounts:
         page_id = str(item.get("id") or "").strip()
         page_tok = str(item.get("access_token") or "").strip()
@@ -605,23 +629,33 @@ def complete_with_user_token(app: dict[str, Any], short_or_user_token: str,
         pages_store[page_id] = {
             "id": page_id,
             "name": str(item.get("name") or ""),
+            "account": account_label,
             "category": str(item.get("category") or ""),
             "tasks": list(item.get("tasks") or []),
             "access_token": page_tok,
             "instagram_business_account": ig_info,
             **dbg,
         }
+        fetched_page_ids.append(page_id)
     fetched_at = int(time.time())
+    accounts_store[account_label] = {
+        "fetched_at": fetched_at,
+        "user_expires_in": user_expires_in,
+        "page_ids": sorted(fetched_page_ids),
+    }
     write_private(tokens_file, {
         "app_id": app["app_id"],
         "graph_version": app["graph_version"],
         "fetched_at": fetched_at,
         "user_expires_in": user_expires_in,
+        "accounts": accounts_store,
         "pages": pages_store,
     })
     state_file.unlink(missing_ok=True)
     return {
         "ok": True,
+        "account": account_label,
+        "accounts": sorted(accounts_store.keys()),
         "graph_version": app["graph_version"],
         "fetched_at": fetched_at,
         "user_expires_in": user_expires_in,
@@ -633,7 +667,7 @@ def complete_with_user_token(app: dict[str, Any], short_or_user_token: str,
 
 def cmd_authorize(redirect_uri: str, with_instagram: bool, listen: bool, timeout: int,
                   transport: TransportFn = default_transport, cfg_dir: Path | None = None,
-                  open_browser: bool = True) -> dict[str, Any]:
+                  open_browser: bool = True, account: str | None = None) -> dict[str, Any]:
     app = load_app(cfg_dir, require_secret=listen)
     parsed = urllib.parse.urlsplit(redirect_uri)
     if listen:
@@ -644,6 +678,7 @@ def cmd_authorize(redirect_uri: str, with_instagram: bool, listen: bool, timeout
             )
     state = secrets.token_urlsafe(24)
     scopes = scope_list(with_instagram)
+    account_label = normalize_account(account)
     _, _, state_file, _ = paths(cfg_dir)
     write_private(state_file, {
         "state": state,
@@ -651,6 +686,7 @@ def cmd_authorize(redirect_uri: str, with_instagram: bool, listen: bool, timeout
         "app_id": app["app_id"],
         "graph_version": app["graph_version"],
         "scope": ",".join(scopes),
+        "account": account_label,
         "at": int(time.time()),
     })
     url = authorize_url(
@@ -663,6 +699,7 @@ def cmd_authorize(redirect_uri: str, with_instagram: bool, listen: bool, timeout
     if not listen:
         return {
             "ok": True,
+            "account": account_label,
             "authorize_url": url,
             "redirect_uri": redirect_uri,
             "scope": scopes,
@@ -751,7 +788,8 @@ def listen_for_callback(url: str, parsed_redirect: urllib.parse.SplitResult, tim
 
 
 def cmd_finish(value: str, redirect_uri: str | None = None,
-               transport: TransportFn = default_transport, cfg_dir: Path | None = None) -> dict[str, Any]:
+               transport: TransportFn = default_transport, cfg_dir: Path | None = None,
+               account: str | None = None) -> dict[str, Any]:
     parts = extract_callback(value)
     if parts["error"]:
         detail = parts["error_description"] or parts["error"]
@@ -784,17 +822,18 @@ def cmd_finish(value: str, redirect_uri: str | None = None,
 
     app = load_app(cfg_dir, require_secret=True)
     target_redirect = parts["redirect"] or redirect_uri or str(saved_state.get("redirect_uri") or DEFAULT_REDIRECT)
+    target_account = account or str(saved_state.get("account") or "") or None
     short_token = exchange_code_for_short_token(app, parts["code"], target_redirect, transport)
-    return complete_with_user_token(app, short_token, transport, cfg_dir=cfg_dir)
+    return complete_with_user_token(app, short_token, transport, cfg_dir=cfg_dir, account=target_account)
 
 
 def cmd_exchange_token(token_stdin: bool, transport: TransportFn = default_transport,
-                       cfg_dir: Path | None = None) -> dict[str, Any]:
+                       cfg_dir: Path | None = None, account: str | None = None) -> dict[str, Any]:
     app = load_app(cfg_dir, require_secret=True)
     user_token = read_secret_input("META_USER_TOKEN", token_stdin, "Meta bruger-token (vises ikke): ")
     if not user_token:
         raise MetaError("Bruger-token må ikke være tomt.", exit_code=2)
-    return complete_with_user_token(app, user_token, transport, cfg_dir=cfg_dir)
+    return complete_with_user_token(app, user_token, transport, cfg_dir=cfg_dir, account=account)
 
 
 def cmd_verify(transport: TransportFn = default_transport, cfg_dir: Path | None = None) -> dict[str, Any]:
@@ -1492,10 +1531,56 @@ def selftest() -> int:
               mcp_res["ok"] and mcp_seen.get("facebook_page_id") == "1001"
               and all(s not in json.dumps(mcp_res) for s in all_secrets))
 
+        # Multi-konto i samme profil: humle91@hotmail.com + cpaleadsis bevares side om side
+        page3_tok = "page_cpaleadsis_tok_666"
+
+        def fake_graph_cpaleadsis(method: str, url: str, headers: dict[str, str], body: bytes | None) -> tuple[int, str]:
+            body_str = body.decode("utf-8") if body else ""
+            if method == "POST" and url == f"{GRAPH_BASE}/v21.0/oauth/access_token":
+                if "grant_type=fb_exchange_token" in body_str:
+                    return 200, json.dumps({"access_token": long_tok, "token_type": "bearer", "expires_in": 5184000})
+                return 200, json.dumps({"access_token": short_tok, "token_type": "bearer", "expires_in": 3600})
+            if method == "GET" and "/me/accounts?" in url:
+                return 200, json.dumps({
+                    "data": [{
+                        "id": "3003",
+                        "name": "PhotonSleep",
+                        "category": "Health",
+                        "access_token": page3_tok,
+                    }],
+                })
+            if method == "GET" and "/debug_token?" in url:
+                return 200, json.dumps({"data": {
+                    "is_valid": True, "type": "PAGE", "expires_at": 0,
+                    "data_access_expires_at": 1800000000,
+                    "scopes": list(PAGE_SCOPES),
+                }})
+            return 404, json.dumps({"error": {"code": 100, "message": "unknown"}})
+
+        old_stdin = sys.stdin
+        try:
+            sys.stdin = io.StringIO(short_tok + "\n")
+            cmd_exchange_token(token_stdin=True, transport=fake_graph, cfg_dir=cfg, account="humle91@hotmail.com")
+            sys.stdin = io.StringIO(short_tok + "\n")
+            merged = cmd_exchange_token(token_stdin=True, transport=fake_graph_cpaleadsis, cfg_dir=cfg, account="cpaleadsis")
+        finally:
+            sys.stdin = old_stdin
+        m_by_id = {p["page_id"]: p for p in merged["pages"]}
+        check("multi-konto: fletter sider fra humle91@hotmail.com og cpaleadsis",
+              merged["page_count"] == 3 and "1001" in m_by_id and "3003" in m_by_id
+              and m_by_id["1001"]["account"] == "humle91@hotmail.com"
+              and m_by_id["3003"]["account"] == "cpaleadsis"
+              and "humle91@hotmail.com" in merged["accounts"]
+              and "cpaleadsis" in merged["accounts"],
+              str(merged.get("accounts")))
+
         # --status uden secrets
         st_res = cmd_status(cfg_dir=cfg)
         check("status: ingen rå tokens i output",
-              st_res["page_count"] == 2 and all(s not in json.dumps(st_res) for s in all_secrets))
+              st_res["page_count"] == 3
+              and "humle91@hotmail.com" in st_res["accounts"]
+              and "cpaleadsis" in st_res["accounts"]
+              and all(s not in json.dumps(st_res) for s in all_secrets + [page3_tok]))
 
         # --site-map + --save-page-token + auto-opslag på brygguiden.dk (1480369375162549)
         bg_tok = "EAAB_kaffeguiden_perm_token_value_12345678901234567890"
@@ -1593,19 +1678,22 @@ def main(argv: list[str] | None = None) -> int:
             listen = take_flag(args, "--listen")
             timeout_raw = take_opt(args, "--timeout")
             timeout = int(timeout_raw) if timeout_raw else 300
-            result = cmd_authorize(redirect, with_ig, listen, timeout)
+            account = take_opt(args, "--account")
+            result = cmd_authorize(redirect, with_ig, listen, timeout, account=account)
             print(json.dumps(result, ensure_ascii=False, indent=2))
             return 0 if result.get("ok") else 1
         if take_flag(args, "--finish"):
             redirect = take_opt(args, "--redirect")
+            account = take_opt(args, "--account")
             if not args:
                 raise MetaError("Brug: python3 tools/meta_connect.py --finish '<hele callback-URL'en eller koden>'", exit_code=2)
-            result = cmd_finish(args[0], redirect_uri=redirect)
+            result = cmd_finish(args[0], redirect_uri=redirect, account=account)
             print(json.dumps(result, ensure_ascii=False, indent=2))
             return 0 if result.get("ok") else 1
         if take_flag(args, "--exchange-token"):
             token_stdin = take_flag(args, "--token-stdin")
-            result = cmd_exchange_token(token_stdin)
+            account = take_opt(args, "--account")
+            result = cmd_exchange_token(token_stdin, account=account)
             print(json.dumps(result, ensure_ascii=False, indent=2))
             return 0 if result.get("ok") else 1
         if take_flag(args, "--verify"):
