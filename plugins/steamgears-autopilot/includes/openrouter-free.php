@@ -27,6 +27,9 @@ class SGAP_OpenRouter {
     const MAX_TRIES = 4;
     /** 7.123.3: a call that has any free model left still gets at least this many attempts. */
     const MIN_TRIES = 2;
+    /** 7.123.5: rounds of MAX_TRIES models per call, and the seconds after which no new round starts. */
+    const MAX_ROUNDS = 2;
+    const ROUND_BUDGET_SECONDS = 45;
     /** Option, not transient: the rotation pointer must survive a cleared object cache. */
     const NEXT = 'sgap_openrouter_next';
 
@@ -217,37 +220,54 @@ class SGAP_OpenRouter {
         }
         $last = null;
         $tried = 0;
-        foreach ($models as $model) {
-            $tried++;
-            $body['model'] = $model;
-            $response = wp_remote_post(self::URL . '/chat/completions', [
-                'timeout' => $timeout,
-                'redirection' => 0,
-                'headers' => self::headers($key),
-                'body' => wp_json_encode($body),
-            ]);
-            $decoded = SGAP_AI::decode($response, $who);
-            $empty = false;
-            if (!is_wp_error($decoded)) {
-                $text = $decoded['choices'][0]['message'] ?? null;
-                if (is_array($text) && (trim((string) ($text['content'] ?? '')) !== '' || !empty($text['tool_calls']))) {
-                    update_option('sgap_openrouter_last', ['model' => (string) ($decoded['model'] ?? $model), 'at' => time()], false);
-                    return $decoded;
+        $tried_models = [];
+        $started = microtime(true);
+        // 7.123.5: when every model of a round fails, a second round tries the next ready ones. Measured 27/12 2026:
+        // 4 of 4 sources failed on rate limits and empty answers and the run wrote 0 drafts, with 15 free models in the catalog.
+        // The failed ones are cooling by now, so pick() hands out others; no new round after ROUND_BUDGET_SECONDS.
+        for ($round = 1; $round <= self::MAX_ROUNDS; $round++) {
+            if ($round > 1) {
+                if (microtime(true) - $started >= self::ROUND_BUDGET_SECONDS) {
+                    break;
                 }
-                $decoded = new WP_Error('sgap_ai_http', "{$who}: {$model} gave an empty answer", ['status' => 200]);
-                $empty = true;
+                $models = array_values(array_diff(self::pick(self::suited(self::free_models(), $body)), $tried_models));
+                if (!$models) {
+                    break;
+                }
             }
-            $data = $decoded->get_error_data();
-            $status = is_array($data) ? (int) ($data['status'] ?? 0) : 0;
-            if ($status === 401 || $status === 403) {
-                return $decoded; // a refused key: every model would say the same
+            foreach ($models as $model) {
+                $tried_models[] = $model;
+                $tried++;
+                $body['model'] = $model;
+                $response = wp_remote_post(self::URL . '/chat/completions', [
+                    'timeout' => $timeout,
+                    'redirection' => 0,
+                    'headers' => self::headers($key),
+                    'body' => wp_json_encode($body),
+                ]);
+                $decoded = SGAP_AI::decode($response, $who);
+                $empty = false;
+                if (!is_wp_error($decoded)) {
+                    $text = $decoded['choices'][0]['message'] ?? null;
+                    if (is_array($text) && (trim((string) ($text['content'] ?? '')) !== '' || !empty($text['tool_calls']))) {
+                        update_option('sgap_openrouter_last', ['model' => (string) ($decoded['model'] ?? $model), 'at' => time()], false);
+                        return $decoded;
+                    }
+                    $decoded = new WP_Error('sgap_ai_http', "{$who}: {$model} gave an empty answer", ['status' => 200]);
+                    $empty = true;
+                }
+                $data = $decoded->get_error_data();
+                $status = is_array($data) ? (int) ($data['status'] ?? 0) : 0;
+                if ($status === 401 || $status === 403) {
+                    return $decoded; // a refused key: every model would say the same
+                }
+                // 7.123.1: "not supported" will not fix itself in 10 minutes - keep that model out for a day.
+                // 7.123.4: an empty answer is a trait of the model (measured 23/12 and 25/12 on steamgears.eu: liquid/lfm-3-1.7b:free
+                // answered nothing in two runs, because a 10-minute rest put it back in the next call) - rest it for an hour.
+                self::cool($model, stripos($decoded->get_error_message(), "not supported") !== false ? DAY_IN_SECONDS : ($empty ? self::EMPTY_COOLDOWN_SECONDS : self::COOLDOWN_SECONDS));
+                $last = $decoded;
+                $last_model = $model;
             }
-            // 7.123.1: "not supported" will not fix itself in 10 minutes - keep that model out for a day.
-            // 7.123.4: an empty answer is a trait of the model (measured 23/12 and 25/12 on steamgears.eu: liquid/lfm-3-1.7b:free
-            // answered nothing in two runs, because a 10-minute rest put it back in the next call) - rest it for an hour.
-            self::cool($model, stripos($decoded->get_error_message(), "not supported") !== false ? DAY_IN_SECONDS : ($empty ? self::EMPTY_COOLDOWN_SECONDS : self::COOLDOWN_SECONDS));
-            $last = $decoded;
-            $last_model = $model;
         }
         if ($last === null) {
             return new WP_Error('sgap_ai_busy', "{$who}: no free model answered.", ['status' => 429]);

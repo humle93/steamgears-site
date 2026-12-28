@@ -10,6 +10,12 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.123.5 — 2026-12-28
+
+- **Rettet (OpenRouter-rotation, live-fund):** sidste generering på steamgears.eu (27/12 23:24) gav 0 kladder af 4 kilder: to fejlede med "4 free models tried ... temporarily rate-limited upstream", én med "3 free models tried ... gave an empty answer", og den fjerde fandt "every free model is busy". Tre generinger i træk (23/12, 25/12, 27/12) endte dermed på et enkelt kalds fire modeller, selv om kataloget har 15 gratis modeller. `SGAP_OpenRouter::chat()` kører nu op til **to runder** (`MAX_ROUNDS`) på hver `MAX_TRIES` modeller: svarer ingen i første runde, henter den næste runde andre klare modeller (de fejlede hviler allerede i cooldown, og ingen model prøves to gange). Der startes ingen ny runde efter 45 sekunder (`ROUND_BUDGET_SECONDS`), så et langsomt kald ikke rammer PHP's tidsgrænse. Afvist nøgle (401/403) stopper stadig med det samme, og et kald, der svarer med det samme, laver stadig kun ét request.
+- **Ændret:** grænsen på fire modeller gælder nu pr. runde, ikke pr. kald (fejlbeskeden nævner det samlede antal prøvede modeller). Den gamle check *at most four models per call* er omskrevet til denne adfærd og er ikke slækket: den kræver 6 forskellige modeller i 6 kald.
+- **Test:** 4 nye checks i `plugins/tests/openrouter.php` (anden runde svarer, højst 2 x MAX_TRIES kald, afvist nøgle stopper, ét kald når første model svarer); de to første fejlede uden rettelsen. `smoke.php`: 2005 PASS, 0 FAIL. **Ikke verificeret live**, før 7.123.5 er installeret (sitet kører 7.123.0 pr. 28/12 05:39, så hverken 7.123.1–7.123.4 er installeret). Tidsbudgettet er ikke testet med et rigtigt langsomt kald.
+
 ## 7.123.4 — 2026-12-25
 
 - **Rettet (OpenRouter-rotation, live-fund):** sidste generering på steamgears.eu (25/12 03:19) gav 0 kladder af 2 kilder. Den ene fejlede med "4 free models tried, last liquid/lfm-3-1.7b:free: gave an empty answer" — samme tomme svar som 23/12. En model, der svarer tomt, lå kun i 10 minutters cooldown og kom tilbage i næste kald. `SGAP_OpenRouter::chat()` lægger nu en model med tomt svar i **1 times** cooldown (`EMPTY_COOLDOWN_SECONDS`); andre fejl er stadig 10 minutter og "not supported" et døgn. En time lånes ikke af `pick()` (kun cooldowns på højst 10 minutter lånes), så 7.123.3's mindst-to-forsøg er uændret.
