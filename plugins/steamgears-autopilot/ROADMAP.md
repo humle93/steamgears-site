@@ -1,5 +1,9 @@
 # Steamgears Autopilot — audit, roadmap and effort estimates
 
+## 7.123.5 · Anden runde i OpenRouter-rotationen (P1, live-fund)
+
+Live 28/12 05:39 (kun læsning via Novamira): sidste generering 27/12 23:24 = 0 kladder af 4 kilder (to upstream-rate-limits, ét tomt svar, én "every free model is busy"). `SGAP_OpenRouter::chat()` prøver nu op til to runder à `MAX_TRIES` modeller (`MAX_ROUNDS`), uden at prøve en model to gange og uden ny runde efter 45 s. Accept: `openrouter.php`/`smoke.php` grønne (4 nye checks, de to første fejler uden rettelsen). Ikke verificeret live, før 7.123.5 er installeret. Åbent: pluginet på sitet er 7.123.0 (repo 7.123.5); Instagram, Mastodon, Telegram, Facebook m.fl. mangler token (`channel-health` 28/12), og Pinterest-`boards:read` afventer Henning.
+
 ## 7.123.4 · Tomt svar giver en times cooldown (P1, live-fund)
 
 Live 25/12 05:39 (kun læsning via Novamira): sidste generering 03:19 = 0 kladder af 2 kilder; den ene fejl var "gave an empty answer" fra `liquid/lfm-3-1.7b:free` (samme mønster som 23/12), den anden en upstream-rate-limit hos udbyderen. Tomt svar er en egenskab ved modellen, ikke et øjebliks travlhed, så `SGAP_OpenRouter::chat()` hviler den nu 1 time (`EMPTY_COOLDOWN_SECONDS`) i stedet for 10 minutter. Accept: `openrouter.php`/`smoke.php` grønne (2 nye checks, første fejler uden rettelsen). Ikke verificeret live, før 7.123.4 er installeret. Åbent: pluginet på sitet er 7.123.0 (repo 7.123.3 → 7.123.4), og to Pinterest/Instagram-opslag (#375, #376) står som failed "needs a photo"; P34 genopliver dem, når de får et billede.

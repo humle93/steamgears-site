@@ -86,7 +86,10 @@ $p40_reset();
 $GLOBALS['transients']['sgap_openrouter_free_models'] = ['m/1:free', 'm/2:free', 'm/3:free', 'm/4:free', 'm/5:free', 'openrouter/free'];
 $GLOBALS['http_queue'] = array_fill(0, 6, sgap_http(503, ['error' => ['message' => 'busy']]));
 $p40_r = SGAP_OpenRouter::chat($p40_body);
-check('7.114 openrouter: at most four models per call', is_wp_error($p40_r) && count($GLOBALS['http_calls']) === 4);
+// 7.123.5: the limit of four is per round; the two models left over are tried in the second round, none twice.
+check('7.114 openrouter: at most four models per round (7.123.5: the rest in a second round, none twice)',
+    is_wp_error($p40_r) && count($GLOBALS['http_calls']) === 6
+    && count(array_unique(array_map($p40_sent, array_keys($GLOBALS['http_calls'])))) === 6);
 
 // ---- Task 3: SGAP_AI uses the rotation ----
 $p40_reset();
@@ -329,6 +332,43 @@ $GLOBALS['transients']['sgap_openrouter_cooldown'] = [$p1234_first => time() + H
 update_option('sgap_openrouter_next', 0);
 check('7.123.4 openrouter: a model resting for an hour is not borrowed to reach two attempts',
     !in_array($p1234_first, SGAP_OpenRouter::pick([$p1234_first, 'm/other:free']), true));
+
+// ---- 7.123.5: a second round when the first four free models all fail fast ----
+// Measured 27/12 2026 on steamgears.eu: 4 of 4 sources failed ("4 free models tried ... temporarily rate-limited upstream",
+// "3 free models tried ... empty answer") and the run wrote 0 drafts, although the catalog had 15 free models.
+$p1235_reset = function () {
+    $GLOBALS['transients'] = ['sgap_openrouter_free_models' => ['m/a:free', 'm/b:free', 'm/c:free', 'm/d:free', 'm/e:free', 'm/f:free', 'm/g:free', 'm/h:free', 'm/i:free', 'openrouter/free'],
+        'sgap_openrouter_free_caps' => [], 'sgap_openrouter_cooldown' => []];
+    $GLOBALS['http_calls'] = [];
+    update_option('sgap_openrouter_next', 0);
+};
+$p1235_bad = fn() => sgap_http(429, ['error' => ['message' => 'Provider returned error', 'code' => 429]]);
+$p1235_reset();
+$GLOBALS['http_queue'] = [$p1235_bad(), $p1235_bad(), $p1235_bad(), $p1235_bad(), $p40_ok('m/e:free', 'hello')];
+$p1235_res = SGAP_OpenRouter::chat($p40_body, 5);
+$p1235_seen = array_map(fn($i) => $p40_sent($i), array_keys($GLOBALS['http_calls']));
+check('7.123.5 openrouter: when the first four models fail, a second round of other models answers',
+    !is_wp_error($p1235_res) && count($GLOBALS['http_calls']) === 5 && count(array_unique($p1235_seen)) === 5, [$p1235_seen, is_wp_error($p1235_res) ? $p1235_res->get_error_message() : 'ok']);
+
+$p1235_reset();
+$GLOBALS['http_queue'] = array_fill(0, 12, $p1235_bad());
+$p1235_res = SGAP_OpenRouter::chat($p40_body, 5);
+check('7.123.5 openrouter: at most two rounds (2 x MAX_TRIES calls), then the error names every model tried',
+    is_wp_error($p1235_res) && count($GLOBALS['http_calls']) === 2 * SGAP_OpenRouter::MAX_TRIES
+    && str_contains($p1235_res->get_error_message(), (2 * SGAP_OpenRouter::MAX_TRIES) . ' free models tried'),
+    [count($GLOBALS['http_calls']), is_wp_error($p1235_res) ? $p1235_res->get_error_message() : 'ok']);
+
+$p1235_reset();
+$GLOBALS['http_queue'] = [sgap_http(401, ['error' => ['message' => 'No auth', 'code' => 401]]), $p40_ok('m/b:free')];
+$p1235_res = SGAP_OpenRouter::chat($p40_body, 5);
+check('7.123.5 openrouter: a refused key still stops at once (no second round)',
+    is_wp_error($p1235_res) && count($GLOBALS['http_calls']) === 1);
+
+$p1235_reset();
+$GLOBALS['http_queue'] = [$p40_ok('m/a:free', 'first try')];
+SGAP_OpenRouter::chat($p40_body, 5);
+check('7.123.5 openrouter: a call that answers at once still makes exactly one request',
+    count($GLOBALS['http_calls']) === 1);
 
 [$GLOBALS['opts'], $GLOBALS['http_queue'], $GLOBALS['transients'], $GLOBALS['transient_store']] = $p40_saved;
 $GLOBALS['http_calls'] = [];
