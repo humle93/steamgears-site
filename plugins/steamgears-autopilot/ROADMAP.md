@@ -1,5 +1,9 @@
 # Steamgears Autopilot — audit, roadmap and effort estimates
 
+## 7.123.6 · Kø-tabellen får alle manglende kolonner (P1, live-fund)
+
+Live 29/12 05:39 (kun læsning via Novamira): `error-log` = 92 × "Unknown column 'last_error'" i `UPDATE sgap_queue` efter RSS-levering. `ensure_queue_schema()` efterfyldte kun fire kolonner; `missing_column_sql()` dækker nu alle 16, og `SCHEMA_VERSION` er bumpet. Accept: `plugins/tests/queue-schema.php` (6 checks) grøn. Ikke verificeret live, før 7.123.6 er installeret (sitet kører 7.123.0). Åbent: sidste generering 28/12 23:33 = 12 kladder, 2 fejl (rate-limit og tomt svar; 7.123.5 afventer installation); Instagram, Mastodon, Telegram, Facebook m.fl. mangler token, og Pinterest-`boards:read` afventer Henning.
+
 ## 7.123.5 · Anden runde i OpenRouter-rotationen (P1, live-fund)
 
 Live 28/12 05:39 (kun læsning via Novamira): sidste generering 27/12 23:24 = 0 kladder af 4 kilder (to upstream-rate-limits, ét tomt svar, én "every free model is busy"). `SGAP_OpenRouter::chat()` prøver nu op til to runder à `MAX_TRIES` modeller (`MAX_ROUNDS`), uden at prøve en model to gange og uden ny runde efter 45 s. Accept: `openrouter.php`/`smoke.php` grønne (4 nye checks, de to første fejler uden rettelsen). Ikke verificeret live, før 7.123.5 er installeret. Åbent: pluginet på sitet er 7.123.0 (repo 7.123.5); Instagram, Mastodon, Telegram, Facebook m.fl. mangler token (`channel-health` 28/12), og Pinterest-`boards:read` afventer Henning.

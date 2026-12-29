@@ -18,7 +18,7 @@ if (!class_exists('SGAP_Priority_Scheduler')) {
         public const CRON_SCHEDULE      = 'sgap_fifteen_min';
         public const MUTEX_OPTION       = '_sgap_mutex_cron_tick';
         public const SCHEMA_VERSION_OPT = 'sgap_queue_schema_v';
-        public const SCHEMA_VERSION     = '7.121.0';
+        public const SCHEMA_VERSION     = '7.123.6';
 
         public const PRIORITY_LAUNCH    = 1;
         public const PRIORITY_EVERGREEN = 2;
@@ -128,20 +128,49 @@ if (!class_exists('SGAP_Priority_Scheduler')) {
 
             $existing_cols = method_exists($wpdb, 'get_col') ? $wpdb->get_col("SHOW COLUMNS FROM `{$table}`", 0) : null;
             if (is_array($existing_cols)) {
-                $col_map = array_flip(array_map('strtolower', $existing_cols));
-                if (!isset($col_map['priority'])) {
-                    $wpdb->query("ALTER TABLE `{$table}` ADD COLUMN `priority` TINYINT UNSIGNED NOT NULL DEFAULT 2 AFTER `channel`");
-                }
-                if (!isset($col_map['delivery_route'])) {
-                    $wpdb->query("ALTER TABLE `{$table}` ADD COLUMN `delivery_route` VARCHAR(24) NOT NULL DEFAULT '' AFTER `status`");
-                }
-                if (!isset($col_map['attempt_count'])) {
-                    $wpdb->query("ALTER TABLE `{$table}` ADD COLUMN `attempt_count` TINYINT UNSIGNED NOT NULL DEFAULT 0 AFTER `delivery_route`");
-                }
-                if (!isset($col_map['locked_until'])) {
-                    $wpdb->query("ALTER TABLE `{$table}` ADD COLUMN `locked_until` DATETIME NULL AFTER `scheduled_at`");
+                foreach (self::missing_column_sql($table, $existing_cols) as $alter) {
+                    $wpdb->query($alter);
                 }
             }
+        }
+
+        /**
+         * ALTER-sætninger for kolonner, som en ældre sgap_queue-tabel mangler. Tabellen oprettes med
+         * CREATE TABLE IF NOT EXISTS, så en eksisterende tabel aldrig får nye kolonner af sig selv.
+         * Før 7.123.6 blev kun fire kolonner efterfyldt, så `last_error` manglede på steamgears.eu og
+         * hver UPDATE efter en levering fejlede (92 databasefejl 28/12). Alle kolonner efter id er med her.
+         *
+         * @param array<int, mixed> $existing_cols
+         * @return array<int, string>
+         */
+        public static function missing_column_sql(string $table, array $existing_cols): array
+        {
+            $have = array_flip(array_map(static fn($c): string => strtolower((string) $c), $existing_cols));
+            $defs = [
+                'post_id'        => "`post_id` BIGINT UNSIGNED NOT NULL DEFAULT 0",
+                'channel'        => "`channel` VARCHAR(32) NOT NULL DEFAULT ''",
+                'priority'       => "`priority` TINYINT UNSIGNED NOT NULL DEFAULT 2",
+                'status'         => "`status` VARCHAR(24) NOT NULL DEFAULT 'queued'",
+                'angle'          => "`angle` VARCHAR(32) NOT NULL DEFAULT 'guide'",
+                'caption'        => "`caption` TEXT NULL",
+                'image_url'      => "`image_url` TEXT NULL",
+                'target_url'     => "`target_url` TEXT NULL",
+                'delivery_route' => "`delivery_route` VARCHAR(24) NOT NULL DEFAULT ''",
+                'attempt_count'  => "`attempt_count` TINYINT UNSIGNED NOT NULL DEFAULT 0",
+                'last_error'     => "`last_error` TEXT NULL",
+                'scheduled_at'   => "`scheduled_at` DATETIME NULL",
+                'locked_until'   => "`locked_until` DATETIME NULL",
+                'published_at'   => "`published_at` DATETIME NULL",
+                'created_at'     => "`created_at` DATETIME NULL",
+                'updated_at'     => "`updated_at` DATETIME NULL",
+            ];
+            $out = [];
+            foreach ($defs as $name => $def) {
+                if (!isset($have[$name])) {
+                    $out[] = "ALTER TABLE `{$table}` ADD COLUMN {$def}";
+                }
+            }
+            return $out;
         }
 
         public static function on_post_published(string $new_status, string $old_status, \WP_Post $post): void

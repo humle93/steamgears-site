@@ -69,6 +69,7 @@ check "tilbudssammenligning (eksempelark)"   python3 tools/tilbuds_sammenligning
 check "kampagne-indlæser --selftest"         python3 tools/load_campaign.py --selftest
 check "plugin-smoke"                         "$PHP_BIN" plugins/tests/smoke.php
 check "updater-cache"                       "$PHP_BIN" plugins/tests/updater_cache.php
+check "kø-skema"                           "$PHP_BIN" plugins/tests/queue-schema.php
 check "MCP REST-klient"                      python3 tools/test_mcp_rest.py
 check "MCP-klassificering"                   python3 tools/test_mcp_klassificer.py
 check "MCP OAuth"                            python3 tools/test_mcp_oauth.py

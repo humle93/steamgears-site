@@ -37,6 +37,8 @@ jobs:
         run: php plugins/tests/updater_release.php
       - name: Self-update — the dashboard must not cache “up to date”
         run: php plugins/tests/updater_cache.php
+      - name: Queue table gets every missing column
+        run: php plugins/tests/queue-schema.php
 
   package:
     name: Release package builds from source
