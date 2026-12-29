@@ -10,6 +10,11 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.123.6 — 2026-12-29
+
+- **Rettet (kø-tabel, live-fund):** `error-log` på steamgears.eu 29/12 viste 92 databasefejl "Unknown column 'last_error'" fra `UPDATE sgap_queue ... SET status='published', delivery_route='rss', last_error=''` (første 28/12 19:45). Tabellen oprettes med `CREATE TABLE IF NOT EXISTS`, så en eksisterende tabel aldrig får nye kolonner, og `ensure_queue_schema()` efterfyldte kun `priority`, `delivery_route`, `attempt_count` og `locked_until`. Følgen: et opslag, der blev leveret via RSS, kunne ikke markeres som `published`. Nu efterfylder `SGAP_Priority_Scheduler::missing_column_sql()` alle 16 kolonner efter `id`, og `SCHEMA_VERSION` er 7.123.6, så opgraderingen kører igen på sites, der allerede står på 7.121.0-skemaet.
+- **Test:** `plugins/tests/queue-schema.php` (6 checks: fuld tabel, live-tabellen uden `last_error`, gammel tabel, store/små bogstaver, skemaversion, alle skrevne kolonner dækket). **Ikke verificeret live**, før 7.123.6 er installeret; mod en rigtig MySQL-tabel er kun SQL-sætningerne bygget, ikke kørt (ingen database her). Rækker, der fejlede 28/12, står stadig som ikke-`published`, indtil kolonnen er tilføjet; om de leveres dobbelt, er ikke målt.
+
 ## 7.123.5 — 2026-12-28
 
 - **Rettet (OpenRouter-rotation, live-fund):** sidste generering på steamgears.eu (27/12 23:24) gav 0 kladder af 4 kilder: to fejlede med "4 free models tried ... temporarily rate-limited upstream", én med "3 free models tried ... gave an empty answer", og den fjerde fandt "every free model is busy". Tre generinger i træk (23/12, 25/12, 27/12) endte dermed på et enkelt kalds fire modeller, selv om kataloget har 15 gratis modeller. `SGAP_OpenRouter::chat()` kører nu op til **to runder** (`MAX_ROUNDS`) på hver `MAX_TRIES` modeller: svarer ingen i første runde, henter den næste runde andre klare modeller (de fejlede hviler allerede i cooldown, og ingen model prøves to gange). Der startes ingen ny runde efter 45 sekunder (`ROUND_BUDGET_SECONDS`), så et langsomt kald ikke rammer PHP's tidsgrænse. Afvist nøgle (401/403) stopper stadig med det samme, og et kald, der svarer med det samme, laver stadig kun ét request.
