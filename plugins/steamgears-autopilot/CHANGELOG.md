@@ -10,6 +10,11 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.123.7 — 2026-12-30
+
+- **Rettet (OpenRouter-rotation, live-fund):** sidste generering på steamgears.eu (29/12 23:43) gav 3 kladder og 3 fejl: to upstream-rate-limits og "4 free models tried, last liquid/lfm-3-1.7b:free: gave an empty answer". Den samme 1,7B-model svarede tomt 23/12, 25/12 og 29/12; en times cooldown (7.123.4) fjerner den ikke, den bruger stadig ét af fire forsøg hver time. Nyt: `SGAP_OpenRouter::sized()` udelukker modeller, hvis id erklærer under 3 mia. parametre (`MIN_PARAMS_B`), fra rotationen; `suited()` kalder den først, så den gælder alle kald. Modeller uden størrelse i navnet og `openrouter/free` beholdes, kun navnet efter `/` tæller, og består kataloget kun af små modeller, bruges listen som før.
+- **Test:** 5 nye checks i `plugins/tests/openrouter.php` (filter, kun modelnavnet tæller, kun-små-modeller, `suited()` på almindeligt kald, intet request til 1,7B-modellen); uden rettelsen fejler de (`sized()` findes ikke). `smoke.php`: 2010 PASS, 0 FAIL. **Ikke verificeret live**, før 7.123.7 er installeret (sitet kører 7.123.0 pr. 30/12 05:39). Størrelsen læses kun af id'et; modeller uden tal i navnet kan stadig svare tomt.
+
 ## 7.123.6 — 2026-12-29
 
 - **Rettet (kø-tabel, live-fund):** `error-log` på steamgears.eu 29/12 viste 92 databasefejl "Unknown column 'last_error'" fra `UPDATE sgap_queue ... SET status='published', delivery_route='rss', last_error=''` (første 28/12 19:45). Tabellen oprettes med `CREATE TABLE IF NOT EXISTS`, så en eksisterende tabel aldrig får nye kolonner, og `ensure_queue_schema()` efterfyldte kun `priority`, `delivery_route`, `attempt_count` og `locked_until`. Følgen: et opslag, der blev leveret via RSS, kunne ikke markeres som `published`. Nu efterfylder `SGAP_Priority_Scheduler::missing_column_sql()` alle 16 kolonner efter `id`, og `SCHEMA_VERSION` er 7.123.6, så opgraderingen kører igen på sites, der allerede står på 7.121.0-skemaet.

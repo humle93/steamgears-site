@@ -29,6 +29,8 @@ class SGAP_OpenRouter {
     const MIN_TRIES = 2;
     /** 7.123.5: rounds of MAX_TRIES models per call, and the seconds after which no new round starts. */
     const MAX_ROUNDS = 2;
+    /** 7.123.7: models whose id declares fewer billions of parameters are left out of the rotation. */
+    const MIN_PARAMS_B = 3;
     const ROUND_BUDGET_SECONDS = 45;
     /** Option, not transient: the rotation pointer must survive a cleared object cache. */
     const NEXT = 'sgap_openrouter_next';
@@ -137,6 +139,7 @@ class SGAP_OpenRouter {
      * @return string[]
      */
     public static function suited(array $models, array $body): array {
+        $models = self::sized($models);
         $need = [];
         if (!empty($body['response_format'])) {
             $need[] = 'response_format';
@@ -162,6 +165,25 @@ class SGAP_OpenRouter {
             return !array_diff($need, $caps[$m]);
         }));
         return array_diff($kept, [self::FALLBACK]) ? $kept : array_values($models);
+    }
+
+    /**
+     * 7.123.7: leave out models that declare a size under MIN_PARAMS_B billion parameters in their id
+     * (liquid/lfm-3-1.7b:free). Measured on steamgears.eu: it answered nothing on 23/12, 25/12 and 29/12, and every
+     * hour's cooldown (7.123.4) still lets it use one of the four tries per run. A model whose id says nothing about
+     * size is kept, and so is openrouter/free; if nothing else would be left, the list is returned as it was.
+     * @return string[]
+     */
+    public static function sized(array $models): array {
+        $models = array_values($models);
+        $kept = array_values(array_filter($models, function ($m) {
+            $name = (string) substr((string) strrchr('/' . $m, '/'), 1);
+            if ($m === self::FALLBACK || !preg_match('/(?<![A-Za-z\d.])(\d+(?:\.\d+)?)b(?![A-Za-z])/i', $name, $hit)) {
+                return true;
+            }
+            return (float) $hit[1] >= self::MIN_PARAMS_B;
+        }));
+        return array_diff($kept, [self::FALLBACK]) ? $kept : $models;
     }
 
     /** @return array<string,int> model => until (unix time) */

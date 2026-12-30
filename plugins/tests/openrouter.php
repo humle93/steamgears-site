@@ -370,6 +370,23 @@ SGAP_OpenRouter::chat($p40_body, 5);
 check('7.123.5 openrouter: a call that answers at once still makes exactly one request',
     count($GLOBALS['http_calls']) === 1);
 
+// ---- 7.123.7: models that declare under 3B parameters are left out ----
+$p1237_all = ['liquid/lfm-3-1.7b:free', 'google/gemma-4-31b-it:free', 'meta/llama-3.2-1b-instruct:free', 'z-ai/glm-latest:free', 'nvidia/nemotron-3-nano-30b-a3b:free', 'x/tiny-0.5b:free', 'openrouter/free'];
+check('7.123.7 openrouter: models declaring under 3B parameters are dropped, unknown sizes and big ones kept',
+    SGAP_OpenRouter::sized($p1237_all) === ['google/gemma-4-31b-it:free', 'z-ai/glm-latest:free', 'nvidia/nemotron-3-nano-30b-a3b:free', 'openrouter/free'], SGAP_OpenRouter::sized($p1237_all));
+check('7.123.7 openrouter: the size in the provider part of the id does not count (only the model name)',
+    SGAP_OpenRouter::sized(['liquid-1b/model:free', 'm/two:free']) === ['liquid-1b/model:free', 'm/two:free']);
+check('7.123.7 openrouter: when only small models are left, the list is used as before',
+    SGAP_OpenRouter::sized(['liquid/lfm-3-1.7b:free', 'openrouter/free']) === ['liquid/lfm-3-1.7b:free', 'openrouter/free']);
+check('7.123.7 openrouter: suited() applies the size filter even for a plain request',
+    SGAP_OpenRouter::suited($p1237_all, ['messages' => []]) === ['google/gemma-4-31b-it:free', 'z-ai/glm-latest:free', 'nvidia/nemotron-3-nano-30b-a3b:free', 'openrouter/free']);
+$p40_reset();
+$GLOBALS['transients']['sgap_openrouter_free_models'] = ['liquid/lfm-3-1.7b:free', 'm/one:free', 'm/two:free', 'openrouter/free'];
+$GLOBALS['opts']['sgap_openrouter_next'] = 0;
+$GLOBALS['http_queue'] = [$p40_ok('m/one:free'), $p40_ok('m/two:free')];
+SGAP_OpenRouter::chat($p40_body);
+check('7.123.7 openrouter: a chat call never sends a request to the 1.7B model', !str_contains(json_encode($GLOBALS['http_calls']), 'lfm-3-1.7b'), $p40_sent(0));
+
 [$GLOBALS['opts'], $GLOBALS['http_queue'], $GLOBALS['transients'], $GLOBALS['transient_store']] = $p40_saved;
 $GLOBALS['http_calls'] = [];
 // ---- 7.120.6: say which provider and how many models failed ----
