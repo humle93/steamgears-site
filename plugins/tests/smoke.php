@@ -644,10 +644,13 @@ check('blackout: hits() looks at the date part of a timestamp', SGAP_Blackout::h
 check('blackout: a post inside the range moves to the first free day, same time', SGAP_Blackout::next_free('2026-12-25 09:30:00')==='2026-12-27 09:30:00');
 check('blackout: a post on a free day stays put', SGAP_Blackout::next_free('2026-12-20 08:15:00')==='2026-12-20 08:15:00');
 check('blackout: a post on the 31st moves past New Year', SGAP_Blackout::next_free('2026-12-31 12:00:00')==='2027-01-01 12:00:00');
-$GLOBALS['rows']=[(object)['id'=>1,'scheduled_at'=>'2026-12-25 09:30:00'],(object)['id'=>2,'scheduled_at'=>'2026-12-27 09:30:00']];
+/* reschedule() only looks at ranges that have not ended, so these two checks use a range relative to today (fixed dates went stale on 2026-12-27). */
+$bo_from=date('Y-m-d',strtotime('+10 days')); $bo_to=date('Y-m-d',strtotime('+11 days')); $bo_free=date('Y-m-d',strtotime('+12 days'));
+$opts['sgap_blackout_ranges']="$bo_from..$bo_to Christmas";
+$GLOBALS['rows']=[(object)['id'=>1,'scheduled_at'=>"$bo_from 09:30:00"],(object)['id'=>2,'scheduled_at'=>"$bo_free 09:30:00"]];
 $moved=SGAP_Blackout::reschedule();
-check('blackout: reschedule moves only the post inside the range', count($moved)===1 && $moved[0]['id']===1 && $moved[0]['to']==='2026-12-27 09:30:00' && $moved[0]['reason']==='Christmas');
-$GLOBALS['rows']=[(object)['id'=>3,'scheduled_at'=>'2026-12-24 07:00:00']];
+check('blackout: reschedule moves only the post inside the range', count($moved)===1 && $moved[0]['id']===1 && $moved[0]['to']==="$bo_free 09:30:00" && $moved[0]['reason']==='Christmas');
+$GLOBALS['rows']=[(object)['id'=>3,'scheduled_at'=>"$bo_from 07:00:00"]];
 $still=SGAP_Blackout::reschedule();
 $GLOBALS['rows']=[(object)['id'=>3,'scheduled_at'=>$still[0]['to']??'x']];
 check('blackout: a moved post is not moved again on the next tick', count($still)===1 && SGAP_Blackout::reschedule()===[]);
