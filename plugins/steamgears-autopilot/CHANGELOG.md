@@ -10,6 +10,11 @@ Noterne er skrevet ud fra commit-historikken og de dokumenter der hører til hve
 
 <!-- patch-notes: baseline 7.65.0 -->
 
+## 7.123.8 — 2027-01-01
+
+- **Rettet (test, dato-forældelse):** `plugins/tests/smoke.php` brugte faste datoer (24.–27. dec. 2026) i de to checks *blackout: reschedule moves only the post inside the range* og *a moved post is not moved again on the next tick*. `SGAP_Blackout::reschedule()` ser bevidst kun på perioder, der ikke er slut, så begge checks begyndte at fejle, da datoen passerede 26/12 2026 (målt 1/1 2027: 2008 PASS, 2 FAIL). Checks bruger nu en periode relativt til dags dato (+10 til +11 dage).
+- **Uændret:** ingen plugin-kode er ændret, kun versionsnummeret. `smoke.php`: 2010 PASS, 0 FAIL; `php -l` rent. Ikke verificeret: GitHub Actions kan ikke køre (betalingsfejl), så CI er ikke set.
+
 ## 7.123.7 — 2026-12-30
 
 - **Rettet (OpenRouter-rotation, live-fund):** sidste generering på steamgears.eu (29/12 23:43) gav 3 kladder og 3 fejl: to upstream-rate-limits og "4 free models tried, last liquid/lfm-3-1.7b:free: gave an empty answer". Den samme 1,7B-model svarede tomt 23/12, 25/12 og 29/12; en times cooldown (7.123.4) fjerner den ikke, den bruger stadig ét af fire forsøg hver time. Nyt: `SGAP_OpenRouter::sized()` udelukker modeller, hvis id erklærer under 3 mia. parametre (`MIN_PARAMS_B`), fra rotationen; `suited()` kalder den først, så den gælder alle kald. Modeller uden størrelse i navnet og `openrouter/free` beholdes, kun navnet efter `/` tæller, og består kataloget kun af små modeller, bruges listen som før.

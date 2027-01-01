@@ -1,5 +1,9 @@
 # Steamgears Autopilot — audit, roadmap and effort estimates
 
+## 7.123.8 · Blackout-tests uden faste datoer (P2, testrettelse)
+
+Måling 1/1 2027 (lokal `smoke.php`): 2 fejl i blackout-checks, fordi faste decemberdatoer var passeret; `reschedule()` ignorerer afsluttede perioder med vilje. Checks bruger nu datoer relativt til i dag. Ingen plugin-kode ændret. Accept: `smoke.php` 2010 PASS / 0 FAIL. Ikke verificeret: CI (GitHub Actions kan ikke køre pt.). Åbent uændret: sitet kører 7.123.0 (repo 7.123.8), GitHub-releasen står på 7.123.0; *Næste*-linjen under P18 om CC-feltet *Forbind med kode* er forældet (bygget i Command Center 7.76.0).
+
 ## 7.123.7 · Små modeller ud af OpenRouter-rotationen (P1, live-fund)
 
 Live 30/12 05:39 (kun læsning via Novamira): sidste generering 29/12 23:43 = 3 kladder, 3 fejl (2 × upstream-rate-limit, 1 × tomt svar fra `liquid/lfm-3-1.7b:free`, tredje gang siden 23/12, at modellen svarer tomt). `SGAP_OpenRouter::sized()` fjerner modeller under 3B fra rotationen. Accept: `openrouter.php`/`smoke.php` grønne (5 nye checks, fejler uden rettelsen). Ikke verificeret live, før 7.123.7 er installeret (sitet kører 7.123.0; repo 7.123.7; GitHub-release står på 7.123.0, så selvopdateringen finder intet før en ny release). Åbent: YouTube-feed tomt, Mastodon-feed 47 dage gammelt, Instagram/Facebook/Telegram m.fl. mangler token, Pinterest-`boards:read` afventer Henning.
